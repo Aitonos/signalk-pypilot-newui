@@ -74,7 +74,7 @@ import {
 } from "./nav-bearing";
 import { SessionRecorder, SessionSample, SessionTags } from "./session-recorder";
 import { SteerWatch } from "./steer-watch";
-import { AutowindDecider, WindSubMode, AUTOWIND_DEFAULT_THRESHOLD_DEG, AUTOWIND_MIN_TWS_KN, freshNumber } from "./autowind";
+import { AutowindDecider, WindSubMode, AUTOWIND_DEFAULT_THRESHOLD_DEG, AUTOWIND_MIN_TWS_KN, freshNumber, decisionTwaDeg } from "./autowind";
 import { ManeuverGate } from "./maneuver-gate";
 import { AdminPin } from "./admin-pin";
 import { backupImageName, SD_PROBE_COMMAND, SD_BACK_COMMAND, sdImageMiB, sdReadConsistentCommand, isSdImageName, sdImagesToDrop, sdDestinations, isAllowedFolder, folderRoots } from "./tinypilot-sd";
@@ -99,7 +99,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev810";
+const PLUGIN_REVISION = "Rev811";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -6982,6 +6982,8 @@ module.exports = function (app: any) {
     console.log(`[autowind] ${reason ? `blocked: ${reason}` : "unblocked"}`);
     _autowindPublish();
   }
+  let _awTwsEma: number | null = null;    // Rev811: smoothed true wind speed (kn)
+  let _awBoatEma: number | null = null;   // Rev811: smoothed boat speed (kn)
   function _autowindTick(): void {
     if (!props.autowindEnabled || !apProvider) return;
     const mode = String(apProvider.data.mode || "").toLowerCase();
@@ -7025,9 +7027,20 @@ module.exports = function (app: any) {
       else if (pend.tries >= AUTOWIND_PROFILE_TRIES) { _autowindProfilePending = null; _autowindFail(`profile ${_autowindProfileFor(pend.sub)} not taken after ${pend.tries} tries: set it by hand`); }
       else { pend.tries++; pend.nextMs = Date.now() + AUTOWIND_PROFILE_RETRY_MS; }
     }
+    // Rev811 (Carlos 2026-11-28): engaged, the side follows the sailor's
+    // TARGET as a true wind angle; the measured TWA only when the pilot is
+    // off or the data is missing. True wind and boat speed smoothed (~15 s)
+    // for the apparent -> true conversion.
+    const boatNow = _autowindFresh(["navigation.speedThroughWater", "navigation.speedOverGround"]);
+    const ema = (prev: number | null, v: number | null) => v == null ? prev : prev == null ? v : prev + (v - prev) / 15;
+    _awTwsEma = ema(_awTwsEma, twsNow);
+    _awBoatEma = ema(_awBoatEma, boatNow == null ? null : boatNow * 1.94384);
+    const tgtRad = apProvider.data.target;
+    const tgtDeg = typeof tgtRad === "number" && Number.isFinite(tgtRad) ? ((((tgtRad * 180 / Math.PI) % 360) + 540) % 360) - 180 : null;
+    const basis = decisionTwaDeg({ engaged: !!apProvider.data.engaged, mode, targetDeg: tgtDeg, measuredTwaDeg: twaNow, twsKn: _awTwsEma, boatKn: _awBoatEma });
     const want = autowind.tick({
       nowMs: Date.now(),
-      twaDeg: twaNow,
+      twaDeg: basis.twaDeg,
       mode,
       engaged: !!apProvider.data.engaged,
       blocked,
@@ -7035,7 +7048,9 @@ module.exports = function (app: any) {
       thresholdDeg: props.autowindThresholdDeg,
     });
     if (want) {
-      void _autowindApply(want, `TWA ${twaNow == null ? "?" : Math.abs(twaNow).toFixed(0)} deg`, true);
+      void _autowindApply(want, basis.fromTarget
+        ? `target TWA ${Math.abs(basis.twaDeg as number).toFixed(0)} deg`
+        : `TWA ${twaNow == null ? "?" : Math.abs(twaNow).toFixed(0)} deg`, true);
     }
   }
   // Rev164/165/166: supervisor layer. Runs on every historian tick.

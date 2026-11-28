@@ -114,3 +114,52 @@ export class AutowindDecider {
 
   noteFailure(nowMs: number): void { this.lastFailMs = nowMs; }
 }
+
+// Rev811 (Carlos sea trial 2026-11-28: "si marcamos un rumbo, eso tiene
+// que bastar"): with the pilot engaged, AUTOWIND decides on the SAILOR'S
+// TARGET expressed as a true wind angle, not on where the boat points now.
+// A luff in a gust, a wave or a cancelled gybe no longer flips the side;
+// the sailor moving the target across the threshold does.
+
+/** Apparent wind angle for a true wind angle (degrees, signed: + = wind
+ *  from starboard), true wind speed and boat speed (same units). */
+export function trueToApparentDeg(twaDeg: number, tws: number, boat: number): number {
+  const t = twaDeg * Math.PI / 180;
+  return Math.atan2(tws * Math.sin(t), tws * Math.cos(t) + boat) * 180 / Math.PI;
+}
+
+/** True wind angle that gives this apparent angle, by bisection on the
+ *  monotonic trueToApparentDeg (0..180 on each side). null when the apparent
+ *  angle cannot be reached (e.g. boat faster than the wind, dead downwind). */
+export function apparentToTrueDeg(awaDeg: number, tws: number, boat: number): number | null {
+  if (!(tws > 0) || !(boat >= 0) || !Number.isFinite(awaDeg)) return null;
+  const sgn = awaDeg < 0 ? -1 : 1;
+  const a = Math.min(180, Math.abs(awaDeg));
+  const f = (t: number) => trueToApparentDeg(t, tws, boat);
+  let lo = 0, hi = 180;
+  if (a < f(lo) - 1e-9 || a > f(hi) + 1e-9) return null;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (f(mid) < a) lo = mid; else hi = mid;
+  }
+  return sgn * (lo + hi) / 2;
+}
+
+/** The angle AUTOWIND decides on: the target as a true wind angle while
+ *  engaged in a wind mode with a target and usable speeds; else the
+ *  measured TWA (switching on, pilot off, data missing). */
+export function decisionTwaDeg(i: {
+  engaged: boolean; mode: string | null; targetDeg: number | null;
+  measuredTwaDeg: number | null; twsKn: number | null; boatKn: number | null;
+}): { twaDeg: number | null; fromTarget: boolean } {
+  const m = String(i.mode || "").toLowerCase();
+  const tgt = typeof i.targetDeg === "number" && Number.isFinite(i.targetDeg) ? i.targetDeg : null;
+  if (i.engaged && tgt != null) {
+    if (m === "true wind") return { twaDeg: tgt, fromTarget: true };
+    if (m === "wind" && typeof i.twsKn === "number" && typeof i.boatKn === "number") {
+      const t = apparentToTrueDeg(tgt, i.twsKn, i.boatKn);
+      if (t != null) return { twaDeg: t, fromTarget: true };
+    }
+  }
+  return { twaDeg: i.measuredTwaDeg, fromTarget: false };
+}
