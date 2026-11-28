@@ -36,10 +36,14 @@ export function otherSourceFresh(pathObj: unknown, ownLabel: string, now: number
 
 /** Signal K values from pypilot's IMU readings (degrees). Paths whose
  *  inputs are missing, or not in `only` when given, are left out. */
-export function imuFallbackValues(v: Record<string, unknown>, only?: ReadonlySet<string>): { path: string; value: unknown }[] {
+export function imuFallbackValues(v: Record<string, unknown>, only?: ReadonlySet<string>, fresh?: (key: string) => boolean): { path: string; value: unknown }[] {
+  // Rev812 (GPT F15): real numbers only (Number(false) = 0 published north)
+  // and, when `fresh` is given, only readings that arrived recently - a
+  // frozen roll / pitch / rate must not go out stamped with the new heading.
   const num = (k: string): number | null => {
-    const n = Number(v[k]);
-    return v[k] == null || !Number.isFinite(n) ? null : n;
+    const x = v[k];
+    if (typeof x !== "number" || !Number.isFinite(x)) return null;
+    return fresh && !fresh(k) ? null : x;
   };
   const h = num("imu.heading_lowpass");
   const pitch = num("imu.pitch");

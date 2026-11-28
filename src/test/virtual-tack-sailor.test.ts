@@ -326,6 +326,7 @@ describe("virtual tack - the sailor always wins (Rev506)", () => {
     try {
       p.receiveValue("ap.mode", "compass");
       p.receiveValue("ap.heading_command", 120);
+      sim.values["ap.tack.angle"] = 100;   // Rev812: pypilot's tack angle, never a default
       await (p.toProviderInterface() as any).tack("starboard", "_default");
       const last = () => Number(sim.writes.filter((w) => w.name === "ap.heading_command").at(-1)?.value);
       assert.ok(Math.abs(last() - 220) < 0.01, `got ${last()}`);

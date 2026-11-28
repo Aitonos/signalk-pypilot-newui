@@ -11,7 +11,7 @@ import { AutopilotProvider } from "../autopilot-provider";
 const D = Math.PI / 180;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-function makeSim(start: Record<string, unknown>) {
+function makeSim(start: Record<string, unknown>, staleHeading = false) {
   const values: Record<string, unknown> = { ...start };
   const writes: Array<{ name: string; value: unknown }> = [];
   let provider: AutopilotProvider | null = null;
@@ -24,6 +24,9 @@ function makeSim(start: Record<string, unknown>) {
       return true;
     },
     getValues: () => values,
+    // Rev812: ages - ap.heading just arrived, the mode has been set for a
+    // minute (ap.heading only counts as the mode's heading once it settled).
+    getValueAgeMs: (k: string) => (k in values ? (k === "ap.mode" ? 60_000 : (staleHeading && k === "ap.heading" ? 60_000 : 0)) : null),
   };
   const app = { getSelfPath: () => undefined, getCourse: async () => ({}) };
   return {
@@ -74,12 +77,24 @@ describe("engage through the Signal K API anchors the current heading (Rev709)",
     assert.ok(Math.abs(Number(sim.values["ap.heading_command"]) - 250) < 0.01);
   });
 
-  it("the visor's AP button (engageCurrentMode) does not anchor: it sends its own target", async () => {
+  // Rev812 (Gemini #29): the visor no longer sends its own (ageless) heading;
+  // its AP button anchors in the backend like the API engage.
+  it("the visor's AP button (engageCurrentMode) anchors to the fresh heading too", async () => {
     const sim = makeSim({ "ap.enabled": false, "ap.mode": "compass", "ap.heading_command": 90, "ap.heading": 212 });
     const p = new AutopilotProvider(sim.client as any, sim.app);
     sim.attach(p);
     await p.engageCurrentMode();
-    assert.equal(sim.writes.filter((w) => w.name === "ap.heading_command").length, 0);
+    const cmd = sim.writes.find((w) => w.name === "ap.heading_command");
+    assert.ok(cmd && Math.abs(Number(cmd.value) - 212) < 0.01, `anchored to 212, got ${cmd?.value}`);
+  });
+
+  // Rev812 (GPT F1, SAFETY): nothing fresh to anchor to = no engage.
+  it("an ap.heading one minute old is not an anchor: the engage is refused, ap.enabled never written", async () => {
+    const sim = makeSim({ "ap.enabled": false, "ap.mode": "compass", "ap.heading_command": 90, "ap.heading": 212 }, true);
+    const p = new AutopilotProvider(sim.client as any, sim.app);
+    sim.attach(p);
+    await assert.rejects(() => (p.toProviderInterface() as any).engage("_default"), /refused/);
+    assert.ok(!sim.writes.some((w) => w.name === "ap.enabled" && w.value === true));
   });
 
   it("already engaged: nothing to anchor", async () => {

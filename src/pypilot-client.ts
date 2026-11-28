@@ -26,6 +26,9 @@ import { io, Socket } from "socket.io-client";
 //     <number>    -> poll at N seconds
 //     false       -> cancel
 
+/** Rev812: monotonic milliseconds (immune to wall clock jumps). */
+export function monoMs(): number { return Number(process.hrtime.bigint() / 1_000_000n); }
+
 export type PypilotCatalog = Record<string, PypilotVarMeta>;
 
 export interface PypilotVarMeta {
@@ -68,6 +71,16 @@ export class PypilotClient extends EventEmitter {
   private lastValues: Record<string, unknown> = {};
   /** Rev695: when each value last arrived (ms). */
   private lastValueTs: Record<string, number> = {};
+  // Rev812 (safety audit 2026-11-28): every value carries WHEN it arrived on
+  // a monotonic clock (a wall clock jump cannot make it look fresh), in WHICH
+  // connection session (a value from before a reconnect or a core restart is
+  // not current state) and its receipt number (an echo must arrive AFTER the
+  // order it confirms).
+  private lastValueMono: Record<string, number> = {};
+  private lastValueSession: Record<string, number> = {};
+  private lastValueSeq: Record<string, number> = {};
+  private session = 0;
+  private seq = 0;
   private watches: Record<string, true | number> = {};
   private pingTimer: NodeJS.Timeout | null = null;
   private pingStartMs = 0;
@@ -136,10 +149,38 @@ export class PypilotClient extends EventEmitter {
     return this.lastValues;
   }
 
-  /** Rev695: ms since `name` last arrived, or null if never. */
-  getValueAgeMs(name: string, now = Date.now()): number | null {
-    const ts = this.lastValueTs[name];
-    return typeof ts === "number" ? now - ts : null;
+  /** Rev695: ms since `name` last arrived, or null if never.
+   *  Rev812: monotonic, never negative, and null for a value received in an
+   *  earlier connection session (before a reconnect or a core restart). */
+  getValueAgeMs(name: string): number | null {
+    const t = this.lastValueMono[name];
+    if (typeof t !== "number" || this.lastValueSession[name] !== this.session) return null;
+    return Math.max(0, monoMs() - t);
+  }
+
+  /** Rev812: a sensor reading for a decision - a finite number received in
+   *  this session at most `maxAgeMs` ago, else null. Never a boolean or a
+   *  string coerced to a number. */
+  getSensor(name: string, maxAgeMs: number): number | null {
+    const v = this.lastValues[name];
+    if (typeof v !== "number" || !Number.isFinite(v)) return null;
+    const age = this.getValueAgeMs(name);
+    return age != null && age <= maxAgeMs ? v : null;
+  }
+
+  /** Rev812: current state (mode, enabled, command, profile...): pypilot only
+   *  sends it when it changes, so a quiet value is valid however old - but
+   *  only if it arrived in THIS session. Undefined otherwise. */
+  getState(name: string): unknown {
+    return this.lastValueSession[name] === this.session ? this.lastValues[name] : undefined;
+  }
+
+  /** Rev812: receipt counter. Take it before an order; `receivedSince` then
+   *  tells an echo that arrived after the order from a value already cached. */
+  receiptSeq(): number { return this.seq; }
+  receivedSince(name: string, seq: number): boolean {
+    const s = this.lastValueSeq[name];
+    return typeof s === "number" && s > seq && this.lastValueSession[name] === this.session;
   }
 
   start(): void {
@@ -177,6 +218,7 @@ export class PypilotClient extends EventEmitter {
       autoConnect: true,
     });
     this.socket.on("connect", () => {
+      this.session++;   // Rev812: values from the previous connection are not current
       this.opts.log("info", `[pypilot] socket.io connected id=${this.socket?.id}`);
       // Rev257: give the freshly-connected socket a grace window
       // before the pong-based liveness check can reject writes.
@@ -201,6 +243,7 @@ export class PypilotClient extends EventEmitter {
     });
     this.socket.on("disconnect", (reason: string) => {
       this.opts.log("warn", `[pypilot] disconnected: ${reason}`);
+      this.session++;   // Rev812
       this.stopPing();
       this.emit("disconnect", reason);
     });
@@ -252,6 +295,9 @@ export class PypilotClient extends EventEmitter {
         for (const [name, value] of Object.entries(dict)) {
           this.lastValues[name] = value;
           this.lastValueTs[name] = Date.now();
+          this.lastValueMono[name] = monoMs();
+          this.lastValueSession[name] = this.session;
+          this.lastValueSeq[name] = ++this.seq;
           this.emit("value", name, value);
         }
       } catch (e: any) {
@@ -263,6 +309,7 @@ export class PypilotClient extends EventEmitter {
       // Rev271 (audit R03): sticky. Cleared only by catalog/values
       // arriving from the core — never by socket pings alone.
       this.coreOffline = true;
+      this.session++;   // Rev812: what the core said before is not current state
       this.emit("pypilot_offline");
     });
     this.socket.on("pong", () => {

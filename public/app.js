@@ -602,6 +602,10 @@
       "dur.s": "{n} second",
       "dur.ss": "{n} seconds",
       "dur.and": "and",
+      "aproado.noWind": "Stern head-to-wind stopped: no fresh wind reading to choose the side.",
+      "aproado.stepTimeout": "Stern head-to-wind stopped: the boat is not turning. Steer by hand.",
+      "maneuver.exitFailed": "Could not leave the manoeuvre on compass: check the pilot.",
+      "ap.engageRefused": "Not engaged: no fresh heading or wind reading to hold. Check the sensors.",
       "ap.disengageFailed": "Could not disengage: pypilot is not answering. Use the pilot's own button or remote, or cut its power.",
       "ap.disengageFailedGeneric": "Could not disengage: the autopilot is not answering. Use the autopilot's own controls, or cut its power.",
       "ap.disengageUnconfirmed": "Disengage not confirmed. Use the autopilot's own controls.",
@@ -2271,6 +2275,10 @@
       "dur.s": "{n} segundo",
       "dur.ss": "{n} segundos",
       "dur.and": "y",
+      "aproado.noWind": "Aproado por popa parado: no hay viento reciente para saber por dónde girar.",
+      "aproado.stepTimeout": "Aproado por popa parado: el barco no gira. Gobierna a mano.",
+      "maneuver.exitFailed": "No se pudo dejar la maniobra en compás: revisa el piloto.",
+      "ap.engageRefused": "No se ha conectado: no hay rumbo ni viento recientes que mantener. Revisa los sensores.",
       "ap.disengageFailed": "No se pudo desconectar: pypilot no responde. Usa el botón o el mando del piloto, o córtale la corriente.",
       "ap.disengageFailedGeneric": "No se pudo desconectar: el piloto no responde. Usa el mando del piloto o córtale la corriente.",
       "ap.disengageUnconfirmed": "Desconexión sin confirmar. Usa el mando del piloto.",
@@ -3703,6 +3711,10 @@
       "dur.s": "{n} Sekunde",
       "dur.ss": "{n} Sekunden",
       "dur.and": "und",
+      "aproado.noWind": "Über das Heck in den Wind gestoppt: kein aktueller Windwert für die Drehrichtung.",
+      "aproado.stepTimeout": "Über das Heck in den Wind gestoppt: das Boot dreht nicht. Von Hand steuern.",
+      "maneuver.exitFailed": "Manöver konnte nicht auf Kompass beendet werden: Pilot prüfen.",
+      "ap.engageRefused": "Nicht eingekuppelt: kein aktueller Kurs- oder Windwert zum Halten. Sensoren prüfen.",
       "ap.disengageFailed": "Auskuppeln nicht möglich: pypilot antwortet nicht. Taste oder Fernbedienung des Piloten benutzen oder Strom trennen.",
       "ap.disengageFailedGeneric": "Auskuppeln nicht möglich: der Autopilot antwortet nicht. Die Bedienung des Autopiloten benutzen oder Strom trennen.",
       "ap.disengageUnconfirmed": "Auskuppeln nicht bestätigt. Die Bedienung des Autopiloten benutzen.",
@@ -5345,6 +5357,10 @@
       "dur.s": "{n} seconde",
       "dur.ss": "{n} secondes",
       "dur.and": "et",
+      "aproado.noWind": "Face au vent par l'arrière arrêté : aucun vent récent pour choisir le côté.",
+      "aproado.stepTimeout": "Face au vent par l'arrière arrêté : le bateau ne tourne pas. Barrez à la main.",
+      "maneuver.exitFailed": "Impossible de terminer la manœuvre au compas : vérifiez le pilote.",
+      "ap.engageRefused": "Non embrayé : aucun cap ni vent récent à tenir. Vérifiez les capteurs.",
       "ap.disengageFailed": "Impossible de débrayer : pypilot ne répond pas. Utilisez le bouton ou la télécommande du pilote, ou coupez son alimentation.",
       "ap.disengageFailedGeneric": "Impossible de débrayer : le pilote ne répond pas. Utilisez la commande du pilote ou coupez son alimentation.",
       "ap.disengageUnconfirmed": "Débrayage non confirmé. Utilisez la commande du pilote.",
@@ -6862,6 +6878,17 @@
   }
 
   // ---- state ----
+  // Rev812 (safety audit 2026-11-28, Gemini #18/#27/#28): when the visor's
+  // heading / wind angles last arrived. A manoeuvre decision uses a value
+  // only while it is fresh; the WebSocket check alone (15 s without ANY
+  // delta) let one dead sensor look alive.
+  const _stateTs = {};
+  const VISOR_FRESH_MS = 3000;
+  function _freshState(key, maxMs) {
+    const v = state[key];
+    const ts = _stateTs[key];
+    return (typeof v === "number" && Number.isFinite(v) && typeof ts === "number" && Date.now() - ts <= (maxMs || VISOR_FRESH_MS)) ? v : null;
+  }
   const state = {
     values: {},          // path -> value cache
     mode: null,
@@ -8008,7 +8035,7 @@
         break;
       }
       case "navigation.headingMagnetic":
-        state.heading = numericOrNull(value); renderCogAndCurrent(); break;
+        state.heading = numericOrNull(value); _stateTs.heading = Date.now(); renderCogAndCurrent(); break;
       case "steering.rudderAngle":
         state.rudderAngleRad = numericOrNull(value);
         renderRudder(state.rudderAngleRad); break;
@@ -8026,7 +8053,7 @@
         }
         break;
       case "environment.wind.angleApparent": {
-        state.windAngle = numericOrNull(value);
+        state.windAngle = numericOrNull(value); _stateTs.windAngle = Date.now();
         // Rev559 (Carlos 2026-10-28): "las flechas deben ser muy fieles" -
         // the Rev414 render EMA (alpha 0.13 per sample) made the A piece
         // trail the raw T piece by seconds. Both pieces now draw the raw
@@ -8037,7 +8064,7 @@
         state.windSpeed = numericOrNull(value); break;
       case "environment.wind.angleTrueWater":
       case "environment.wind.angleTrueGround":
-        state.windAngleTrue = numericOrNull(value); break;
+        state.windAngleTrue = numericOrNull(value); _stateTs.windAngleTrue = Date.now(); break;
       case "environment.wind.speedTrue":
         state.windSpeedTrue = numericOrNull(value);
         state._twsPrimaryTs = Date.now();
@@ -16473,9 +16500,12 @@
     if (!await ensureAutopilotId()) return;
     // Rev550 (audit): NAV already selected with the AP off -> engaging turns
     // to the leg; same >60 deg confirmation as picking NAV with the AP on.
-    if (String(state.mode || "") === "nav" && state.route && typeof state.route.legBearingDeg === "number" && typeof state.heading === "number") {
-      const turn = Math.abs((((state.route.legBearingDeg - state.heading * RAD2DEG) % 360) + 540) % 360 - 180);
-      if (turn > 60 && !(await _pmConfirm(t("route.bigTurnQ").replace("{deg}", String(Math.round(turn))), t("route.bigTurnBody")))) {
+    // Rev812 (Gemini #26): with no fresh heading the turn is unknown - ask
+    // anyway (it skipped the question when the heading was frozen).
+    if (String(state.mode || "") === "nav" && state.route && typeof state.route.legBearingDeg === "number") {
+      const hFresh = _freshState("heading");
+      const turn = hFresh == null ? 180 : Math.abs((((state.route.legBearingDeg - hFresh * RAD2DEG) % 360) + 540) % 360 - 180);
+      if (turn > 60 && !(await _pmConfirm(t("route.bigTurnQ").replace("{deg}", hFresh == null ? "?" : String(Math.round(turn))), t("route.bigTurnBody")))) {
         return { ok: false, cancelled: true };
       }
     }
@@ -16805,7 +16835,16 @@
       await apSetModeAndWait("wind");
       // Rev539 (GPT review 5 #2): cancelled while waiting -> write nothing.
       if (state.aproado !== apr || apr.phase !== "transit") return;
-      if (apr.direction === "bow" || state.windAngle == null) {
+      // Rev812 (GPT F4, SAFETY): STERN chosen with no fresh wind angle used to
+      // fall back to the BOW path - the side the sailor wanted to avoid.
+      // Now the manoeuvre stops and says why.
+      const awaStart = _freshState("windAngle");
+      if (apr.direction === "stern" && awaStart == null) {
+        _apWarnToast(t("aproado.noWind"));
+        aproadoTearDown(); setSelect("#mode-select", state.mode || "");
+        return;
+      }
+      if (apr.direction === "bow") {
         // PROA: shortest path (pypilot's default) is bow-through when
         // starting from close-hauled or reaching. Also fallback for POPA
         // when we have no wind sensor - we cannot force the swing side
@@ -16824,7 +16863,7 @@
         // the final target = 0 and let _aproadoCheckAchieved latch into
         // the active phase.
         apr._targetIsFinal = false;
-        aproadoForceStern(state.windAngle);   // fire-and-forget async
+        aproadoForceStern(awaStart);   // fire-and-forget async
       }
       if (state.aproado !== apr || apr.phase !== "transit") return;
       if (!state.engaged) await apEngage();
@@ -16868,6 +16907,7 @@
     const STEP_TIMEOUT_MS = 8000;
     const totalRotation = 360 - Math.abs(startDeg);
     let accumulated = 0;
+    let chainAborted = false;   // Rev812
     console.info(`aproado stern: startAWA=${startDeg.toFixed(0)} dir=${dir} totalRot=${totalRotation.toFixed(0)}`);
     while (accumulated + STEP_DEG < totalRotation &&
            state.aproado === apr &&
@@ -16896,11 +16936,16 @@
         // one timeout = abort the stern chain and let the sailor
         // decide what to do.
         console.warn(`aproado stern: step timeout at target=${nextDeg.toFixed(0)} — aborting chain`);
+        // Rev812 (GPT F4, SAFETY): the abort really aborts - before, the
+        // loop ended and the FINAL target 0 still went out, so pypilot
+        // looked for the bow by the short arc, the side the sailor avoided.
+        chainAborted = true;
+        _apWarnToast(t("aproado.stepTimeout"));
         break;
       }
     }
     // Final: commit target = 0 and unlock the achieved check.
-    if (state.aproado === apr && apr.phase === "transit") {
+    if (!chainAborted && state.aproado === apr && apr.phase === "transit") {
       try { await apSetTargetRad(0); console.info("aproado stern: final target = 0"); }
       catch (e) { console.warn("aproado stern: final PUT failed", e); }
       apr._targetIsFinal = true;
@@ -16938,8 +16983,10 @@
     const apr = state.aproado;
     if (!apr || apr.phase !== "transit") return;
     if (!apr._targetIsFinal) return;
-    if (state.windAngle == null) return;
-    const awaDeg = Math.abs(state.windAngle * RAD2DEG);
+    // Rev812 (Gemini #27): only a fresh wind angle can say "head to wind".
+    const awaFresh = _freshState("windAngle");
+    if (awaFresh == null) { apr._achievedSinceTs = null; return; }
+    const awaDeg = Math.abs(awaFresh * RAD2DEG);
     // Rev311 (Carlos sea trial 2026-09-25): antes se latcheaba a
     // "active" en el primer tick por debajo del umbral, lo que en
     // oleaje disparaba el "logrado" en una oscilación breve. Ahora
@@ -17370,9 +17417,10 @@
   function _empopadoTwaSigned() {
     // Fallback a AWA si el sensor de rumbo/velocidad todavía no publica
     // TWA (raro pero puede pasar arrancando con SOG=0).
-    return typeof state.windAngleTrue === "number"
-      ? state.windAngleTrue
-      : (typeof state.windAngle === "number" ? state.windAngle : null);
+    // Rev812 (Gemini #27): fresh values only - a frozen TWA must neither
+    // declare the stern reached nor cancel it in the middle of the drop.
+    const twa = _freshState("windAngleTrue");
+    return twa != null ? twa : _freshState("windAngle");
   }
   function _empopadoCheckAchieved() {
     const ap = state.empopado;
@@ -17552,18 +17600,19 @@
       // Conmutar a compass con target = heading actual: el barco se
       // queda EXACTAMENTE donde está pero bajo el modo seguro. Si no
       // hay sensor de heading, dejar como estaba.
-      const curHdg = (typeof state.heading === "number") ? state.heading : null;
-      if (curHdg != null) {
-        try {
-          await apSetModeAndWait("compass");
-          if (state.empopado !== ap) return;   // Rev633 R03
-          await apSetTargetRad(curHdg);
-          console.info(`empopado: safe-exit to compass @ ${(curHdg * RAD2DEG).toFixed(1)} deg (Rev440)`);
-        } catch (e) {
-          console.warn("empopado: safe-exit to compass failed", e);
-        }
-      } else {
-        console.info("empopado: finish without restore (Rev407 default) — no heading sensor, leaving pilot where it is");
+      // Rev812 (Gemini #28, SAFETY): the backend holds compass on a FRESH
+      // heading with the mode confirmed by pypilot; the visor's own heading
+      // has no age and could be from before the turn.
+      try {
+        const r = await skFetch(`/plugins/${PLUGIN_ID}/ap/hold-compass`, { method: "POST" });
+        if (!r.ok) {
+          const j = await r.json().catch(() => ({}));
+          console.warn("empopado: safe-exit to compass refused", j.error || r.status);
+          _apWarnToast(t("maneuver.exitFailed") + (j.error ? " (" + j.error + ")" : ""));
+        } else console.info("empopado: safe-exit to compass (backend, Rev812)");
+      } catch (e) {
+        console.warn("empopado: safe-exit to compass failed", e);
+        _apWarnToast(t("maneuver.exitFailed"));
       }
     }
     // Auto-hide del summary igual que aproado (usa APROADO_SUMMARY_MS).
@@ -17681,18 +17730,19 @@
       // sostenga EXACTAMENTE el rumbo donde quedó la maniobra pero
       // en el modo seguro. Si falta sensor de heading, dejar como
       // estaba (sin sacar al pilot de wind a ciegas).
-      const curHdg = (typeof state.heading === "number") ? state.heading : null;
-      if (curHdg != null) {
-        try {
-          await apSetModeAndWait("compass");
-          if (state.aproado !== apr) return;   // Rev633 R03: closed meanwhile
-          await apSetTargetRad(curHdg);
-          console.info(`aproado: safe-exit to compass @ ${(curHdg * RAD2DEG).toFixed(1)} deg (Rev440)`);
-        } catch (e) {
-          console.warn("aproado: safe-exit to compass failed", e);
-        }
-      } else {
-        console.info("aproado: finish without restore (Rev415 default) — no heading sensor, leaving pilot where it is");
+      // Rev812 (Gemini #28, SAFETY): the backend holds compass on a FRESH
+      // heading with the mode confirmed by pypilot; the visor's own heading
+      // has no age and could be from before the turn.
+      try {
+        const r = await skFetch(`/plugins/${PLUGIN_ID}/ap/hold-compass`, { method: "POST" });
+        if (!r.ok) {
+          const j = await r.json().catch(() => ({}));
+          console.warn("aproado: safe-exit to compass refused", j.error || r.status);
+          _apWarnToast(t("maneuver.exitFailed") + (j.error ? " (" + j.error + ")" : ""));
+        } else console.info("aproado: safe-exit to compass (backend, Rev812)");
+      } catch (e) {
+        console.warn("aproado: safe-exit to compass failed", e);
+        _apWarnToast(t("maneuver.exitFailed"));
       }
     }
     apr._summaryTimer = setTimeout(() => {
@@ -18132,14 +18182,18 @@
     const AP_CLICK_COOLDOWN_MS = 800;
     const _apRetry = async (fn) => {
       // Try twice: first attempt, then a 400ms-delayed retry on any error/non-2xx.
+      // Rev812: the last answer is returned on failure, so the backend's
+      // reason (e.g. "engage refused: no fresh heading") can be shown.
+      let last = null;
       for (let i = 0; i < 2; i++) {
         try {
           const r = await fn();
           if (r && r.ok) return r;
+          last = r || last;
         } catch (_) { /* network flake, retry */ }
         if (i === 0) await new Promise((res) => setTimeout(res, 400));
       }
-      return null;
+      return last;
     };
     // Rev787 (GPT review): the spin-off waits for the pilot itself to say it
     // is engaged / disengaged - a 200 from the API only means the provider
@@ -18191,9 +18245,13 @@
       // Rev684: a prepared heading (pilot off, compass / GPS) is the target.
       const preparedEng = (!state.engaged && !isWindEng) ? _preparedRad() : null;
       if (preparedEng != null) _mtLog("other", { via: "preparedHeading", deg: (preparedEng * RAD2DEG).toFixed(1), sumDeg: _prepared && _prepared.sumDeg });
-      const capturedTarget = preparedEng != null ? preparedEng : isWindEng
-        ? (isTrueWindEng ? state.windAngleTrue : state.windAngle)
-        : state.heading;
+      // Rev812 (Gemini #29, SAFETY): the visor no longer sends its own
+      // heading / wind angle as the engage target - it keeps no age for
+      // them and a frozen value made the pilot swing towards it. The backend
+      // anchors from fresh data or refuses. Only an explicit prepared
+      // heading (+-1/+-10 with the AP off) is still sent, BEFORE the engage.
+      void isTrueWindEng;
+      const capturedTarget = preparedEng;
       // Optimistic: flip the visual state AND the target reference before
       // waiting on the network (Rev66 / 2.0.4 fix; still needed as a
       // fallback if the backend delta is delayed).
@@ -18219,6 +18277,7 @@
       renderEngage();
       renderTargetArrow();
       let ok = false;
+      let engageRefusal = null;   // Rev812
       const sentTs = Date.now();   // Rev787
       const apIdAtSend = state.autopilotId || "";   // Rev794
       try {
@@ -18240,11 +18299,14 @@
           // target-set and let pypilot pick its own current default.
           // Rev787: the spin-off only engages - each pilot keeps its own
           // course on engage (some, like the NAC-3, take no absolute target).
-          const [rEng, rTgt] = await Promise.all([
-            _apRetry(apEngage),
-            (capturedTarget != null && PRODUCT !== "generic") ? _apRetry(() => apSetTargetRad(capturedTarget)) : Promise.resolve({ ok: true }),
-          ]);
+          // Rev812: serial - the prepared target first (the backend respects
+          // a target set in the last 2.5 s), then the engage.
+          const rTgt = (capturedTarget != null && PRODUCT !== "generic") ? await _apRetry(() => apSetTargetRad(capturedTarget)) : { ok: true };
+          const rEng = (rTgt && rTgt.ok) ? await _apRetry(apEngage) : rTgt;
           ok = !!(rEng && rEng.ok);
+          if (!ok && rEng && typeof rEng.json === "function") {
+            try { const j = await rEng.clone().json(); engageRefusal = j && j.error ? String(j.error) : null; } catch { /* no body */ }
+          }
           if (ok) _preparedClear();   // Rev684: used
           if (rTgt && rTgt.ok && capturedTarget != null) renderControl();
         }
@@ -18290,6 +18352,8 @@
         setTimeout(() => eng.classList.remove("failed"), 1500);
         // Rev710: a disengage that did not get through must be said aloud.
         if (wasEngaged) _apWarnToast(t(PRODUCT === "generic" ? "ap.disengageFailedGeneric" : "ap.disengageFailed"));
+        // Rev812: an engage the backend refused (no fresh heading / wind) too.
+        else if (engageRefusal) _apWarnToast(t("ap.engageRefused") + " (" + engageRefusal + ")");
       }
       eng.classList.remove("pending");
       _apPending = false;

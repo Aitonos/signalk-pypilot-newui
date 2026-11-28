@@ -10,6 +10,7 @@ import {
 } from "./publisher";
 import { scanLanReport } from "./scanner";
 import { AutopilotProvider } from "./autopilot-provider";
+import { freshSk } from "./fresh";
 import { isLocalPypilotHost, defaultSshUser, pypilotRestartCommand, tinypilot071FixCommand } from "./pypilot-host";
 import { Historian, Sample, SamplePath } from "./historian";
 import { KPIComputer, KPISnapshot, errorRad, genericModeRef } from "./kpis";
@@ -99,7 +100,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev811";
+const PLUGIN_REVISION = "Rev812";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -132,6 +133,8 @@ const SOURCE_LABEL = "pypilot-newui";
 // bumps only while a relevant tab is open. Rates were also relaxed to
 // the 1-2 Hz band Sean suggested for the streaming path.
 const WATCH_HIGH: number = 0.5;   // 2 Hz - only the couple of state paths that drive the AP indicator
+/** Rev280 / Rev812: pypilot keys that move the rudder directly. */
+const DIRECT_SERVO_RE = /^servo\.(command|position|raw|rawcommand|raw_command|velocity|torque|watts|amps|voltage_command|controller_command|pwm|duty)$/i;
 const WATCH_MED: number = 1;      // 1 Hz - core telemetry watched permanently (voltage, current, engaged)
 const WATCH_LOW: number = 10;     // 0.1 Hz - resting rate for RangeSettings the user opted-in but is not looking at
 // Rev579 (GPT audit B05): most SSH output kept per command.
@@ -1230,7 +1233,8 @@ module.exports = function (app: any) {
         // Rev696: heading fallback - one delta per new heading, at most 5 Hz.
         if (imuFallbackActive && name === "imu.heading_lowpass" && Date.now() - imuFallbackLastPub >= 200) {
           imuFallbackLastPub = Date.now();
-          const vals = imuFallbackValues(client ? client.getValues() : {}, imuFallbackOn);
+          const vals = imuFallbackValues(client ? client.getValues() : {}, imuFallbackOn,
+            (k) => { const a = (client as any)?.getValueAgeMs?.(k); return typeof a === "number" && a <= 1500; });   // Rev812
           if (vals.length) {
             try {
               app.handleMessage(PLUGIN_ID, {
@@ -2711,7 +2715,7 @@ module.exports = function (app: any) {
           return res.status(503).json({ error: "pypilot not connected" });
         }
         const name = req.body?.name;
-        const value = req.body?.value;
+        let value = req.body?.value;   // Rev812: a profile name is replaced by pypilot's own
         if (typeof name !== "string") {
           return res.status(400).json({ error: "missing 'name' string" });
         }
@@ -2737,7 +2741,7 @@ module.exports = function (app: any) {
         // steering command must go behind that flag; the gains under
         // `ap.pilot.*.servo.*` are unaffected because they do not
         // share this prefix.
-        if (!props.allowDirectServo && /^servo\.(command|position|raw|rawcommand|raw_command|velocity|torque|watts|amps|voltage_command|controller_command|pwm|duty)$/i.test(name)) {
+        if (!props.allowDirectServo && DIRECT_SERVO_RE.test(name)) {
           return res.status(403).json({ error: `${name} requires allowDirectServo` });
         }
         // Rev296 (bug D): mark profile writes coming through /raw as
@@ -2745,10 +2749,17 @@ module.exports = function (app: any) {
         // key falls through unmodified.
         // Rev810: choosing (no origin) a profile pypilot does not have would
         // create it with the gains in use - refused; making one says its origin.
-        if (name === "profile" && typeof value === "string" && typeof req.body?.origin !== "string"
-          && client && Array.isArray(client.getValues()["profiles"]) && !existingProfileName(value, client.getValues()["profiles"])) {
-          res.status(409).json({ error: `profile '${value}' does not exist in pypilot` });
-          return;
+        // Rev812 (GPT F13, SAFETY): the check resolved a repaired name but the
+        // ORIGINAL text was sent, so a twice-encoded name passed and pypilot
+        // made the phantom profile anyway. Now pypilot's exact name is sent,
+        // and with no profile list from this connection nothing is chosen.
+        if (name === "profile" && typeof value === "string" && typeof req.body?.origin !== "string") {
+          const canon = _canonicalProfile(value);
+          if (!canon) {
+            res.status(409).json({ error: `profile '${value}' does not exist in pypilot (or its profile list is not known yet)` });
+            return;
+          }
+          value = canon;
         }
         if (name === "profile" && typeof value === "string") {
           // Rev569: the visor says how a NEW profile is being made (Tune
@@ -2805,10 +2816,16 @@ module.exports = function (app: any) {
             const cached = (app as any)._pypilotNewuiLastTackDirection;
             const freshEnough = cached && (Date.now() - cached.setAt) < 1000;
             const dirCache = freshEnough ? cached.value : null;
+            // Rev812 (GPT F5, SAFETY): the side is never made up. Only the
+            // side written in the last second, or pypilot's echo of it from the
+            // last 2 s; otherwise the tack is refused (it defaulted to starboard).
             const dirRaw = (client as any).getValues?.()["ap.tack.direction"];
-            const dir = dirCache
-              ? dirCache
-              : (dirRaw === "port" || dirRaw === "starboard" ? dirRaw : "starboard");
+            const dirAge = (client as any).getValueAgeMs?.("ap.tack.direction");
+            const dirEcho = (dirRaw === "port" || dirRaw === "starboard") && typeof dirAge === "number" && dirAge <= 2000 ? dirRaw : null;
+            const dir = dirCache || dirEcho;
+            if (!dir) {
+              return res.status(409).json({ error: "tack refused: no current tack side (send ap.tack.direction first)" });
+            }
             // eslint-disable-next-line no-console
             console.log(`[/raw tack intercept] mode=${modeStr} dir=${dir} (cache=${dirCache ?? "n/a"} cache=${dirRaw ?? "n/a"}) â†’ virtual-tack`);
             (apProvider as any)
@@ -2855,6 +2872,18 @@ module.exports = function (app: any) {
       // below used to ignore `client.set` boolean. If pypilot was offline
       // the endpoint returned 200 OK even though no byte reached the
       // servo. Each fallback now propagates refusal as 503.
+      // Rev812 (Gemini #28, SAFETY): the visor's "leave the manoeuvre on
+      // compass" - done here from a FRESH heading, with compass confirmed by
+      // pypilot (the visor used its own heading, which has no age).
+      router.post("/ap/hold-compass", async (_req: any, res: any) => {
+        if (!props.allowWrites) return res.status(403).json({ error: "allowWrites is disabled" });
+        if (!apProvider) return res.status(503).json({ error: "no autopilot provider" });
+        if (!apProvider.data.engaged) return res.json({ ok: true, skipped: "autopilot off" });
+        try {
+          await apProvider.holdCompass(0, "manoeuvre exit");
+          res.json({ ok: true });
+        } catch (e: any) { res.status(409).json({ error: e?.message || String(e) }); }
+      });
       router.post("/ap/engage", async (_req: any, res: any) => {
         if (!props.allowWrites) return res.status(403).json({ error: "allowWrites is disabled" });
         try {
@@ -3559,6 +3588,20 @@ module.exports = function (app: any) {
         if (typeof confText !== "string" || !client) return null;
         return planRestore(parsePypilotConf(confText), client.getCatalog() as unknown as Record<string, CatalogEntry>, installation);
       };
+      // Rev812 (GPT F8/F21): a card copy stops pypilot for up to 40 min. It
+      // needs positive, CURRENT evidence that the boat is moored and the
+      // pilot off: a fresh SOG under 0.5 m/s (~1 kn, as Rev745) and a pilot state from this
+      // connection (an unknown speed or state is refused, not assumed).
+      let _sdReserved = false;
+      const _sdNotSafeWhy = (): string | null => {
+        const sog = freshSk(app.getSelfPath("navigation.speedOverGround"), 10_000);
+        if (sog === null) return "no current boat speed: cannot confirm the boat is moored";
+        if (sog >= 0.5) return `the boat is moving (${(sog * 1.94384).toFixed(1)} kn): make the copy moored`;
+        const en = client && typeof (client as any).getState === "function" ? (client as any).getState("ap.enabled") : undefined;
+        if (en === undefined && !apProvider) return "the autopilot state is not known yet";
+        if (_apEngagedNow()) return "the autopilot is engaged - disengage it first";
+        return null;
+      };
       const _apEngagedNow = (): boolean => {
         const pv = client ? client.getValues() as Record<string, unknown> : {};
         return apProvider ? !!apProvider.data.engaged : (pv["ap.enabled"] === true || pv["ap.enabled"] === 1);
@@ -3776,17 +3819,16 @@ module.exports = function (app: any) {
         if (!requireSkAdmin(req, res)) return;
         if (!props.sshPassword) { res.status(409).json({ error: "SSH to the TinyPilot is not configured" }); return; }
         if (_pypilotIsLocal()) { res.status(409).json({ error: "pypilot runs on this Signal K machine: there is no TinyPilot card to copy" }); return; }   // Rev707
-        if (_sdJob?.running) { res.status(409).json({ error: "a copy is already running" }); return; }
+        if (_sdJob?.running || _sdReserved) { res.status(409).json({ error: "a copy is already running" }); return; }
         // Rev745 (GPT + Gemini F4/F5/F8): one heavy job at a time, writes
         // allowed, and the boat stopped (or no speed known) - checked here,
         // right before pypilot is stopped.
         if (_imgJob?.running || _restoreJob?.running) { res.status(409).json({ error: "another backup job is running" }); return; }
         if (props.allowWrites === false) { res.status(403).json({ error: "allowWrites disabled" }); return; }
         {
-          const sog = Number((app.getSelfPath("navigation.speedOverGround") as any)?.value);
-          if (Number.isFinite(sog) && sog >= 0.5) { res.status(409).json({ error: `the boat is moving (${(sog * 1.94384).toFixed(1)} kn): make the copy moored` }); return; }
+          const why = _sdNotSafeWhy();
+          if (why) { res.status(409).json({ error: why }); return; }
         }
-        if (_apEngagedNow()) { res.status(409).json({ error: "the autopilot is engaged - disengage it first" }); return; }
         // Rev673: a folder picked in the folder browser, checked again here.
         if (typeof req.body?.folder === "string") {
           const rp = _sdCheckFolder(req.body.folder);
@@ -3797,9 +3839,21 @@ module.exports = function (app: any) {
         }
         const dest = _sdDests().find((d) => d.id === String(req.body?.dest || "default"));
         if (!dest) { res.status(400).json({ error: "unknown destination" }); return; }
-        const probe = await _runSsh(SD_PROBE_COMMAND, 15000);
+        // Rev812 (GPT F21): reserved before the first await, so two requests
+        // cannot both pass the checks; released on every early return.
+        _sdReserved = true;
+        let probe: any;
+        try { probe = await _runSsh(SD_PROBE_COMMAND, 15000); }
+        finally { _sdReserved = false; }
         const mib = sdImageMiB(probe.stdout);
         if (!mib) { res.status(502).json({ error: "could not read the card's partitions" }); return; }
+        // Rev812 (GPT F8): checked again right before pypilot is stopped -
+        // the probe takes up to 15 s.
+        {
+          const why = _sdNotSafeWhy();
+          if (why) { res.status(409).json({ error: why }); return; }
+          if (_sdJob?.running) { res.status(409).json({ error: "a copy is already running" }); return; }
+        }
         // The compressed image is smaller, but how much depends on the card:
         // ask for the full raw size free.
         if (dest.freeBytes != null && dest.freeBytes < mib * 1024 * 1024) {
@@ -6549,11 +6603,16 @@ module.exports = function (app: any) {
     try {
       // Rev746: the compass heading, read before the mode change (in NAV
       // pypilot's ap.heading is the track, not the compass).
-      const hRad = apProvider.readHeadingRad();
-      await iface.setMode("compass", apProvider.deviceId);
-      if (hRad !== null) await iface.setTarget(hRad, apProvider.deviceId);
+      // Rev812 (GPT F12, Gemini #13): one checked transaction; with no fresh
+      // heading it fails (it returned true and left compass with no target).
+      void iface;
+      await apProvider.holdCompass(0, "route safe exit");
       return true;
-    } catch (e: any) { app.debug?.(`[route] safe exit: ${e?.message || e}`); return false; }
+    } catch (e: any) {
+      app.debug?.(`[route] safe exit: ${e?.message || e}`);
+      _emitEmergencyNotification("route-exit-failed", `Route lost and the pilot could not hold a compass course (${e?.message || e}). Take the helm.`);
+      return false;
+    }
   }
   function _routePos(): LatLon | null {
     try {
@@ -6561,7 +6620,8 @@ module.exports = function (app: any) {
       const v = p?.value;
       const ts = typeof p?.timestamp === "string" ? Date.parse(p.timestamp) : NaN;
       if (!isLatLon(v)) return null;
-      if (Number.isFinite(ts) && Date.now() - ts > ROUTE_POS_STALE_MS) return null;
+      // Rev812 (GPT F11): no valid timestamp, or one in the future, is not a position.
+      if (!Number.isFinite(ts) || Date.now() - ts > ROUTE_POS_STALE_MS || ts - Date.now() > 2000) return null;
       return { latitude: v.latitude, longitude: v.longitude };
     } catch { return null; }
   }
@@ -7124,7 +7184,15 @@ module.exports = function (app: any) {
           // does not cause a disengage/re-engage loop.
           _authorityLastAutoDisengageTs = now;
           _authorityLostSinceMs = null;
-          try { client?.set("ap.enabled", false); } catch { /* silent */ }
+          // Rev812 (Gemini #14): through the provider, so a running virtual
+          // tack / mode anchor is cancelled and its generations move on;
+          // straight to pypilot only if that fails.
+          if (apProvider) {
+            (apProvider.toProviderInterface() as any).disengage(apProvider.deviceId)
+              .catch(() => { try { client?.set("ap.enabled", false); } catch { /* silent */ } });
+          } else {
+            try { client?.set("ap.enabled", false); } catch { /* silent */ }
+          }
           _emitEmergencyNotification("authority-lost",
             `AP AUTO-DISENGAGED: heading control lost (RMS ${(rmsRad * 180 / Math.PI).toFixed(0)}deg, duty ${(duty * 100).toFixed(0)}%). Take the helm.`);
         }
@@ -7301,7 +7369,10 @@ module.exports = function (app: any) {
     if (!client) return;
     const c = client;
     const before = JSON.stringify([_gustPendingRestores, _gustHeavyPending]);
-    const out = processGustRestores(_gustPendingRestores, _gustHeavyPending, c.getValues(), now, {
+    // Rev812 (GPT F14): profile and profile list only from this connection.
+    const gv: Record<string, unknown> = { ...c.getValues() };
+    if (typeof (c as any).getState === "function") { gv["profile"] = (c as any).getState("profile"); gv["profiles"] = (c as any).getState("profiles"); }
+    const out = processGustRestores(_gustPendingRestores, _gustHeavyPending, gv, now, {
       set: (path, value) => c.set(path, value),
       markGain: (path, value) => gainChangeLog.markPlannedWrite(path, value, "gust-boost-restore", "gust window expired"),
       markProfile: (name) => profileChangeLog.markPlannedWrite(name, "gust-heavy-restore", "gust window expired"),
@@ -7394,9 +7465,8 @@ module.exports = function (app: any) {
         const node = app.getSelfPath(path);
         const v = node && typeof node === "object" ? (node as any).value : undefined;
         if (typeof v !== "number" || isNaN(v)) return null;
-        const ts = Date.parse(String((node as any).timestamp));
-        if (isFinite(ts) && Math.abs(nowMs - ts) > 15_000) return null;
-        return v;
+        // Rev812 (GPT F18): a missing or unparsable timestamp is not fresh.
+        return freshSk(node, 15_000, nowMs);
       } catch { return null; }
     };
     // Rev94: navigation.attitude arrives as a composite object
@@ -7404,7 +7474,11 @@ module.exports = function (app: any) {
     // scalar paths. Read the object and pluck the subfield we want.
     const skAttitudeField = (field: "pitch" | "roll" | "yaw"): number | null => {
       try {
-        const att = app.getSelfPath("navigation.attitude.value");
+        // Rev812 (GPT F18): the attitude's own timestamp, 15 s at most.
+        const node: any = app.getSelfPath("navigation.attitude");
+        const att = node?.value;
+        const ts = Date.parse(String(node?.timestamp ?? ""));
+        if (!Number.isFinite(ts) || nowMs - ts > 15_000 || nowMs - ts < -2000) return null;
         if (att && typeof att === "object" && typeof att[field] === "number" && !isNaN(att[field])) {
           return att[field];
         }
@@ -7609,10 +7683,9 @@ module.exports = function (app: any) {
     try {
       const hRad = apProvider.readHeadingRad();
       if (hRad === null) return;
-      const iface = apProvider.toProviderInterface() as any;
       if (props.autowindEnabled) _autowindSetEnabled(false, "light wind: compass");
-      await iface.setMode("compass", apProvider.deviceId);
-      await iface.setTarget(hRad, apProvider.deviceId);
+      // Rev812 (Gemini #13): the same checked compass transaction.
+      await apProvider.holdCompass(0, "light wind");
       const deg = ((hRad * 180 / Math.PI) % 360 + 360) % 360;
       _lightWindSwitch = { atMs: Date.now(), hdgDeg: deg };
       // eslint-disable-next-line no-console
@@ -8129,7 +8202,9 @@ module.exports = function (app: any) {
     if (name === "servo.engaged") return WATCH_HIGH;
     // Rev695: pypilot's own heading, slowly - lets the autopilot check tell
     // "the IMU is silent" from "pypilot cannot write to Signal K" (#6).
-    if (name === "ap.heading") return WATCH_LOW;
+    // Rev812 (safety audit 2026-11-28): 1 Hz - the engage anchors to it when
+    // it is under 3 s old (pypilot's own web client does the same).
+    if (name === "ap.heading") return WATCH_MED;
     // Rev727: pypilot's version and its Signal K client id, for Info and the
     // diagnostic report (they change only when pypilot is updated or asks
     // Signal K for access again).
@@ -8380,6 +8455,15 @@ module.exports = function (app: any) {
     return Object.keys(metaObj).length ? metaObj : null;
   }
 
+  /** Rev812: pypilot's exact profile name for `value` (exact, a twice-encoded
+   *  name repaired, or the one equal once trimmed), only from a profile list
+   *  received in this connection. Null = do not select anything. */
+  function _canonicalProfile(value: unknown): string | null {
+    if (!client) return null;
+    const profs = typeof (client as any).getState === "function" ? (client as any).getState("profiles") : client.getValues()["profiles"];
+    return existingProfileName(value, profs);
+  }
+
   function registerPutHandlers(catalog: PypilotCatalog): void {
     if (!props.allowWrites) return;
     const registerOne = (skPath: string) => {
@@ -8396,6 +8480,40 @@ module.exports = function (app: any) {
         const name = skPathToPypilotName(skPath, catalog);
         if (!name) {
           return { state: "COMPLETED", statusCode: 404, message: "unknown path" };
+        }
+        // Rev812 (Gemini #11, SAFETY): this per-key Signal K PUT went straight
+        // to pypilot - no allowDirectServo, no virtual-tack interception, no
+        // profile check, no provider generations. The controls now go through
+        // the same rules as the rest of the plugin.
+        if (!props.allowDirectServo && DIRECT_SERVO_RE.test(name)) {
+          return { state: "COMPLETED", statusCode: 403, message: `${name} requires allowDirectServo` };
+        }
+        if (/^ap\.tack\./.test(name)) {
+          return { state: "COMPLETED", statusCode: 409, message: "tacks go through the autopilot API or the tack actions" };
+        }
+        if (name === "profile") {
+          const canon = _canonicalProfile(value);
+          if (!canon) return { state: "COMPLETED", statusCode: 409, message: "unknown profile (or profile list not known yet)" };
+          try { profileChangeLog.markPlannedWrite(canon, "user", "Signal K PUT"); } catch { /* silent */ }
+          return client.set("profile", canon)
+            ? { state: "COMPLETED", statusCode: 200 }
+            : { state: "COMPLETED", statusCode: 503, message: "pypilot write refused" };
+        }
+        if (apProvider && (name === "ap.enabled" || name === "ap.mode" || name === "ap.heading_command")) {
+          const iface = apProvider.toProviderInterface() as any;
+          const done = (code: number, message?: string) => {
+            if (typeof _callback === "function") (_callback as any)({ state: "COMPLETED", statusCode: code, ...(message ? { message } : {}) });
+          };
+          let op: Promise<unknown>;
+          if (name === "ap.enabled") op = (value === true || value === 1 || value === "true") ? apProvider.engageCurrentMode() : iface.disengage(apProvider.deviceId);
+          else if (name === "ap.mode") op = iface.setMode(String(value), apProvider.deviceId);
+          else {
+            const deg = Number(value);
+            if (!Number.isFinite(deg)) return { state: "COMPLETED", statusCode: 400, message: "value must be degrees" };
+            op = iface.setTarget(deg * Math.PI / 180, apProvider.deviceId);
+          }
+          op.then(() => done(200), (e: any) => done(409, String(e?.message || e)));
+          return { state: "PENDING" };
         }
         // Rev63 / 2.0.0: values are surfaced verbatim, so PUT writes verbatim
         // too. No reverse conversion needed - what the consumer sends is what
@@ -8511,9 +8629,10 @@ module.exports = function (app: any) {
           iface.adjustTarget(rad, apProvider.deviceId).catch(() => {});
         } else {
           // Fallback: read current heading_command, add delta, write back.
-          const cur = client.getValues()["ap.heading_command"];
-          const base = typeof cur === "number" ? cur : 0;
-          client.set("ap.heading_command", base + delta);
+          // Rev812 (GPT F6): only from a command of this connection, never 0.
+          const cur = client.getState ? client.getState("ap.heading_command") : client.getValues()["ap.heading_command"];
+          if (typeof cur !== "number" || !Number.isFinite(cur)) return { state: "COMPLETED", statusCode: 409, message: "current target unknown" };
+          client.set("ap.heading_command", cur + delta);
         }
         return okLog(`${ACTIONS_PREFIX}.nudge`, delta);
       }, SOURCE_LABEL);
@@ -8787,9 +8906,9 @@ module.exports = function (app: any) {
         const iface = apProvider.toProviderInterface() as any;
         iface.adjustTarget(rad, apProvider.deviceId).catch(() => {});
       } else {
-        const cur = client.getValues()["ap.heading_command"];
-        const base = typeof cur === "number" ? cur : 0;
-        client.set("ap.heading_command", base + delta);
+        // Rev812 (GPT F6): only from a command of this connection, never 0.
+        const cur = client.getState ? client.getState("ap.heading_command") : client.getValues()["ap.heading_command"];
+        if (typeof cur === "number" && Number.isFinite(cur)) client.set("ap.heading_command", cur + delta);
       }
     };
     registerMomentaryBool(`${SW_NUDGE_PREFIX}.plus10`,  "Nudge +10", () => doNudge(+10));

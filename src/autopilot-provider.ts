@@ -10,7 +10,8 @@
 // single socket to pypilot_web. See NOTICE + CHANGELOG for attribution.
 
 import { PypilotClient } from "./pypilot-client";
-import { decideReAnchor, decideEngageAnchor } from "./mode-reanchor";
+import { freshSk } from "./fresh";
+import { decideReAnchor, decideEngageAnchor, FreshMeasurements } from "./mode-reanchor";
 import {
   awaEmaStep,
   computeTackGeometry,
@@ -47,6 +48,12 @@ const TARGET_ECHO_TOL_RAD = 0.1 * DEG_TO_RAD;
 const LONG_JIBE_CONFIRM_AFTER_CANCEL_MS = 20_000;
 // Rev809: a heading older than this is not used to plan or follow a manoeuvre.
 const HEADING_FRESH_MS = 3_000;
+/** Rev812: a wind angle that plans or settles a manoeuvre is at most this old. */
+const WIND_FRESH_MS = 3_000;
+/** Rev812: ap.heading counts as the compass only after compass mode has held this long. */
+const MODE_SETTLED_MS = 1_500;
+/** Rev812: a virtual tack fails after this long with no fresh heading. */
+const HEADING_LOST_MS = 5_000;
 
 // Rev272 (audit R07): bounded-cost normalisation. The previous while
 // loop could spin forever on pathological inputs (e.g. |a-b| >= 1e15
@@ -683,6 +690,18 @@ export class AutopilotProvider {
     const newMode = String(mode || "").toLowerCase();
     // Rev279 (audit follow-up B): bump modeGen so a stale mode retry
     // aborts before overwriting a newer setMode / setState intent.
+    // Rev812 (GPT F2, Gemini #12, SAFETY): with the pilot engaged, a change
+    // across the compass <-> wind boundary needs a FRESH measurement in the
+    // new space - checked BEFORE the mode is written. None = refused, the
+    // boat stays in the mode it is in.
+    let anchorPlan: ReturnType<typeof decideReAnchor> | null = null;
+    if (this.data.engaged && !internal) {
+      anchorPlan = decideReAnchor(oldMode, newMode, this._freshMeasurements());
+      // eslint-disable-next-line no-console
+      console.log(`[apProvider.setMode] ${anchorPlan.reason}`);
+      if (anchorPlan.refuse) throw new Error(anchorPlan.reason);
+    }
+    const seqBeforeMode = this._receiptSeq();
     const gen = ++this.modeGen;
     // Rev254 (Carlos audit): fail explicit when pypilot offline.
     // Rev255: retry with backoff.
@@ -698,88 +717,91 @@ export class AutopilotProvider {
     if (this.modeGen !== gen) {
       throw new Error("mode change superseded after write");
     }
-    // Rev292: re-anchor. Only when the mode's target-space actually
-    // changed (compass↔gps↔nav share the compass space and don't need
-    // it; wind↔true wind share the wind space; only compass-family ↔
-    // wind-family crossings trigger the re-anchor).
-    if (this.data.engaged) {
-      try {
-        if (this._reAnchorTargetAfterModeChange(oldMode, newMode, internal)) {
-          void this._verifyReAnchor(mode, oldMode, newMode);
-        }
-      } catch (e: any) {
-        // Never fail the mode change on the re-anchor path — worst
-        // case we leave the stale target and the sailor corrects with
-        // a nudge. Log so the diagnostic captures it.
-        // eslint-disable-next-line no-console
-        console.log(`[apProvider.setMode] re-anchor failed: ${e?.message || e}`);
-      }
+    // Rev292: re-anchor across the compass <-> wind boundary.
+    // Rev812: only once pypilot has CONFIRMED the new mode (an echo received
+    // after our write), from fresh data, verified - see _anchorAfterModeChange.
+    if (anchorPlan && anchorPlan.shouldReAnchor) {
+      void this._anchorAfterModeChange(mode, oldMode, newMode, seqBeforeMode);
     }
   }
 
-  /** Rev292: after a compass↔wind (or vice-versa) mode change, force
-   *  heading_command to the current measurement in the destination
-   *  space so pypilot never starts a mode with a target that meant
-   *  something else in the previous mode. Rev295: decision extracted
-   *  to src/mode-reanchor.ts (pure, unit-tested). This method only
-   *  glues that decision to the pypilot socket. */
-  /** Rev532 (Gemini audit #2): pypilot handles the mode change in its own
-   *  loop and can overwrite the anchor written right after it (same race
-   *  as the tack cancel, Rev515). Wait for the echo + a few loops, anchor
-   *  again on the current measurement, check, rewrite once. Any newer
-   *  order (target, mode, disengage, virtual tack) ends it. */
-  private async _verifyReAnchor(mode: string, oldMode: string, newMode: string): Promise<void> {
+  /** Rev812 (safety audit 2026-11-28): the measurements a mode change or an
+   *  engage may anchor to - each one fresh, or null. */
+  private _freshMeasurements(): FreshMeasurements {
+    const values = (this.client as any).getValues?.() || {};
+    const ageOf = (k: string): number | null => {
+      try { const a = (this.client as any).getValueAgeMs?.(k); return typeof a === "number" ? a : null; } catch { return null; }
+    };
+    const apH = values["ap.heading"];
+    const apAge = ageOf("ap.heading");
+    const modeAge = ageOf("ap.mode");
+    const apHeadingDeg = typeof apH === "number" && Number.isFinite(apH) && apAge != null && apAge <= HEADING_FRESH_MS
+      && modeAge != null && modeAge >= MODE_SETTLED_MS && values["ap.mode"] === this.data.mode ? apH : null;
+    const h = this._readHeadingRad();
+    const wind = (path: string): number | null => {
+      try { const v = freshSk(this.app?.getSelfPath?.(path), WIND_FRESH_MS); return v === null ? null : v * RAD_TO_DEG; } catch { return null; }
+    };
+    return {
+      apHeadingDeg,
+      compassDeg: h === null ? null : (((h * RAD_TO_DEG) % 360) + 360) % 360,
+      awaDeg: wind("environment.wind.angleApparent"),
+      twaDeg: wind("environment.wind.angleTrueWater"),
+    };
+  }
+
+  /** Rev812: receipt counter of the client (null on a client without it). */
+  private _receiptSeq(): number | null {
+    try { const n = (this.client as any).receiptSeq?.(); return typeof n === "number" ? n : null; } catch { return null; }
+  }
+
+  /** Rev812 (GPT F16): wait until `key` equals `expected` AND that value
+   *  arrived after `seq` (taken before the order) - a value already cached
+   *  from before is not an echo. */
+  private async _waitEcho(key: string, expected: unknown, seq: number | null, timeoutMs: number, abort?: () => boolean): Promise<boolean> {
+    const t0 = Date.now();
+    const since = (this.client as any).receivedSince;
+    while (Date.now() - t0 < timeoutMs) {
+      if (abort && abort()) return false;
+      const v = (this.client as any).getValues?.() || {};
+      if (v[key] === expected && (seq == null || typeof since !== "function" || since.call(this.client, key, seq))) return true;
+      await new Promise<void>((r) => setTimeout(r, 50));
+    }
+    return false;
+  }
+
+  /** Rev292 / Rev532 / Rev812: after a compass <-> wind change with the pilot
+   *  engaged, wait for pypilot's echo of the mode (none in 3 s = nothing is
+   *  written), give it a few loops (it recomputes the command itself, often
+   *  wrongly - Rev515), then write the anchor from FRESH data and check it
+   *  once more. Any newer order (target, mode, disengage, virtual tack) ends it. */
+  private async _anchorAfterModeChange(mode: string, oldMode: string, newMode: string, seq: number | null): Promise<void> {
     const tg = this.targetGen, mg = this.modeGen;
     const stale = () => this.targetGen !== tg || this.modeGen !== mg || !this.data.engaged || this.isVirtualTackActive();
     const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
     try {
-      await this._waitValue("ap.mode", mode, 1500);
+      if (!(await this._waitEcho("ap.mode", mode, seq, 3000, stale))) {
+        // eslint-disable-next-line no-console
+        console.log(`[apProvider.setMode] ${mode} not confirmed by pypilot in 3 s: no anchor written`);
+        return;
+      }
       await sleep(400);
       for (let attempt = 0; attempt < 2; attempt++) {
         if (stale()) return;
-        const d = decideReAnchor(oldMode, newMode, (this.client as any).getValues?.() || {});
-        if (!d.shouldReAnchor || d.valueDeg == null) return;
+        const d = decideReAnchor(oldMode, newMode, this._freshMeasurements());
+        if (!d.shouldReAnchor || d.valueDeg == null) {
+          // eslint-disable-next-line no-console
+          console.log(`[apProvider.setMode] anchor not written: ${d.reason}`);
+          return;
+        }
         const cmd = Number(((this.client as any).getValues?.() || {})["ap.heading_command"]);
         const off = Number.isFinite(cmd) ? Math.abs(((cmd - d.valueDeg) % 360 + 540) % 360 - 180) : 999;
         if (off <= 5) return;
         // eslint-disable-next-line no-console
-        console.log(`[apProvider.setMode] pypilot moved the anchor to ${Number.isFinite(cmd) ? cmd.toFixed(1) : "?"}deg, rewriting ${d.valueDeg.toFixed(1)}deg`);
+        console.log(`[apProvider.setMode] anchor ${d.reason} (pypilot had ${Number.isFinite(cmd) ? cmd.toFixed(1) : "?"}deg)`);
         this.client.set("ap.heading_command", d.valueDeg);
         await sleep(1200);
       }
     } catch { /* best-effort */ }
-  }
-
-  private _reAnchorTargetAfterModeChange(oldMode: string, newMode: string, internal = false): boolean {
-    // Rev407 (Carlos sea trial 2026-10-03, audit O): respect the virtual
-    // tack's internal-write flag. If the FSM is driving the pilot, the
-    // re-anchor would write ap.heading_command = currentHeading right
-    // after our setMode(compass), which pypilot then holds for 1-2 s
-    // until our intermediate setTarget lands. Observed effect: the boat
-    // "doesn't move the first 1-2 s of the VT" because pypilot IS obeying
-    // — just not us. Skip re-anchor during VT; the FSM manages the target
-    // explicitly after every setMode.
-    if (internal) {
-      // eslint-disable-next-line no-console
-      console.log(`[apProvider.setMode] skip re-anchor: FSM driving`);
-      return false;
-    }
-    const values = (this.client as any).getValues?.() || {};
-    const d = decideReAnchor(oldMode, newMode, values);
-    // eslint-disable-next-line no-console
-    console.log(`[apProvider.setMode] re-anchor: ${d.reason}`);
-    if (!d.shouldReAnchor || d.valueDeg == null) return false;
-    // Push directly to pypilot without going through setTarget() —
-    // setTarget bumps targetGen and could race with the modeGen we
-    // just claimed. Also bypass echo cancellation: the anchor value is
-    // what we WANT to see, so the echo does match.
-    try { this.client.set("ap.heading_command", d.valueDeg); }
-    catch (e: any) {
-      // eslint-disable-next-line no-console
-      console.log(`[apProvider.setMode] re-anchor write failed: ${e?.message || e}`);
-      return false;
-    }
-    return true;
   }
 
   /** Rev390: `internal` = a write of _runVirtualTack itself, so the
@@ -913,24 +935,20 @@ export class AutopilotProvider {
       if (this.data.engaged && String(this.data.mode || "").toLowerCase() === "nav") {
         // Rev746: the compass heading (in NAV pypilot's ap.heading is the
         // track, a few degrees off with current or leeway).
-        const hRad = this._readHeadingRad();
-        await this.setMode("compass");
-        if (hRad === null) return;
-        const want = hRad + rad;
-        // Same race as the tack cancel (Rev515): pypilot recomputes the
-        // command on the mode change in its own loop - wait, write, verify.
-        await this._waitValue("ap.mode", "compass", 1500);
-        await new Promise<void>((r) => setTimeout(r, 400));
-        for (let attempt = 0; attempt < 2; attempt++) {
-          await this.setTarget(want);
-          await new Promise<void>((r) => setTimeout(r, 1200));
-          const cmd = Number(((this.client as any).getValues?.() || {})["ap.heading_command"]);
-          if (!Number.isFinite(cmd) || Math.abs(((cmd - want * RAD_TO_DEG) % 360 + 540) % 360 - 180) <= 2) break;
-        }
+        // Rev812 (GPT F7, SAFETY): one transaction - fresh heading, compass
+        // confirmed by pypilot, target verified - that stops as soon as the
+        // sailor gives another order. No fresh heading = refused, the pilot
+        // stays in NAV (it used to switch to compass and say nothing).
+        await this.holdCompass(rad, "nav nudge");
         return;
       }
       if (this.data.engaged) {
-        const base = typeof this.data.target === "number" ? this.data.target : 0;
+        // Rev812 (GPT F6, SAFETY): no known target = no relative nudge. Base 0
+        // turned a +1 into "steer course 1".
+        if (typeof this.data.target !== "number" || !Number.isFinite(this.data.target)) {
+          throw new Error("target adjust refused: the current target is unknown");
+        }
+        const base = this.data.target;
         const newRad = this._normTargetRad(base + rad);   // Rev532 (Gemini #6)
         // Rev279 (audit follow-up B): adjustTarget also bumps targetGen
         // so an in-flight absolute setTarget cannot silently overwrite
@@ -1029,20 +1047,14 @@ export class AutopilotProvider {
     const awaPath = windMode === "wind"
       ? "environment.wind.angleApparent"
       : "environment.wind.angleTrueWater";
+    // Rev812 (GPT F3, Gemini #3, SAFETY): only a FRESH measured wind angle
+    // (valid timestamp, <= 3 s). The fallback to data.target is gone: the
+    // target is what the sailor asked, not where the wind is, and can even
+    // be on the other side. No fresh wind = no manoeuvre.
     let awaRad: number | null = null;
-    try {
-      const p = this.app?.getSelfPath?.(awaPath);
-      const v = p?.value;
-      if (typeof v === "number" && Number.isFinite(v)) awaRad = v;
-    } catch { /* noop */ }
+    try { awaRad = freshSk(this.app?.getSelfPath?.(awaPath), WIND_FRESH_MS); } catch { /* noop */ }
     if (awaRad === null) {
-      // Fallback to data.target so we don't break the manoeuvre when
-      // the SK bus is missing wind data (rare but possible on sensor
-      // dropouts). The FSM worked this way pre-Rev409.
-      if (this.data.target == null || !Number.isFinite(this.data.target)) {
-        throw new Error(`virtual-tack: wind angle unavailable (${awaPath} empty, no fallback target)`);
-      }
-      awaRad = this.data.target;
+      throw new Error(`virtual-tack: no fresh wind angle (${awaPath}) - manoeuvre refused`);
     }
     // Rev416 fix #12: pass the sailor's optional final-angle override
     // through to the FSM. computeTackGeometry inside _runVirtualTack
@@ -1093,6 +1105,39 @@ export class AutopilotProvider {
    *  heading source the planner saw). */
   /** Rev746: public for the route follower's safe exit. */
   readHeadingRad(): number | null { return this._readHeadingRad(); }
+
+  /** Rev812 (safety audit 2026-11-28: GPT F7/F12, Gemini #13): compass mode
+   *  on the current heading (+ `deltaRad`), as one transaction:
+   *   1. a fresh compass heading, or refuse (nothing is written);
+   *   2. compass written and CONFIRMED by pypilot (echo after our write);
+   *   3. a few pypilot loops (it recomputes the command itself on a mode
+   *      change, Rev515), then the target, checked and rewritten once.
+   *  Any order from the sailor meanwhile (target, mode, disengage) ends it:
+   *  every write carries the generation taken at the start. Throws with the
+   *  reason when it could not complete. */
+  async holdCompass(deltaRad = 0, why = "hold compass"): Promise<void> {
+    const hRad = this._readHeadingRad();
+    if (hRad === null) throw new Error(`${why}: no fresh heading - refused`);
+    const want = hRad + deltaRad;
+    const seq = this._receiptSeq();
+    await this.setMode("compass", true);
+    const mg = this.modeGen;
+    const gone = () => this.modeGen !== mg || !this.data.engaged;
+    if (!(await this._waitEcho("ap.mode", "compass", seq, 3000, gone))) {
+      throw new Error(gone() ? `${why}: superseded` : `${why}: pypilot did not confirm compass mode in 3 s`);
+    }
+    await new Promise<void>((r) => setTimeout(r, 400));
+    if (gone()) throw new Error(`${why}: superseded`);
+    const still = () => !gone();
+    let gen = await this.setTarget(want, false, still);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await new Promise<void>((r) => setTimeout(r, 1200));
+      if (gone() || this.targetGen !== gen) return;   // the sailor took over: theirs stands
+      const cmd = Number(((this.client as any).getValues?.() || {})["ap.heading_command"]);
+      if (Number.isFinite(cmd) && Math.abs(((cmd - want * RAD_TO_DEG) % 360 + 540) % 360 - 180) <= 2) return;
+      gen = await this.setTarget(want, false, still, gen);
+    }
+  }
   private _readHeadingRad(): number | null {
     // Rev532 (Gemini audit #7): the virtual tack writes these headings
     // back to pypilot as compass targets, so read them in pypilot's own
@@ -1119,16 +1164,20 @@ export class AutopilotProvider {
       try { const a = (this.client as any).getValueAgeMs?.(k); return typeof a === "number" ? a : null; } catch { return null; }
     };
     const freshPp = (k: string): boolean => fin(values[k]) && (ageOf(k) ?? Infinity) <= HEADING_FRESH_MS;
-    if (values["ap.mode"] === "compass" && freshPp("ap.heading")) return values["ap.heading"] * DEG_TO_RAD;
+    // Rev812 (GPT audit F10): ap.heading is the compass only once compass mode
+    // has been in place for a while - a sample sent around the mode change
+    // can still be the wind angle of the mode before.
+    const modeAge = ageOf("ap.mode");
+    if (values["ap.mode"] === "compass" && modeAge != null && modeAge >= MODE_SETTLED_MS && freshPp("ap.heading")) {
+      return values["ap.heading"] * DEG_TO_RAD;
+    }
     if (freshPp("imu.heading_lowpass")) return values["imu.heading_lowpass"] * DEG_TO_RAD;
     if (freshPp("imu.heading")) return values["imu.heading"] * DEG_TO_RAD;
     // Signal K: pypilot publishes its own compass here (same frame).
     for (const path of ["navigation.headingMagnetic", "navigation.headingTrue"]) {
       try {
-        const p = this.app?.getSelfPath?.(path);
-        const v = p?.value;
-        const ts = Date.parse(String(p?.timestamp ?? ""));
-        if (fin(v) && Number.isFinite(ts) && Math.abs(Date.now() - ts) <= HEADING_FRESH_MS) return v;
+        const v = freshSk(this.app?.getSelfPath?.(path), HEADING_FRESH_MS);   // Rev812
+        if (v !== null) return v;
       } catch { /* noop */ }
     }
     return null;
@@ -1171,9 +1220,19 @@ export class AutopilotProvider {
     }
     const values = (this.client as any).getValues?.() || {};
     const rawAngle = values["ap.tack.angle"];
-    const tackAngleDeg = (typeof rawAngle === "number" && rawAngle >= 30 && rawAngle <= 170)
-      ? rawAngle
-      : 100;
+    // Rev812 (GPT F19, SAFETY): no made-up 100 deg, and the boat must really
+    // be on its course - the turn is added to the target, so with the hull
+    // far from it the result can land on the other side.
+    if (!(typeof rawAngle === "number" && rawAngle >= 30 && rawAngle <= 170)) {
+      throw new Error("tack refused: pypilot's tack angle is unknown");
+    }
+    const tackAngleDeg = rawAngle;
+    const hNow = this._readHeadingRad();
+    if (hNow === null) throw new Error("tack refused: no fresh heading");
+    const offCourseDeg = Math.abs(((((hNow - this.data.target) * RAD_TO_DEG) % 360) + 540) % 360 - 180);
+    if (String(this.data.mode || "").toLowerCase() === "compass" && offCourseDeg > 30) {
+      throw new Error(`tack refused: the boat is ${offCourseDeg.toFixed(0)} deg off its course`);
+    }
     const sign = direction === "port" ? -1 : 1;
     // Rev532 (Gemini audit #1): setTarget puts it in 0..360 for compass.
     const newRad = this.data.target + sign * tackAngleDeg * DEG_TO_RAD;
@@ -1321,12 +1380,17 @@ export class AutopilotProvider {
           `delta=${(geometry.deltaHRad * RAD_TO_DEG).toFixed(1)}deg ` +
           `steps=${geometry.intermediatesRad.length}`,
       );
+      // Rev812 (Gemini #1/#2, SAFETY): a compass step written while pypilot
+      // is still in wind mode is read as a WIND ANGLE (compass 45 = AWA 45).
+      // No echo of compass received after our write = the tack fails here,
+      // before any step. 3 s covers a slow 4G / EMI link.
+      const seqCompass = this._receiptSeq();
       await this.setMode("compass", true);
       checkCancelled();
-      const compassReady = await waitForPypilotEcho("ap.mode", "compass", 1500);
+      const compassReady = await this._waitEcho("ap.mode", "compass", seqCompass, 3000);
+      checkCancelled();
       if (!compassReady) {
-        // eslint-disable-next-line no-console
-        console.log(`[virtual-tack ${vtId}] WARN: ap.mode=compass echo not seen in 1.5s, continuing`);
+        throw new Error("virtual-tack: pypilot did not confirm compass mode in 3 s - no step written");
       }
       checkCancelled();
       setPhase("turning");
@@ -1379,10 +1443,17 @@ export class AutopilotProvider {
         // if they want to abort for any other reason.
         let lastHeadingRad: number | null = null;
         let lastHeadingChangeTs = Date.now();
+        let lastFreshHeadingTs = Date.now();
         let retarget = false;
         while (true) {
           const hNow = this._readHeadingRad();
           publishRemaining(hNow);
+          // Rev812 (Gemini #4, SAFETY): with no fresh heading the loop had no
+          // way out (the stuck check needs a heading). Lost for 5 s = fail.
+          if (hNow !== null) lastFreshHeadingTs = Date.now();
+          else if (Date.now() - lastFreshHeadingTs > HEADING_LOST_MS) {
+            throw new Error(`virtual-tack: no fresh heading for ${HEADING_LOST_MS / 1000}s`);
+          }
           // Rev506: sailor nudged the destination -> re-aim from here.
           if (curAdjustVersion() !== seenAdjustVersion) {
             seenAdjustVersion = curAdjustVersion();
@@ -1459,12 +1530,17 @@ export class AutopilotProvider {
       // ─── Phase handover → settling: back to wind mode, final target ───
       checkCancelled();
       setPhase("handover");
+      // Rev812 (Gemini #2): the final WIND target only once pypilot is in the
+      // wind mode (echo after our write); otherwise it would be read as a
+      // compass course. No echo = fail (the recovery retries the mode and
+      // writes only after a confirmed echo).
+      const seqWind = this._receiptSeq();
       await this.setMode(windMode, true);
       checkCancelled();
-      const windReady = await waitForPypilotEcho("ap.mode", windMode, 1500);
+      const windReady = await this._waitEcho("ap.mode", windMode, seqWind, 3000);
+      checkCancelled();
       if (!windReady) {
-        // eslint-disable-next-line no-console
-        console.log(`[virtual-tack ${vtId}] WARN: ap.mode=${windMode} echo not seen in 1.5s, continuing`);
+        throw new Error(`virtual-tack: pypilot did not confirm ${windMode} mode in 3 s`);
       }
       checkCancelled();
       // Rev532 (GPT audit #3): same race as the cancel (Rev515) - pypilot
@@ -1511,21 +1587,24 @@ export class AutopilotProvider {
       let awaEmaRad: number | null = null;
       let settledOk = false;
       let dwellStart: number | null = null;
+      let settleSamples = 0;
+      let lastSettleSampleTs: string | null = null;
       while (true) {
         checkCancelled();
         const skPath = windMode === "wind" ? "environment.wind.angleApparent" : "environment.wind.angleTrueWater";
+        // Rev812 (GPT F20, Gemini #9): a sample counts only with a valid,
+        // recent timestamp, and only once - the same frozen node repeated
+        // every 500 ms is one observation, not a settled tack.
         let windNowRad: number | null = null;
-        let sampleAgeMs: number | null = null;
+        let sampleTs: string | null = null;
         try {
           const p = this.app?.getSelfPath?.(skPath);
-          const v = p?.value;
-          if (typeof v === "number" && Number.isFinite(v)) windNowRad = v;
-          const ts = p?.timestamp;
-          if (typeof ts === "string") {
-            const parsed = Date.parse(ts);
-            if (Number.isFinite(parsed)) sampleAgeMs = Date.now() - parsed;
-          }
+          windNowRad = freshSk(p, STALE_SAMPLE_MS);
+          sampleTs = windNowRad !== null ? String(p?.timestamp) : null;
         } catch { /* noop */ }
+        const isRepeat = sampleTs !== null && sampleTs === lastSettleSampleTs;
+        if (isRepeat) windNowRad = null;
+        if (sampleTs !== null) lastSettleSampleTs = sampleTs;
         // Rev506: a nudge during settling re-aims the wind target.
         if (curAdjustVersion() !== seenAdjustVersion) {
           seenAdjustVersion = curAdjustVersion();
@@ -1533,22 +1612,23 @@ export class AutopilotProvider {
           checkCancelled();
           dwellStart = null;
         }
-        const sampleFresh = windNowRad !== null && (sampleAgeMs === null || sampleAgeMs < STALE_SAMPLE_MS);
+        const sampleFresh = windNowRad !== null;
         if (sampleFresh) {
           awaEmaRad = awaEmaStep(awaEmaRad, windNowRad!, EMA_ALPHA);
           const errDeg = Math.abs(
             ((((awaEmaRad - finalWind()) * RAD_TO_DEG) + 540) % 360) - 180,
           );
           if (errDeg < SETTLE_TOLERANCE_DEG) {
-            if (dwellStart === null) dwellStart = Date.now();
-            else if (Date.now() - dwellStart > SETTLE_DWELL_MS) {
+            settleSamples++;
+            if (dwellStart === null) { dwellStart = Date.now(); settleSamples = 1; }
+            else if (Date.now() - dwellStart > SETTLE_DWELL_MS && settleSamples >= 3) {
               settledOk = true;
               break;
             }
           } else {
             dwellStart = null;
           }
-        } else if (sampleAgeMs !== null && sampleAgeMs >= STALE_SAMPLE_MS) {
+        } else if (!isRepeat) {
           // Sample frozen — drop the dwell so the "ok" can only come
           // from a sustained window of FRESH data. Reset the EMA so the
           // frozen value does not keep weighing in once wind comes back.
@@ -1602,33 +1682,42 @@ export class AutopilotProvider {
       // it has right now. If wind is stable, heading stays. If wind
       // rotates, the AP follows the wind — same behaviour as any
       // normal wind-mode leg, which is what the sailor expects.
+      // Rev812 (GPT F9): the recovery writes only while nobody else gave an
+      // order (target / mode generation unchanged since our own last write,
+      // pilot still engaged), with a wind angle that is fresh and only after
+      // pypilot confirmed the wind mode.
+      const seqRecover = this._receiptSeq();
+      let ownTg = this.targetGen, ownMg = this.modeGen;
+      const sailorTookOver = () => this.targetGen !== ownTg || this.modeGen !== ownMg || !this.data.engaged;
+      let recoverModeOk = false;
       try {
         // Make sure we are in the wind mode we started with. If we
         // were caught mid-step still in compass, bring the AP back.
-        try { await this.setMode(windMode, true); } catch { /* best-effort */ }
+        if (this.data.engaged) {
+          try { await this.setMode(windMode, true); ownMg = this.modeGen; } catch { /* best-effort */ }
+          recoverModeOk = await this._waitEcho("ap.mode", windMode, seqRecover, 3000, sailorTookOver);
+        }
       } catch { /* swallow */ }
       try {
         const skPath = windMode === "wind"
           ? "environment.wind.angleApparent"
           : "environment.wind.angleTrueWater";
         let awaRad: number | null = null;
-        try {
-          const p = this.app?.getSelfPath?.(skPath);
-          const v = p?.value;
-          if (typeof v === "number" && Number.isFinite(v)) awaRad = v;
-        } catch { /* noop */ }
-        if (awaRad !== null) {
+        try { awaRad = freshSk(this.app?.getSelfPath?.(skPath), WIND_FRESH_MS); } catch { /* noop */ }   // Rev812 (GPT F9)
+        if (awaRad !== null && recoverModeOk && !sailorTookOver()) {
           // Rev515 (sail 2026-10-19 19:08:24, 19:15:44, 19:17:10): pypilot
           // processes the mode change in its own loop and "keeps the
           // heading" by recomputing heading_command from the compass error
           // - AFTER our target had landed, so it overwrote it (56 -> 3.9,
           // -57 -> 4.8: bow into the wind, "target fantasma"). Wait for
           // the mode echo plus a few pypilot loops, write, check, rewrite.
-          await this._waitValue("ap.mode", windMode, 1500);
           await sleep(400);
           for (let attempt = 0; attempt < 2; attempt++) {
+            if (sailorTookOver()) break;
             try { await this.setTarget(awaRad, true); } catch { /* best-effort */ }
+            ownTg = this.targetGen;
             await sleep(1200);
+            if (sailorTookOver()) break;
             const cmdDeg = Number(((this.client as any).getValues?.() || {})["ap.heading_command"]);
             if (!Number.isFinite(cmdDeg)) break;
             const diff = Math.abs(((cmdDeg - awaRad * RAD_TO_DEG) % 360 + 540) % 360 - 180);
@@ -1804,14 +1893,16 @@ export class AutopilotProvider {
       console.log("[apProvider.engage] anchor skipped: a target was just set");
       return;
     }
-    const d = decideEngageAnchor(String(this.data.mode || ""), (this.client as any).getValues?.() || {});
+    // Rev812 (GPT F1, SAFETY): anchor from FRESH data only, and no anchor =
+    // no engage. Before, an engage with nothing measured enabled the pilot on
+    // whatever command pypilot kept (the course before the last disengage),
+    // and ap.heading (watched every 10 s) could be minutes old.
+    const d = decideEngageAnchor(String(this.data.mode || ""), this._freshMeasurements());
     console.log(`[apProvider.engage] ${d.reason}`);
+    if (d.refuse) throw new Error(d.reason);
     if (!d.shouldReAnchor || d.valueDeg == null) return;
-    try {
-      await this.setTarget(d.valueDeg / RAD_TO_DEG);
-    } catch (e: any) {
-      console.log(`[apProvider.engage] anchor failed: ${e?.message || e}`);
-    }
+    // A failed anchor throws: the engage does not go on without it.
+    await this.setTarget(d.valueDeg / RAD_TO_DEG);
   }
 
   /** Rev548 (Carlos 2026-10-25): the visor's AP button engages in the CURRENT
@@ -1819,6 +1910,10 @@ export class AutopilotProvider {
    *  is active; from the visor NAV is picked in the mode list, with the
    *  >60 deg confirmation. */
   async engageCurrentMode(): Promise<void> {
+    // Rev812 (Gemini #29): the visor engage anchors here too, from fresh
+    // data (a target the visor sent just before - a prepared heading - is
+    // respected by the TARGET_PENDING_MS window).
+    await this._anchorBeforeEngage();
     await this.setState("enabled");
   }
 

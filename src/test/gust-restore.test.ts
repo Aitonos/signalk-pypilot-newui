@@ -62,12 +62,33 @@ describe("gust restore (Rev577, GPT audit A01/A02)", () => {
 
   it("temp-heavy: switches back, retries, and respects a third choice", () => {
     const t = io(true);
-    let out = processGustRestores([], { restore: "A", heavy: "H", lastSendTs: 0 }, { profile: "H" }, 10_000, t.x);
+    let out = processGustRestores([], { restore: "A", heavy: "H", lastSendTs: 0 }, { profile: "H", profiles: ["A", "H", "C"] }, 10_000, t.x);
     assert.deepEqual(t.writes, [["profile", "A"]]);
     assert.ok(out.heavy, "kept after a refused write");
-    out = processGustRestores([], out.heavy, { profile: "C" }, 20_000, t.x);
+    out = processGustRestores([], out.heavy, { profile: "C", profiles: ["A", "H", "C"] }, 20_000, t.x);
     assert.equal(out.heavy, null);
     assert.equal(t.writes.length, 1);
+  });
+
+  // Rev812 (GPT F14, SAFETY)
+  it("temp-heavy with the active profile unknown (just restarted): waits, writes nothing", () => {
+    const t = io();
+    const out = processGustRestores([], { restore: "A", heavy: "H", lastSendTs: 0 }, { profiles: ["A", "H"] }, 10_000, t.x);
+    assert.deepEqual(t.writes, []);
+    assert.ok(out.heavy, "still pending");
+  });
+
+  it("temp-heavy whose pre-gust profile no longer exists: dropped, never selected (it would be created)", () => {
+    const t = io();
+    const out = processGustRestores([], { restore: "Gone", heavy: "H", lastSendTs: 0 }, { profile: "H", profiles: ["A", "H"] }, 10_000, t.x);
+    assert.deepEqual(t.writes, []);
+    assert.equal(out.heavy, null);
+  });
+
+  it("temp-heavy with a twice-encoded pre-gust name selects pypilot's exact name", () => {
+    const t = io();
+    processGustRestores([], { restore: "CeÃ±ida", heavy: "H", lastSendTs: 0 }, { profile: "H", profiles: ["Ceñida", "H"] }, 10_000, t.x);
+    assert.deepEqual(t.writes, [["profile", "Ceñida"]]);
   });
 });
 

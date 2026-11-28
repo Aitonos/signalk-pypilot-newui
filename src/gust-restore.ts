@@ -1,3 +1,4 @@
+import { existingProfileName } from "./profile-names";
 // Rev577 (GPT audit of 3.8.1, A01/A02): what to do after a gust
 // strategy expires, as a pure function so it can be tested.
 //
@@ -90,10 +91,19 @@ export function processGustRestores(
     } else if (cur != null && cur !== h.heavy) {
       io.notify("gust-heavy-profile", `Manual profile change (${cur}) detected during gust heavy - not restoring`);
       h = null;
-    } else if (now - h.lastSendTs >= GUST_RESEND_MS) {
+    } else if (cur === h.heavy && now - h.lastSendTs >= GUST_RESEND_MS) {
+      // Rev812 (GPT F14): only while the heavy profile is KNOWN to be the
+      // active one (an unknown profile after a restart is waited for, never
+      // written over), and only to a profile pypilot has - selecting a
+      // missing name would create it with the gains in use.
+      const target = existingProfileName(h.restore, vals["profiles"]);
+      if (!target) {
+        io.notify("gust-heavy-profile", `Pre-gust profile '${h.restore}' not found in pypilot - not restoring`);
+        return { pending: keep, heavy: null };
+      }
       h.lastSendTs = now;
       let ok = false;
-      try { io.markProfile(h.restore); ok = io.set("profile", h.restore); } catch { /* silent */ }
+      try { io.markProfile(target); ok = io.set("profile", target); } catch { /* silent */ }
       if (!ok) io.debug(`[gust] profile restore not sent, retrying in ${GUST_RESEND_MS / 1000} s`);
     }
   }

@@ -10,8 +10,10 @@ import { AutopilotProvider } from "../autopilot-provider";
 const D = Math.PI / 180;
 
 function makeProvider() {
-  const values: Record<string, unknown> = {};
-  const client = { connected: true, healthy: true, set(n: string, v: unknown) { values[n] = v; return true; }, getValues: () => values };
+  // Rev812: a compass tack needs pypilot's tack angle and a fresh heading on course.
+  const values: Record<string, unknown> = { "ap.tack.angle": 100, "imu.heading_lowpass": 120 };
+  const client = { connected: true, healthy: true, set(n: string, v: unknown) { values[n] = v; return true; }, getValues: () => values,
+    getValueAgeMs: (k: string) => (k in values ? 0 : null) };
   const app = { getSelfPath: () => undefined, getCourse: async () => ({}) };
   const p = new AutopilotProvider(client as any, app);
   p.receiveValue("ap.modes", ["compass", "gps", "wind", "true wind"]);
