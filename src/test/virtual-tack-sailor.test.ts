@@ -15,7 +15,7 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const wrapDeg = (d: number) => ((d % 360) + 360) % 360;
 const signedDeg = (d: number) => ((d + 540) % 360) - 180;
 
-function makeSim(opts: { twdDeg: number; headingDeg: number; turnDegPerTick?: number; compassStallDeg?: number; modeChangeClobberDeg?: number; pypilotHeadings?: boolean }) {
+function makeSim(opts: { twdDeg: number; headingDeg: number; turnDegPerTick?: number; compassStallDeg?: number; modeChangeClobberDeg?: number; pypilotHeadings?: boolean; staleKeys?: string[]; skHeadingFresh?: boolean }) {
   const values: Record<string, unknown> = {
     "ap.enabled": true, "ap.mode": "wind", "ap.heading_command": 0,
   };
@@ -42,11 +42,16 @@ function makeSim(opts: { twdDeg: number; headingDeg: number; turnDegPerTick?: nu
       return true;
     },
     getValues: () => values,
+    // Rev809: like PypilotClient - ms since a value last arrived. Keys in
+    // staleKeys arrived two hours ago (frozen cache, sea trial 2026-11-28).
+    getValueAgeMs: (k: string) => (k in values ? ((opts.staleKeys || []).includes(k) ? 7_200_000 : 0) : null),
   };
   const app = {
     getSelfPath(path: string) {
       const ts = new Date().toISOString();
-      if (path === "navigation.headingTrue") return { value: wrapDeg(headingDeg) * D, timestamp: ts };
+      // Rev809: skHeadingFresh=false -> the Signal K heading is two hours old.
+      const hTs = opts.skHeadingFresh === false ? new Date(Date.now() - 7_200_000).toISOString() : ts;
+      if (path === "navigation.headingTrue") return { value: wrapDeg(headingDeg) * D, timestamp: hTs };
       if (path === "environment.wind.angleApparent" || path === "environment.wind.angleTrueWater") {
         return { value: awaDeg() * D, timestamp: ts };
       }
@@ -675,6 +680,44 @@ describe("virtual tack - start heading in pypilot's frame (Rev746, sea trial 202
       const delta = signedDeg(Number(first!.value) - 149);
       assert.ok(delta > 0, `the first compass target must be to STARBOARD of 149 (got ${Number(first!.value).toFixed(1)}, delta ${delta.toFixed(1)})`);
       await (p.toProviderInterface() as any).disengage("_default");
+    } finally { sim.stop(); }
+  });
+});
+
+describe("virtual tack - only a fresh heading (Rev809, sea trial 2026-11-28 16:51)", () => {
+  it("a port gybe from true wind swings the bow to PORT even with a compass frozen at 290 in the cache", async () => {
+    // The sea trial case: heading 61, TWA +143 (twd 204), spinnaker up.
+    // imu.heading_lowpass held 290 from hours before; 217 was sent and the
+    // boat luffed to starboard.
+    const sim = makeSim({ twdDeg: 204, headingDeg: 61, turnDegPerTick: 2, staleKeys: ["imu.heading_lowpass"] });
+    sim.values["imu.heading_lowpass"] = 290;
+    const p = new AutopilotProvider(sim.client as any, sim.app);
+    sim.attach(p);
+    p.receiveValue("ap.mode", "true wind");
+    sim.values["ap.mode"] = "true wind";
+    try {
+      await p.startVirtualTack({ direction: "port" });
+      await waitFor(() => sim.writes.some((w) => w.name === "ap.heading_command" && sim.values["ap.mode"] === "compass"), 2000);
+      const steps = sim.writes.filter((w) => w.name === "ap.heading_command").map((w) => Number(w.value));
+      assert.ok(steps.length > 0, "a compass target was written");
+      for (const v of steps) {
+        const delta = signedDeg(v - 61);
+        assert.ok(delta <= 0.5, `every compass target must be to PORT of 61 (got ${v.toFixed(1)}, delta ${delta.toFixed(1)})`);
+      }
+      await (p.toProviderInterface() as any).disengage("_default");
+    } finally { sim.stop(); }
+  });
+  it("no fresh heading at all: the manoeuvre is refused, nothing is sent", async () => {
+    const sim = makeSim({ twdDeg: 204, headingDeg: 61, staleKeys: ["imu.heading_lowpass", "imu.heading", "ap.heading"], skHeadingFresh: false });
+    sim.values["imu.heading_lowpass"] = 290;
+    sim.values["imu.heading"] = 290;
+    const p = new AutopilotProvider(sim.client as any, sim.app);
+    sim.attach(p);
+    p.receiveValue("ap.mode", "true wind");
+    sim.values["ap.mode"] = "true wind";
+    try {
+      await assert.rejects(() => p.startVirtualTack({ direction: "port" }), /heading not available/);
+      assert.equal(sim.writes.filter((w) => w.name === "ap.heading_command" || w.name === "ap.mode").length, 0, "nothing written to pypilot");
     } finally { sim.stop(); }
   });
 });

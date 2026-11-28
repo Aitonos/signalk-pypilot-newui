@@ -98,7 +98,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev808";
+const PLUGIN_REVISION = "Rev809";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -8103,6 +8103,11 @@ module.exports = function (app: any) {
     // diagnostic report (they change only when pypilot is updated or asks
     // Signal K for access again).
     if (name === "ap.version" || name === "signalk.uid") return WATCH_LOW;
+    // Rev809 (sea trial 2026-11-28, SAFETY): the compass is always watched
+    // (1 Hz), so tacks, gybes and the NAV / route exits plan from a fresh
+    // heading. It used to arrive only while the IMU fallback was on and
+    // the cache kept a heading hours old.
+    if (name === "imu.heading_lowpass") return imuFallbackActive ? WATCH_HIGH : WATCH_MED;
     // Rev696: the IMU readings the heading fallback publishes, only while on.
     if (imuFallbackActive && IMU_FALLBACK_KEYS.includes(name)) return WATCH_HIGH;
     // Rev191 (Carlos): tack.* paths MUST be watched core. Without a

@@ -45,6 +45,8 @@ const TARGET_PENDING_MS = 2500;
 // rounding on the wire without accidentally consuming a stale echo.
 const TARGET_ECHO_TOL_RAD = 0.1 * DEG_TO_RAD;
 const LONG_JIBE_CONFIRM_AFTER_CANCEL_MS = 20_000;
+// Rev809: a heading older than this is not used to plan or follow a manoeuvre.
+const HEADING_FRESH_MS = 3_000;
 
 // Rev272 (audit R07): bounded-cost normalisation. The previous while
 // loop could spin forever on pathological inputs (e.g. |a-b| >= 1e15
@@ -1104,24 +1106,31 @@ export class AutopilotProvider {
     // real 149 deg heading, and send 113 deg: the bow swung to PORT. The
     // compass (imu.heading, same frame as compass mode) comes first now;
     // ap.heading only when pypilot is in compass mode.
+    // Rev809 (Carlos sea trial 2026-11-28 16:51, SAFETY): every source must
+    // be FRESH. imu.heading_lowpass is only streamed while the IMU fallback
+    // is on; otherwise the cache keeps its last value for hours. All four
+    // virtual tacks of the sail started from the same frozen 290 deg; at
+    // 16:51 the real heading was 61, a port gybe was sent to 217 and pypilot
+    // took the short arc: the bow went to STARBOARD under spinnaker.
+    // No fresh heading = no manoeuvre (the callers refuse or hold).
     const values = (this.client as any).getValues?.() || {};
     const fin = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
-    const apH = values["ap.heading"];
-    if (values["ap.mode"] === "compass" && fin(apH)) return apH * DEG_TO_RAD;
-    const imuLp = values["imu.heading_lowpass"];
-    if (fin(imuLp)) return imuLp * DEG_TO_RAD;
-    const imuH = values["imu.heading"];
-    if (fin(imuH)) return imuH * DEG_TO_RAD;
-    try {
-      const skH = this.app?.getSelfPath?.("navigation.headingMagnetic");
-      const v = skH?.value;
-      if (typeof v === "number" && Number.isFinite(v)) return v;
-    } catch { /* noop */ }
-    try {
-      const skH = this.app?.getSelfPath?.("navigation.headingTrue");
-      const v = skH?.value;
-      if (typeof v === "number" && Number.isFinite(v)) return v;
-    } catch { /* noop */ }
+    const ageOf = (k: string): number | null => {
+      try { const a = (this.client as any).getValueAgeMs?.(k); return typeof a === "number" ? a : null; } catch { return null; }
+    };
+    const freshPp = (k: string): boolean => fin(values[k]) && (ageOf(k) ?? Infinity) <= HEADING_FRESH_MS;
+    if (values["ap.mode"] === "compass" && freshPp("ap.heading")) return values["ap.heading"] * DEG_TO_RAD;
+    if (freshPp("imu.heading_lowpass")) return values["imu.heading_lowpass"] * DEG_TO_RAD;
+    if (freshPp("imu.heading")) return values["imu.heading"] * DEG_TO_RAD;
+    // Signal K: pypilot publishes its own compass here (same frame).
+    for (const path of ["navigation.headingMagnetic", "navigation.headingTrue"]) {
+      try {
+        const p = this.app?.getSelfPath?.(path);
+        const v = p?.value;
+        const ts = Date.parse(String(p?.timestamp ?? ""));
+        if (fin(v) && Number.isFinite(ts) && Math.abs(Date.now() - ts) <= HEADING_FRESH_MS) return v;
+      } catch { /* noop */ }
+    }
     return null;
   }
 
