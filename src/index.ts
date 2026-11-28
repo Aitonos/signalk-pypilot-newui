@@ -81,6 +81,7 @@ import { backupImageName, SD_PROBE_COMMAND, SD_BACK_COMMAND, sdImageMiB, sdReadC
 import { parsePypilotConf, planRestore, CatalogEntry } from "./settings-restore";
 import { CLOCK_PROBE_COMMAND, parseClockProbe, decideClockSync, setClockCommand } from "./tinypilot-clock";
 import { accessScopedRouter, visorOptionsPatch } from "./route-access";
+import { existingProfileName, repairDoubleEncoded } from "./profile-names";
 import { IMU_FALLBACK_KEYS, IMU_FALLBACK_PATHS, otherSourceFresh, imuFallbackValues, newFallbackPathState, stepFallbackPath } from "./imu-fallback";
 import { withLocalAliases, requestsToApprove, pypilotDevicePlan, PendingRequest, DeviceEntry } from "./pypilot-sk-access";
 import { accessReport, AccessReport, DiagRing, maskHost, sanitizeConfig } from "./diagnostic";
@@ -98,7 +99,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev809";
+const PLUGIN_REVISION = "Rev810";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -2742,6 +2743,13 @@ module.exports = function (app: any) {
         // Rev296 (bug D): mark profile writes coming through /raw as
         // "user" so the change log credits them correctly. Any other
         // key falls through unmodified.
+        // Rev810: choosing (no origin) a profile pypilot does not have would
+        // create it with the gains in use - refused; making one says its origin.
+        if (name === "profile" && typeof value === "string" && typeof req.body?.origin !== "string"
+          && client && Array.isArray(client.getValues()["profiles"]) && !existingProfileName(value, client.getValues()["profiles"])) {
+          res.status(409).json({ error: `profile '${value}' does not exist in pypilot` });
+          return;
+        }
         if (name === "profile" && typeof value === "string") {
           // Rev569: the visor says how a NEW profile is being made (Tune
           // fork, New, rename, import) so its history can show it.
@@ -5920,8 +5928,9 @@ module.exports = function (app: any) {
       autoDisengageOnLostAuthority: options.autoDisengageOnLostAuthority === true,
       steerRecoveryEnabled: options.steerRecoveryEnabled === true,
       autowindEnabled: options.autowindEnabled === true,
-      autowindProfileApparent: typeof options.autowindProfileApparent === "string" ? options.autowindProfileApparent : "",
-      autowindProfileTrue: typeof options.autowindProfileTrue === "string" ? options.autowindProfileTrue : "",
+      // Rev810: names saved twice-encoded ("CeÃ±ida") are repaired on load.
+      autowindProfileApparent: typeof options.autowindProfileApparent === "string" ? repairDoubleEncoded(options.autowindProfileApparent) : "",
+      autowindProfileTrue: typeof options.autowindProfileTrue === "string" ? repairDoubleEncoded(options.autowindProfileTrue) : "",
       autowindThresholdDeg: clampNumber(options.autowindThresholdDeg, 90, 150, AUTOWIND_DEFAULT_THRESHOLD_DEG),
       rollFfGain: clampNumber(options.rollFfGain, 0, 2, 0),
       rollFfTauSec: clampNumber(options.rollFfTauSec, 0.5, 30, 3),
@@ -6777,8 +6786,11 @@ module.exports = function (app: any) {
   }
   /** false = pypilot did not take the profile write. */
   function _autowindApplyProfile(sub: WindSubMode, reason: string): boolean {
-    const want = _autowindProfileFor(sub);
-    if (!want) return true;
+    const configured = _autowindProfileFor(sub);
+    if (!configured) return true;
+    // Rev810: only a profile pypilot has - never create one by selecting it.
+    const want = existingProfileName(configured, client?.getValues()["profiles"]);
+    if (!want) { _autowindFail(`profile '${configured}' does not exist in pypilot: profile left as it is`); return false; }
     if (client && client.getValues()["profile"] === want) return true;
     let sent = false;
     try {
@@ -7141,12 +7153,15 @@ module.exports = function (app: any) {
           : targetBand === "heavy" ? (props.autoProfileHeavy || "")
           : (props.autoProfileMedium || "");
         if (!targetProfile) { _autoProfilePendingSince = null; return; }
+        // Rev810: only a profile pypilot has - never create one by selecting it.
+        if (!existingProfileName(targetProfile, client.getValues()["profiles"])) { _autoProfilePendingSince = null; return; }
         const currentProfile = client.getValues()["profile"];
         if (currentProfile !== targetProfile) {
           _autoProfileLastReason = `TWS avg ${avgKn.toFixed(1)} kn â†’ band ${targetBand} â†’ profile ${targetProfile}`;
           try {
-            profileChangeLog.markPlannedWrite(targetProfile, "auto-profile", _autoProfileLastReason);
-            client.set("profile", targetProfile);
+            const exact = existingProfileName(targetProfile, client.getValues()["profiles"]) as string;
+            profileChangeLog.markPlannedWrite(exact, "auto-profile", _autoProfileLastReason);
+            client.set("profile", exact);
           } catch { /* silent */ }
           _autoProfileLastSwitchTs = now;
           _emitAdvisoryNotification("auto-profile-switch", _autoProfileLastReason);
@@ -7204,7 +7219,8 @@ module.exports = function (app: any) {
       return;
     }
     if (strat === "temp-heavy") {
-      const heavy = props.autoProfileHeavy || "";
+      // Rev810: only a profile pypilot has - never create one by selecting it.
+      const heavy = existingProfileName(props.autoProfileHeavy || "", client.getValues()["profiles"]) || "";
       if (!heavy) {
         // Configuration incomplete - warn instead of silently doing
         // nothing so the skipper knows the strategy needs setup.
