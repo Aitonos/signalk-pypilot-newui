@@ -1097,11 +1097,10 @@
       "pin.validity": "Validity",
       "pin.delete": "Delete",
       "pin.cardTitle": "Users",
+      "pilotcfg.title": "Tack, servo and wind",
       "pin.lockClosedTitle": "PIN control is on: this screen only looks. Tap to enter a PIN.",
       "pin.lockOpenTitle": "{alias}: tap to close this screen's session",
       "pin.lockQ": "Close the session of {alias} on this screen?",
-      "pin.tabLockedQ": "This tab needs a boat PIN",
-      "pin.tuneTechLocked": "Only the master PIN can change these settings.",
       "pin.connectedTitle": "Connected now",
       "pin.connectedHint": "Close ends that screen's session in this app; it will need a PIN again to steer.",
       "pin.usersTitle": "Registered users",
@@ -2844,11 +2843,10 @@
       "pin.validity": "Validez",
       "pin.delete": "Borrar",
       "pin.cardTitle": "Usuarios",
+      "pilotcfg.title": "Virada, servo y viento",
       "pin.lockClosedTitle": "Control por PIN activado: esta pantalla solo mira. Toca para meter un PIN.",
       "pin.lockOpenTitle": "{alias}: toca para cerrar la sesión de esta pantalla",
       "pin.lockQ": "¿Cerrar la sesión de {alias} en esta pantalla?",
-      "pin.tabLockedQ": "Esta pestaña necesita un PIN del barco",
-      "pin.tuneTechLocked": "Solo el PIN maestro puede cambiar estos ajustes.",
       "pin.connectedTitle": "Conectados ahora",
       "pin.connectedHint": "Cerrar termina la sesión de esa pantalla en esta app; para gobernar tendrá que volver a meter un PIN.",
       "pin.usersTitle": "Usuarios registrados",
@@ -4683,11 +4681,10 @@
       "pin.validity": "Gültigkeit",
       "pin.delete": "Löschen",
       "pin.cardTitle": "Benutzer",
+      "pilotcfg.title": "Wende, Servo und Wind",
       "pin.lockClosedTitle": "PIN-Kontrolle ist an: dieser Bildschirm schaut nur zu. Tippen, um eine PIN einzugeben.",
       "pin.lockOpenTitle": "{alias}: tippen, um die Sitzung dieses Bildschirms zu schließen",
       "pin.lockQ": "Sitzung von {alias} auf diesem Bildschirm schließen?",
-      "pin.tabLockedQ": "Dieser Reiter braucht eine Boots-PIN",
-      "pin.tuneTechLocked": "Nur die Master-PIN kann diese Einstellungen ändern.",
       "pin.connectedTitle": "Jetzt verbunden",
       "pin.connectedHint": "Schließen beendet die Sitzung dieses Bildschirms in dieser App; zum Steuern braucht er wieder eine PIN.",
       "pin.usersTitle": "Registrierte Benutzer",
@@ -6404,11 +6401,10 @@
       "pin.validity": "Validité",
       "pin.delete": "Supprimer",
       "pin.cardTitle": "Utilisateurs",
+      "pilotcfg.title": "Virement, servo et vent",
       "pin.lockClosedTitle": "Contrôle par PIN activé : cet écran ne fait que regarder. Touchez pour saisir un PIN.",
       "pin.lockOpenTitle": "{alias} : touchez pour fermer la session de cet écran",
       "pin.lockQ": "Fermer la session de {alias} sur cet écran ?",
-      "pin.tabLockedQ": "Cet onglet demande un PIN du bateau",
-      "pin.tuneTechLocked": "Seul le PIN maître peut modifier ces réglages.",
       "pin.connectedTitle": "Connectés maintenant",
       "pin.connectedHint": "Fermer termine la session de cet écran dans cette app ; il lui faudra un PIN pour barrer à nouveau.",
       "pin.usersTitle": "Utilisateurs enregistrés",
@@ -23316,11 +23312,8 @@
     // ahora en el focus de AJUSTES. El TTL (60s) los libera al salir
     // del tab, así que el Pi Zero solo aguanta el peso mientras el
     // sailor está mirando los sliders.
-    for (const k of Object.keys(cat)) {
-      if (cat[k]?.type === "RangeSetting") {
-        keys.push(k);
-      }
-    }
+    // Rev823: the RangeSetting sliders moved to Setup > Technical >
+    // "Tack, servo and wind"; that card asks for them while it is open.
     return keys;
   }
   // Rev643 (Carlos 2026-11-06): "pypilot advanced settings" - everything
@@ -23534,6 +23527,21 @@
       _advPaintValues();
     }, 800);
   }
+  // Rev823: the Chart card runs the old Chart tab's lifecycle, and the tack /
+  // servo / wind card keeps its values fresh, only while open.
+  let _cfgCardTimer = null;
+  function _techCardsOnOpenChange() {
+    const open = (k) => !!document.querySelector(`.setup-block[data-fullscreen="1"][data-block-key="${k}"]`);
+    if (open("chart")) chartOnTabEnter(); else chartOnTabLeave();
+    if (_cfgCardTimer) { clearInterval(_cfgCardTimer); _cfgCardTimer = null; }
+    if (open("pilotcfg")) {
+      refreshPypilotValues().catch(() => {});
+      _cfgCardTimer = setInterval(() => {
+        if (!open("pilotcfg")) { clearInterval(_cfgCardTimer); _cfgCardTimer = null; return; }
+        refreshPypilotValues().catch(() => {});
+      }, 2000);
+    }
+  }
   // Called when the Setup card opens or closes (see _setupFullscreenOn/Off).
   function _advOnOpenChange() {
     if (_advTimer) { clearInterval(_advTimer); _advTimer = null; }
@@ -23576,6 +23584,8 @@
     }
     // Rev643: the advanced-settings card asks for the groups that are open.
     if (blockKey === "advanced") keys.push(..._advFocusKeys());
+    // Rev823: the tack / servo / wind sliders (moved from Tune).
+    if (blockKey === "pilotcfg") for (const k of Object.keys(cat)) if (cat[k]?.type === "RangeSetting") keys.push(k);
     // Doctor / Sensor Quality / Paths / Language / Emergency / Connection
     // do not depend on any pypilot value the core set doesn't already
     // subscribe to. Adding them here would just re-inflate the count.
@@ -24897,7 +24907,7 @@
     $$(".swipe-hint-arrow").forEach((el) => {
       el.addEventListener("click", () => {
         const dir = el.dataset.swipeDir === "prev" ? -1 : +1;
-        const ids = $$(".tab-btn").filter((b) => !b.classList.contains("tab-locked") && getComputedStyle(b).display !== "none").map((b) => b.dataset.tab);
+        const ids = $$(".tab-btn").filter((b) => getComputedStyle(b).display !== "none").map((b) => b.dataset.tab);
         const cur = document.querySelector(".tab-btn.active");
         const idx = ids.indexOf(cur ? cur.dataset.tab : ids[0]);
         const nextIdx = ((idx + dir) % ids.length + ids.length) % ids.length;
@@ -25113,7 +25123,7 @@
       const SWIPE_DX_MIN = 80;
       const SWIPE_HV_RATIO = 2.2;
       const SWIPE_FIRST_MOVE_TOL_Y = 12;
-      const tabIds = () => $$(".tab-btn").filter((b) => !b.classList.contains("tab-locked") && getComputedStyle(b).display !== "none").map((b) => b.dataset.tab);
+      const tabIds = () => $$(".tab-btn").filter((b) => getComputedStyle(b).display !== "none").map((b) => b.dataset.tab);
       const _swipeAllowed = () => {
         const cb = document.getElementById("tune-unlock");
         // Unlock CB checked -> user is tuning -> DO NOT swipe.
@@ -28614,7 +28624,7 @@
     { id: "settings", i18n: "setup.group.settings", blocks: ["language"] },
     // Rev654 (Carlos QA Rev653): black box, calibration and the pypilot
     // connection only confuse a normal user - Technical.
-    { id: "tech", i18n: "setup.group.tech", blocks: ["blackbox", "calibration", "connection", "advanced", "paths", "emergency", "backup", "users"] },
+    { id: "tech", i18n: "setup.group.tech", blocks: ["blackbox", "calibration", "connection", "advanced", "paths", "emergency", "backup", "users", "pilotcfg", "chart"] },
   ];
   const TECH_BLOCKS = new Set(SETUP_GROUPS[2].blocks);
   function reorderSetupBlocks() {
@@ -28782,20 +28792,14 @@
   // pestañas"): with the PIN on, a screen without a PIN session only looks,
   // and the Tune configuration controls (technical) need the master PIN.
   // The backend refuses the writes anyway (401/403).
-  // Rev821 ("no hay rastro; un botón de desbloquear"): the Chart tab stays in
-  // sight, dimmed with a padlock, and asks for a PIN; a padlock button next
-  // to full screen enters a PIN or closes the session.
-  const _PIN_LOCKED_TABS = ["chart"];
+  // Rev821 ("no hay rastro; un botón de desbloquear"): a padlock button
+  // next to full screen enters a PIN or closes the session.
+  // Rev823: the Chart and the tack/servo/wind sliders are Technical cards
+  // now, so the Technical lock covers them; no tab is locked any more.
   function _pinPaintAccessUi() {
     const on = !!(_admin.securityEnabled && _admin.hasPins);
     const viewOnly = on && !_admin.unlocked;
     document.documentElement.classList.toggle("pin-layer-on", on);
-    for (const id of _PIN_LOCKED_TABS) {
-      const b = document.querySelector(`.tab-btn[data-tab="${id}"]`);
-      if (!b) continue;
-      b.classList.toggle("tab-locked", viewOnly);
-      if (viewOnly && b.classList.contains("active")) _activateTab("control", null);
-    }
     const lb = document.getElementById("pin-lock-btn");
     if (lb) {
       lb.hidden = !on;
@@ -28803,11 +28807,6 @@
       lb.classList.toggle("is-open", !viewOnly);
       lb.title = viewOnly ? t("pin.lockClosedTitle") : t("pin.lockOpenTitle").replace("{alias}", _admin.alias || "");
     }
-    const locked = _adminLocked();
-    const cs = document.getElementById("config-sliders");
-    const lk = document.getElementById("tune-tech-lock");
-    if (cs) cs.hidden = locked;
-    if (lk) lk.hidden = !locked;
   }
   // Rev819 (Carlos 2026-11-30: "más claro; primero los usuarios con sesión
   // activa y luego los registrados; no mostrar el PIN del maestro; una card
@@ -29038,17 +29037,6 @@
       if (!_admin.unlocked) { await _helmUnlockFlow(); _adminPaint(); return; }
       if (await _pmConfirm(t("pin.lockQ").replace("{alias}", _admin.alias || ""), "")) _adminLockNow();
     });
-    // A locked tab asks for a PIN and opens once it is right.
-    document.querySelectorAll(".tab-btn").forEach((b) => {
-      b.addEventListener("click", async (ev) => {
-        if (!b.classList.contains("tab-locked")) return;
-        ev.stopImmediatePropagation();
-        ev.preventDefault();
-        if (await _helmUnlockFlow()) { _adminPaint(); _activateTab(b.dataset.tab, null); }
-      }, true);
-    });
-    const tu = document.getElementById("tune-tech-unlock");
-    if (tu) tu.addEventListener("click", async () => { if (await _pinMasterGate()) _adminPaint(); });
     document.querySelectorAll("#tab-setup > .setup-block").forEach((b) => {
       if (!TECH_BLOCKS.has(b.dataset.blockKey || "")) return;
       // Rev819: the Users card shows who is connected right now.
@@ -29099,6 +29087,7 @@
     // bumped immediately instead of waiting for the 45 s heartbeat.
     if (typeof _watchFocusForTab === "function") _watchFocusForTab("setup");
     try { _advOnOpenChange(); } catch { /* silent */ }
+    try { _techCardsOnOpenChange(); } catch { /* silent */ }
   }
   function _setupFullscreenOff(block) {
     if (!block) {
@@ -29125,6 +29114,7 @@
     // immediately rather than after the 60 s TTL.
     if (typeof _watchFocusForTab === "function") _watchFocusForTab("setup");
     try { _advOnOpenChange(); } catch { /* silent */ }
+    try { _techCardsOnOpenChange(); } catch { /* silent */ }
   }
   function initSetupTiles() {
     const setup = document.getElementById("tab-setup");
@@ -29225,6 +29215,15 @@
   // Rev96: one-shot boot helper - physically relocate the #tab-paths
   // subtree into the #paths-mount slot inside Setup. Keeps IDs so the
   // existing renderPathsTable / paths-search wiring keeps working.
+  // Rev823: the Chart tab is a Technical card now. Its section keeps its id
+  // (chart code and CSS find it as before); it only stops being a tab panel.
+  function moveChartIntoSetup() {
+    const mount = document.getElementById("chart-mount");
+    const sec = document.getElementById("tab-chart");
+    if (!mount || !sec) return;
+    sec.classList.remove("tab-panel", "active");
+    mount.appendChild(sec);
+  }
   function movePathsIntoSetup() {
     const mount = document.getElementById("paths-mount");
     const src = document.getElementById("tab-paths");
@@ -29248,6 +29247,7 @@
     // Rev96: relocate paths block BEFORE wireChart / setup wiring so the
     // moved DOM is ready when the existing paths handlers touch it.
     movePathsIntoSetup();
+    moveChartIntoSetup();
     // Rev105/108: reorder Setup cards by data-setup-order AFTER paths
     // mount, then turn every block into a launcher tile that opens
     // fullscreen on click (Rev108 replaced the in-place collapsible).

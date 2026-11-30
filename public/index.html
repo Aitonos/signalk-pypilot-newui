@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev822" />
+  <link rel="stylesheet" href="style.css?v=Rev823" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -119,7 +119,6 @@
   <nav id="tabbar">
     <button class="tab-btn active" data-tab="control" data-i18n="tab.control">Control</button>
     <button class="tab-btn"        data-tab="tune"    data-i18n="tab.tune">Tune</button>
-    <button class="tab-btn"        data-tab="chart"   data-i18n="tab.chart">Chart</button>
     <button class="tab-btn"        data-tab="regata"  data-i18n="tab.regata">Race</button>
     <button class="tab-btn"        data-tab="setup"   data-i18n="tab.setup">Setup</button>
     <button class="tab-btn"        data-tab="info"    data-i18n="tab.info">Info</button>
@@ -1307,17 +1306,6 @@
         <!-- Gain rows injected by app.js. Each row goes translucent while dragged. -->
       </div>
 
-      <hr class="tune-separator" />
-      <!-- Rev820 (Carlos 2026-11-30): the configuration controls are technical -
-           behind the master PIN while the PIN is on, like Setup > Technical. -->
-      <div class="setup-group-head" style="color:var(--accent)" data-i18n="setup.group.tech">Technical</div>
-      <div id="tune-tech-lock" hidden>
-        <div class="hint" data-i18n="pin.tuneTechLocked">Only the master PIN can change these settings.</div>
-        <div class="row" style="margin-top:8px"><button type="button" class="primary" id="tune-tech-unlock" data-i18n="pin.enterMaster">Enter the master PIN</button></div>
-      </div>
-      <div id="config-sliders" class="gains-container">
-        <!-- Configuration RangeSetting sliders injected by app.js. -->
-      </div>
     </section>
 
     <!-- REGATA TAB (Rev35) - Race countdown timer T1/T2 with audible beeps. -->
@@ -2184,6 +2172,19 @@
            the available backups, folded. -->
       <!-- Rev819 (Carlos 2026-11-30: "esto debiera ser una card como las otras"):
            who is connected now and the boat's registered users. Master PIN only. -->
+      <!-- Rev823 (Carlos 2026-11-30): the tack, servo and wind sliders leave
+           Tune for the Technical group; the Chart tab becomes a Technical card
+           (its section is moved in at boot, see moveChartIntoSetup). -->
+      <div class="setup-block" data-setup-order="161" data-block-key="pilotcfg">
+        <div class="section-title" data-i18n="pilotcfg.title">Tack, servo and wind</div>
+        <div id="config-sliders" class="gains-container">
+          <!-- Configuration RangeSetting sliders injected by app.js. -->
+        </div>
+      </div>
+      <div class="setup-block" data-setup-order="162" data-block-key="chart">
+        <div class="section-title" data-i18n="tab.chart">Chart</div>
+        <div id="chart-mount"></div>
+      </div>
       <div class="setup-block" data-setup-order="167" data-block-key="users">
         <div class="section-title" data-i18n="pin.cardTitle">Users</div>
         <div id="pin-users-body"></div>
@@ -3113,6 +3114,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev822"></script>
+  <script src="app.js?v=Rev823"></script>
 </body>
 </html>

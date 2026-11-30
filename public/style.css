@@ -5477,13 +5477,8 @@ html.product-generic .mode-popup-group-profile { display: none !important; }
 html.product-generic #info-oldui-link,
 html.product-generic #tab-info .info-sub .info-sep { display: none; }
 
-/* Rev820: the PIN hides the Chart tab and the Tune technical controls on a
-   screen without a PIN session; these classes set display, so [hidden] needs help. */
-#config-sliders[hidden], #tune-tech-lock[hidden], #pin-lock-btn[hidden] { display: none !important; }
-/* Rev821 (Carlos: "habría que dejar rastro"): what the PIN closes stays in
-   sight, dimmed with a padlock, and asks for the PIN when tapped. */
-.tab-btn.tab-locked { opacity: 0.45; }
-.tab-btn.tab-locked::after { content: " 🔒"; }
+/* Rev821: the padlock button next to full screen (shown only with the PIN on). */
+#pin-lock-btn[hidden] { display: none !important; }
 #pin-lock-btn {
   position: fixed; top: 4px; right: 40px; z-index: 9999;
   width: 32px; height: 32px; padding: 0;
@@ -5493,3 +5488,6 @@ html.product-generic #tab-info .info-sub .info-sep { display: none; }
 }
 #pin-lock-btn.is-open { border-color: var(--accent); }
 html.pin-layer-on nav#tabbar { padding-right: 76px; }
+
+/* Rev823: the Chart tab's section now lives inside the Technical "Chart" card. */
+#chart-mount > #tab-chart { padding: 0; overflow: visible; }
