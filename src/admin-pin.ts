@@ -108,6 +108,10 @@ export class AdminPin {
 
   lock(key: string): void { this.sessions.delete(String(key)); }
 
+  /** Rev813: for the move to the boat's shared PIN list (boat-pin.ts) - the
+   *  old admin PIN becomes the master the first time it is typed. */
+  matchesPin(pin: string): boolean { return this.matches(String(pin ?? "")); }
+
   /** True when no PIN is set or it is switched off, or the key is a live session. */
   allows(key: unknown, now = Date.now()): boolean {
     if (!this.isOn()) return true;

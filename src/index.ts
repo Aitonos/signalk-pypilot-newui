@@ -78,6 +78,7 @@ import { SteerWatch } from "./steer-watch";
 import { AutowindDecider, WindSubMode, AUTOWIND_DEFAULT_THRESHOLD_DEG, AUTOWIND_MIN_TWS_KN, freshNumber, decisionTwaDeg } from "./autowind";
 import { ManeuverGate } from "./maneuver-gate";
 import { AdminPin } from "./admin-pin";
+import { BoatPin, boatPinsFile } from "./boat-pin";
 import { backupImageName, SD_PROBE_COMMAND, SD_BACK_COMMAND, sdImageMiB, sdReadConsistentCommand, isSdImageName, sdImagesToDrop, sdDestinations, isAllowedFolder, folderRoots } from "./tinypilot-sd";
 import { parsePypilotConf, planRestore, CatalogEntry } from "./settings-restore";
 import { CLOCK_PROBE_COMMAND, parseClockProbe, decideClockSync, setClockCommand } from "./tinypilot-clock";
@@ -100,7 +101,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev812";
+const PLUGIN_REVISION = "Rev813";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -850,13 +851,59 @@ module.exports = function (app: any) {
     }
     return adminPin;
   };
-  /** Rev653: false (and the 403 already sent) when the Technical group is
-   *  locked. The key comes in the x-pnu-admin header, or ?admin= for plain
-   *  download links. */
+  /** Rev813 (Carlos 2026-11-30): the boat's PIN layer, the same system as
+   *  signalk-mareas-ihm (boat-pin.ts, identical in both repos) and the same
+   *  PIN list (<signalk>/plugin-config-data/boat-pins.json). What is ours:
+   *  whether this plugin asks for the PIN, and its sessions (cookie
+   *  pnu_pin_session), kept in pin-local.json. The old admin PIN becomes the
+   *  master the first time it is typed, and the layer starts as it was. */
+  let boatPin: BoatPin | null = null;
+  let boatPinReady: Promise<void> = Promise.resolve();
+  const _pinLocalFile = (): string => require("path").join(app.getDataDirPath ? app.getDataDirPath() : ".", "pin-local.json");
+  const _pinLocalRead = (): any => { try { return JSON.parse(require("fs").readFileSync(_pinLocalFile(), "utf8")) || {}; } catch { return {}; } };
+  const _pinLocalWrite = (patch: Record<string, unknown>): void => {
+    try {
+      const fs = require("fs");
+      const cur = _pinLocalRead();
+      const tmp = `${_pinLocalFile()}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify({ ...cur, ...patch }), { mode: 0o600 });
+      fs.renameSync(tmp, _pinLocalFile());
+    } catch { /* non-fatal */ }
+  };
+  const _skWriteAllowed = (req: any): boolean => {
+    const strategy = (app as any).securityStrategy;
+    const securityOn = !!strategy && !(typeof strategy.isDummy === "function" && strategy.isDummy());
+    if (!securityOn) return true;
+    const perm = req?.skPrincipal?.permissions;
+    return req?.skIsAuthenticated === true && (perm === "admin" || perm === "readwrite");
+  };
+  const _boatPinOf = (): BoatPin => {
+    if (!boatPin) {
+      boatPin = new BoatPin({
+        pinsFile: boatPinsFile(app.getDataDirPath ? app.getDataDirPath() : "."),
+        cookieName: "pnu_pin_session",
+        cookiePath: `/plugins/${PLUGIN_ID}`,
+        loadSessions: () => _pinLocalRead().sessions ?? null,
+        saveSessions: (d) => _pinLocalWrite({ sessions: d }),
+        loadLayer: () => {
+          const l = _pinLocalRead();
+          return typeof l.layer === "boolean" ? l.layer : _adminPinOf().isOn();
+        },
+        saveLayer: (on) => _pinLocalWrite({ layer: on }),
+        skWriteAllowed: _skWriteAllowed,
+        legacyPinMatches: (pin) => _adminPinOf().isSet() && _adminPinOf().matchesPin(pin),
+        log: (m) => app.debug?.(m),
+      });
+      boatPinReady = boatPin.init();
+    }
+    return boatPin;
+  };
+  /** Rev653 / Rev813: false (and the 403 already sent) when the Technical
+   *  group is locked: with this plugin's PIN layer on, only the MASTER's
+   *  session (cookie) opens it. Steering is never behind the PIN. */
   const requireAdmin = (req: any, res: any): boolean => {
-    const key = req.headers?.["x-pnu-admin"] || req.query?.admin;
-    if (_adminPinOf().allows(key)) return true;
-    res.status(403).json({ error: "admin PIN required", adminRequired: true });
+    if (_boatPinOf().allowsMaster(req)) return true;
+    res.status(403).json({ error: "master PIN required", adminRequired: true });
     return false;
   };
   /** Rev745 (GPT + Gemini F1): backups and images can hold the wifi key,
@@ -1034,8 +1081,8 @@ module.exports = function (app: any) {
         },
         adminPinReset: {
           type: "boolean",
-          title: "Forget the admin PIN",
-          description: "Tick and save if the admin PIN of the visor's Technical group was forgotten. The PIN is deleted (the box clears itself); set a new one from Setup.",
+          title: "Forget the boat's PINs",
+          description: "Tick and save if the master PIN was forgotten. The boat's PIN list (shared with AnchorWatch Pro, if installed) is moved aside to boat-pins.json.bak and this plugin stops asking for a PIN; create a new master PIN from Setup. The box clears itself.",
           default: false,
         },
       },
@@ -1055,11 +1102,17 @@ module.exports = function (app: any) {
       setTimeout(_tidyPypilotDevices, 20_000).unref?.();
       }
       if (props.adminPinReset) {
+        // Rev813: the boat's PIN list is shared with signalk-mareas-ihm; it is
+        // moved aside to boat-pins.json.bak, the old admin PIN is forgotten
+        // and this plugin stops asking for a PIN.
         _adminPinOf().clear();
+        _boatPinOf().forgetAll();
+        _pinLocalWrite({ layer: false, sessions: {} });
         props.adminPinReset = false;
         try { (app as any).savePluginOptions?.({ ...props, adminPinReset: false }, () => { /* silent */ }); } catch { /* silent */ }
-        app.setPluginStatus("Admin PIN forgotten - set a new one from Setup");
+        app.setPluginStatus("Boat PINs forgotten (saved to boat-pins.json.bak) - create a new master PIN from Setup");
       }
+      void _boatPinOf();
       // Rev647 (Carlos 2026-11-06): retention of the captured logs - past
       // days gzipped, 30 days, 300 MB. Runs even with the capture off (the
       // files are there anyway); first pass 2 min after start, then 6-hourly.
@@ -2026,36 +2079,9 @@ module.exports = function (app: any) {
       //                                   new pluginOptions is triggered
       //                                   asynchronously - the client
       //                                   should reconnect after ~2 s.
-      // Rev653: admin PIN.
-      router.get("/admin/status", (req: any, res: any) => {
-        const p = _adminPinOf();
-        const key = req.headers?.["x-pnu-admin"];
-        res.json({ set: p.isSet(), on: p.isOn(), unlocked: p.isOn() && p.allows(key), lockedUntil: p.lockedUntilMs() || null });
-      });
-      router.post("/admin/unlock", (req: any, res: any) => {
-        const r = _adminPinOf().unlock(String(req.body?.pin ?? ""));
-        res.status(r.ok ? 200 : 403).json(r);
-      });
-      // Rev680 (Carlos 2026-11-10): "use the PIN" on/off from Setup, for
-      // boats with only trusted crew. Off needs the PIN (an unlocked
-      // session); on is always allowed.
-      router.post("/admin/use", (req: any, res: any) => {
-        const on = req.body?.on;
-        if (typeof on !== "boolean") { res.status(400).json({ error: "on must be true or false" }); return; }
-        const p = _adminPinOf();
-        if (!p.isSet()) { res.status(409).json({ error: "no PIN set" }); return; }
-        if (!on && !requireAdmin(req, res)) return;
-        if (!p.setOn(on)) { res.status(500).json({ error: "could not save" }); return; }
-        res.json({ ok: true, on: p.isOn() });
-      });
-      router.post("/admin/lock", (req: any, res: any) => {
-        _adminPinOf().lock(String(req.headers?.["x-pnu-admin"] || ""));
-        res.json({ ok: true });
-      });
-      router.post("/admin/pin", (req: any, res: any) => {
-        const r = _adminPinOf().setPin(String(req.body?.pin ?? ""), req.body?.current != null ? String(req.body.current) : undefined);
-        res.status(r.ok ? 200 : 403).json(r);
-      });
+      // Rev813: the boat's PIN layer (boat-pin.ts): the same API as
+      // signalk-mareas-ihm's /api/access, here under /access.
+      _boatPinOf().registerRoutes(router, "/access");
       router.get("/config/export", (req: any, res: any) => {
         if (!requireAdmin(req, res)) return;
         if (!client) { res.status(503).json({ error: "pypilot client not connected" }); return; }

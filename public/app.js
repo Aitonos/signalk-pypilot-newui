@@ -453,8 +453,8 @@
       "dash.overlay.splash.title": "Start-up screen",
       "dash.overlay.splash.needs": "Logo, autopilot check and sensor quality when the visor opens. Saved on this device.",
       "boot.fairWinds": "All OK. Fair winds!",
-      "admin.useToggle": "Ask for the PIN",
-      "admin.useHint": "Off: nothing is locked and the PIN is kept, for a boat with only trusted crew. Switching it off asks the PIN.",
+      "admin.useToggle": "Ask for the PIN in this app",
+      "admin.useHint": "Off: nothing is locked here (AnchorWatch Pro has its own switch). Only the master can change it. Steering is never behind the PIN.",
       "admin.okTitle": "Unlocked",
       "admin.okAgain": "Do it again now.",
       "boot.sq.verdict.ok": "All sensors OK",
@@ -1069,19 +1069,61 @@
       "admin.unlock": "🔒 Unlock",
       "admin.lock": "Lock",
       "admin.changePin": "Change PIN",
-      "admin.unlockQ": "Admin PIN",
-      "admin.unlockHint": "Unlocks the Technical group for 12 hours on this screen.",
+      "admin.unlockQ": "Boat PIN",
+      "admin.unlockHint": "The master PIN unlocks the Technical group on this screen until you lock it.",
       "admin.wrong": "Wrong PIN",
       "admin.waitUntil": "Too many tries: wait until {time}.",
       "admin.currentQ": "Current PIN",
-      "admin.newQ": "New admin PIN",
-      "admin.newHint": "4 to 8 digits. If you forget it, it can be reset from the plugin settings in the Signal K admin.",
+      "admin.newQ": "New PIN",
+      "admin.newHint": "4 to 8 digits. If the master PIN is forgotten, it can be reset from the plugin settings in the Signal K admin.",
       "admin.againQ": "Repeat the new PIN",
       "admin.mismatch": "The two PINs differ - nothing changed",
-      "admin.pinSet": "Admin PIN set",
-      "admin.pinSetBody": "The Technical group now asks for it. It stays unlocked on this screen for 12 hours.",
+      "admin.pinSet": "Master PIN created",
+      "admin.pinSetBody": "It is the boat's PIN, shared with AnchorWatch Pro if installed. This screen stays unlocked until you lock it.",
       "admin.needTitle": "Technical group locked",
-      "admin.needBody": "Unlock it with the admin PIN (Setup, Technical) to do this.",
+      "admin.needBody": "Unlock it with the master PIN (Setup, Technical) to do this.",
+      "pin.createMaster": "Create the boat's master PIN",
+      "pin.noPinsHint": "The master PIN manages the boat's PINs and unlocks the Technical group. Guest PINs can be added later. Shared with AnchorWatch Pro if installed.",
+      "pin.youMaster": "🔓 {alias} (master)",
+      "pin.youGuest": "🔓 {alias} (guest)",
+      "pin.manage": "Boat PINs",
+      "pin.hideList": "Hide PINs",
+      "pin.listTitle": "Boat PINs",
+      "pin.addGuest": "Add a guest PIN",
+      "pin.master": "Master",
+      "pin.guest": "Guest",
+      "pin.noExpiry": "no expiry",
+      "pin.expired": "expired",
+      "pin.until": "until {date}",
+      "pin.lastAccess": "last used",
+      "pin.notes": "Notes",
+      "pin.validity": "Validity",
+      "pin.delete": "Delete",
+      "pin.sessionsTitle": "Open sessions in this app",
+      "pin.since": "since",
+      "pin.thisScreen": "this screen",
+      "pin.revoke": "Close",
+      "pin.aliasQ": "Name",
+      "pin.masterHint": "Who holds the master PIN (for example the skipper).",
+      "pin.guestHint": "Who this guest PIN is for.",
+      "pin.masterPinQ": "Master PIN",
+      "pin.guestPinQ": "Guest PIN",
+      "pin.validityQ": "Valid for how many days?",
+      "pin.validityHint": "Leave it empty for no expiry.",
+      "pin.deleteQ": "Delete the PIN of {alias}?",
+      "pin.deleteBody": "Its open sessions close in both apps.",
+      "pin.guestNoTech": "A guest PIN does not open the Technical group: it needs the master PIN.",
+      "pin.err.PIN_MISMATCH": "Wrong PIN.",
+      "pin.err.PIN_EXPIRED": "This PIN has expired.",
+      "pin.err.NO_PIN_SET": "The boat has no PIN yet.",
+      "pin.err.MASTER_REQUIRED": "Only the master PIN can do this.",
+      "pin.err.CURRENT_PIN_MISMATCH": "The current PIN is wrong.",
+      "pin.err.PIN_DUPLICATE": "Another person already has that PIN.",
+      "pin.err.ALIAS_DUPLICATE": "That name is already used.",
+      "pin.err.PIN_INVALID": "The PIN is 4 to 8 digits.",
+      "pin.err.NO_MASTER": "Create the master PIN first.",
+      "pin.err.SK_LOGIN_REQUIRED": "This device has no write access in Signal K: approve it in the Signal K admin first.",
+      "pin.err.CANNOT_DELETE_MASTER": "The master PIN cannot be deleted.",
       "adv.title": "pypilot advanced settings",
       "adv.hint": "Everything pypilot exposes, as in its own web client, grouped. Values are read only for the groups you open. To change anything tick 'Allow changes'; settings in amber can leave pypilot without sensors and ask first.",
       "adv.unlock": "Allow changes",
@@ -2131,8 +2173,8 @@
       "dash.overlay.splash.title": "Pantalla de inicio",
       "dash.overlay.splash.needs": "Logo, comprobación del piloto y calidad de sensores al abrir el visor. Se guarda en este dispositivo.",
       "boot.fairWinds": "Todo OK. ¡Buena proa!",
-      "admin.useToggle": "Pedir el PIN",
-      "admin.useHint": "Desactivado: no se bloquea nada y el PIN se guarda, para un barco con solo tripulación de confianza. Para desactivarlo se pide el PIN.",
+      "admin.useToggle": "Pedir el PIN en esta app",
+      "admin.useHint": "Desactivado: aquí no se bloquea nada (AnchorWatch Pro tiene su propio interruptor). Solo el maestro puede cambiarlo. El gobierno del piloto nunca pide PIN.",
       "admin.okTitle": "Desbloqueado",
       "admin.okAgain": "Vuelve a hacerlo ahora.",
       "boot.sq.verdict.ok": "Todos los sensores OK",
@@ -2741,19 +2783,61 @@
       "admin.unlock": "🔒 Desbloquear",
       "admin.lock": "Bloquear",
       "admin.changePin": "Cambiar PIN",
-      "admin.unlockQ": "PIN de administrador",
-      "admin.unlockHint": "Desbloquea el grupo Técnico 12 horas en esta pantalla.",
+      "admin.unlockQ": "PIN del barco",
+      "admin.unlockHint": "El PIN maestro desbloquea el grupo Técnico en esta pantalla hasta que lo bloquees.",
       "admin.wrong": "PIN incorrecto",
       "admin.waitUntil": "Demasiados intentos: espera hasta las {time}.",
       "admin.currentQ": "PIN actual",
-      "admin.newQ": "PIN de administrador nuevo",
-      "admin.newHint": "De 4 a 8 cifras. Si lo olvidas, se puede borrar desde la configuración del plugin en el admin de Signal K.",
+      "admin.newQ": "PIN nuevo",
+      "admin.newHint": "De 4 a 8 cifras. Si se olvida el PIN maestro, se puede borrar desde la configuración del plugin en el admin de Signal K.",
       "admin.againQ": "Repite el PIN nuevo",
       "admin.mismatch": "Los dos PIN no coinciden: no se ha cambiado nada",
-      "admin.pinSet": "PIN de administrador puesto",
-      "admin.pinSetBody": "El grupo Técnico lo pedirá a partir de ahora. En esta pantalla queda desbloqueado 12 horas.",
+      "admin.pinSet": "PIN maestro creado",
+      "admin.pinSetBody": "Es el PIN del barco, el mismo que en AnchorWatch Pro si lo tienes instalado. Esta pantalla queda desbloqueada hasta que la bloquees.",
       "admin.needTitle": "Grupo Técnico bloqueado",
-      "admin.needBody": "Desbloquéalo con el PIN de administrador (Setup, Técnico) para hacer esto.",
+      "admin.needBody": "Desbloquéalo con el PIN maestro (Setup, Técnico) para hacer esto.",
+      "pin.createMaster": "Crear el PIN maestro del barco",
+      "pin.noPinsHint": "El PIN maestro gestiona los PIN del barco y desbloquea el grupo Técnico. Luego se pueden añadir PIN de invitado. Es el mismo que en AnchorWatch Pro si lo tienes instalado.",
+      "pin.youMaster": "🔓 {alias} (maestro)",
+      "pin.youGuest": "🔓 {alias} (invitado)",
+      "pin.manage": "PIN del barco",
+      "pin.hideList": "Ocultar PIN",
+      "pin.listTitle": "PIN del barco",
+      "pin.addGuest": "Añadir PIN de invitado",
+      "pin.master": "Maestro",
+      "pin.guest": "Invitado",
+      "pin.noExpiry": "sin caducidad",
+      "pin.expired": "caducado",
+      "pin.until": "hasta el {date}",
+      "pin.lastAccess": "último uso",
+      "pin.notes": "Notas",
+      "pin.validity": "Validez",
+      "pin.delete": "Borrar",
+      "pin.sessionsTitle": "Sesiones abiertas en esta app",
+      "pin.since": "desde",
+      "pin.thisScreen": "esta pantalla",
+      "pin.revoke": "Cerrar",
+      "pin.aliasQ": "Nombre",
+      "pin.masterHint": "Quién tiene el PIN maestro (por ejemplo, el patrón).",
+      "pin.guestHint": "Para quién es este PIN de invitado.",
+      "pin.masterPinQ": "PIN maestro",
+      "pin.guestPinQ": "PIN de invitado",
+      "pin.validityQ": "¿Cuántos días vale?",
+      "pin.validityHint": "Déjalo vacío para que no caduque.",
+      "pin.deleteQ": "¿Borrar el PIN de {alias}?",
+      "pin.deleteBody": "Sus sesiones abiertas se cierran en las dos apps.",
+      "pin.guestNoTech": "Un PIN de invitado no abre el grupo Técnico: hace falta el PIN maestro.",
+      "pin.err.PIN_MISMATCH": "PIN incorrecto.",
+      "pin.err.PIN_EXPIRED": "Este PIN ha caducado.",
+      "pin.err.NO_PIN_SET": "El barco todavía no tiene PIN.",
+      "pin.err.MASTER_REQUIRED": "Solo el PIN maestro puede hacer esto.",
+      "pin.err.CURRENT_PIN_MISMATCH": "El PIN actual no es correcto.",
+      "pin.err.PIN_DUPLICATE": "Otra persona ya tiene ese PIN.",
+      "pin.err.ALIAS_DUPLICATE": "Ese nombre ya existe.",
+      "pin.err.PIN_INVALID": "El PIN tiene de 4 a 8 cifras.",
+      "pin.err.NO_MASTER": "Primero crea el PIN maestro.",
+      "pin.err.SK_LOGIN_REQUIRED": "Este dispositivo no tiene permiso de escritura en Signal K: apruébalo antes en el admin de Signal K.",
+      "pin.err.CANNOT_DELETE_MASTER": "El PIN maestro no se puede borrar.",
       "adv.title": "Ajustes avanzados de pypilot",
       "adv.hint": "Todo lo que ofrece pypilot, como en su propio cliente web, agrupado. Los valores solo se leen de los grupos que abras. Para cambiar algo marca 'Permitir cambios'; los ajustes en ámbar pueden dejar a pypilot sin sensores y piden confirmación.",
       "adv.unlock": "Permitir cambios",
@@ -3989,8 +4073,8 @@
       "dash.overlay.splash.title": "Startbildschirm",
       "dash.overlay.splash.needs": "Logo, Autopilot-Check und Sensor-Qualität beim Öffnen des Visors. Auf diesem Gerät gespeichert.",
       "boot.fairWinds": "Alles OK. Mast- und Schotbruch!",
-      "admin.useToggle": "PIN abfragen",
-      "admin.useHint": "Aus: nichts ist gesperrt, die PIN bleibt gespeichert - für ein Boot nur mit vertrauter Crew. Zum Ausschalten wird die PIN abgefragt.",
+      "admin.useToggle": "PIN in dieser App abfragen",
+      "admin.useHint": "Aus: hier ist nichts gesperrt (AnchorWatch Pro hat einen eigenen Schalter). Nur der Master kann das ändern. Das Steuern verlangt nie eine PIN.",
       "admin.okTitle": "Entsperrt",
       "admin.okAgain": "Jetzt noch einmal ausführen.",
       "boot.sq.verdict.ok": "Alle Sensoren OK",
@@ -4505,19 +4589,61 @@
       "admin.unlock": "🔒 Entsperren",
       "admin.lock": "Sperren",
       "admin.changePin": "PIN ändern",
-      "admin.unlockQ": "Admin-PIN",
-      "admin.unlockHint": "Entsperrt die Gruppe Technik für 12 Stunden auf diesem Bildschirm.",
+      "admin.unlockQ": "Boots-PIN",
+      "admin.unlockHint": "Die Master-PIN entsperrt die Gruppe Technik auf diesem Bildschirm, bis du sie sperrst.",
       "admin.wrong": "Falsche PIN",
       "admin.waitUntil": "Zu viele Versuche: warte bis {time}.",
       "admin.currentQ": "Aktuelle PIN",
-      "admin.newQ": "Neue Admin-PIN",
-      "admin.newHint": "4 bis 8 Ziffern. Vergessen? In den Plugin-Einstellungen im Signal-K-Admin zurücksetzen.",
+      "admin.newQ": "Neue PIN",
+      "admin.newHint": "4 bis 8 Ziffern. Ist die Master-PIN vergessen, lässt sie sich in den Plugin-Einstellungen im Signal-K-Admin zurücksetzen.",
       "admin.againQ": "Neue PIN wiederholen",
       "admin.mismatch": "Die PINs stimmen nicht überein - nichts geändert",
-      "admin.pinSet": "Admin-PIN festgelegt",
-      "admin.pinSetBody": "Die Gruppe Technik fragt ab jetzt danach. Auf diesem Bildschirm bleibt sie 12 Stunden entsperrt.",
+      "admin.pinSet": "Master-PIN angelegt",
+      "admin.pinSetBody": "Das ist die PIN des Boots, dieselbe wie in AnchorWatch Pro, falls installiert. Dieser Bildschirm bleibt entsperrt, bis du ihn sperrst.",
       "admin.needTitle": "Gruppe Technik gesperrt",
-      "admin.needBody": "Mit der Admin-PIN entsperren (Setup, Technik), um das zu tun.",
+      "admin.needBody": "Mit der Master-PIN entsperren (Setup, Technik), um das zu tun.",
+      "pin.createMaster": "Master-PIN des Boots anlegen",
+      "pin.noPinsHint": "Die Master-PIN verwaltet die PINs des Boots und entsperrt die Gruppe Technik. Gast-PINs lassen sich später hinzufügen. Dieselbe wie in AnchorWatch Pro, falls installiert.",
+      "pin.youMaster": "🔓 {alias} (Master)",
+      "pin.youGuest": "🔓 {alias} (Gast)",
+      "pin.manage": "PINs des Boots",
+      "pin.hideList": "PINs ausblenden",
+      "pin.listTitle": "PINs des Boots",
+      "pin.addGuest": "Gast-PIN hinzufügen",
+      "pin.master": "Master",
+      "pin.guest": "Gast",
+      "pin.noExpiry": "unbefristet",
+      "pin.expired": "abgelaufen",
+      "pin.until": "bis {date}",
+      "pin.lastAccess": "zuletzt benutzt",
+      "pin.notes": "Notizen",
+      "pin.validity": "Gültigkeit",
+      "pin.delete": "Löschen",
+      "pin.sessionsTitle": "Offene Sitzungen in dieser App",
+      "pin.since": "seit",
+      "pin.thisScreen": "dieser Bildschirm",
+      "pin.revoke": "Schließen",
+      "pin.aliasQ": "Name",
+      "pin.masterHint": "Wer die Master-PIN hat (zum Beispiel der Skipper).",
+      "pin.guestHint": "Für wen diese Gast-PIN ist.",
+      "pin.masterPinQ": "Master-PIN",
+      "pin.guestPinQ": "Gast-PIN",
+      "pin.validityQ": "Wie viele Tage gültig?",
+      "pin.validityHint": "Leer lassen für unbefristet.",
+      "pin.deleteQ": "PIN von {alias} löschen?",
+      "pin.deleteBody": "Ihre offenen Sitzungen schließen sich in beiden Apps.",
+      "pin.guestNoTech": "Eine Gast-PIN öffnet die Gruppe Technik nicht: dafür braucht es die Master-PIN.",
+      "pin.err.PIN_MISMATCH": "Falsche PIN.",
+      "pin.err.PIN_EXPIRED": "Diese PIN ist abgelaufen.",
+      "pin.err.NO_PIN_SET": "Das Boot hat noch keine PIN.",
+      "pin.err.MASTER_REQUIRED": "Das kann nur die Master-PIN.",
+      "pin.err.CURRENT_PIN_MISMATCH": "Die aktuelle PIN ist falsch.",
+      "pin.err.PIN_DUPLICATE": "Diese PIN hat schon jemand anderes.",
+      "pin.err.ALIAS_DUPLICATE": "Dieser Name existiert schon.",
+      "pin.err.PIN_INVALID": "Die PIN hat 4 bis 8 Ziffern.",
+      "pin.err.NO_MASTER": "Lege zuerst die Master-PIN an.",
+      "pin.err.SK_LOGIN_REQUIRED": "Dieses Gerät hat in Signal K keine Schreibrechte: zuerst im Signal-K-Admin freigeben.",
+      "pin.err.CANNOT_DELETE_MASTER": "Die Master-PIN lässt sich nicht löschen.",
       "adv.title": "Erweiterte pypilot-Einstellungen",
       "adv.hint": "Alles, was pypilot anbietet, wie in seinem eigenen Web-Client, gruppiert. Werte werden nur für geöffnete Gruppen gelesen. Zum Ändern 'Änderungen erlauben' anhaken; gelb markierte Einstellungen können pypilot ohne Sensoren lassen und fragen vorher.",
       "adv.unlock": "Änderungen erlauben",
@@ -5635,8 +5761,8 @@
       "dash.overlay.splash.title": "Écran de démarrage",
       "dash.overlay.splash.needs": "Logo, vérification du pilote et qualité des capteurs à l'ouverture du visor. Enregistré sur cet appareil.",
       "boot.fairWinds": "Tout est OK. Bon vent !",
-      "admin.useToggle": "Demander le PIN",
-      "admin.useHint": "Désactivé : rien n'est verrouillé et le PIN est conservé, pour un bateau avec un équipage de confiance. Le désactiver demande le PIN.",
+      "admin.useToggle": "Demander le PIN dans cette app",
+      "admin.useHint": "Désactivé : rien n'est verrouillé ici (AnchorWatch Pro a son propre interrupteur). Seul le maître peut le changer. Le pilotage ne demande jamais de PIN.",
       "admin.okTitle": "Déverrouillé",
       "admin.okAgain": "Refaites-le maintenant.",
       "boot.sq.verdict.ok": "Tous les capteurs OK",
@@ -6151,19 +6277,61 @@
       "admin.unlock": "🔒 Déverrouiller",
       "admin.lock": "Verrouiller",
       "admin.changePin": "Changer le PIN",
-      "admin.unlockQ": "PIN administrateur",
-      "admin.unlockHint": "Déverrouille le groupe Technique 12 heures sur cet écran.",
+      "admin.unlockQ": "PIN du bateau",
+      "admin.unlockHint": "Le PIN maître déverrouille le groupe Technique sur cet écran jusqu'à ce que vous le verrouilliez.",
       "admin.wrong": "PIN incorrect",
       "admin.waitUntil": "Trop d'essais : attendez jusqu'à {time}.",
       "admin.currentQ": "PIN actuel",
-      "admin.newQ": "Nouveau PIN administrateur",
-      "admin.newHint": "4 à 8 chiffres. En cas d'oubli, il se réinitialise dans la configuration du plugin, dans l'admin Signal K.",
+      "admin.newQ": "Nouveau PIN",
+      "admin.newHint": "4 à 8 chiffres. Si le PIN maître est oublié, il peut être réinitialisé dans les réglages du plugin, dans l'admin Signal K.",
       "admin.againQ": "Répétez le nouveau PIN",
       "admin.mismatch": "Les deux PIN diffèrent - rien n'a changé",
-      "admin.pinSet": "PIN administrateur défini",
-      "admin.pinSetBody": "Le groupe Technique le demandera désormais. Sur cet écran il reste déverrouillé 12 heures.",
+      "admin.pinSet": "PIN maître créé",
+      "admin.pinSetBody": "C'est le PIN du bateau, le même que dans AnchorWatch Pro s'il est installé. Cet écran reste déverrouillé jusqu'à ce que vous le verrouilliez.",
       "admin.needTitle": "Groupe Technique verrouillé",
-      "admin.needBody": "Déverrouillez-le avec le PIN administrateur (Setup, Technique) pour faire ceci.",
+      "admin.needBody": "Déverrouillez-le avec le PIN maître (Setup, Technique) pour faire ceci.",
+      "pin.createMaster": "Créer le PIN maître du bateau",
+      "pin.noPinsHint": "Le PIN maître gère les PIN du bateau et déverrouille le groupe Technique. Des PIN invités peuvent être ajoutés ensuite. Le même que dans AnchorWatch Pro s'il est installé.",
+      "pin.youMaster": "🔓 {alias} (maître)",
+      "pin.youGuest": "🔓 {alias} (invité)",
+      "pin.manage": "PIN du bateau",
+      "pin.hideList": "Masquer les PIN",
+      "pin.listTitle": "PIN du bateau",
+      "pin.addGuest": "Ajouter un PIN invité",
+      "pin.master": "Maître",
+      "pin.guest": "Invité",
+      "pin.noExpiry": "sans expiration",
+      "pin.expired": "expiré",
+      "pin.until": "jusqu'au {date}",
+      "pin.lastAccess": "dernière utilisation",
+      "pin.notes": "Notes",
+      "pin.validity": "Validité",
+      "pin.delete": "Supprimer",
+      "pin.sessionsTitle": "Sessions ouvertes dans cette app",
+      "pin.since": "depuis",
+      "pin.thisScreen": "cet écran",
+      "pin.revoke": "Fermer",
+      "pin.aliasQ": "Nom",
+      "pin.masterHint": "Qui détient le PIN maître (par exemple le skipper).",
+      "pin.guestHint": "Pour qui est ce PIN invité.",
+      "pin.masterPinQ": "PIN maître",
+      "pin.guestPinQ": "PIN invité",
+      "pin.validityQ": "Valable combien de jours ?",
+      "pin.validityHint": "Laisser vide pour sans expiration.",
+      "pin.deleteQ": "Supprimer le PIN de {alias} ?",
+      "pin.deleteBody": "Ses sessions ouvertes se ferment dans les deux apps.",
+      "pin.guestNoTech": "Un PIN invité n'ouvre pas le groupe Technique : il faut le PIN maître.",
+      "pin.err.PIN_MISMATCH": "PIN incorrect.",
+      "pin.err.PIN_EXPIRED": "Ce PIN a expiré.",
+      "pin.err.NO_PIN_SET": "Le bateau n'a pas encore de PIN.",
+      "pin.err.MASTER_REQUIRED": "Seul le PIN maître peut faire ceci.",
+      "pin.err.CURRENT_PIN_MISMATCH": "Le PIN actuel est incorrect.",
+      "pin.err.PIN_DUPLICATE": "Quelqu'un d'autre a déjà ce PIN.",
+      "pin.err.ALIAS_DUPLICATE": "Ce nom existe déjà.",
+      "pin.err.PIN_INVALID": "Le PIN a 4 à 8 chiffres.",
+      "pin.err.NO_MASTER": "Créez d'abord le PIN maître.",
+      "pin.err.SK_LOGIN_REQUIRED": "Cet appareil n'a pas l'accès en écriture dans Signal K : approuvez-le d'abord dans l'admin Signal K.",
+      "pin.err.CANNOT_DELETE_MASTER": "Le PIN maître ne peut pas être supprimé.",
       "adv.title": "Réglages avancés de pypilot",
       "adv.hint": "Tout ce que propose pypilot, comme dans son propre client web, par groupes. Les valeurs ne sont lues que pour les groupes ouverts. Pour modifier, cochez « Autoriser les modifications » ; les réglages en orange peuvent priver pypilot de capteurs et demandent confirmation.",
       "adv.unlock": "Autoriser les modifications",
@@ -28300,34 +28468,26 @@
       for (const b of blocks) if (groupOf(b) === g.id) setup.appendChild(b);
     }
   }
-  // ---- Rev653: admin PIN ----
-  let _admin = { set: false, unlocked: false, lockedUntil: null };
-  const ADMIN_KEY_STORE = "pypilot-newui.adminKey";
-  function _adminKey() { try { return sessionStorage.getItem(ADMIN_KEY_STORE) || ""; } catch { return ""; } }
-  function _adminSetKey(k) { try { if (k) sessionStorage.setItem(ADMIN_KEY_STORE, k); else sessionStorage.removeItem(ADMIN_KEY_STORE); } catch { /* silent */ } }
-  // Every request to this plugin carries the key, so each technical
-  // action is allowed by the backend while the group is unlocked. Plain
-  // download links get it as ?admin= (see _adminUrl).
+  // ---- Rev653 / Rev813: the boat's PIN (same system as AnchorWatch Pro) ----
+  // Rev813 (Carlos 2026-11-30): one PIN list for the boat, shared with
+  // signalk-mareas-ihm (backend boat-pin.ts, identical in both plugins).
+  // Master PIN: manages PINs and switches the PIN on/off in this app, and
+  // unlocks the Technical group. Guest PINs: daily use only. The session is
+  // an HttpOnly cookie (pnu_pin_session) - no key in the page any more.
+  // Steering (AP, modes, +-, tacks) is never behind the PIN.
+  let _admin = { securityEnabled: false, unlocked: false, isMaster: false, alias: null, hasPins: false, lockedUntil: null };
+  let _pinPanelOpen = false;
+  const _PIN_API = `/plugins/${PLUGIN_ID}/access`;
+  // A 403 "master PIN required" from any technical action asks the PIN
+  // right there instead of sending the sailor to Setup (Rev680).
   (function _adminWrapFetch() {
     const orig = window.fetch.bind(window);
     window.fetch = (input, init) => {
-      try {
-        const url = typeof input === "string" ? input : (input && input.url) || "";
-        const k = _adminKey();
-        if (k && url.includes(`/plugins/${PLUGIN_ID}/`) && typeof input === "string") {
-          const o = init || {};
-          const h = new Headers(o.headers || {});
-          h.set("x-pnu-admin", k);
-          init = { ...o, headers: h };
-        }
-      } catch { /* untouched */ }
       const p = orig(input, init);
       p.then((r) => {
         if (r && r.status === 403 && String(r.url || "").includes(`/plugins/${PLUGIN_ID}/`)) {
           r.clone().json().then((j) => {
             if (j && j.adminRequired) {
-              _adminSetKey("");
-              // Rev680: ask the PIN right here instead of sending the sailor to Setup.
               if (_adminAsking) return;
               _adminAsking = true;
               _adminRefresh().then(() => _adminUnlockFlow()).then((ok) => { if (ok) _pmAlert(t("admin.okTitle"), t("admin.okAgain")); })
@@ -28339,21 +28499,55 @@
       return p;
     };
   })();
-  function _adminUrl(url) {
-    const k = _adminKey();
-    return k ? `${url}${url.includes("?") ? "&" : "?"}admin=${encodeURIComponent(k)}` : url;
+  // Rev813: the cookie goes with plain download links by itself.
+  function _adminUrl(url) { return url; }
+  async function _pinApi(path, body) {
+    const r = await fetch(`${_PIN_API}${path}`, body === undefined
+      ? { headers: authHeaders(), cache: "no-store" }
+      : { method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    return { status: r.status, ok: r.ok && j.ok !== false, j };
+  }
+  function _pinErr(j, status) {
+    const code = (j && j.error) || "";
+    if (code === "PIN_LOCKED" && j.lockedUntil) {
+      return t("admin.waitUntil").replace("{time}", new Date(j.lockedUntil).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+    }
+    const key = `pin.err.${code}`;
+    const txt = t(key);
+    return txt && txt !== key ? txt : (code || `HTTP ${status}`);
   }
   async function _adminRefresh() {
     try {
-      const r = await fetch(`/plugins/${PLUGIN_ID}/admin/status`, { headers: authHeaders() });
-      if (r.ok) _admin = await r.json();
+      const r = await _pinApi("");
+      if (r.status === 200) _admin = r.j;
     } catch { /* keep the last state */ }
-    if (_admin.set && !_admin.unlocked) _adminSetKey("");
     _adminPaint();
   }
   let _adminAsking = false;
-  // Rev680: a PIN switched off ("on": false) locks nothing.
-  function _adminLocked() { return !!(_admin.set && _admin.on !== false && !_admin.unlocked); }
+  // Locked = this app asks for the PIN and this screen is not the master's.
+  function _adminLocked() { return !!(_admin.securityEnabled && !(_admin.unlocked && _admin.isMaster)); }
+  function _pinBtn(parent, label, fn, cls) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls || "doctor-sug-discard";
+    b.textContent = label;
+    b.addEventListener("click", (ev) => { ev.stopPropagation(); fn(); });
+    parent.appendChild(b);
+    return b;
+  }
+  function _pinLine(parent, text, cls) {
+    const d = document.createElement("div");
+    d.className = cls || "hint";
+    d.style.flexBasis = "100%";
+    d.textContent = text;
+    parent.appendChild(d);
+    return d;
+  }
+  function _pinDate(ms) {
+    if (!ms) return "-";
+    try { return new Date(ms).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch { return "-"; }
+  }
   function _adminPaint() {
     document.querySelectorAll("#tab-setup > .setup-block, body > .setup-block").forEach((b) => {
       if (TECH_BLOCKS.has(b.dataset.blockKey || "")) b.classList.toggle("setup-locked", _adminLocked());
@@ -28361,83 +28555,179 @@
     const tools = document.getElementById("admin-tools");
     if (!tools) return;
     tools.textContent = "";
-    const btn = (key, fn) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "doctor-sug-discard";
-      b.textContent = t(key);
-      b.addEventListener("click", (ev) => { ev.stopPropagation(); fn(); });
-      tools.appendChild(b);
-    };
-    if (!_admin.set) btn("admin.setPin", _adminSetPinFlow);
-    else if (_admin.on === false) btn("admin.changePin", _adminSetPinFlow);
-    else if (!_admin.unlocked) btn("admin.unlock", _adminUnlockFlow);
-    else { btn("admin.lock", _adminLockNow); btn("admin.changePin", _adminSetPinFlow); }
-    // Rev680 (Carlos 2026-11-10): "use the PIN" switch - off for boats with
-    // only trusted crew. Switching it off asks the PIN; on, never.
-    if (_admin.set) {
-      const lab = document.createElement("label");
-      lab.className = "row admin-use";
-      lab.style.cssText = "display:flex;align-items:center;gap:8px;flex-basis:100%";
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = _admin.on !== false;
-      const sp = document.createElement("span");
-      sp.textContent = t("admin.useToggle");
-      lab.appendChild(cb); lab.appendChild(sp);
-      lab.addEventListener("click", (ev) => ev.stopPropagation());
-      cb.addEventListener("change", async () => {
-        const on = cb.checked;
-        if (!on && !(await _adminGate())) { cb.checked = true; return; }
-        try {
-          const r = await fetch(`/plugins/${PLUGIN_ID}/admin/use`, { method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: JSON.stringify({ on }) });
-          if (!r.ok) throw new Error("HTTP " + r.status);
-        } catch (e) { cb.checked = !on; _pmAlert(t("alert.saveFail"), String(e)); }
-        _adminRefresh();
-      });
-      tools.appendChild(lab);
-      const note = document.createElement("div");
-      note.className = "hint";
-      note.style.flexBasis = "100%";
-      note.textContent = t("admin.useHint");
-      tools.appendChild(note);
+    if (!_admin.hasPins) {
+      _pinBtn(tools, t("pin.createMaster"), _pinCreateMasterFlow);
+      _pinLine(tools, t("pin.noPinsHint"));
+      return;
     }
+    if (_admin.unlocked) {
+      _pinLine(tools, t(_admin.isMaster ? "pin.youMaster" : "pin.youGuest").replace("{alias}", _admin.alias || ""), "row");
+      _pinBtn(tools, t("admin.lock"), _adminLockNow);
+      if (_admin.isMaster) _pinBtn(tools, t(_pinPanelOpen ? "pin.hideList" : "pin.manage"), () => { _pinPanelOpen = !_pinPanelOpen; _adminPaint(); });
+    } else {
+      _pinBtn(tools, t("admin.unlock"), _adminUnlockFlow);
+    }
+    // Ask for the PIN in THIS app (AnchorWatch Pro has its own switch).
+    // Changing it needs the master's session; the backend says so if not.
+    const lab = document.createElement("label");
+    lab.className = "row admin-use";
+    lab.style.cssText = "display:flex;align-items:center;gap:8px;flex-basis:100%";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!_admin.securityEnabled;
+    const sp = document.createElement("span");
+    sp.textContent = t("admin.useToggle");
+    lab.appendChild(cb); lab.appendChild(sp);
+    lab.addEventListener("click", (ev) => ev.stopPropagation());
+    cb.addEventListener("change", async () => {
+      const on = cb.checked;
+      if (!(_admin.unlocked && _admin.isMaster) && !(await _adminUnlockFlow())) { cb.checked = !on; return; }
+      const r = await _pinApi("/security-layer", { enabled: on });
+      if (!r.ok) { cb.checked = !on; _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status)); }
+      _adminRefresh();
+    });
+    tools.appendChild(lab);
+    _pinLine(tools, t("admin.useHint"));
+    if (_admin.unlocked && _admin.isMaster && _pinPanelOpen) _pinPaintList(tools);
+  }
+  async function _pinPaintList(tools) {
+    const box = document.createElement("div");
+    box.style.cssText = "flex-basis:100%;display:flex;flex-direction:column;gap:6px;margin-top:6px";
+    tools.appendChild(box);
+    const head = document.createElement("div");
+    head.className = "row";
+    head.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+    const h = document.createElement("strong");
+    h.textContent = t("pin.listTitle");
+    head.appendChild(h);
+    _pinBtn(head, t("pin.addGuest"), _pinAddGuestFlow);
+    box.appendChild(head);
+    const [pins, sessions] = await Promise.all([_pinApi("/pins"), _pinApi("/sessions")]);
+    const now = Date.now();
+    for (const p of Array.isArray(pins.j) ? pins.j : []) {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line, rgba(127,127,127,.25));padding-top:6px";
+      const info = document.createElement("span");
+      info.style.flex = "1 1 220px";
+      const role = t(p.isMaster ? "pin.master" : "pin.guest");
+      const exp = p.isMaster || !p.expiresMs ? t("pin.noExpiry")
+        : (p.expiresMs < now ? t("pin.expired") : t("pin.until").replace("{date}", _pinDate(p.expiresMs)));
+      info.textContent = `${p.alias} · ${role}${p.pin ? ` · PIN ${p.pin}` : ""} · ${exp} · ${t("pin.lastAccess")} ${_pinDate(p.lastAccessMs)}${p.notes ? ` · ${p.notes}` : ""}`;
+      row.appendChild(info);
+      _pinBtn(row, t("admin.changePin"), () => _pinChangeFlow(p));
+      _pinBtn(row, t("pin.notes"), () => _pinNotesFlow(p));
+      if (!p.isMaster) {
+        _pinBtn(row, t("pin.validity"), () => _pinValidityFlow(p));
+        _pinBtn(row, t("pin.delete"), () => _pinDeleteFlow(p));
+      }
+      box.appendChild(row);
+    }
+    const sh = document.createElement("strong");
+    sh.style.marginTop = "6px";
+    sh.textContent = t("pin.sessionsTitle");
+    box.appendChild(sh);
+    const list = Array.isArray(sessions.j) ? sessions.j : [];
+    if (!list.length) _pinLine(box, "-");
+    for (const s of list) {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap";
+      const info = document.createElement("span");
+      info.style.flex = "1 1 220px";
+      info.textContent = `${s.alias} · ${s.device} · ${s.ip} · ${t("pin.since")} ${_pinDate(s.createdMs)}${s.isMe ? ` · ${t("pin.thisScreen")}` : ""}`;
+      row.appendChild(info);
+      if (!s.isMaster && !s.isMe) _pinBtn(row, t("pin.revoke"), async () => {
+        const r = await _pinApi("/sessions/revoke", { tokenShort: s.tokenShort });
+        if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+        _adminPaint();
+      });
+      box.appendChild(row);
+    }
+  }
+  async function _pinAskNew(titleKey) {
+    const pin = await _pmPrompt(t(titleKey), "", t("admin.newHint"));
+    if (pin == null) return null;
+    if (!/^\d{4,8}$/.test(String(pin).trim())) { _pmAlert(t(titleKey), t("admin.newHint")); return null; }
+    const again = await _pmPrompt(t("admin.againQ"), "", "");
+    if (again == null) return null;
+    if (String(again).trim() !== String(pin).trim()) { _pmAlert(t("admin.mismatch"), ""); return null; }
+    return String(pin).trim();
+  }
+  async function _pinCreateMasterFlow() {
+    const alias = await _pmPrompt(t("pin.aliasQ"), t("pin.master"), t("pin.masterHint"));
+    if (alias == null) return;
+    const pin = await _pinAskNew("pin.masterPinQ");
+    if (!pin) return;
+    const r = await _pinApi("/pin-set", { pin, alias: String(alias).trim() || t("pin.master") });
+    if (r.ok) _pmAlert(t("admin.pinSet"), t("admin.pinSetBody"));
+    else _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
+    _adminRefresh();
+  }
+  async function _pinAddGuestFlow() {
+    const alias = await _pmPrompt(t("pin.aliasQ"), "", t("pin.guestHint"));
+    if (alias == null || !String(alias).trim()) return;
+    const pin = await _pinAskNew("pin.guestPinQ");
+    if (!pin) return;
+    const days = await _pmPrompt(t("pin.validityQ"), "", t("pin.validityHint"));
+    if (days == null) return;
+    const d = Number(String(days).trim());
+    const expiresMs = String(days).trim() && Number.isFinite(d) && d > 0 ? Date.now() + d * 86400000 : null;
+    const r = await _pinApi("/pin-set", { pin, alias: String(alias).trim(), expiresMs });
+    if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+    _adminPaint();
+  }
+  async function _pinChangeFlow(p) {
+    let currentPin;
+    if (p.isMaster) {
+      currentPin = await _pmPrompt(t("admin.currentQ"), "", "");
+      if (currentPin == null) return;
+    }
+    const newPin = await _pinAskNew("admin.newQ");
+    if (!newPin) return;
+    const r = await _pinApi("/pin-change-pwd", { alias: p.alias, newPin, currentPin: currentPin != null ? String(currentPin).trim() : undefined });
+    if (!r.ok) _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
+    _adminPaint();
+  }
+  async function _pinNotesFlow(p) {
+    const notes = await _pmPrompt(t("pin.notes"), p.notes || "", "");
+    if (notes == null) return;
+    const r = await _pinApi("/pin-update", { alias: p.alias, notes: String(notes) });
+    if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+    _adminPaint();
+  }
+  async function _pinValidityFlow(p) {
+    const days = await _pmPrompt(t("pin.validityQ"), "", t("pin.validityHint"));
+    if (days == null) return;
+    const d = Number(String(days).trim());
+    const expiresMs = String(days).trim() && Number.isFinite(d) && d > 0 ? Date.now() + d * 86400000 : null;
+    const r = await _pinApi("/pin-update", { alias: p.alias, expiresMs });
+    if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+    _adminPaint();
+  }
+  async function _pinDeleteFlow(p) {
+    if (!(await _pmConfirmDelete(t("pin.deleteQ").replace("{alias}", p.alias), t("pin.deleteBody")))) return;
+    const r = await _pinApi("/pin-delete", { alias: p.alias });
+    if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+    _adminPaint();
   }
   async function _adminUnlockFlow() {
     const pin = await _pmPrompt(t("admin.unlockQ"), "", t("admin.unlockHint"));
     if (pin == null || !String(pin).trim()) return false;
     try {
-      const r = await fetch(`/plugins/${PLUGIN_ID}/admin/unlock`, { method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: JSON.stringify({ pin: String(pin).trim() }) });
-      const j = await r.json().catch(() => ({}));
-      if (j.ok && j.key) { _adminSetKey(j.key); await _adminRefresh(); return true; }
-      const wait = j.lockedUntil ? t("admin.waitUntil").replace("{time}", new Date(j.lockedUntil).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : "";
-      _pmAlert(t("admin.wrong"), wait);
+      const r = await _pinApi("/pin-unlock", { pin: String(pin).trim() });
+      if (r.ok) {
+        await _adminRefresh();
+        if (_admin.securityEnabled && !_admin.isMaster) { _pmAlert(t("pin.guestNoTech"), ""); return false; }
+        return true;
+      }
+      _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
     } catch (e) { _pmAlert(t("admin.wrong"), String(e)); }
     return false;
   }
-  async function _adminSetPinFlow() {
-    let current;
-    if (_admin.set) {
-      current = await _pmPrompt(t("admin.currentQ"), "", "");
-      if (current == null) return;
-    }
-    const pin = await _pmPrompt(t("admin.newQ"), "", t("admin.newHint"));
-    if (pin == null) return;
-    if (!/^\d{4,8}$/.test(String(pin).trim())) { _pmAlert(t("admin.newQ"), t("admin.newHint")); return; }
-    const again = await _pmPrompt(t("admin.againQ"), "", "");
-    if (again == null) return;
-    if (String(again).trim() !== String(pin).trim()) { _pmAlert(t("admin.mismatch"), ""); return; }
-    try {
-      const r = await fetch(`/plugins/${PLUGIN_ID}/admin/pin`, { method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: JSON.stringify({ pin: String(pin).trim(), current: current != null ? String(current).trim() : undefined }) });
-      const j = await r.json().catch(() => ({}));
-      if (j.ok && j.key) { _adminSetKey(j.key); _pmAlert(t("admin.pinSet"), t("admin.pinSetBody")); }
-      else _pmAlert(t("admin.wrong"), j.error || `HTTP ${r.status}`);
-    } catch (e) { _pmAlert(t("admin.wrong"), String(e)); }
-    _adminRefresh();
-  }
   async function _adminLockNow() {
-    try { await fetch(`/plugins/${PLUGIN_ID}/admin/lock`, { method: "POST", headers: authHeaders() }); } catch { /* silent */ }
-    _adminSetKey("");
+    try { await _pinApi("/pin-lock", {}); } catch { /* silent */ }
+    _pinPanelOpen = false;
     _setupFullscreenOff();
     _adminRefresh();
   }
