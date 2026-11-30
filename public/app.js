@@ -453,7 +453,7 @@
       "dash.overlay.splash.title": "Start-up screen",
       "dash.overlay.splash.needs": "Logo, autopilot check and sensor quality when the visor opens. Saved on this device.",
       "boot.fairWinds": "All OK. Fair winds!",
-      "admin.useToggle": "Ask for the PIN in this app",
+      "admin.useToggle": "Turn on PIN control (steering and Technical)",
       "admin.useHint": "Off: nothing is locked here (AnchorWatch Pro has its own switch). Only the master can change it. On: every order to the pilot needs a boat PIN; the pilot's remote always works.",
       "admin.okTitle": "Unlocked",
       "admin.okAgain": "Do it again now.",
@@ -1067,7 +1067,7 @@
       "setup.group.tech": "Technical",
       "admin.setPin": "Set admin PIN",
       "admin.unlock": "🔒 Unlock",
-      "admin.lock": "Lock",
+      "admin.lock": "Close session",
       "admin.changePin": "Change PIN",
       "admin.unlockQ": "Boat PIN",
       "admin.unlockHint": "The master PIN unlocks the Technical group on this screen until you lock it.",
@@ -1113,6 +1113,8 @@
       "pin.deleteQ": "Delete the PIN of {alias}?",
       "pin.deleteBody": "Its open sessions close in both apps.",
       "pin.guestNoTech": "A guest PIN does not open the Technical group: it needs the master PIN.",
+      "pin.stateOn": "PIN control: ON - only people with a boat PIN steer",
+      "pin.stateOff": "PIN control: OFF - anybody can steer",
       "pin.helmQ": "PIN to steer",
       "pin.helmHint": "The pilot is locked: every order to it, taking it off too, needs a boat PIN (master or guest). The pilot's own remote and the TinyPilot's button always work.",
       "pin.helmOkAgain": "Send the order again.",
@@ -2176,7 +2178,7 @@
       "dash.overlay.splash.title": "Pantalla de inicio",
       "dash.overlay.splash.needs": "Logo, comprobación del piloto y calidad de sensores al abrir el visor. Se guarda en este dispositivo.",
       "boot.fairWinds": "Todo OK. ¡Buena proa!",
-      "admin.useToggle": "Pedir el PIN en esta app",
+      "admin.useToggle": "Activar el control por PIN (gobierno y Técnico)",
       "admin.useHint": "Desactivado: aquí no se bloquea nada (AnchorWatch Pro tiene su propio interruptor). Solo el maestro puede cambiarlo. Activado: cualquier orden al piloto pide un PIN del barco; el mando del piloto funciona siempre.",
       "admin.okTitle": "Desbloqueado",
       "admin.okAgain": "Vuelve a hacerlo ahora.",
@@ -2784,7 +2786,7 @@
       "setup.group.tech": "Técnico",
       "admin.setPin": "Poner PIN de administrador",
       "admin.unlock": "🔒 Desbloquear",
-      "admin.lock": "Bloquear",
+      "admin.lock": "Cerrar sesión",
       "admin.changePin": "Cambiar PIN",
       "admin.unlockQ": "PIN del barco",
       "admin.unlockHint": "El PIN maestro desbloquea el grupo Técnico en esta pantalla hasta que lo bloquees.",
@@ -2830,6 +2832,8 @@
       "pin.deleteQ": "¿Borrar el PIN de {alias}?",
       "pin.deleteBody": "Sus sesiones abiertas se cierran en las dos apps.",
       "pin.guestNoTech": "Un PIN de invitado no abre el grupo Técnico: hace falta el PIN maestro.",
+      "pin.stateOn": "Control por PIN: ACTIVADO - solo gobierna quien tiene un PIN del barco",
+      "pin.stateOff": "Control por PIN: DESACTIVADO - cualquiera puede gobernar",
       "pin.helmQ": "PIN para gobernar",
       "pin.helmHint": "El piloto está bloqueado: cualquier orden, también desconectarlo, necesita un PIN del barco (maestro o invitado). El mando del piloto y el botón del TinyPilot funcionan siempre.",
       "pin.helmOkAgain": "Vuelve a dar la orden.",
@@ -4079,7 +4083,7 @@
       "dash.overlay.splash.title": "Startbildschirm",
       "dash.overlay.splash.needs": "Logo, Autopilot-Check und Sensor-Qualität beim Öffnen des Visors. Auf diesem Gerät gespeichert.",
       "boot.fairWinds": "Alles OK. Mast- und Schotbruch!",
-      "admin.useToggle": "PIN in dieser App abfragen",
+      "admin.useToggle": "PIN-Kontrolle einschalten (Steuern und Technik)",
       "admin.useHint": "Aus: hier ist nichts gesperrt (AnchorWatch Pro hat einen eigenen Schalter). Nur der Master kann das ändern. An: jeder Befehl an den Piloten braucht eine PIN des Boots; die Fernbedienung des Piloten geht immer.",
       "admin.okTitle": "Entsperrt",
       "admin.okAgain": "Jetzt noch einmal ausführen.",
@@ -4593,7 +4597,7 @@
       "setup.group.tech": "Technik",
       "admin.setPin": "Admin-PIN festlegen",
       "admin.unlock": "🔒 Entsperren",
-      "admin.lock": "Sperren",
+      "admin.lock": "Sitzung schließen",
       "admin.changePin": "PIN ändern",
       "admin.unlockQ": "Boots-PIN",
       "admin.unlockHint": "Die Master-PIN entsperrt die Gruppe Technik auf diesem Bildschirm, bis du sie sperrst.",
@@ -4639,6 +4643,8 @@
       "pin.deleteQ": "PIN von {alias} löschen?",
       "pin.deleteBody": "Ihre offenen Sitzungen schließen sich in beiden Apps.",
       "pin.guestNoTech": "Eine Gast-PIN öffnet die Gruppe Technik nicht: dafür braucht es die Master-PIN.",
+      "pin.stateOn": "PIN-Kontrolle: AN - nur wer eine PIN des Boots hat, steuert",
+      "pin.stateOff": "PIN-Kontrolle: AUS - jeder kann steuern",
       "pin.helmQ": "PIN zum Steuern",
       "pin.helmHint": "Der Pilot ist gesperrt: jeder Befehl, auch das Auskuppeln, braucht eine PIN des Boots (Master oder Gast). Die Fernbedienung des Piloten und die Taste am TinyPilot funktionieren immer.",
       "pin.helmOkAgain": "Gib den Befehl noch einmal.",
@@ -5770,7 +5776,7 @@
       "dash.overlay.splash.title": "Écran de démarrage",
       "dash.overlay.splash.needs": "Logo, vérification du pilote et qualité des capteurs à l'ouverture du visor. Enregistré sur cet appareil.",
       "boot.fairWinds": "Tout est OK. Bon vent !",
-      "admin.useToggle": "Demander le PIN dans cette app",
+      "admin.useToggle": "Activer le contrôle par PIN (pilotage et Technique)",
       "admin.useHint": "Désactivé : rien n'est verrouillé ici (AnchorWatch Pro a son propre interrupteur). Seul le maître peut le changer. Activé : chaque ordre au pilote demande un PIN du bateau ; la télécommande du pilote fonctionne toujours.",
       "admin.okTitle": "Déverrouillé",
       "admin.okAgain": "Refaites-le maintenant.",
@@ -6284,7 +6290,7 @@
       "setup.group.tech": "Technique",
       "admin.setPin": "Définir le PIN admin",
       "admin.unlock": "🔒 Déverrouiller",
-      "admin.lock": "Verrouiller",
+      "admin.lock": "Fermer la session",
       "admin.changePin": "Changer le PIN",
       "admin.unlockQ": "PIN du bateau",
       "admin.unlockHint": "Le PIN maître déverrouille le groupe Technique sur cet écran jusqu'à ce que vous le verrouilliez.",
@@ -6330,6 +6336,8 @@
       "pin.deleteQ": "Supprimer le PIN de {alias} ?",
       "pin.deleteBody": "Ses sessions ouvertes se ferment dans les deux apps.",
       "pin.guestNoTech": "Un PIN invité n'ouvre pas le groupe Technique : il faut le PIN maître.",
+      "pin.stateOn": "Contrôle par PIN : ACTIVÉ - seuls ceux qui ont un PIN du bateau pilotent",
+      "pin.stateOff": "Contrôle par PIN : DÉSACTIVÉ - tout le monde peut piloter",
       "pin.helmQ": "PIN pour piloter",
       "pin.helmHint": "Le pilote est verrouillé : chaque ordre, le débrayer aussi, demande un PIN du bateau (maître ou invité). La télécommande du pilote et le bouton du TinyPilot fonctionnent toujours.",
       "pin.helmOkAgain": "Redonnez l'ordre.",
@@ -28583,6 +28591,11 @@
       _pinLine(tools, t("pin.noPinsHint"));
       return;
     }
+    // Rev815 (Carlos 2026-11-30): "Lock" was taken for "switch the PIN on" -
+    // the state says it plainly, the switch is named for what it does.
+    const st = _pinLine(tools, t(_admin.securityEnabled ? "pin.stateOn" : "pin.stateOff"), "row");
+    st.style.fontWeight = "700";
+    st.style.color = _admin.securityEnabled ? "var(--good, #2e9d4f)" : "var(--warn, #d08a00)";
     if (_admin.unlocked) {
       _pinLine(tools, t(_admin.isMaster ? "pin.youMaster" : "pin.youGuest").replace("{alias}", _admin.alias || ""), "row");
       _pinBtn(tools, t("admin.lock"), _adminLockNow);
