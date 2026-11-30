@@ -101,7 +101,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev821";
+const PLUGIN_REVISION = "Rev822";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -2077,7 +2077,10 @@ module.exports = function (app: any) {
       // visor's watch subscriptions and its manoeuvre log.
       {
         const base = router;
-        const PIN_FREE_RE = /^\/(watch\/(focus|release)$|alarms\/(ack|mute)\/|visor-prefs\/ais-(ack|unack)$|maneuver-trace\/events?$|black-box\/seen)/;
+        // Rev822: /access/* is the PIN itself (unlock, lock, list...): each
+        // route there checks its own rights - behind this guard nobody could
+        // enter a PIN (Rev820 bug).
+        const PIN_FREE_RE = /^\/(access\/|watch\/(focus|release)$|alarms\/(ack|mute)\/|visor-prefs\/ais-(ack|unack)$|maneuver-trace\/events?$|black-box\/seen)/;
         const guard = (req: any, res: any, next: () => void) => { if (_helmAllowed(req, res)) next(); };
         const guarded: any = Object.create(base);
         for (const m of ["post", "put", "delete"]) {
