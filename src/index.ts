@@ -101,7 +101,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev813";
+const PLUGIN_REVISION = "Rev814";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -898,9 +898,40 @@ module.exports = function (app: any) {
     }
     return boatPin;
   };
+  /** Rev814 (Carlos 2026-11-30: "debemos limitar el gobierno a usuarios
+   *  autorizados, no es solo enseñar o no partes"): with this plugin's PIN
+   *  on, every order to the pilot needs a PIN session (master or guest) -
+   *  disengaging too (Carlos's choice: the pilot's own remote and the
+   *  TinyPilot's button are always there). The plugin's own automation
+   *  (AUTOWIND, route follower, emergency disengage) is not behind it. */
+  const _skSecurityOn = (): boolean => {
+    const strategy = (app as any).securityStrategy;
+    return !!strategy && !(typeof strategy.isDummy === "function" && strategy.isDummy());
+  };
+  const _helmAllowed = (req: any, res: any): boolean => {
+    if (_boatPinOf().allowsUse(req)) return true;
+    res.status(401).json({ error: "PIN required to steer", pinRequired: true });
+    return false;
+  };
+  /** Apps outside the visor (KIP, Freeboard: Signal K Autopilot API and
+   *  PUT) carry no PIN session. With the PIN on they may steer only if
+   *  Signal K's own security is on - then Signal K has already checked that
+   *  the device is approved with write access. Null = allowed. */
+  const _remoteHelmRefusal = (): string | null =>
+    _boatPinOf().layerEnabled() && !_skSecurityOn()
+      ? "the autopilot PIN is on: other apps can steer only with Signal K security on and the device approved with write access"
+      : null;
+  /** Rev814: every PUT handler of this plugin steers pypilot - the same rule. */
+  const _registerPut = (context: string, skPath: string, cb: (...a: any[]) => any, source?: string): void => {
+    app.registerPutHandler(context, skPath, (...a: any[]) => {
+      const why = _remoteHelmRefusal();
+      if (why) return { state: "COMPLETED", statusCode: 403, message: why };
+      return cb(...a);
+    }, source);
+  };
   /** Rev653 / Rev813: false (and the 403 already sent) when the Technical
    *  group is locked: with this plugin's PIN layer on, only the MASTER's
-   *  session (cookie) opens it. Steering is never behind the PIN. */
+   *  session (cookie) opens it. Steering: _helmAllowed (Rev814). */
   const requireAdmin = (req: any, res: any): boolean => {
     if (_boatPinOf().allowsMaster(req)) return true;
     res.status(403).json({ error: "master PIN required", adminRequired: true });
@@ -1406,10 +1437,19 @@ module.exports = function (app: any) {
             _bbTrigger("dropped", `AP disengaged from outside the app (SOG ${sog == null ? "?" : (sog * 1.94384).toFixed(1)} kn)`);
             app.debug?.(`[steer-watch] AP disengaged from outside the app (sog=${sog})`);
           };
-          app.registerAutopilotProvider(
-            apProvider.toProviderInterface(),
-            apProvider.pilotIds
-          );
+          // Rev814: orders from the Signal K Autopilot API (KIP, Freeboard)
+          // follow _remoteHelmRefusal; reads stay free.
+          const ifaceSk: Record<string, any> = { ...apProvider.toProviderInterface() };
+          for (const m of ["setState", "setMode", "setTarget", "adjustTarget", "engage", "disengage", "courseCurrentPoint", "courseNextPoint", "tack", "gybe", "dodge"]) {
+            const fn = ifaceSk[m];
+            if (typeof fn !== "function") continue;
+            ifaceSk[m] = async (...a: any[]) => {
+              const why = _remoteHelmRefusal();
+              if (why) throw new Error(why);
+              return fn(...a);
+            };
+          }
+          app.registerAutopilotProvider(ifaceSk, apProvider.pilotIds);
           // Watches for ap.enabled/mode/heading_command/modes are registered
           // in setupWatches() after the catalog arrives. Registering them here
           // (pre-connect) raced with the socket.io connect + pypilot_values
@@ -1948,6 +1988,19 @@ module.exports = function (app: any) {
       // Signal K admin. On an older server router.access does not exist and
       // the routes keep that server's behaviour (admin-only there).
       router = accessScopedRouter(router);
+      // Rev814: every route that steers pypilot or changes how it steers
+      // needs a PIN session while the PIN is on (_helmAllowed).
+      {
+        const base = router;
+        const HELM_ROUTE_RE = /^\/(ap\/|raw$|virtual-tack\/|autowind$|mode-profiles|route\/next$|tuning\/knobs$|doctor\/apply|gain-guard\/|supervisor\/config$|pause$|resume$|restart-pypilot$|pypilot-web-restart$)/;
+        const guard = (req: any, res: any, next: () => void) => { if (_helmAllowed(req, res)) next(); };
+        const guarded: any = Object.create(base);
+        for (const m of ["post", "put", "delete"]) {
+          guarded[m] = (path: unknown, ...handlers: unknown[]) =>
+            typeof path === "string" && HELM_ROUTE_RE.test(path) ? base[m](path, guard, ...handlers) : base[m](path, ...handlers);
+        }
+        router = guarded;
+      }
       // Rev66 / 2.0.4: shared "hard reconnect" helper - pauses the socket
       // and re-opens it after a short beat. Used by /restart-pypilot,
       // /debug-cmd (restart.web / reboot.pi presets) and the watchdog.
@@ -8556,7 +8609,7 @@ module.exports = function (app: any) {
         return { state: "COMPLETED", statusCode: 200 };
       };
       try {
-        app.registerPutHandler("vessels.self", skPath, cb, SOURCE_LABEL);
+        _registerPut("vessels.self", skPath, cb, SOURCE_LABEL);
         putHandlersRegistered.add(skPath);
       } catch (e: any) {
         app.debug(`[put] register failed for ${skPath}: ${e?.message || e}`);
@@ -8626,7 +8679,7 @@ module.exports = function (app: any) {
 
     // ENGAGE - bool. true=engage, false=disengage.
     try {
-      app.registerPutHandler("vessels.self", `${ACTIONS_PREFIX}.engage`, (_c: string, _p: string, value: unknown, cb?: (r: any) => void) => {
+      _registerPut("vessels.self", `${ACTIONS_PREFIX}.engage`, (_c: string, _p: string, value: unknown, cb?: (r: any) => void) => {
         if (!props.allowWrites) return writesOff();
         const b = coerceBool(value);
         if (b === null) return bad("value must be boolean-like (true/false/1/0/on/off)");
@@ -8644,7 +8697,7 @@ module.exports = function (app: any) {
 
     // NUDGE - number, degrees. Adds this delta to the current target.
     try {
-      app.registerPutHandler("vessels.self", `${ACTIONS_PREFIX}.nudge`, (_c: string, _p: string, value: unknown) => {
+      _registerPut("vessels.self", `${ACTIONS_PREFIX}.nudge`, (_c: string, _p: string, value: unknown) => {
         if (!props.allowWrites) return writesOff();
         const delta = coerceNum(value);
         if (delta === null) return bad("value must be a number in degrees");
@@ -8667,7 +8720,7 @@ module.exports = function (app: any) {
 
     // TACK - string "port" | "starboard" | "cancel".
     try {
-      app.registerPutHandler("vessels.self", `${ACTIONS_PREFIX}.tack`, (_c: string, _p: string, value: unknown) => {
+      _registerPut("vessels.self", `${ACTIONS_PREFIX}.tack`, (_c: string, _p: string, value: unknown) => {
         if (!props.allowWrites) return writesOff();
         if (typeof value !== "string") return bad("value must be a string");
         if (!client?.connected) return noConn();
@@ -8730,7 +8783,7 @@ module.exports = function (app: any) {
     //   engageInt: PUT 1 to engage, 0 to disengage
     //   tackInt:   PUT 1 to tack port, 2 to tack starboard, 0 to cancel
     try {
-      app.registerPutHandler("vessels.self", `${ACTIONS_PREFIX}.engageInt`, (_c: string, _p: string, value: unknown) => {
+      _registerPut("vessels.self", `${ACTIONS_PREFIX}.engageInt`, (_c: string, _p: string, value: unknown) => {
         if (!props.allowWrites) return writesOff();
         const n = coerceNum(value);
         if (n === null) return bad("value must be 1 (engage) or 0 (disengage)");
@@ -8749,7 +8802,7 @@ module.exports = function (app: any) {
     } catch (e: any) { app.debug(`[actions] engageInt failed: ${e?.message || e}`); }
 
     try {
-      app.registerPutHandler("vessels.self", `${ACTIONS_PREFIX}.tackInt`, (_c: string, _p: string, value: unknown) => {
+      _registerPut("vessels.self", `${ACTIONS_PREFIX}.tackInt`, (_c: string, _p: string, value: unknown) => {
         if (!props.allowWrites) return writesOff();
         const n = coerceNum(value);
         if (n === null) return bad("value must be 1 (port) / 2 (starboard) / 0 (cancel)");
@@ -8801,7 +8854,7 @@ module.exports = function (app: any) {
     // .actions.engage. Kip lists this instantly under any switch selector.
     const SW_ENGAGE = "electrical.switches.pypilot.ap.state";
     try {
-      app.registerPutHandler("vessels.self", SW_ENGAGE, (_c: string, _p: string, value: unknown, cb?: (r: any) => void) => {
+      _registerPut("vessels.self", SW_ENGAGE, (_c: string, _p: string, value: unknown, cb?: (r: any) => void) => {
         if (!props.allowWrites) return writesOff();
         const b = coerceBool(value);
         if (b === null) return bad("value must be boolean-like");
@@ -8873,7 +8926,7 @@ module.exports = function (app: any) {
     const momentaryLastTrueMs = new Map<string, number>();
     const registerMomentaryBool = (skPath: string, displayName: string, action: () => void) => {
       try {
-        app.registerPutHandler("vessels.self", skPath, (_c: string, _p: string, value: unknown) => {
+        _registerPut("vessels.self", skPath, (_c: string, _p: string, value: unknown) => {
           if (!props.allowWrites) return writesOff();
           const b = coerceBool(value);
           if (b === null) return bad("value must be boolean-like");
@@ -9002,7 +9055,7 @@ module.exports = function (app: any) {
     for (const m of SW_MODE_MAP) {
       const skPath = swModePathOf(m.key);
       try {
-        app.registerPutHandler("vessels.self", skPath, (_c: string, _p: string, value: unknown) => {
+        _registerPut("vessels.self", skPath, (_c: string, _p: string, value: unknown) => {
           if (!props.allowWrites) return writesOff();
           const b = coerceBool(value);
           if (b === null) return bad("value must be boolean-like");
@@ -9082,7 +9135,7 @@ module.exports = function (app: any) {
       const skPath = profileSwitchPath(profileName);
       if (registeredProfileSwitches.has(skPath) || putHandlersRegistered.has(skPath)) return;
       try {
-        app.registerPutHandler("vessels.self", skPath, (_c: string, _p: string, value: unknown) => {
+        _registerPut("vessels.self", skPath, (_c: string, _p: string, value: unknown) => {
           if (!props.allowWrites) return writesOff();
           const b = coerceBool(value);
           if (b === null) return bad("value must be boolean-like");

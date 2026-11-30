@@ -454,7 +454,7 @@
       "dash.overlay.splash.needs": "Logo, autopilot check and sensor quality when the visor opens. Saved on this device.",
       "boot.fairWinds": "All OK. Fair winds!",
       "admin.useToggle": "Ask for the PIN in this app",
-      "admin.useHint": "Off: nothing is locked here (AnchorWatch Pro has its own switch). Only the master can change it. Steering is never behind the PIN.",
+      "admin.useHint": "Off: nothing is locked here (AnchorWatch Pro has its own switch). Only the master can change it. On: every order to the pilot needs a boat PIN; the pilot's remote always works.",
       "admin.okTitle": "Unlocked",
       "admin.okAgain": "Do it again now.",
       "boot.sq.verdict.ok": "All sensors OK",
@@ -1113,6 +1113,9 @@
       "pin.deleteQ": "Delete the PIN of {alias}?",
       "pin.deleteBody": "Its open sessions close in both apps.",
       "pin.guestNoTech": "A guest PIN does not open the Technical group: it needs the master PIN.",
+      "pin.helmQ": "PIN to steer",
+      "pin.helmHint": "The pilot is locked: every order to it, taking it off too, needs a boat PIN (master or guest). The pilot's own remote and the TinyPilot's button always work.",
+      "pin.helmOkAgain": "Send the order again.",
       "pin.err.PIN_MISMATCH": "Wrong PIN.",
       "pin.err.PIN_EXPIRED": "This PIN has expired.",
       "pin.err.NO_PIN_SET": "The boat has no PIN yet.",
@@ -2174,7 +2177,7 @@
       "dash.overlay.splash.needs": "Logo, comprobación del piloto y calidad de sensores al abrir el visor. Se guarda en este dispositivo.",
       "boot.fairWinds": "Todo OK. ¡Buena proa!",
       "admin.useToggle": "Pedir el PIN en esta app",
-      "admin.useHint": "Desactivado: aquí no se bloquea nada (AnchorWatch Pro tiene su propio interruptor). Solo el maestro puede cambiarlo. El gobierno del piloto nunca pide PIN.",
+      "admin.useHint": "Desactivado: aquí no se bloquea nada (AnchorWatch Pro tiene su propio interruptor). Solo el maestro puede cambiarlo. Activado: cualquier orden al piloto pide un PIN del barco; el mando del piloto funciona siempre.",
       "admin.okTitle": "Desbloqueado",
       "admin.okAgain": "Vuelve a hacerlo ahora.",
       "boot.sq.verdict.ok": "Todos los sensores OK",
@@ -2827,6 +2830,9 @@
       "pin.deleteQ": "¿Borrar el PIN de {alias}?",
       "pin.deleteBody": "Sus sesiones abiertas se cierran en las dos apps.",
       "pin.guestNoTech": "Un PIN de invitado no abre el grupo Técnico: hace falta el PIN maestro.",
+      "pin.helmQ": "PIN para gobernar",
+      "pin.helmHint": "El piloto está bloqueado: cualquier orden, también desconectarlo, necesita un PIN del barco (maestro o invitado). El mando del piloto y el botón del TinyPilot funcionan siempre.",
+      "pin.helmOkAgain": "Vuelve a dar la orden.",
       "pin.err.PIN_MISMATCH": "PIN incorrecto.",
       "pin.err.PIN_EXPIRED": "Este PIN ha caducado.",
       "pin.err.NO_PIN_SET": "El barco todavía no tiene PIN.",
@@ -4074,7 +4080,7 @@
       "dash.overlay.splash.needs": "Logo, Autopilot-Check und Sensor-Qualität beim Öffnen des Visors. Auf diesem Gerät gespeichert.",
       "boot.fairWinds": "Alles OK. Mast- und Schotbruch!",
       "admin.useToggle": "PIN in dieser App abfragen",
-      "admin.useHint": "Aus: hier ist nichts gesperrt (AnchorWatch Pro hat einen eigenen Schalter). Nur der Master kann das ändern. Das Steuern verlangt nie eine PIN.",
+      "admin.useHint": "Aus: hier ist nichts gesperrt (AnchorWatch Pro hat einen eigenen Schalter). Nur der Master kann das ändern. An: jeder Befehl an den Piloten braucht eine PIN des Boots; die Fernbedienung des Piloten geht immer.",
       "admin.okTitle": "Entsperrt",
       "admin.okAgain": "Jetzt noch einmal ausführen.",
       "boot.sq.verdict.ok": "Alle Sensoren OK",
@@ -4633,6 +4639,9 @@
       "pin.deleteQ": "PIN von {alias} löschen?",
       "pin.deleteBody": "Ihre offenen Sitzungen schließen sich in beiden Apps.",
       "pin.guestNoTech": "Eine Gast-PIN öffnet die Gruppe Technik nicht: dafür braucht es die Master-PIN.",
+      "pin.helmQ": "PIN zum Steuern",
+      "pin.helmHint": "Der Pilot ist gesperrt: jeder Befehl, auch das Auskuppeln, braucht eine PIN des Boots (Master oder Gast). Die Fernbedienung des Piloten und die Taste am TinyPilot funktionieren immer.",
+      "pin.helmOkAgain": "Gib den Befehl noch einmal.",
       "pin.err.PIN_MISMATCH": "Falsche PIN.",
       "pin.err.PIN_EXPIRED": "Diese PIN ist abgelaufen.",
       "pin.err.NO_PIN_SET": "Das Boot hat noch keine PIN.",
@@ -5762,7 +5771,7 @@
       "dash.overlay.splash.needs": "Logo, vérification du pilote et qualité des capteurs à l'ouverture du visor. Enregistré sur cet appareil.",
       "boot.fairWinds": "Tout est OK. Bon vent !",
       "admin.useToggle": "Demander le PIN dans cette app",
-      "admin.useHint": "Désactivé : rien n'est verrouillé ici (AnchorWatch Pro a son propre interrupteur). Seul le maître peut le changer. Le pilotage ne demande jamais de PIN.",
+      "admin.useHint": "Désactivé : rien n'est verrouillé ici (AnchorWatch Pro a son propre interrupteur). Seul le maître peut le changer. Activé : chaque ordre au pilote demande un PIN du bateau ; la télécommande du pilote fonctionne toujours.",
       "admin.okTitle": "Déverrouillé",
       "admin.okAgain": "Refaites-le maintenant.",
       "boot.sq.verdict.ok": "Tous les capteurs OK",
@@ -6321,6 +6330,9 @@
       "pin.deleteQ": "Supprimer le PIN de {alias} ?",
       "pin.deleteBody": "Ses sessions ouvertes se ferment dans les deux apps.",
       "pin.guestNoTech": "Un PIN invité n'ouvre pas le groupe Technique : il faut le PIN maître.",
+      "pin.helmQ": "PIN pour piloter",
+      "pin.helmHint": "Le pilote est verrouillé : chaque ordre, le débrayer aussi, demande un PIN du bateau (maître ou invité). La télécommande du pilote et le bouton du TinyPilot fonctionnent toujours.",
+      "pin.helmOkAgain": "Redonnez l'ordre.",
       "pin.err.PIN_MISMATCH": "PIN incorrect.",
       "pin.err.PIN_EXPIRED": "Ce PIN a expiré.",
       "pin.err.NO_PIN_SET": "Le bateau n'a pas encore de PIN.",
@@ -28474,7 +28486,7 @@
   // Master PIN: manages PINs and switches the PIN on/off in this app, and
   // unlocks the Technical group. Guest PINs: daily use only. The session is
   // an HttpOnly cookie (pnu_pin_session) - no key in the page any more.
-  // Steering (AP, modes, +-, tacks) is never behind the PIN.
+  // Rev814: with the PIN on, steering needs any boat PIN (backend 401).
   let _admin = { securityEnabled: false, unlocked: false, isMaster: false, alias: null, hasPins: false, lockedUntil: null };
   let _pinPanelOpen = false;
   const _PIN_API = `/plugins/${PLUGIN_ID}/access`;
@@ -28485,6 +28497,17 @@
     window.fetch = (input, init) => {
       const p = orig(input, init);
       p.then((r) => {
+        // Rev814: an order to the pilot without a PIN session - ask any boat
+        // PIN (master or guest) right there.
+        if (r && r.status === 401 && String(r.url || "").includes(`/plugins/${PLUGIN_ID}/`)) {
+          r.clone().json().then((j) => {
+            if (j && j.pinRequired && !_adminAsking) {
+              _adminAsking = true;
+              _helmUnlockFlow().then((ok) => { if (ok) _pmAlert(t("admin.okTitle"), t("pin.helmOkAgain")); })
+                .finally(() => { _adminAsking = false; });
+            }
+          }).catch(() => { /* not json */ });
+        }
         if (r && r.status === 403 && String(r.url || "").includes(`/plugins/${PLUGIN_ID}/`)) {
           r.clone().json().then((j) => {
             if (j && j.adminRequired) {
@@ -28721,6 +28744,17 @@
         if (_admin.securityEnabled && !_admin.isMaster) { _pmAlert(t("pin.guestNoTech"), ""); return false; }
         return true;
       }
+      _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
+    } catch (e) { _pmAlert(t("admin.wrong"), String(e)); }
+    return false;
+  }
+  /** Rev814: unlock for steering - any boat PIN (master or guest). */
+  async function _helmUnlockFlow() {
+    const pin = await _pmPrompt(t("pin.helmQ"), "", t("pin.helmHint"));
+    if (pin == null || !String(pin).trim()) return false;
+    try {
+      const r = await _pinApi("/pin-unlock", { pin: String(pin).trim() });
+      if (r.ok) { await _adminRefresh(); return true; }
       _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
     } catch (e) { _pmAlert(t("admin.wrong"), String(e)); }
     return false;
