@@ -101,7 +101,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev816";
+const PLUGIN_REVISION = "Rev817";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -929,6 +929,70 @@ module.exports = function (app: any) {
       return cb(...a);
     }, source);
   };
+  const VISOR_DEVICE_DESCRIPTION = "PyPilot New-UI visor";
+  /** Rev817: see the route registration in start(). */
+  const _deviceAccess = (req: any, res: any): void => {
+    try {
+      try { res.set("Cache-Control", "no-store"); } catch { /* */ }
+      if (!_skSecurityOn()) { res.json({ ok: true, skipped: "SK_SECURITY_OFF" }); return; }
+      const sec = _skSecurity();
+      if (!sec) { res.status(501).json({ ok: false, error: "NO_SK_SECURITY_API" }); return; }
+      const clientId = String(req.body?.clientId || "").trim();
+      if (!/^[A-Za-z0-9._:-]{4,200}$/.test(clientId)) { res.status(400).json({ ok: false, error: "BAD_CLIENT" }); return; }
+      const typed = typeof req.body?.pin === "string" ? req.body.pin.trim() : "";
+      let perms: "readonly" | "readwrite" = "readonly";
+      let cookie: string | null = null;
+      let who: { alias: string; isMaster: boolean } | null = null;
+      if (typed) {
+        const r = _boatPinOf().checkPin(typed);
+        if (!r.ok) {
+          res.status(r.error === "PIN_LOCKED" ? 429 : 403).json({ ok: false, error: r.error, ...(r.lockedUntil ? { lockedUntil: r.lockedUntil } : {}) });
+          return;
+        }
+        perms = "readwrite";
+        cookie = _boatPinOf().openSessionCookie(r.pin, req).cookie;
+        who = { alias: r.pin.alias, isMaster: r.pin.isMaster };
+      }
+      const done = (permissions: string, extra: Record<string, unknown> = {}) => {
+        if (cookie) res.setHeader("Set-Cookie", cookie);
+        res.json({ ok: true, permissions, ...(who ? { alias: who.alias, isMaster: who.isMaster } : {}), ...extra });
+      };
+      const cfg = sec.getCfg(app);
+      let pending: any[] = [];
+      try { pending = sec.strategy.getAccessRequestsResponse() || []; } catch { /* none */ }
+      const req0 = pending.find((r: any) => String(r.accessIdentifier) === clientId);
+      if (req0) {
+        if (String(req0.description || "") !== VISOR_DEVICE_DESCRIPTION) { res.status(403).json({ ok: false, error: "NOT_OUR_VISOR" }); return; }
+        sec.strategy.setAccessRequestStatus(cfg, clientId, "approved", { permissions: perms }, (err: any, cfgOut: any) => {
+          if (err || !cfgOut) { res.status(500).json({ ok: false, error: "APPROVE_FAILED", message: String(err?.message || err || "") }); return; }
+          sec.saveCfg(app, cfgOut, (e: any) => {
+            if (e) { res.status(500).json({ ok: false, error: "SAVE_FAILED" }); return; }
+            _diagLog("visor-access", `approved visor ${clientId} ${perms}${who ? ` (PIN of ${who.alias})` : " (guest, view only)"}`);
+            done(perms);
+          });
+        });
+        return;
+      }
+      const dev = ((cfg && cfg.devices) || []).find((d: any) => d && d.clientId === clientId);
+      if (dev) {
+        if (String(dev.description || "") !== VISOR_DEVICE_DESCRIPTION) { res.status(403).json({ ok: false, error: "NOT_OUR_VISOR" }); return; }
+        if (perms === "readwrite" && dev.permissions !== "readwrite" && dev.permissions !== "admin") {
+          sec.strategy.updateDevice(cfg, clientId, { permissions: "readwrite" }, () => { /* in place */ });
+          sec.saveCfg(app, cfg, (e: any) => {
+            if (e) { res.status(500).json({ ok: false, error: "SAVE_FAILED" }); return; }
+            _diagLog("visor-access", `visor ${clientId} now read/write (PIN of ${who?.alias})`);
+            done("readwrite", { upgraded: true });
+          });
+          return;
+        }
+        done(String(dev.permissions || perms), { already: true });
+        return;
+      }
+      res.status(404).json({ ok: false, error: "NO_REQUEST" });
+    } catch (e: any) {
+      res.status(500).json({ ok: false, error: "DEVICE_ACCESS_ERROR", message: String(e?.message || e) });
+    }
+  };
   /** Rev653 / Rev813: false (and the 403 already sent) when the Technical
    *  group is locked: with this plugin's PIN layer on, only the MASTER's
    *  session (cookie) opens it. Steering: _helmAllowed (Rev814). */
@@ -1144,6 +1208,22 @@ module.exports = function (app: any) {
         app.setPluginStatus("Boat PINs forgotten (saved to boat-pins.json.bak) - create a new master PIN from Setup");
       }
       void _boatPinOf();
+      // Rev817 (Carlos 2026-11-30: "¿no se aprobaba solo?"): the visor's first
+      // check offers "enter the boat PIN" or "carry on as a guest (view
+      // only)". A boat PIN approves THIS visor in Signal K read/write and
+      // opens its PIN session; without a PIN it is approved read-only. Only
+      // requests of our own visor ("PyPilot New-UI visor") are touched. The
+      // route lives outside /plugins because the device has no Signal K
+      // token yet; it is registered once and always calls this start's
+      // handler.
+      (global as any).__pnuDeviceAccess = (req: any, res: any) => _deviceAccess(req, res);
+      if (!(global as any).__pnuDeviceAccessRoute && typeof (app as any).post === "function") {
+        (global as any).__pnuDeviceAccessRoute = true;
+        (app as any).post(`/${PLUGIN_ID}/api/device-access`, (req: any, res: any) => {
+          const h = (global as any).__pnuDeviceAccess;
+          if (typeof h === "function") h(req, res); else res.status(503).json({ ok: false, error: "plugin stopped" });
+        });
+      }
       // Rev647 (Carlos 2026-11-06): retention of the captured logs - past
       // days gzipped, 30 days, 300 MB. Runs even with the capture off (the
       // files are there anyway); first pass 2 min after start, then 6-hourly.

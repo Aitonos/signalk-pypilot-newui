@@ -1113,6 +1113,15 @@
       "pin.deleteQ": "Delete the PIN of {alias}?",
       "pin.deleteBody": "Its open sessions close in both apps.",
       "pin.guestNoTech": "A guest PIN does not open the Technical group: it needs the master PIN.",
+      "access.pinBtn": "Enter the boat PIN (control)",
+      "access.guestBtn": "Carry on as a guest (view only)",
+      "access.orAdmin": "Or approve this screen by hand in the Signal K admin:",
+      "access.pinHint": "Any boat PIN (master or guest) approves this screen to steer.",
+      "access.approvedRw": "Approved with the boat PIN - connecting…",
+      "access.approvedRo": "Approved as a guest: you can look, not steer - connecting…",
+      "pin.bootQ": "PIN control is on",
+      "pin.bootBody": "Enter a boat PIN to steer from this screen, or only look at the data.",
+      "pin.viewOnly": "Only look",
       "pin.activate": "Turn on PIN control",
       "pin.deactivate": "Turn off PIN control",
       "pin.enterPin": "Enter a PIN",
@@ -2841,6 +2850,15 @@
       "pin.deleteQ": "¿Borrar el PIN de {alias}?",
       "pin.deleteBody": "Sus sesiones abiertas se cierran en las dos apps.",
       "pin.guestNoTech": "Un PIN de invitado no abre el grupo Técnico: hace falta el PIN maestro.",
+      "access.pinBtn": "Meter el PIN del barco (control)",
+      "access.guestBtn": "Seguir como invitado (solo ver)",
+      "access.orAdmin": "O aprueba esta pantalla a mano en el admin de Signal K:",
+      "access.pinHint": "Cualquier PIN del barco (maestro o invitado) aprueba esta pantalla para gobernar.",
+      "access.approvedRw": "Aprobada con el PIN del barco: conectando…",
+      "access.approvedRo": "Aprobada como invitado: puedes ver, no gobernar. Conectando…",
+      "pin.bootQ": "El control por PIN está activado",
+      "pin.bootBody": "Mete un PIN del barco para gobernar desde esta pantalla, o solo mira los datos.",
+      "pin.viewOnly": "Solo ver",
       "pin.activate": "Activar control por PIN",
       "pin.deactivate": "Desactivar control por PIN",
       "pin.enterPin": "Meter PIN",
@@ -4661,6 +4679,15 @@
       "pin.deleteQ": "PIN von {alias} löschen?",
       "pin.deleteBody": "Ihre offenen Sitzungen schließen sich in beiden Apps.",
       "pin.guestNoTech": "Eine Gast-PIN öffnet die Gruppe Technik nicht: dafür braucht es die Master-PIN.",
+      "access.pinBtn": "PIN des Boots eingeben (Steuern)",
+      "access.guestBtn": "Als Gast weiter (nur ansehen)",
+      "access.orAdmin": "Oder diesen Bildschirm von Hand im Signal-K-Admin freigeben:",
+      "access.pinHint": "Jede PIN des Boots (Master oder Gast) gibt diesen Bildschirm zum Steuern frei.",
+      "access.approvedRw": "Mit der PIN des Boots freigegeben - verbinde…",
+      "access.approvedRo": "Als Gast freigegeben: ansehen ja, steuern nein - verbinde…",
+      "pin.bootQ": "Die PIN-Kontrolle ist an",
+      "pin.bootBody": "Gib eine PIN des Boots ein, um von diesem Bildschirm zu steuern, oder sieh dir nur die Daten an.",
+      "pin.viewOnly": "Nur ansehen",
       "pin.activate": "PIN-Kontrolle einschalten",
       "pin.deactivate": "PIN-Kontrolle ausschalten",
       "pin.enterPin": "PIN eingeben",
@@ -6363,6 +6390,15 @@
       "pin.deleteQ": "Supprimer le PIN de {alias} ?",
       "pin.deleteBody": "Ses sessions ouvertes se ferment dans les deux apps.",
       "pin.guestNoTech": "Un PIN invité n'ouvre pas le groupe Technique : il faut le PIN maître.",
+      "access.pinBtn": "Saisir le PIN du bateau (pilotage)",
+      "access.guestBtn": "Continuer en invité (lecture seule)",
+      "access.orAdmin": "Ou approuvez cet écran à la main dans l'admin Signal K :",
+      "access.pinHint": "Tout PIN du bateau (maître ou invité) autorise cet écran à piloter.",
+      "access.approvedRw": "Approuvé avec le PIN du bateau - connexion…",
+      "access.approvedRo": "Approuvé en invité : vous pouvez regarder, pas piloter - connexion…",
+      "pin.bootQ": "Le contrôle par PIN est activé",
+      "pin.bootBody": "Saisissez un PIN du bateau pour piloter depuis cet écran, ou regardez seulement les données.",
+      "pin.viewOnly": "Seulement regarder",
       "pin.activate": "Activer le contrôle par PIN",
       "pin.deactivate": "Désactiver le contrôle par PIN",
       "pin.enterPin": "Saisir un PIN",
@@ -16377,16 +16413,67 @@
             <li>${t("access.step2")} <b>Security → Access Requests</b>.</li>
             <li>${t("access.step3")} <b>PyPilot New-UI visor</b>.</li>
           </ol>
-          <a id="access-request-admin-link" class="primary" style="text-decoration:none;text-align:center;padding:10px 12px;border-radius:8px;display:block" target="_blank" data-i18n="access.open">${t("access.open")}</a>
+          <button type="button" id="access-request-pin" class="primary" style="width:100%;padding:10px 12px;border-radius:8px;margin-bottom:6px">${t("access.pinBtn")}</button>
+          <button type="button" id="access-request-guest" class="ghost" style="width:100%;padding:10px 12px;border-radius:8px;margin-bottom:10px">${t("access.guestBtn")}</button>
+          <div style="font-size:12px;color:var(--fg-dim);margin-bottom:6px">${t("access.orAdmin")}</div>
+          <a id="access-request-admin-link" class="ghost" style="text-decoration:none;text-align:center;padding:8px 12px;border-radius:8px;display:block" target="_blank" data-i18n="access.open">${t("access.open")}</a>
           <div id="access-request-status" style="font-size:12px;color:var(--fg-dim);margin-top:6px;text-align:center">${t("access.waiting")}</div>
         </div>`;
       document.body.appendChild(m);
       const link = m.querySelector("#access-request-admin-link");
       if (link) link.href = `${location.origin}/admin/#/security/access`;
+      // Rev817: the boat PIN approves this visor (read/write) here; a guest
+      // gets read-only. The pending request's poll then picks up the token.
+      const st = () => m.querySelector("#access-request-status");
+      m.querySelector("#access-request-pin")?.addEventListener("click", async () => {
+        const pin = await _pmPrompt(t("pin.helmQ"), "", t("access.pinHint"));
+        if (pin == null || !String(pin).trim()) return;
+        const r = await _deviceAccess(String(pin).trim());
+        if (r.ok) { const e = st(); if (e) e.textContent = t("access.approvedRw"); }
+        else _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
+      });
+      m.querySelector("#access-request-guest")?.addEventListener("click", async () => {
+        const r = await _deviceAccess("");
+        if (r.ok) { const e = st(); if (e) e.textContent = t("access.approvedRo"); }
+        else _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+      });
     }
     m.removeAttribute("hidden");
     const status = m.querySelector("#access-request-status");
     if (status && errText) status.textContent = errText;
+  }
+  /** Rev817: approve this visor in Signal K through the plugin - with a
+   *  boat PIN read/write (and the PIN session), without one read-only. */
+  async function _deviceAccess(pin) {
+    try {
+      const r = await fetch(`/${PLUGIN_ID}/api/device-access`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
+        body: JSON.stringify(pin ? { clientId: getClientId(), pin } : { clientId: getClientId() }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { try { _adminRefresh(); } catch { /* setup not ready */ } }
+      return { ok: r.ok && j.ok !== false, status: r.status, j };
+    } catch (e) { return { ok: false, status: 0, j: { error: String(e) } }; }
+  }
+  /** Rev817 (Carlos): at start, with PIN control on and no PIN on this
+   *  screen, ask: enter the boat PIN, or only look. Once per load. */
+  let _pinBootAsked = false;
+  async function _pinBootGate() {
+    if (_pinBootAsked) return;
+    _pinBootAsked = true;
+    try { await _adminRefresh(); } catch { return; }
+    if (!_admin.securityEnabled || _admin.unlocked) return;
+    const enter = await _pmDialogShow("confirm", { title: t("pin.bootQ"), body: t("pin.bootBody"), okLabel: t("pin.enterPin"), cancelLabel: t("pin.viewOnly") });
+    if (!enter) return;
+    const pin = await _pmPrompt(t("pin.helmQ"), "", t("pin.helmHint"));
+    if (pin == null || !String(pin).trim()) return;
+    const r = await _deviceAccess(String(pin).trim());
+    if (!r.ok || r.j.skipped) {
+      // Signal K security off or the device unknown: the plain PIN unlock.
+      const u = await _pinApi("/pin-unlock", { pin: String(pin).trim() });
+      if (!u.ok) { _pmAlert(t("admin.wrong"), _pinErr(u.j, u.status)); return; }
+    }
+    _adminRefresh();
   }
   function hideAccessRequestModal() {
     const m = document.getElementById("access-request-modal");
@@ -16406,7 +16493,7 @@
       await new Promise((res) => setTimeout(res, 10000));
       valid = await isAuthValid();
     }
-    if (valid) return;
+    if (valid) { setTimeout(() => { _pinBootGate().catch(() => {}); }, 1500); return; }
     // Wipe the stale token so authHeaders() stops sending it.
     setToken("");
     await requestAccess();
