@@ -4989,10 +4989,13 @@ body.pi-browser .tide-cur-box { background: color-mix(in srgb, var(--bg) 88%, tr
 .info-btn-link { text-decoration: none; display: flex; }
 /* Rev826 (Carlos: "lo mal que está eso"): the four Info buttons had three
    sizes (a button inside a link, a primary one, plain ones). One size now. */
-#tab-info .info-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; margin: 8px 0 12px; }
+/* Rev830 (Carlos): same width too - four equal columns (two on a phone). */
+#tab-info .info-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: stretch; margin: 8px 0 12px; }
+@media (max-width: 700px) { #tab-info .info-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#tab-info .info-actions > a > button { width: 100%; }
 #tab-info .info-actions button.ghost, #tab-info .info-actions button.primary {
   min-height: 48px; padding: 10px 16px; border-radius: 8px;
-  font-size: 16px; font-weight: 600; line-height: 1.2; margin: 0;
+  font-size: 16px; font-weight: 600; line-height: 1.2; margin: 0; width: 100%;
 }
 
 /* Rev624: during the tour the tide window sits at the top and stays
@@ -5507,3 +5510,11 @@ html.product-generic #tab-info .info-sub .info-sep { display: none; }
 
 /* Rev823: the Chart tab's section now lives inside the Technical "Chart" card. */
 #chart-mount > #tab-chart { padding: 0; overflow: visible; }
+
+/* Rev830 (Carlos 2026-12-01: "ponle el número"): the cards carry their
+   number, 1. Autopilot check ... 17. Calibration. A hidden card (the generic
+   visor) is skipped, so the numbers stay consecutive. */
+#tab-setup { counter-reset: setup-card; }
+#tab-setup > .setup-block { counter-increment: setup-card; }
+#tab-setup > .setup-block > .setup-block-fs-header + .section-title::before,
+#tab-setup > .setup-block > .pc-header > .section-title::before { content: counter(setup-card) ". "; }
