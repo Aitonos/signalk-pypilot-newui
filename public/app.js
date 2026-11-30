@@ -1113,6 +1113,15 @@
       "pin.deleteQ": "Delete the PIN of {alias}?",
       "pin.deleteBody": "Its open sessions close in both apps.",
       "pin.guestNoTech": "A guest PIN does not open the Technical group: it needs the master PIN.",
+      "pin.activate": "Turn on PIN control",
+      "pin.deactivate": "Turn off PIN control",
+      "pin.enterPin": "Enter a PIN",
+      "pin.needMaster": "This needs the master PIN.",
+      "pin.hintOff": "Turning it on needs the master PIN. Then every order to the pilot, taking it off too, asks for a boat PIN (master or guest), and the Technical group asks for the master PIN. The pilot's remote always works. AnchorWatch Pro has its own switch.",
+      "pin.hintOnLocked": "This screen cannot steer or open Technical until a boat PIN is entered.",
+      "pin.activatedBody": "Screens without a PIN can no longer steer. This one stays open with the master PIN until you close the session.",
+      "pin.deactivateQ": "Turn off PIN control?",
+      "pin.deactivateBody": "Anybody with the visor will be able to steer.",
       "pin.stateOn": "PIN control: ON - only people with a boat PIN steer",
       "pin.stateOff": "PIN control: OFF - anybody can steer",
       "pin.helmQ": "PIN to steer",
@@ -2832,6 +2841,15 @@
       "pin.deleteQ": "¿Borrar el PIN de {alias}?",
       "pin.deleteBody": "Sus sesiones abiertas se cierran en las dos apps.",
       "pin.guestNoTech": "Un PIN de invitado no abre el grupo Técnico: hace falta el PIN maestro.",
+      "pin.activate": "Activar control por PIN",
+      "pin.deactivate": "Desactivar control por PIN",
+      "pin.enterPin": "Meter PIN",
+      "pin.needMaster": "Hace falta el PIN maestro.",
+      "pin.hintOff": "Para activarlo hace falta el PIN maestro. Después, cualquier orden al piloto, también desconectarlo, pide un PIN del barco (maestro o invitado), y el grupo Técnico pide el maestro. El mando del piloto funciona siempre. AnchorWatch Pro tiene su propio interruptor.",
+      "pin.hintOnLocked": "Esta pantalla no puede gobernar ni abrir Técnico hasta que metas un PIN del barco.",
+      "pin.activatedBody": "Las pantallas sin PIN ya no pueden gobernar. Esta sigue abierta con el PIN maestro hasta que cierres la sesión.",
+      "pin.deactivateQ": "¿Desactivar el control por PIN?",
+      "pin.deactivateBody": "Cualquiera con el visor podrá gobernar.",
       "pin.stateOn": "Control por PIN: ACTIVADO - solo gobierna quien tiene un PIN del barco",
       "pin.stateOff": "Control por PIN: DESACTIVADO - cualquiera puede gobernar",
       "pin.helmQ": "PIN para gobernar",
@@ -4643,6 +4661,15 @@
       "pin.deleteQ": "PIN von {alias} löschen?",
       "pin.deleteBody": "Ihre offenen Sitzungen schließen sich in beiden Apps.",
       "pin.guestNoTech": "Eine Gast-PIN öffnet die Gruppe Technik nicht: dafür braucht es die Master-PIN.",
+      "pin.activate": "PIN-Kontrolle einschalten",
+      "pin.deactivate": "PIN-Kontrolle ausschalten",
+      "pin.enterPin": "PIN eingeben",
+      "pin.needMaster": "Dafür braucht es die Master-PIN.",
+      "pin.hintOff": "Zum Einschalten braucht es die Master-PIN. Danach verlangt jeder Befehl an den Piloten, auch das Auskuppeln, eine PIN des Boots (Master oder Gast), und die Gruppe Technik die Master-PIN. Die Fernbedienung des Piloten geht immer. AnchorWatch Pro hat einen eigenen Schalter.",
+      "pin.hintOnLocked": "Dieser Bildschirm kann weder steuern noch Technik öffnen, bis eine PIN des Boots eingegeben ist.",
+      "pin.activatedBody": "Bildschirme ohne PIN können nicht mehr steuern. Dieser bleibt mit der Master-PIN offen, bis du die Sitzung schließt.",
+      "pin.deactivateQ": "PIN-Kontrolle ausschalten?",
+      "pin.deactivateBody": "Jeder mit dem Visor kann dann steuern.",
       "pin.stateOn": "PIN-Kontrolle: AN - nur wer eine PIN des Boots hat, steuert",
       "pin.stateOff": "PIN-Kontrolle: AUS - jeder kann steuern",
       "pin.helmQ": "PIN zum Steuern",
@@ -6336,6 +6363,15 @@
       "pin.deleteQ": "Supprimer le PIN de {alias} ?",
       "pin.deleteBody": "Ses sessions ouvertes se ferment dans les deux apps.",
       "pin.guestNoTech": "Un PIN invité n'ouvre pas le groupe Technique : il faut le PIN maître.",
+      "pin.activate": "Activer le contrôle par PIN",
+      "pin.deactivate": "Désactiver le contrôle par PIN",
+      "pin.enterPin": "Saisir un PIN",
+      "pin.needMaster": "Il faut le PIN maître.",
+      "pin.hintOff": "Pour l'activer, il faut le PIN maître. Ensuite, chaque ordre au pilote, le débrayer aussi, demande un PIN du bateau (maître ou invité), et le groupe Technique le PIN maître. La télécommande du pilote fonctionne toujours. AnchorWatch Pro a son propre interrupteur.",
+      "pin.hintOnLocked": "Cet écran ne peut ni piloter ni ouvrir Technique tant qu'un PIN du bateau n'est pas saisi.",
+      "pin.activatedBody": "Les écrans sans PIN ne peuvent plus piloter. Celui-ci reste ouvert avec le PIN maître jusqu'à ce que vous fermiez la session.",
+      "pin.deactivateQ": "Désactiver le contrôle par PIN ?",
+      "pin.deactivateBody": "Tout le monde avec le visor pourra piloter.",
       "pin.stateOn": "Contrôle par PIN : ACTIVÉ - seuls ceux qui ont un PIN du bateau pilotent",
       "pin.stateOff": "Contrôle par PIN : DÉSACTIVÉ - tout le monde peut piloter",
       "pin.helmQ": "PIN pour piloter",
@@ -28591,39 +28627,38 @@
       _pinLine(tools, t("pin.noPinsHint"));
       return;
     }
-    // Rev815 (Carlos 2026-11-30): "Lock" was taken for "switch the PIN on" -
-    // the state says it plainly, the switch is named for what it does.
-    const st = _pinLine(tools, t(_admin.securityEnabled ? "pin.stateOn" : "pin.stateOff"), "row");
+    // Rev816 (Carlos 2026-11-30: "desbloquear pero está desactivado"): only
+    // what makes sense in each state, plain buttons, no checkbox.
+    //   OFF: activate (master PIN) + manage the boat's PINs (master PIN).
+    //   ON, this screen without PIN: enter a PIN.
+    //   ON, guest: who + close session.
+    //   ON, master: who + close session + deactivate + manage.
+    const on = !!_admin.securityEnabled;
+    const st = _pinLine(tools, t(on ? "pin.stateOn" : "pin.stateOff"), "row");
     st.style.fontWeight = "700";
-    st.style.color = _admin.securityEnabled ? "var(--good, #2e9d4f)" : "var(--warn, #d08a00)";
-    if (_admin.unlocked) {
+    st.style.color = on ? "var(--good, #2e9d4f)" : "var(--warn, #d08a00)";
+    const master = !!(_admin.unlocked && _admin.isMaster);
+    const manageBtn = () => _pinBtn(tools, t(_pinPanelOpen && master ? "pin.hideList" : "pin.manage"), async () => {
+      if (_pinPanelOpen && master) { _pinPanelOpen = false; _adminPaint(); return; }
+      if (!(await _pinMasterGate())) return;
+      _pinPanelOpen = true;
+      _adminPaint();
+    });
+    if (!on) {
+      _pinBtn(tools, t("pin.activate"), _pinActivateFlow, "primary");
+      manageBtn();
+      _pinLine(tools, t("pin.hintOff"));
+    } else if (!_admin.unlocked) {
+      _pinBtn(tools, t("pin.enterPin"), _helmUnlockFlow, "primary");
+      _pinLine(tools, t("pin.hintOnLocked"));
+    } else {
       _pinLine(tools, t(_admin.isMaster ? "pin.youMaster" : "pin.youGuest").replace("{alias}", _admin.alias || ""), "row");
       _pinBtn(tools, t("admin.lock"), _adminLockNow);
-      if (_admin.isMaster) _pinBtn(tools, t(_pinPanelOpen ? "pin.hideList" : "pin.manage"), () => { _pinPanelOpen = !_pinPanelOpen; _adminPaint(); });
-    } else {
-      _pinBtn(tools, t("admin.unlock"), _adminUnlockFlow);
+      if (master) {
+        _pinBtn(tools, t("pin.deactivate"), _pinDeactivateFlow);
+        manageBtn();
+      }
     }
-    // Ask for the PIN in THIS app (AnchorWatch Pro has its own switch).
-    // Changing it needs the master's session; the backend says so if not.
-    const lab = document.createElement("label");
-    lab.className = "row admin-use";
-    lab.style.cssText = "display:flex;align-items:center;gap:8px;flex-basis:100%";
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = !!_admin.securityEnabled;
-    const sp = document.createElement("span");
-    sp.textContent = t("admin.useToggle");
-    lab.appendChild(cb); lab.appendChild(sp);
-    lab.addEventListener("click", (ev) => ev.stopPropagation());
-    cb.addEventListener("change", async () => {
-      const on = cb.checked;
-      if (!(_admin.unlocked && _admin.isMaster) && !(await _adminUnlockFlow())) { cb.checked = !on; return; }
-      const r = await _pinApi("/security-layer", { enabled: on });
-      if (!r.ok) { cb.checked = !on; _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status)); }
-      _adminRefresh();
-    });
-    tools.appendChild(lab);
-    _pinLine(tools, t("admin.useHint"));
     if (_admin.unlocked && _admin.isMaster && _pinPanelOpen) _pinPaintList(tools);
   }
   async function _pinPaintList(tools) {
@@ -28760,6 +28795,31 @@
       _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
     } catch (e) { _pmAlert(t("admin.wrong"), String(e)); }
     return false;
+  }
+  /** Rev816: true once this screen holds the MASTER's session (asks it). */
+  async function _pinMasterGate() {
+    if (_admin.unlocked && _admin.isMaster) return true;
+    const pin = await _pmPrompt(t("pin.masterPinQ"), "", t("pin.needMaster"));
+    if (pin == null || !String(pin).trim()) return false;
+    const r = await _pinApi("/pin-unlock", { pin: String(pin).trim() });
+    await _adminRefresh();
+    if (!r.ok) { _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status)); return false; }
+    if (!_admin.isMaster) { _pmAlert(t("pin.err.MASTER_REQUIRED"), ""); return false; }
+    return true;
+  }
+  async function _pinActivateFlow() {
+    if (!(await _pinMasterGate())) return;
+    const r = await _pinApi("/security-layer", { enabled: true });
+    if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+    await _adminRefresh();
+    if (_admin.securityEnabled) _pmAlert(t("pin.stateOn"), t("pin.activatedBody"));
+  }
+  async function _pinDeactivateFlow() {
+    if (!(await _pmConfirm(t("pin.deactivateQ"), t("pin.deactivateBody")))) return;
+    if (!(await _pinMasterGate())) return;
+    const r = await _pinApi("/security-layer", { enabled: false });
+    if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+    _adminRefresh();
   }
   /** Rev814: unlock for steering - any boat PIN (master or guest). */
   async function _helmUnlockFlow() {
