@@ -93,6 +93,32 @@ describe("boat-pin - the mareas model", () => {
 });
 
 describe("boat-pin - fixes over the original", () => {
+  it("the master sees a guest's session and closes it; the guest cannot close anyone's", async () => {
+    const a = makePlugin(tmpFile(), "a_pin");
+    await a.bp.init();
+    await a.call("POST", "/pin-set", { pin: "1234", alias: "M" });
+    const master = a.getCookie();
+    await a.call("POST", "/pin-set", { pin: "5678", alias: "Lucia" });
+    await a.call("POST", "/pin-unlock", { pin: "5678" }, "");
+    const guest = a.getCookie();
+    const guestReq = { headers: { cookie: guest } };
+    assert.equal(a.bp.session(guestReq).valid, true);
+    let list = (await a.call("GET", "/sessions", {}, master)).json;
+    const lucia = list.find((s: any) => s.alias === "Lucia");
+    const mine = list.find((s: any) => s.isMe);
+    assert.ok(lucia && mine && mine.isMaster);
+    // A guest cannot list or close sessions.
+    assert.equal((await a.call("GET", "/sessions", {}, guest)).status, 403);
+    assert.equal((await a.call("POST", "/sessions/revoke", { tokenShort: mine.tokenShort }, guest)).status, 403);
+    // A master session is never closed this way.
+    assert.equal((await a.call("POST", "/sessions/revoke", { tokenShort: mine.tokenShort }, master)).json.removed, 0);
+    const r = await a.call("POST", "/sessions/revoke", { tokenShort: lucia.tokenShort }, master);
+    assert.equal(r.json.removed, 1);
+    assert.equal(a.bp.session(guestReq).valid, false, "Lucia's screen is locked again");
+    list = (await a.call("GET", "/sessions", {}, master)).json;
+    assert.equal(list.some((s: any) => s.alias === "Lucia"), false);
+    assert.ok(a.sessions(), "the change is saved to disk");
+  });
   it("5 wrong PINs block unlocking for 5 minutes, even with the right PIN", async () => {
     const a = makePlugin(tmpFile(), "a_pin");
     await a.bp.init();
