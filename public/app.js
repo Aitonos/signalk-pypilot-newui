@@ -18702,35 +18702,67 @@
     // race the cooldown. Keyboard activation stays on keydown.
     // Rev759-760 (Carlos): short press = AP on / off (on release), long
     // press = mode and profile window, whether the AP is on or off.
-    window._apPressStart = (onLong) => {
-      // Rev760 (Carlos): the long press works with the AP on too, so the
-      // press acts on release in both states (a tap takes it off ~0.1 s
-      // later than before).
-      let fired = false;
-      const timer = setTimeout(() => {
-        fired = true;
+    // Rev760 (Carlos): the long press works with the AP on too, so the
+    // press acts on release in both states.
+    // Rev831 (Carlos 2026-12-01: "en el móvil no va el long tap"): on a phone
+    // the browser's own long press (~500 ms: text selection, its menu)
+    // cancelled the pointer before our 600 ms, so the window never opened.
+    // As in the mode list (Rev766): the browser's long press (contextmenu)
+    // opens the window at once; a cancelled pointer never engages but the
+    // long press still comes; only a real move (10 px) or lifting the finger
+    // (touchend still arrives after a pointercancel) stops it. One handler
+    // for both AP buttons (controls and rose).
+    // After a long press the phone still sends a click where the finger was
+    // lifted - by then on the backdrop of the window that just opened, which
+    // closed it again. That one click is swallowed.
+    let _apSwallowClickUntil = 0;
+    if (!window.__apClickGuard) {
+      window.__apClickGuard = true;
+      document.addEventListener("click", (e) => {
+        if (Date.now() < _apSwallowClickUntil) { _apSwallowClickUntil = 0; e.preventDefault(); e.stopPropagation(); }
+      }, true);
+    }
+    window._apAttachPress = (el, onLong, stopProp) => {
+      let st = null;   // { timer, fired, moved, cancelled, x, y }
+      const stop = (e) => { if (stopProp) e.stopPropagation(); };
+      const finish = (engage) => {
+        if (!st) return;
+        clearTimeout(st.timer);
+        const s = st; st = null;
+        if (s.fired) _apSwallowClickUntil = Date.now() + 700;
+        if (engage && !s.fired && !s.cancelled && !s.moved) doEngage();
+      };
+      const fireLong = () => {
+        if (!st || st.fired || st.moved) return;
+        st.fired = true;
+        clearTimeout(st.timer);
         try { if (navigator.vibrate) navigator.vibrate(15); } catch { /* silent */ }
         onLong();
-      }, 600);
-      return { end: (cancel) => { clearTimeout(timer); if (!fired && !cancel) doEngage(); } };
+      };
+      const moved = (x, y) => {
+        if (st && !st.fired && (Math.abs(x - st.x) > 10 || Math.abs(y - st.y) > 10)) { st.moved = true; clearTimeout(st.timer); }
+      };
+      el.addEventListener("pointerdown", (e) => {
+        stop(e);
+        // Only main button / primary pointer: right / middle click never toggle the AP.
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        if (st) clearTimeout(st.timer);
+        st = { fired: false, moved: false, cancelled: false, x: e.clientX, y: e.clientY, timer: setTimeout(fireLong, 600) };
+      });
+      el.addEventListener("pointermove", (e) => moved(e.clientX, e.clientY));
+      el.addEventListener("touchmove", (e) => { if (e.touches[0]) moved(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      el.addEventListener("pointerup", (e) => { stop(e); finish(true); });
+      el.addEventListener("pointercancel", () => { if (st) st.cancelled = true; });
+      el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") finish(false); });
+      el.addEventListener("touchend", () => finish(false), { passive: true });
+      el.addEventListener("touchcancel", () => finish(false), { passive: true });
+      el.addEventListener("contextmenu", (e) => { e.preventDefault(); stop(e); fireLong(); });
+      // Swallowed - pointerdown already handled the intent; the synthesised
+      // click must not fire doEngage too.
+      el.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); });
     };
-    let _engPress = null;
-    eng.addEventListener("pointerdown", (e) => {
-      // Only main button / primary pointer. Skip anything else so
-      // right-click / middle-click never toggle the AP.
-      if (e.button !== undefined && e.button !== 0) return;
-      e.preventDefault();
-      _engPress = window._apPressStart(() => _modeSelectPopupOpen());
-    });
-    eng.addEventListener("pointerup", () => { if (_engPress) { _engPress.end(false); _engPress = null; } });
-    eng.addEventListener("pointercancel", () => { if (_engPress) { _engPress.end(true); _engPress = null; } });
-    eng.addEventListener("pointerleave", () => { if (_engPress) { _engPress.end(true); _engPress = null; } });
-    eng.addEventListener("click", (e) => {
-      // Swallowed - pointerdown already handled the intent. Prevents
-      // the synthesised click from also firing doEngage.
-      e.preventDefault();
-      e.stopPropagation();
-    });
+    window._apAttachPress(eng, () => _modeSelectPopupOpen(), false);
     eng.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doEngage(); }
     });
@@ -28456,17 +28488,8 @@
     if (ap) {
       // Rev759 (Carlos): same as the controls' AP - short press engages /
       // disengages, long press opens the mode and profile window.
-      let press = null;
-      ap.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        if (e.button !== undefined && e.button !== 0) return;
-        e.preventDefault();
-        press = window._apPressStart ? window._apPressStart(() => _modeSelectPopupOpen()) : null;
-      });
-      ap.addEventListener("pointerup", (e) => { e.stopPropagation(); if (press) { press.end(false); press = null; } });
-      ap.addEventListener("pointercancel", () => { if (press) { press.end(true); press = null; } });
-      ap.addEventListener("pointerleave", () => { if (press) { press.end(true); press = null; } });
-      ap.addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); });
+      // Rev831: the shared handler (phone long press fixed there).
+      if (window._apAttachPress) window._apAttachPress(ap, () => _modeSelectPopupOpen(), true);
     }
     // Swipe between the two blocks. Not from a button / field (the AP
     // button acts on touch) nor from the chart (a finger reads it there).
