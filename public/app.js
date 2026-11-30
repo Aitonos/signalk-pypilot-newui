@@ -1097,6 +1097,7 @@
       "pin.validity": "Validity",
       "pin.delete": "Delete",
       "pin.cardTitle": "Users",
+      "pin.tuneTechLocked": "Only the master PIN can change these settings.",
       "pin.connectedTitle": "Connected now",
       "pin.connectedHint": "Close ends that screen's session in this app; it will need a PIN again to steer.",
       "pin.usersTitle": "Registered users",
@@ -2839,6 +2840,7 @@
       "pin.validity": "Validez",
       "pin.delete": "Borrar",
       "pin.cardTitle": "Usuarios",
+      "pin.tuneTechLocked": "Solo el PIN maestro puede cambiar estos ajustes.",
       "pin.connectedTitle": "Conectados ahora",
       "pin.connectedHint": "Cerrar termina la sesión de esa pantalla en esta app; para gobernar tendrá que volver a meter un PIN.",
       "pin.usersTitle": "Usuarios registrados",
@@ -4673,6 +4675,7 @@
       "pin.validity": "Gültigkeit",
       "pin.delete": "Löschen",
       "pin.cardTitle": "Benutzer",
+      "pin.tuneTechLocked": "Nur die Master-PIN kann diese Einstellungen ändern.",
       "pin.connectedTitle": "Jetzt verbunden",
       "pin.connectedHint": "Schließen beendet die Sitzung dieses Bildschirms in dieser App; zum Steuern braucht er wieder eine PIN.",
       "pin.usersTitle": "Registrierte Benutzer",
@@ -6389,6 +6392,7 @@
       "pin.validity": "Validité",
       "pin.delete": "Supprimer",
       "pin.cardTitle": "Utilisateurs",
+      "pin.tuneTechLocked": "Seul le PIN maître peut modifier ces réglages.",
       "pin.connectedTitle": "Connectés maintenant",
       "pin.connectedHint": "Fermer termine la session de cet écran dans cette app ; il lui faudra un PIN pour barrer à nouveau.",
       "pin.usersTitle": "Utilisateurs enregistrés",
@@ -24877,7 +24881,7 @@
     $$(".swipe-hint-arrow").forEach((el) => {
       el.addEventListener("click", () => {
         const dir = el.dataset.swipeDir === "prev" ? -1 : +1;
-        const ids = $$(".tab-btn").map((b) => b.dataset.tab);
+        const ids = $$(".tab-btn").filter((b) => !b.hidden).map((b) => b.dataset.tab);
         const cur = document.querySelector(".tab-btn.active");
         const idx = ids.indexOf(cur ? cur.dataset.tab : ids[0]);
         const nextIdx = ((idx + dir) % ids.length + ids.length) % ids.length;
@@ -25093,7 +25097,7 @@
       const SWIPE_DX_MIN = 80;
       const SWIPE_HV_RATIO = 2.2;
       const SWIPE_FIRST_MOVE_TOL_Y = 12;
-      const tabIds = () => $$(".tab-btn").map((b) => b.dataset.tab);
+      const tabIds = () => $$(".tab-btn").filter((b) => !b.hidden).map((b) => b.dataset.tab);
       const _swipeAllowed = () => {
         const cb = document.getElementById("tune-unlock");
         // Unlock CB checked -> user is tuning -> DO NOT swipe.
@@ -28756,6 +28760,26 @@
       if (master) _pinBtn(tools, t("pin.deactivate"), _pinDeactivateFlow);
     }
     _pinPaintCard();
+    _pinPaintAccessUi();
+  }
+  // Rev820 (Carlos 2026-11-30: "el PIN debe bloquear todo y reducir
+  // pestañas"): with the PIN on, a screen without a PIN session only looks -
+  // the Chart tab goes away, and the Tune configuration controls (technical)
+  // need the master PIN. The backend refuses the writes anyway (401/403).
+  const _PIN_HIDDEN_TABS = ["chart"];
+  function _pinPaintAccessUi() {
+    const viewOnly = !!(_admin.securityEnabled && !_admin.unlocked);
+    for (const id of _PIN_HIDDEN_TABS) {
+      const b = document.querySelector(`.tab-btn[data-tab="${id}"]`);
+      if (!b) continue;
+      b.hidden = viewOnly;
+      if (viewOnly && b.classList.contains("active")) _activateTab("control", null);
+    }
+    const locked = _adminLocked();
+    const cs = document.getElementById("config-sliders");
+    const lk = document.getElementById("tune-tech-lock");
+    if (cs) cs.hidden = locked;
+    if (lk) lk.hidden = !locked;
   }
   // Rev819 (Carlos 2026-11-30: "más claro; primero los usuarios con sesión
   // activa y luego los registrados; no mostrar el PIN del maestro; una card
@@ -28793,8 +28817,8 @@
     };
     const heading = (key) => {
       const h = document.createElement("div");
-      h.className = "section-title";
-      h.style.marginTop = "6px";
+      h.className = "setup-group-head";
+      h.style.cssText = "margin-top:6px;font-size:17px;color:var(--accent)";
       h.textContent = t(key);
       box.appendChild(h);
       return h;
@@ -28835,7 +28859,7 @@
 
     // 2. The boat's registered users.
     const uh = heading("pin.usersTitle");
-    uh.style.marginTop = "14px";
+    uh.style.marginTop = "22px";
     const now = Date.now();
     for (const p of plist) {
       const r = row();
@@ -28980,6 +29004,8 @@
   }
   // A locked Technical tile asks the PIN instead of opening.
   function _adminWireTiles() {
+    const tu = document.getElementById("tune-tech-unlock");
+    if (tu) tu.addEventListener("click", async () => { if (await _pinMasterGate()) _adminPaint(); });
     document.querySelectorAll("#tab-setup > .setup-block").forEach((b) => {
       if (!TECH_BLOCKS.has(b.dataset.blockKey || "")) return;
       // Rev819: the Users card shows who is connected right now.

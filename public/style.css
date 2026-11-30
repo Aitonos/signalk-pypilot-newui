@@ -5477,3 +5477,7 @@ html.product-generic .mode-popup-group-profile { display: none !important; }
 /* Rev796: no "classic pypilot UI" link in the spin-off's Info tab. */
 html.product-generic #info-oldui-link,
 html.product-generic #tab-info .info-sub .info-sep { display: none; }
+
+/* Rev820: the PIN hides the Chart tab and the Tune technical controls on a
+   screen without a PIN session; these classes set display, so [hidden] needs help. */
+.tab-btn[hidden], #config-sliders[hidden], #tune-tech-lock[hidden] { display: none !important; }

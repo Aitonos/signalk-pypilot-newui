@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev819" />
+  <link rel="stylesheet" href="style.css?v=Rev820" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -1305,7 +1305,13 @@
       </div>
 
       <hr class="tune-separator" />
-      <div class="section-title" data-i18n="configuration">Configuration</div>
+      <!-- Rev820 (Carlos 2026-11-30): the configuration controls are technical -
+           behind the master PIN while the PIN is on, like Setup > Technical. -->
+      <div class="setup-group-head" style="color:var(--accent)" data-i18n="setup.group.tech">Technical</div>
+      <div id="tune-tech-lock" hidden>
+        <div class="hint" data-i18n="pin.tuneTechLocked">Only the master PIN can change these settings.</div>
+        <div class="row" style="margin-top:8px"><button type="button" class="primary" id="tune-tech-unlock" data-i18n="pin.enterMaster">Enter the master PIN</button></div>
+      </div>
       <div id="config-sliders" class="gains-container">
         <!-- Configuration RangeSetting sliders injected by app.js. -->
       </div>
@@ -3104,6 +3110,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev819"></script>
+  <script src="app.js?v=Rev820"></script>
 </body>
 </html>

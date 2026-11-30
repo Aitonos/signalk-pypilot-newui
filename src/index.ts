@@ -101,7 +101,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev819";
+const PLUGIN_REVISION = "Rev820";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -910,7 +910,7 @@ module.exports = function (app: any) {
   };
   const _helmAllowed = (req: any, res: any): boolean => {
     if (_boatPinOf().allowsUse(req)) return true;
-    res.status(401).json({ error: "PIN required to steer", pinRequired: true });
+    res.status(401).json({ error: "a boat PIN is required to change anything", pinRequired: true });
     return false;
   };
   /** Apps outside the visor (KIP, Freeboard: Signal K Autopilot API and
@@ -2068,16 +2068,21 @@ module.exports = function (app: any) {
       // Signal K admin. On an older server router.access does not exist and
       // the routes keep that server's behaviour (admin-only there).
       router = accessScopedRouter(router);
-      // Rev814: every route that steers pypilot or changes how it steers
-      // needs a PIN session while the PIN is on (_helmAllowed).
+      // Rev814: every route that steers pypilot needs a PIN session while
+      // the PIN is on (_helmAllowed).
+      // Rev820 (Carlos 2026-11-30: "el PIN debe bloquear todo"): every write,
+      // not only steering. A screen without a PIN only looks. The exceptions
+      // change nothing on the boat: silencing an alarm (whoever is on watch
+      // must not have to look for a PIN), marking an incident seen, the
+      // visor's watch subscriptions and its manoeuvre log.
       {
         const base = router;
-        const HELM_ROUTE_RE = /^\/(ap\/|raw$|virtual-tack\/|autowind$|mode-profiles|route\/next$|tuning\/knobs$|doctor\/apply|gain-guard\/|supervisor\/config$|pause$|resume$|restart-pypilot$|pypilot-web-restart$)/;
+        const PIN_FREE_RE = /^\/(watch\/(focus|release)$|alarms\/(ack|mute)\/|visor-prefs\/ais-(ack|unack)$|maneuver-trace\/events?$|black-box\/seen)/;
         const guard = (req: any, res: any, next: () => void) => { if (_helmAllowed(req, res)) next(); };
         const guarded: any = Object.create(base);
         for (const m of ["post", "put", "delete"]) {
           guarded[m] = (path: unknown, ...handlers: unknown[]) =>
-            typeof path === "string" && HELM_ROUTE_RE.test(path) ? base[m](path, guard, ...handlers) : base[m](path, ...handlers);
+            typeof path === "string" && PIN_FREE_RE.test(path) ? base[m](path, ...handlers) : base[m](path, guard, ...handlers);
         }
         router = guarded;
       }
