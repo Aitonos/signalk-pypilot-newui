@@ -3000,6 +3000,25 @@ main { touch-action: pan-y; overflow-x: hidden; }
   white-space: normal;
   word-wrap: break-word;
 }
+/* Rev828 (Carlos: "igual tamaño"): every status box is two lines tall, so
+   a one-line box and a two-line one (logbook, alarms) line up. */
+#tab-setup .setup-block:not([data-fullscreen="1"]) > .setup-block-summary {
+  height: 54px; box-sizing: border-box;
+  line-height: 1.35;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+/* Rev828: "more below" strip at the end of Setup. */
+#tab-setup > .setup-more {
+  grid-column: 1 / -1;
+  position: sticky; bottom: -10px;
+  margin: 0 -10px -10px;
+  padding: 18px 0 8px;
+  text-align: center; font-size: 18px; color: var(--accent);
+  background: linear-gradient(to bottom, transparent, var(--bg) 60%);
+  cursor: pointer;
+}
+#tab-setup > .setup-more.is-end { visibility: hidden; }
 .setup-block-summary:empty::before {
   content: "···";
   color: var(--fg-dim);

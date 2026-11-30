@@ -28611,6 +28611,8 @@
   // Rev653 (Carlos 2026-11-07): three groups with a header; the Technical
   // one is behind the admin PIN (checked by the backend too).
   const SETUP_GROUPS = [
+    // Rev828 (Carlos 2026-12-01): the cards follow his numbered order
+    // (data-setup-order in index.html, 10 = card 1 ... 170 = card 17).
     { id: "nav", i18n: "setup.group.nav", blocks: ["precheck", "doctor", "smartpilot", "alarms", "quality", "trips"] },
     { id: "settings", i18n: "setup.group.settings", blocks: ["language"] },
     // Rev654 (Carlos QA Rev653): black box, calibration and the pypilot
@@ -28651,6 +28653,21 @@
       setup.appendChild(head);
       for (const b of blocks) if (groupOf(b) === g.id) setup.appendChild(b);
     }
+    // Rev828 (Carlos: "no se ve que hay scroll hacia abajo"): a strip stuck
+    // to the bottom of Setup while there are cards further down.
+    let more = setup.querySelector(":scope > .setup-more");
+    if (!more) {
+      more = document.createElement("div");
+      more.className = "setup-more";
+      more.textContent = "▼";
+      more.addEventListener("click", () => setup.scrollBy({ top: setup.clientHeight * 0.8, behavior: "smooth" }));
+      const paint = () => more.classList.toggle("is-end", setup.scrollTop + setup.clientHeight >= setup.scrollHeight - 8);
+      setup.addEventListener("scroll", paint, { passive: true });
+      window.addEventListener("resize", paint);
+      setInterval(() => { if (setup.offsetParent) paint(); }, 1500);
+      setTimeout(paint, 500);
+    }
+    setup.appendChild(more);
   }
   // ---- Rev653 / Rev813: the boat's PIN (same system as AnchorWatch Pro) ----
   // Rev813 (Carlos 2026-11-30): one PIN list for the boat, shared with

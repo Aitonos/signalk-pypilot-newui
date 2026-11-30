@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev827" />
+  <link rel="stylesheet" href="style.css?v=Rev829" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -1589,7 +1589,7 @@
            with the AP engaged then proposes P/I/D gain adjustments the
            user reviews and applies one at a time. Nothing is written to
            pypilot until the user hits APPLY. -->
-      <div class="setup-block doctor-block" data-setup-order="20" data-block-key="doctor">
+      <div class="setup-block doctor-block" data-setup-order="30" data-block-key="doctor">
         <div class="pc-header">
           <div class="section-title" data-i18n="setup.doctor.title">Pypilot Doctor</div>
           <div class="doctor-controls">
@@ -1635,7 +1635,7 @@
 
       <!-- Rev107 (Carlos): Connection + Scan LAN + Manual host + Autopilot
            Provider consolidated into a single card with 4 inner subsections. -->
-      <div class="setup-block" data-setup-order="100" data-block-key="connection">
+      <div class="setup-block" data-setup-order="140" data-block-key="connection">
         <div class="section-title" data-i18n="setup.conn.title">Conexion pypilot</div>
         <div class="setup-block-status" id="setup-status-conn"></div>
         <!-- Rev306 reorder (Carlos): Scan LAN + Manual host first as
@@ -1713,7 +1713,7 @@
            card in Setup speaks the same visual language (dashed
            separator, uppercase small-caps subtitle, standard hint
            typography). See docs/UI_STYLE_GUIDE.md. -->
-      <div class="setup-block" data-setup-order="25" data-block-key="smartpilot">
+      <div class="setup-block" data-setup-order="40" data-block-key="smartpilot">
         <div class="section-title" data-i18n="smart.title">Smart Pilot</div>
         <div class="setup-block-status" id="setup-status-smart"></div>
         <div class="hint" data-i18n="smart.hint">Higher-level control on top of pypilot: auto-selects the pilot profile by wind band, reacts to gusts (freeze / boost D / heavy profile), auto-disengages if the pilot loses authority.</div>
@@ -1819,7 +1819,7 @@
            navigation.state moving off "moored", closed when back to
            moored) with quick stats per row: distance, avg SOG, avg TWS,
            tacks, duration. Click opens the details modal. -->
-      <div class="setup-block" data-setup-order="27" data-block-key="trips">
+      <div class="setup-block" data-setup-order="50" data-block-key="trips">
         <div class="section-title" data-i18n="setup.trips.title">Logbook</div>
         <div class="hint" data-i18n="setup.trips.hint">Every time you leave the marina (navigation.state moves off "moored") a logbook entry is opened. When you return, it closes and the summary is computed. Tap one to see the detail.</div>
         <!-- Rev330 (Carlos, 2026-09-28): the summary chip is the
@@ -1855,7 +1855,7 @@
       </div>
 
       <!-- Rev525 (Carlos 2026-10-20): autopilot black box. -->
-      <div class="setup-block" data-setup-order="28" data-block-key="blackbox">
+      <div class="setup-block" data-setup-order="90" data-block-key="blackbox">
         <div class="section-title" data-i18n="bb.title">Black box</div>
         <div class="hint" data-i18n="bb.hint">Keeps the last minute of autopilot data. When something happens (AP taken off from outside the app, stuck pilot, servo overcurrent fault, a tack that takes too long, an alarm) or you press Mark, it saves one minute before and one after. Long-press the helm button on the rose to mark from the control screen.</div>
         <div class="row" style="align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap">
@@ -1864,7 +1864,7 @@
         </div>
         <div id="bb-list" class="bb-list"></div>
       </div>
-      <div class="setup-block" data-setup-order="30" data-block-key="quality">
+      <div class="setup-block" data-setup-order="20" data-block-key="quality">
         <div class="section-title" data-i18n="setup.quality.title">Sensor Quality</div>
         <div class="hint" data-i18n="setup.quality.hint">Freshness and update rate of the SK paths the autopilot depends on. Green = good, amber = degraded, red = lost.</div>
         <div class="sq-scroll">
@@ -1886,7 +1886,7 @@
         </div>
       </div>
 
-      <div class="setup-block" data-setup-order="900" data-block-key="emergency">
+      <div class="setup-block" data-setup-order="160" data-block-key="emergency">
         <div class="section-title" data-i18n="setup.remoteConsole">Remote Control Console</div>
         <div class="setup-block-status" id="setup-status-remote"></div>
 
@@ -2042,7 +2042,7 @@
         </div>
       </div>
 
-      <div class="setup-block" data-setup-order="140" data-block-key="language">
+      <div class="setup-block" data-setup-order="70" data-block-key="language">
         <div class="section-title" data-i18n="language.title">Language</div>
         <div class="setup-block-status" id="setup-status-language"></div>
         <div class="row">
@@ -2062,7 +2062,7 @@
            The old .calib-row / .calib-advanced classes stayed as
            legacy hooks that CSS + JS still key off, they are kept
            so nothing breaks. -->
-      <div class="setup-block" data-setup-order="160" data-block-key="calibration">
+      <div class="setup-block" data-setup-order="170" data-block-key="calibration">
         <div class="section-title" data-i18n="calibration.title">Calibration</div>
         <div class="setup-block-status" id="setup-status-cal"></div>
         <!-- Rev756 (forum, Michael): what happened to the last calibration
@@ -2136,7 +2136,7 @@
       <!-- Rev101: Alarms configuration panel. Lists every rule with an
            enable toggle + mute button + live status pill. Fed from the
            same /alarms/state poll that drives the banner. -->
-      <div class="setup-block" data-setup-order="40" data-block-key="alarms">
+      <div class="setup-block" data-setup-order="60" data-block-key="alarms">
         <div class="section-title" data-i18n="setup.alarms.title">Alarms</div>
         <div class="hint" data-i18n="setup.alarms.hint">Turn each rule on or off and mute it temporarily. Active alarms appear in the banner at the top and publish canonical SK notifications for downstream SK clients.</div>
         <div class="hint" data-i18n="alarmscfg.legend">🔴 alarm = immediate action needed (sound + banner) · 🟡 warn = watch closely (banner only) · 🔵 info = advisory (visor only)</div>
@@ -2152,7 +2152,7 @@
            app.js relocates it into this mount so the user still sees it,
            without duplicating the markup. -->
       <!-- Rev643 (Carlos 2026-11-06): everything pypilot's own web client shows, in our style. -->
-      <div class="setup-block" data-setup-order="165" data-block-key="advanced">
+      <div class="setup-block" data-setup-order="150" data-block-key="advanced">
         <div class="section-title" data-i18n="adv.title">pypilot advanced settings</div>
         <div class="hint" data-i18n="adv.hint">Everything pypilot exposes, as in its own web client, grouped.</div>
         <div class="row adv-bar">
@@ -2172,21 +2172,21 @@
       <!-- Rev823 (Carlos 2026-11-30): the tack, servo and wind sliders leave
            Tune for the Technical group; the Chart tab becomes a Technical card
            (its section is moved in at boot, see moveChartIntoSetup). -->
-      <div class="setup-block" data-setup-order="161" data-block-key="pilotcfg">
+      <div class="setup-block" data-setup-order="120" data-block-key="pilotcfg">
         <div class="section-title" data-i18n="pilotcfg.title">Tack, servo and wind</div>
         <div id="config-sliders" class="gains-container">
           <!-- Configuration RangeSetting sliders injected by app.js. -->
         </div>
       </div>
-      <div class="setup-block" data-setup-order="162" data-block-key="chart">
+      <div class="setup-block" data-setup-order="100" data-block-key="chart">
         <div class="section-title" data-i18n="tab.chart">Chart</div>
         <div id="chart-mount"></div>
       </div>
-      <div class="setup-block" data-setup-order="167" data-block-key="users">
+      <div class="setup-block" data-setup-order="80" data-block-key="users">
         <div class="section-title" data-i18n="pin.cardTitle">Users</div>
         <div id="pin-users-body"></div>
       </div>
-      <div class="setup-block" data-setup-order="166" data-block-key="backup">
+      <div class="setup-block" data-setup-order="130" data-block-key="backup">
         <div class="section-title" data-i18n="bk.title">Backups</div>
         <div class="row" style="margin-top:8px">
           <button type="button" class="primary" id="bk-start" style="flex:1 1 auto;min-height:64px;font-size:18px;background:var(--warn);border-color:var(--warn)" data-i18n="bk.start">Start</button>
@@ -2224,7 +2224,7 @@
           <div id="sd-note"></div>
         </div>
       </div>
-      <div class="setup-block" data-setup-order="170" data-block-key="paths">
+      <div class="setup-block" data-setup-order="110" data-block-key="paths">
         <div class="section-title" data-i18n="setup.paths.title">Paths &amp; API</div>
         <div class="setup-block-status" id="setup-status-paths"></div>
         <div id="paths-mount"></div>
@@ -3111,6 +3111,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev827"></script>
+  <script src="app.js?v=Rev829"></script>
 </body>
 </html>
