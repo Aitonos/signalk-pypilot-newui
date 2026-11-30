@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev825" />
+  <link rel="stylesheet" href="style.css?v=Rev827" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -2244,7 +2244,7 @@
         </div>
 
         <!-- Rev620: replay the first-run guided tour. -->
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">
+        <div class="info-actions">
           <a class="info-btn-link" href="https://github.com/Aitonos/signalk-pypilot-newui" target="_blank" rel="noopener"><button type="button" class="primary" data-i18n="info.star">Give us a star on GitHub</button></a>
           <a class="info-btn-link" href="https://github.com/Aitonos/signalk-pypilot-newui/issues/new" target="_blank" rel="noopener"><button type="button" class="ghost" data-i18n="info.feedback">Feedback</button></a>
           <button type="button" class="ghost" id="info-diag-btn" data-i18n="diag.button">Capture diagnostic</button>
@@ -3111,6 +3111,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev825"></script>
+  <script src="app.js?v=Rev827"></script>
 </body>
 </html>
