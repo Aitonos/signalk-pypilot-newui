@@ -439,8 +439,8 @@
       "login.failed": "Login failed",
       "login.noToken": "Login OK but Signal K sent no token.",
       "login.network": "Network error:",
-      "access.title": "Signal K access for this screen",
-      "access.body": "This screen is waiting for a one-time approval in Signal K so it can command the autopilot.",
+      "access.title": "This screen cannot command the pilot yet",
+      "access.body": "To use the controls, enter the boat PIN. Without a PIN you can look at the data.",
       "access.step1": "Open the Signal K admin (button below).",
       "access.step2": "Go to",
       "access.step3": "Approve the request from",
@@ -1124,7 +1124,7 @@
       "pin.guestNoTech": "A guest PIN does not open the Technical group: it needs the master PIN.",
       "access.pinBtn": "Enter the boat PIN (control)",
       "access.guestBtn": "Carry on as a guest (view only)",
-      "access.orAdmin": "Or approve this screen by hand in the Signal K admin:",
+      "access.orAdmin": "Approve it by hand in the Signal K admin",
       "access.pinHint": "Any boat PIN (master or guest) approves this screen to steer.",
       "access.approvedRw": "Approved with the boat PIN - connecting…",
       "access.approvedRo": "Approved as a guest: you can look, not steer - connecting…",
@@ -2191,8 +2191,8 @@
       "login.failed": "No se pudo entrar",
       "login.noToken": "Entrada correcta pero Signal K no devolvió token.",
       "login.network": "Error de red:",
-      "access.title": "Acceso de esta pantalla a Signal K",
-      "access.body": "Esta pantalla espera una aprobación única en Signal K para poder mandar al piloto.",
+      "access.title": "Esta pantalla aún no manda al piloto",
+      "access.body": "Para usar los controles, mete el PIN del barco. Sin PIN puedes ver los datos.",
       "access.step1": "Abre el admin de Signal K (botón de abajo).",
       "access.step2": "Ve a",
       "access.step3": "Aprueba la solicitud de",
@@ -2870,7 +2870,7 @@
       "pin.guestNoTech": "Un PIN de invitado no abre el grupo Técnico: hace falta el PIN maestro.",
       "access.pinBtn": "Meter el PIN del barco (control)",
       "access.guestBtn": "Seguir como invitado (solo ver)",
-      "access.orAdmin": "O aprueba esta pantalla a mano en el admin de Signal K:",
+      "access.orAdmin": "Aprobarla a mano en el admin de Signal K",
       "access.pinHint": "Cualquier PIN del barco (maestro o invitado) aprueba esta pantalla para gobernar.",
       "access.approvedRw": "Aprobada con el PIN del barco: conectando…",
       "access.approvedRo": "Aprobada como invitado: puedes ver, no gobernar. Conectando…",
@@ -4123,8 +4123,8 @@
       "login.failed": "Anmeldung fehlgeschlagen",
       "login.noToken": "Anmeldung OK, aber Signal K hat kein Token geschickt.",
       "login.network": "Netzwerkfehler:",
-      "access.title": "Signal-K-Zugriff für diesen Bildschirm",
-      "access.body": "Dieser Bildschirm wartet auf eine einmalige Genehmigung in Signal K, um den Autopiloten steuern zu können.",
+      "access.title": "Dieser Bildschirm kann den Piloten noch nicht steuern",
+      "access.body": "Um die Bedienelemente zu nutzen, gib die PIN des Boots ein. Ohne PIN kannst du die Daten ansehen.",
       "access.step1": "Signal-K-Admin öffnen (Taste unten).",
       "access.step2": "Gehe zu",
       "access.step3": "Anfrage genehmigen von",
@@ -4708,7 +4708,7 @@
       "pin.guestNoTech": "Eine Gast-PIN öffnet die Gruppe Technik nicht: dafür braucht es die Master-PIN.",
       "access.pinBtn": "PIN des Boots eingeben (Steuern)",
       "access.guestBtn": "Als Gast weiter (nur ansehen)",
-      "access.orAdmin": "Oder diesen Bildschirm von Hand im Signal-K-Admin freigeben:",
+      "access.orAdmin": "Von Hand im Signal-K-Admin freigeben",
       "access.pinHint": "Jede PIN des Boots (Master oder Gast) gibt diesen Bildschirm zum Steuern frei.",
       "access.approvedRw": "Mit der PIN des Boots freigegeben - verbinde…",
       "access.approvedRo": "Als Gast freigegeben: ansehen ja, steuern nein - verbinde…",
@@ -5843,8 +5843,8 @@
       "login.failed": "Connexion échouée",
       "login.noToken": "Connexion OK mais Signal K n'a pas envoyé de jeton.",
       "login.network": "Erreur réseau :",
-      "access.title": "Accès de cet écran à Signal K",
-      "access.body": "Cet écran attend une approbation unique dans Signal K pour pouvoir commander le pilote.",
+      "access.title": "Cet écran ne commande pas encore le pilote",
+      "access.body": "Pour utiliser les commandes, saisissez le PIN du bateau. Sans PIN, vous pouvez regarder les données.",
       "access.step1": "Ouvrez l'admin Signal K (bouton ci-dessous).",
       "access.step2": "Allez dans",
       "access.step3": "Approuvez la demande de",
@@ -6428,7 +6428,7 @@
       "pin.guestNoTech": "Un PIN invité n'ouvre pas le groupe Technique : il faut le PIN maître.",
       "access.pinBtn": "Saisir le PIN du bateau (pilotage)",
       "access.guestBtn": "Continuer en invité (lecture seule)",
-      "access.orAdmin": "Ou approuvez cet écran à la main dans l'admin Signal K :",
+      "access.orAdmin": "L'approuver à la main dans l'admin Signal K",
       "access.pinHint": "Tout PIN du bateau (maître ou invité) autorise cet écran à piloter.",
       "access.approvedRw": "Approuvé avec le PIN du bateau - connexion…",
       "access.approvedRo": "Approuvé en invité : vous pouvez regarder, pas piloter - connexion…",
@@ -16444,15 +16444,18 @@
         <div class="modal-card">
           <h3 data-i18n="access.title">${t("access.title")}</h3>
           <p data-i18n="access.body">${t("access.body")}</p>
-          <ol style="margin:0 0 8px 20px;font-size:13px;color:var(--fg-dim);line-height:1.5">
-            <li data-i18n="access.step1">${t("access.step1")}</li>
-            <li>${t("access.step2")} <b>Security → Access Requests</b>.</li>
-            <li>${t("access.step3")} <b>PyPilot New-UI visor</b>.</li>
-          </ol>
           <button type="button" id="access-request-pin" class="primary" style="width:100%;padding:10px 12px;border-radius:8px;margin-bottom:6px">${t("access.pinBtn")}</button>
           <button type="button" id="access-request-guest" class="ghost" style="width:100%;padding:10px 12px;border-radius:8px;margin-bottom:10px">${t("access.guestBtn")}</button>
-          <div style="font-size:12px;color:var(--fg-dim);margin-bottom:6px">${t("access.orAdmin")}</div>
-          <a id="access-request-admin-link" class="ghost" style="text-decoration:none;text-align:center;padding:8px 12px;border-radius:8px;display:block" target="_blank" data-i18n="access.open">${t("access.open")}</a>
+          <!-- Rev824 (Carlos: "es lioso"): the Signal K admin route folded away. -->
+          <details class="cfg-section" style="margin-top:4px">
+            <summary data-i18n="access.orAdmin">${t("access.orAdmin")}</summary>
+            <ol style="margin:6px 0 8px 20px;font-size:13px;color:var(--fg-dim);line-height:1.5">
+              <li data-i18n="access.step1">${t("access.step1")}</li>
+              <li>${t("access.step2")} <b>Security → Access Requests</b>.</li>
+              <li>${t("access.step3")} <b>PyPilot New-UI visor</b>.</li>
+            </ol>
+            <a id="access-request-admin-link" class="ghost" style="text-decoration:none;text-align:center;padding:8px 12px;border-radius:8px;display:block" target="_blank" data-i18n="access.open">${t("access.open")}</a>
+          </details>
           <div id="access-request-status" style="font-size:12px;color:var(--fg-dim);margin-top:6px;text-align:center">${t("access.waiting")}</div>
         </div>`;
       document.body.appendChild(m);

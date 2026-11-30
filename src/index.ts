@@ -101,7 +101,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev823";
+const PLUGIN_REVISION = "Rev824";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -962,7 +962,9 @@ module.exports = function (app: any) {
       try { pending = sec.strategy.getAccessRequestsResponse() || []; } catch { /* none */ }
       const req0 = pending.find((r: any) => String(r.accessIdentifier) === clientId);
       if (req0) {
-        if (String(req0.description || "") !== VISOR_DEVICE_DESCRIPTION) { res.status(403).json({ ok: false, error: "NOT_OUR_VISOR" }); return; }
+        // Rev824: Signal K keeps a request's text in accessDescription (Rev817
+        // read .description, so every request looked foreign: NOT_OUR_VISOR).
+        if (String(req0.accessDescription ?? req0.description ?? "") !== VISOR_DEVICE_DESCRIPTION) { res.status(403).json({ ok: false, error: "NOT_OUR_VISOR" }); return; }
         sec.strategy.setAccessRequestStatus(cfg, clientId, "approved", { permissions: perms }, (err: any, cfgOut: any) => {
           if (err || !cfgOut) { res.status(500).json({ ok: false, error: "APPROVE_FAILED", message: String(err?.message || err || "") }); return; }
           sec.saveCfg(app, cfgOut, (e: any) => {
