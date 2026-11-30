@@ -5464,8 +5464,7 @@ html.product-generic #tab-setup > .setup-block[data-block-key="paths"],
 html.product-generic #tab-setup > .setup-block[data-block-key="emergency"],
 html.product-generic #tab-setup > .setup-block[data-block-key="backup"],
 html.product-generic #tab-setup > .setup-block[data-block-key="precheck"],
-html.product-generic #tab-setup > .setup-block[data-block-key="blackbox"],
-html.product-generic #tab-setup > .setup-group-head[data-group="tech"] { display: none !important; }
+html.product-generic #tab-setup > .setup-block[data-block-key="blackbox"] { display: none !important; }
 html.product-generic:not(.ap-can-tack) #tack-port-btn,
 html.product-generic:not(.ap-can-tack) #tack-star-btn { visibility: hidden; }
 /* Rev799: each product shows its own Info blocks. */
@@ -5480,4 +5479,17 @@ html.product-generic #tab-info .info-sub .info-sep { display: none; }
 
 /* Rev820: the PIN hides the Chart tab and the Tune technical controls on a
    screen without a PIN session; these classes set display, so [hidden] needs help. */
-.tab-btn[hidden], #config-sliders[hidden], #tune-tech-lock[hidden] { display: none !important; }
+#config-sliders[hidden], #tune-tech-lock[hidden], #pin-lock-btn[hidden] { display: none !important; }
+/* Rev821 (Carlos: "habría que dejar rastro"): what the PIN closes stays in
+   sight, dimmed with a padlock, and asks for the PIN when tapped. */
+.tab-btn.tab-locked { opacity: 0.45; }
+.tab-btn.tab-locked::after { content: " 🔒"; }
+#pin-lock-btn {
+  position: fixed; top: 4px; right: 40px; z-index: 9999;
+  width: 32px; height: 32px; padding: 0;
+  background: rgba(10, 14, 20, 0.72); color: #cbd3dc;
+  border: 1px solid #6f8296; border-radius: 6px;
+  font-size: 16px; line-height: 1; cursor: pointer;
+}
+#pin-lock-btn.is-open { border-color: var(--accent); }
+html.pin-layer-on nav#tabbar { padding-right: 76px; }

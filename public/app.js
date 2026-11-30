@@ -1097,6 +1097,10 @@
       "pin.validity": "Validity",
       "pin.delete": "Delete",
       "pin.cardTitle": "Users",
+      "pin.lockClosedTitle": "PIN control is on: this screen only looks. Tap to enter a PIN.",
+      "pin.lockOpenTitle": "{alias}: tap to close this screen's session",
+      "pin.lockQ": "Close the session of {alias} on this screen?",
+      "pin.tabLockedQ": "This tab needs a boat PIN",
       "pin.tuneTechLocked": "Only the master PIN can change these settings.",
       "pin.connectedTitle": "Connected now",
       "pin.connectedHint": "Close ends that screen's session in this app; it will need a PIN again to steer.",
@@ -2840,6 +2844,10 @@
       "pin.validity": "Validez",
       "pin.delete": "Borrar",
       "pin.cardTitle": "Usuarios",
+      "pin.lockClosedTitle": "Control por PIN activado: esta pantalla solo mira. Toca para meter un PIN.",
+      "pin.lockOpenTitle": "{alias}: toca para cerrar la sesión de esta pantalla",
+      "pin.lockQ": "¿Cerrar la sesión de {alias} en esta pantalla?",
+      "pin.tabLockedQ": "Esta pestaña necesita un PIN del barco",
       "pin.tuneTechLocked": "Solo el PIN maestro puede cambiar estos ajustes.",
       "pin.connectedTitle": "Conectados ahora",
       "pin.connectedHint": "Cerrar termina la sesión de esa pantalla en esta app; para gobernar tendrá que volver a meter un PIN.",
@@ -4675,6 +4683,10 @@
       "pin.validity": "Gültigkeit",
       "pin.delete": "Löschen",
       "pin.cardTitle": "Benutzer",
+      "pin.lockClosedTitle": "PIN-Kontrolle ist an: dieser Bildschirm schaut nur zu. Tippen, um eine PIN einzugeben.",
+      "pin.lockOpenTitle": "{alias}: tippen, um die Sitzung dieses Bildschirms zu schließen",
+      "pin.lockQ": "Sitzung von {alias} auf diesem Bildschirm schließen?",
+      "pin.tabLockedQ": "Dieser Reiter braucht eine Boots-PIN",
       "pin.tuneTechLocked": "Nur die Master-PIN kann diese Einstellungen ändern.",
       "pin.connectedTitle": "Jetzt verbunden",
       "pin.connectedHint": "Schließen beendet die Sitzung dieses Bildschirms in dieser App; zum Steuern braucht er wieder eine PIN.",
@@ -6392,6 +6404,10 @@
       "pin.validity": "Validité",
       "pin.delete": "Supprimer",
       "pin.cardTitle": "Utilisateurs",
+      "pin.lockClosedTitle": "Contrôle par PIN activé : cet écran ne fait que regarder. Touchez pour saisir un PIN.",
+      "pin.lockOpenTitle": "{alias} : touchez pour fermer la session de cet écran",
+      "pin.lockQ": "Fermer la session de {alias} sur cet écran ?",
+      "pin.tabLockedQ": "Cet onglet demande un PIN du bateau",
       "pin.tuneTechLocked": "Seul le PIN maître peut modifier ces réglages.",
       "pin.connectedTitle": "Connectés maintenant",
       "pin.connectedHint": "Fermer termine la session de cet écran dans cette app ; il lui faudra un PIN pour barrer à nouveau.",
@@ -24881,7 +24897,7 @@
     $$(".swipe-hint-arrow").forEach((el) => {
       el.addEventListener("click", () => {
         const dir = el.dataset.swipeDir === "prev" ? -1 : +1;
-        const ids = $$(".tab-btn").filter((b) => !b.hidden).map((b) => b.dataset.tab);
+        const ids = $$(".tab-btn").filter((b) => !b.classList.contains("tab-locked") && getComputedStyle(b).display !== "none").map((b) => b.dataset.tab);
         const cur = document.querySelector(".tab-btn.active");
         const idx = ids.indexOf(cur ? cur.dataset.tab : ids[0]);
         const nextIdx = ((idx + dir) % ids.length + ids.length) % ids.length;
@@ -25097,7 +25113,7 @@
       const SWIPE_DX_MIN = 80;
       const SWIPE_HV_RATIO = 2.2;
       const SWIPE_FIRST_MOVE_TOL_Y = 12;
-      const tabIds = () => $$(".tab-btn").filter((b) => !b.hidden).map((b) => b.dataset.tab);
+      const tabIds = () => $$(".tab-btn").filter((b) => !b.classList.contains("tab-locked") && getComputedStyle(b).display !== "none").map((b) => b.dataset.tab);
       const _swipeAllowed = () => {
         const cb = document.getElementById("tune-unlock");
         // Unlock CB checked -> user is tuning -> DO NOT swipe.
@@ -28763,17 +28779,29 @@
     _pinPaintAccessUi();
   }
   // Rev820 (Carlos 2026-11-30: "el PIN debe bloquear todo y reducir
-  // pestañas"): with the PIN on, a screen without a PIN session only looks -
-  // the Chart tab goes away, and the Tune configuration controls (technical)
-  // need the master PIN. The backend refuses the writes anyway (401/403).
-  const _PIN_HIDDEN_TABS = ["chart"];
+  // pestañas"): with the PIN on, a screen without a PIN session only looks,
+  // and the Tune configuration controls (technical) need the master PIN.
+  // The backend refuses the writes anyway (401/403).
+  // Rev821 ("no hay rastro; un botón de desbloquear"): the Chart tab stays in
+  // sight, dimmed with a padlock, and asks for a PIN; a padlock button next
+  // to full screen enters a PIN or closes the session.
+  const _PIN_LOCKED_TABS = ["chart"];
   function _pinPaintAccessUi() {
-    const viewOnly = !!(_admin.securityEnabled && !_admin.unlocked);
-    for (const id of _PIN_HIDDEN_TABS) {
+    const on = !!(_admin.securityEnabled && _admin.hasPins);
+    const viewOnly = on && !_admin.unlocked;
+    document.documentElement.classList.toggle("pin-layer-on", on);
+    for (const id of _PIN_LOCKED_TABS) {
       const b = document.querySelector(`.tab-btn[data-tab="${id}"]`);
       if (!b) continue;
-      b.hidden = viewOnly;
+      b.classList.toggle("tab-locked", viewOnly);
       if (viewOnly && b.classList.contains("active")) _activateTab("control", null);
+    }
+    const lb = document.getElementById("pin-lock-btn");
+    if (lb) {
+      lb.hidden = !on;
+      lb.textContent = viewOnly ? "🔒" : "🔓";
+      lb.classList.toggle("is-open", !viewOnly);
+      lb.title = viewOnly ? t("pin.lockClosedTitle") : t("pin.lockOpenTitle").replace("{alias}", _admin.alias || "");
     }
     const locked = _adminLocked();
     const cs = document.getElementById("config-sliders");
@@ -29004,6 +29032,21 @@
   }
   // A locked Technical tile asks the PIN instead of opening.
   function _adminWireTiles() {
+    const lb = document.getElementById("pin-lock-btn");
+    if (lb) lb.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
+      if (!_admin.unlocked) { await _helmUnlockFlow(); _adminPaint(); return; }
+      if (await _pmConfirm(t("pin.lockQ").replace("{alias}", _admin.alias || ""), "")) _adminLockNow();
+    });
+    // A locked tab asks for a PIN and opens once it is right.
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.addEventListener("click", async (ev) => {
+        if (!b.classList.contains("tab-locked")) return;
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        if (await _helmUnlockFlow()) { _adminPaint(); _activateTab(b.dataset.tab, null); }
+      }, true);
+    });
     const tu = document.getElementById("tune-tech-unlock");
     if (tu) tu.addEventListener("click", async () => { if (await _pinMasterGate()) _adminPaint(); });
     document.querySelectorAll("#tab-setup > .setup-block").forEach((b) => {
