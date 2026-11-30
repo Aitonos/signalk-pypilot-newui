@@ -5477,17 +5477,7 @@ html.product-generic .mode-popup-group-profile { display: none !important; }
 html.product-generic #info-oldui-link,
 html.product-generic #tab-info .info-sub .info-sep { display: none; }
 
-/* Rev821: the padlock button next to full screen (shown only with the PIN on). */
-#pin-lock-btn[hidden] { display: none !important; }
-#pin-lock-btn {
-  position: fixed; top: 4px; right: 40px; z-index: 9999;
-  width: 32px; height: 32px; padding: 0;
-  background: rgba(10, 14, 20, 0.72); color: #cbd3dc;
-  border: 1px solid #6f8296; border-radius: 6px;
-  font-size: 16px; line-height: 1; cursor: pointer;
-}
-#pin-lock-btn.is-open { border-color: var(--accent); }
-html.pin-layer-on nav#tabbar { padding-right: 76px; }
+
 
 /* Rev823: the Chart tab's section now lives inside the Technical "Chart" card. */
 #chart-mount > #tab-chart { padding: 0; overflow: visible; }

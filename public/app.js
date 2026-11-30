@@ -1098,9 +1098,6 @@
       "pin.delete": "Delete",
       "pin.cardTitle": "Users",
       "pilotcfg.title": "Tack, servo and wind",
-      "pin.lockClosedTitle": "PIN control is on: this screen only looks. Tap to enter a PIN.",
-      "pin.lockOpenTitle": "{alias}: tap to close this screen's session",
-      "pin.lockQ": "Close the session of {alias} on this screen?",
       "pin.connectedTitle": "Connected now",
       "pin.connectedHint": "Close ends that screen's session in this app; it will need a PIN again to steer.",
       "pin.usersTitle": "Registered users",
@@ -2844,9 +2841,6 @@
       "pin.delete": "Borrar",
       "pin.cardTitle": "Usuarios",
       "pilotcfg.title": "Virada, servo y viento",
-      "pin.lockClosedTitle": "Control por PIN activado: esta pantalla solo mira. Toca para meter un PIN.",
-      "pin.lockOpenTitle": "{alias}: toca para cerrar la sesión de esta pantalla",
-      "pin.lockQ": "¿Cerrar la sesión de {alias} en esta pantalla?",
       "pin.connectedTitle": "Conectados ahora",
       "pin.connectedHint": "Cerrar termina la sesión de esa pantalla en esta app; para gobernar tendrá que volver a meter un PIN.",
       "pin.usersTitle": "Usuarios registrados",
@@ -4682,9 +4676,6 @@
       "pin.delete": "Löschen",
       "pin.cardTitle": "Benutzer",
       "pilotcfg.title": "Wende, Servo und Wind",
-      "pin.lockClosedTitle": "PIN-Kontrolle ist an: dieser Bildschirm schaut nur zu. Tippen, um eine PIN einzugeben.",
-      "pin.lockOpenTitle": "{alias}: tippen, um die Sitzung dieses Bildschirms zu schließen",
-      "pin.lockQ": "Sitzung von {alias} auf diesem Bildschirm schließen?",
       "pin.connectedTitle": "Jetzt verbunden",
       "pin.connectedHint": "Schließen beendet die Sitzung dieses Bildschirms in dieser App; zum Steuern braucht er wieder eine PIN.",
       "pin.usersTitle": "Registrierte Benutzer",
@@ -6402,9 +6393,6 @@
       "pin.delete": "Supprimer",
       "pin.cardTitle": "Utilisateurs",
       "pilotcfg.title": "Virement, servo et vent",
-      "pin.lockClosedTitle": "Contrôle par PIN activé : cet écran ne fait que regarder. Touchez pour saisir un PIN.",
-      "pin.lockOpenTitle": "{alias} : touchez pour fermer la session de cet écran",
-      "pin.lockQ": "Fermer la session de {alias} sur cet écran ?",
       "pin.connectedTitle": "Connectés maintenant",
       "pin.connectedHint": "Fermer termine la session de cet écran dans cette app ; il lui faudra un PIN pour barrer à nouveau.",
       "pin.usersTitle": "Utilisateurs enregistrés",
@@ -28789,28 +28777,11 @@
       if (master) _pinBtn(tools, t("pin.deactivate"), _pinDeactivateFlow);
     }
     _pinPaintCard();
-    _pinPaintAccessUi();
   }
   // Rev820 (Carlos 2026-11-30: "el PIN debe bloquear todo y reducir
   // pestañas"): with the PIN on, a screen without a PIN session only looks,
   // and the Tune configuration controls (technical) need the master PIN.
   // The backend refuses the writes anyway (401/403).
-  // Rev821 ("no hay rastro; un botón de desbloquear"): a padlock button
-  // next to full screen enters a PIN or closes the session.
-  // Rev823: the Chart and the tack/servo/wind sliders are Technical cards
-  // now, so the Technical lock covers them; no tab is locked any more.
-  function _pinPaintAccessUi() {
-    const on = !!(_admin.securityEnabled && _admin.hasPins);
-    const viewOnly = on && !_admin.unlocked;
-    document.documentElement.classList.toggle("pin-layer-on", on);
-    const lb = document.getElementById("pin-lock-btn");
-    if (lb) {
-      lb.hidden = !on;
-      lb.textContent = viewOnly ? "🔒" : "🔓";
-      lb.classList.toggle("is-open", !viewOnly);
-      lb.title = viewOnly ? t("pin.lockClosedTitle") : t("pin.lockOpenTitle").replace("{alias}", _admin.alias || "");
-    }
-  }
   // Rev819 (Carlos 2026-11-30: "más claro; primero los usuarios con sesión
   // activa y luego los registrados; no mostrar el PIN del maestro; una card
   // como las otras"). The Users card in the Technical group, master only.
@@ -29034,12 +29005,6 @@
   }
   // A locked Technical tile asks the PIN instead of opening.
   function _adminWireTiles() {
-    const lb = document.getElementById("pin-lock-btn");
-    if (lb) lb.addEventListener("click", async (ev) => {
-      ev.stopPropagation();
-      if (!_admin.unlocked) { await _helmUnlockFlow(); _adminPaint(); return; }
-      if (await _pmConfirm(t("pin.lockQ").replace("{alias}", _admin.alias || ""), "")) _adminLockNow();
-    });
     document.querySelectorAll("#tab-setup > .setup-block").forEach((b) => {
       if (!TECH_BLOCKS.has(b.dataset.blockKey || "")) return;
       // Rev819: the Users card shows who is connected right now.

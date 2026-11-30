@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev824" />
+  <link rel="stylesheet" href="style.css?v=Rev825" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -113,9 +113,6 @@
        AND requests a screen Wake Lock so the display never dims nor
        locks — same UX as YouTube's player. Second tap exits both. -->
   <button type="button" id="fs-toggle" title="Pantalla completa / Keep awake" aria-label="Fullscreen">⛶</button>
-  <!-- Rev821 (Carlos 2026-11-30: "un botón de desbloquear"): with the PIN on,
-       a padlock next to full screen - closed: enter a PIN; open: close the session. -->
-  <button type="button" id="pin-lock-btn" hidden aria-label="PIN">🔒</button>
   <nav id="tabbar">
     <button class="tab-btn active" data-tab="control" data-i18n="tab.control">Control</button>
     <button class="tab-btn"        data-tab="tune"    data-i18n="tab.tune">Tune</button>
@@ -3114,6 +3111,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev824"></script>
+  <script src="app.js?v=Rev825"></script>
 </body>
 </html>
