@@ -1,5 +1,47 @@
 # Changelog
 
+## 3.20.0 — 2026-12-01 — The boat's PIN, safer manoeuvres
+
+Rev809-833 on top of 3.19.0.
+
+- **Safer manoeuvres** (sea trial on 28 November, then a safety review):
+  - tacks, gybes and the NAV / route exits plan only from a fresh heading
+    (under 3 s old). A heading frozen for hours once sent a port gybe from
+    61° true wind towards 217°;
+  - every value that decides or moves the helm is checked for age, and a
+    missing or old value is refused, never guessed: engage, mode changes
+    (the new mode is anchored on the heading measured now), target
+    changes, tacks and the head-to-wind / downwind manoeuvres;
+  - choosing a profile never creates one: AUTO WIND, the wind-band
+    profile, the gust profile and the Tune list only select a profile
+    pypilot already has;
+  - **AUTO WIND** with the pilot engaged picks its side from your target,
+    as a true wind angle, not from where the bow happens to point.
+- **The boat's PIN, shared with AnchorWatch Pro:** one PIN list for the
+  boat, used by both plugins: a master PIN and guest PINs (optional expiry
+  and notes). Each app keeps its own switch and its own sessions. Five
+  wrong PINs block entry for five minutes; the master's PIN is never
+  stored in plain text nor shown.
+- **Only authorised people steer:** with *PIN control* on, every order to
+  the pilot and every change needs a boat PIN, taking the pilot off too.
+  Silencing an alarm never needs one. The Technical group needs the master
+  PIN. KIP, Freeboard-SK and other apps can steer then only with Signal K
+  security on and their device approved with write access.
+- **A new screen approves itself with the PIN:** the first time a tablet
+  opens the visor it offers *Enter the boat PIN* (read/write in Signal K)
+  or *Carry on as a guest* (read-only), so nobody has to go to the Signal
+  K admin. The admin route is still there, folded away.
+- **Users card** (Setup → Technical): who is connected now, with a button
+  to close a guest's session, then the registered users.
+- **Setup tidied up:** the cards are numbered and in a logical order,
+  every status box is the same height, and a ▼ strip shows there are more
+  cards below. The Chart tab and the tack, servo and wind sliders moved to
+  Technical cards; Tune keeps the pilot, the profile and the gains.
+- **Phones:** the long press on AP (on the controls and on the rose) opens
+  the mode and profile window again. The phone's own long press cancelled
+  it, and the tap it sends on release closed the window straight away.
+- The four Info buttons share one size.
+
 ## 3.19.0 — 2026-11-28 — Clearer backups you can stop, orders to pypilot's own device
 
 Rev779-808 on top of 3.18.2.
