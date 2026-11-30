@@ -1086,9 +1086,6 @@
       "pin.noPinsHint": "The master PIN manages the boat's PINs and unlocks the Technical group. Guest PINs can be added later. Shared with AnchorWatch Pro if installed.",
       "pin.youMaster": "🔓 {alias} (master)",
       "pin.youGuest": "🔓 {alias} (guest)",
-      "pin.manage": "Users and sessions",
-      "pin.hideList": "Hide users",
-      "pin.listTitle": "Boat PINs",
       "pin.addGuest": "Add a guest PIN",
       "pin.master": "Master",
       "pin.guest": "Guest",
@@ -1099,7 +1096,15 @@
       "pin.notes": "Notes",
       "pin.validity": "Validity",
       "pin.delete": "Delete",
-      "pin.sessionsTitle": "Open sessions in this app",
+      "pin.cardTitle": "Users",
+      "pin.connectedTitle": "Connected now",
+      "pin.connectedHint": "Close ends that screen's session in this app; it will need a PIN again to steer.",
+      "pin.usersTitle": "Registered users",
+      "pin.sumUsers": "{m} users",
+      "pin.sumConnected": "{n} connected · {m} users",
+      "pin.cardMasterOnly": "Only the master PIN can see and manage the users.",
+      "pin.enterMaster": "Enter the master PIN",
+      "pin.noneConnected": "Nobody else is connected.",
       "pin.since": "since",
       "pin.thisScreen": "this screen",
       "pin.revoke": "Close",
@@ -2823,9 +2828,6 @@
       "pin.noPinsHint": "El PIN maestro gestiona los PIN del barco y desbloquea el grupo Técnico. Luego se pueden añadir PIN de invitado. Es el mismo que en AnchorWatch Pro si lo tienes instalado.",
       "pin.youMaster": "🔓 {alias} (maestro)",
       "pin.youGuest": "🔓 {alias} (invitado)",
-      "pin.manage": "Usuarios y sesiones",
-      "pin.hideList": "Ocultar usuarios",
-      "pin.listTitle": "PIN del barco",
       "pin.addGuest": "Añadir PIN de invitado",
       "pin.master": "Maestro",
       "pin.guest": "Invitado",
@@ -2836,7 +2838,15 @@
       "pin.notes": "Notas",
       "pin.validity": "Validez",
       "pin.delete": "Borrar",
-      "pin.sessionsTitle": "Sesiones abiertas en esta app",
+      "pin.cardTitle": "Usuarios",
+      "pin.connectedTitle": "Conectados ahora",
+      "pin.connectedHint": "Cerrar termina la sesión de esa pantalla en esta app; para gobernar tendrá que volver a meter un PIN.",
+      "pin.usersTitle": "Usuarios registrados",
+      "pin.sumUsers": "{m} usuarios",
+      "pin.sumConnected": "{n} conectados · {m} usuarios",
+      "pin.cardMasterOnly": "Solo el PIN maestro puede ver y gestionar los usuarios.",
+      "pin.enterMaster": "Meter el PIN maestro",
+      "pin.noneConnected": "No hay nadie más conectado.",
       "pin.since": "desde",
       "pin.thisScreen": "esta pantalla",
       "pin.revoke": "Cerrar",
@@ -4652,9 +4662,6 @@
       "pin.noPinsHint": "Die Master-PIN verwaltet die PINs des Boots und entsperrt die Gruppe Technik. Gast-PINs lassen sich später hinzufügen. Dieselbe wie in AnchorWatch Pro, falls installiert.",
       "pin.youMaster": "🔓 {alias} (Master)",
       "pin.youGuest": "🔓 {alias} (Gast)",
-      "pin.manage": "Benutzer und Sitzungen",
-      "pin.hideList": "Benutzer ausblenden",
-      "pin.listTitle": "PINs des Boots",
       "pin.addGuest": "Gast-PIN hinzufügen",
       "pin.master": "Master",
       "pin.guest": "Gast",
@@ -4665,7 +4672,15 @@
       "pin.notes": "Notizen",
       "pin.validity": "Gültigkeit",
       "pin.delete": "Löschen",
-      "pin.sessionsTitle": "Offene Sitzungen in dieser App",
+      "pin.cardTitle": "Benutzer",
+      "pin.connectedTitle": "Jetzt verbunden",
+      "pin.connectedHint": "Schließen beendet die Sitzung dieses Bildschirms in dieser App; zum Steuern braucht er wieder eine PIN.",
+      "pin.usersTitle": "Registrierte Benutzer",
+      "pin.sumUsers": "{m} Benutzer",
+      "pin.sumConnected": "{n} verbunden · {m} Benutzer",
+      "pin.cardMasterOnly": "Nur die Master-PIN kann die Benutzer sehen und verwalten.",
+      "pin.enterMaster": "Master-PIN eingeben",
+      "pin.noneConnected": "Sonst ist niemand verbunden.",
       "pin.since": "seit",
       "pin.thisScreen": "dieser Bildschirm",
       "pin.revoke": "Schließen",
@@ -6363,9 +6378,6 @@
       "pin.noPinsHint": "Le PIN maître gère les PIN du bateau et déverrouille le groupe Technique. Des PIN invités peuvent être ajoutés ensuite. Le même que dans AnchorWatch Pro s'il est installé.",
       "pin.youMaster": "🔓 {alias} (maître)",
       "pin.youGuest": "🔓 {alias} (invité)",
-      "pin.manage": "Utilisateurs et sessions",
-      "pin.hideList": "Masquer les utilisateurs",
-      "pin.listTitle": "PIN du bateau",
       "pin.addGuest": "Ajouter un PIN invité",
       "pin.master": "Maître",
       "pin.guest": "Invité",
@@ -6376,7 +6388,15 @@
       "pin.notes": "Notes",
       "pin.validity": "Validité",
       "pin.delete": "Supprimer",
-      "pin.sessionsTitle": "Sessions ouvertes dans cette app",
+      "pin.cardTitle": "Utilisateurs",
+      "pin.connectedTitle": "Connectés maintenant",
+      "pin.connectedHint": "Fermer termine la session de cet écran dans cette app ; il lui faudra un PIN pour barrer à nouveau.",
+      "pin.usersTitle": "Utilisateurs enregistrés",
+      "pin.sumUsers": "{m} utilisateurs",
+      "pin.sumConnected": "{n} connectés · {m} utilisateurs",
+      "pin.cardMasterOnly": "Seul le PIN maître peut voir et gérer les utilisateurs.",
+      "pin.enterMaster": "Saisir le PIN maître",
+      "pin.noneConnected": "Personne d'autre n'est connecté.",
       "pin.since": "depuis",
       "pin.thisScreen": "cet écran",
       "pin.revoke": "Fermer",
@@ -28574,7 +28594,7 @@
     { id: "settings", i18n: "setup.group.settings", blocks: ["language"] },
     // Rev654 (Carlos QA Rev653): black box, calibration and the pypilot
     // connection only confuse a normal user - Technical.
-    { id: "tech", i18n: "setup.group.tech", blocks: ["blackbox", "calibration", "connection", "advanced", "paths", "emergency", "backup"] },
+    { id: "tech", i18n: "setup.group.tech", blocks: ["blackbox", "calibration", "connection", "advanced", "paths", "emergency", "backup", "users"] },
   ];
   const TECH_BLOCKS = new Set(SETUP_GROUPS[2].blocks);
   function reorderSetupBlocks() {
@@ -28619,7 +28639,6 @@
   // an HttpOnly cookie (pnu_pin_session) - no key in the page any more.
   // Rev814: with the PIN on, steering needs any boat PIN (backend 401).
   let _admin = { securityEnabled: false, unlocked: false, isMaster: false, alias: null, hasPins: false, lockedUntil: null };
-  let _pinPanelOpen = false;
   const _PIN_API = `/plugins/${PLUGIN_ID}/access`;
   // A 403 "master PIN required" from any technical action asks the PIN
   // right there instead of sending the sailor to Setup (Rev680).
@@ -28725,15 +28744,8 @@
     st.style.fontWeight = "700";
     st.style.color = on ? "var(--good, #2e9d4f)" : "var(--warn, #d08a00)";
     const master = !!(_admin.unlocked && _admin.isMaster);
-    const manageBtn = () => _pinBtn(tools, t(_pinPanelOpen && master ? "pin.hideList" : "pin.manage"), async () => {
-      if (_pinPanelOpen && master) { _pinPanelOpen = false; _adminPaint(); return; }
-      if (!(await _pinMasterGate())) return;
-      _pinPanelOpen = true;
-      _adminPaint();
-    });
     if (!on) {
       _pinBtn(tools, t("pin.activate"), _pinActivateFlow, "primary");
-      manageBtn();
       _pinLine(tools, t("pin.hintOff"));
     } else if (!_admin.unlocked) {
       _pinBtn(tools, t("pin.enterPin"), _helmUnlockFlow, "primary");
@@ -28741,67 +28753,109 @@
     } else {
       _pinLine(tools, t(_admin.isMaster ? "pin.youMaster" : "pin.youGuest").replace("{alias}", _admin.alias || ""), "row");
       _pinBtn(tools, t("admin.lock"), _adminLockNow);
-      if (master) {
-        _pinBtn(tools, t("pin.deactivate"), _pinDeactivateFlow);
-        manageBtn();
-      }
+      if (master) _pinBtn(tools, t("pin.deactivate"), _pinDeactivateFlow);
     }
-    if (_admin.unlocked && _admin.isMaster && _pinPanelOpen) _pinPaintList(tools);
+    _pinPaintCard();
   }
-  async function _pinPaintList(tools) {
+  // Rev819 (Carlos 2026-11-30: "más claro; primero los usuarios con sesión
+  // activa y luego los registrados; no mostrar el PIN del maestro; una card
+  // como las otras"). The Users card in the Technical group, master only.
+  let _pinCardSeq = 0;
+  async function _pinPaintCard() {
+    const body = document.getElementById("pin-users-body");
+    if (!body) return;
+    const seq = ++_pinCardSeq;
+    const master = !!(_admin.unlocked && _admin.isMaster);
+    const [pins, sessions] = master
+      ? await Promise.all([_pinApi("/pins"), _pinApi("/sessions")])
+      : [null, null];
+    if (seq !== _pinCardSeq) return;   // a newer paint is on its way
+    body.textContent = "";
     const box = document.createElement("div");
-    box.style.cssText = "flex-basis:100%;display:flex;flex-direction:column;gap:6px;margin-top:6px";
-    tools.appendChild(box);
-    const head = document.createElement("div");
-    head.className = "row";
-    head.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap";
-    const h = document.createElement("strong");
-    h.textContent = t("pin.listTitle");
-    head.appendChild(h);
-    _pinBtn(head, t("pin.addGuest"), _pinAddGuestFlow);
-    box.appendChild(head);
-    const [pins, sessions] = await Promise.all([_pinApi("/pins"), _pinApi("/sessions")]);
-    const now = Date.now();
-    for (const p of Array.isArray(pins.j) ? pins.j : []) {
-      const row = document.createElement("div");
-      row.className = "row";
-      row.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line, rgba(127,127,127,.25));padding-top:6px";
-      const info = document.createElement("span");
-      info.style.flex = "1 1 220px";
-      const role = t(p.isMaster ? "pin.master" : "pin.guest");
-      const exp = p.isMaster || !p.expiresMs ? t("pin.noExpiry")
-        : (p.expiresMs < now ? t("pin.expired") : t("pin.until").replace("{date}", _pinDate(p.expiresMs)));
-      info.textContent = `${p.alias} · ${role}${p.pin ? ` · PIN ${p.pin}` : ""} · ${exp} · ${t("pin.lastAccess")} ${_pinDate(p.lastAccessMs)}${p.notes ? ` · ${p.notes}` : ""}`;
-      row.appendChild(info);
-      _pinBtn(row, t("admin.changePin"), () => _pinChangeFlow(p));
-      _pinBtn(row, t("pin.notes"), () => _pinNotesFlow(p));
-      if (!p.isMaster) {
-        _pinBtn(row, t("pin.validity"), () => _pinValidityFlow(p));
-        _pinBtn(row, t("pin.delete"), () => _pinDeleteFlow(p));
-      }
-      box.appendChild(row);
+    box.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-top:8px";
+    body.appendChild(box);
+    const row = () => {
+      const r = document.createElement("div");
+      r.className = "row";
+      r.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line, rgba(127,127,127,.25));padding-top:6px";
+      box.appendChild(r);
+      return r;
+    };
+    const text = (parent, main, sub) => {
+      const w = document.createElement("div");
+      w.style.flex = "1 1 220px";
+      const b = document.createElement("div");
+      b.style.fontWeight = "700";
+      b.textContent = main;
+      w.appendChild(b);
+      if (sub) { const h = document.createElement("div"); h.className = "hint"; h.textContent = sub; w.appendChild(h); }
+      parent.appendChild(w);
+    };
+    const heading = (key) => {
+      const h = document.createElement("div");
+      h.className = "section-title";
+      h.style.marginTop = "6px";
+      h.textContent = t(key);
+      box.appendChild(h);
+      return h;
+    };
+    if (!_admin.hasPins) {
+      _pinLine(box, t("pin.noPinsHint"));
+      _updateSetupSummary("users", "-", null);
+      return;
     }
-    const sh = document.createElement("strong");
-    sh.style.marginTop = "6px";
-    sh.textContent = t("pin.sessionsTitle");
-    box.appendChild(sh);
-    const list = Array.isArray(sessions.j) ? sessions.j : [];
-    if (!list.length) _pinLine(box, "-");
-    for (const s of list) {
-      const row = document.createElement("div");
-      row.className = "row";
-      row.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap";
-      const info = document.createElement("span");
-      info.style.flex = "1 1 220px";
-      info.textContent = `${s.alias} · ${s.device} · ${s.ip} · ${t("pin.since")} ${_pinDate(s.createdMs)}${s.isMe ? ` · ${t("pin.thisScreen")}` : ""}`;
-      row.appendChild(info);
-      if (!s.isMaster && !s.isMe) _pinBtn(row, t("pin.revoke"), async () => {
-        const r = await _pinApi("/sessions/revoke", { tokenShort: s.tokenShort });
-        if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+    if (!master) {
+      _pinLine(box, t("pin.cardMasterOnly"));
+      _pinBtn(box, t("pin.enterMaster"), async () => { if (await _pinMasterGate()) _adminPaint(); }, "primary");
+      let m = null;
+      try { const r = await _pinApi("/pin-status"); if (r.ok && r.j) m = r.j.count; } catch { /* offline */ }
+      if (seq === _pinCardSeq) _updateSetupSummary("users", m == null ? "-" : t("pin.sumUsers").replace("{m}", m), null);
+      return;
+    }
+    const plist = Array.isArray(pins.j) ? pins.j : [];
+    const slist = Array.isArray(sessions.j) ? sessions.j : [];
+    _updateSetupSummary("users", t("pin.sumConnected").replace("{n}", slist.length).replace("{m}", plist.length), "good");
+
+    // 1. Who is connected now (this screen last).
+    heading("pin.connectedTitle");
+    const others = slist.filter((x) => !x.isMe);
+    const me = slist.filter((x) => x.isMe);
+    if (!others.length) _pinLine(box, t("pin.noneConnected"));
+    for (const x of others.concat(me)) {
+      const r = row();
+      const who = `${x.alias} (${t(x.isMaster ? "pin.master" : "pin.guest").toLowerCase()})${x.isMe ? ` · ${t("pin.thisScreen")}` : ""}`;
+      text(r, who, `${x.device} · ${x.ip} · ${t("pin.since")} ${_pinDate(x.createdMs)}`);
+      if (!x.isMaster && !x.isMe) _pinBtn(r, t("pin.revoke"), async () => {
+        const res = await _pinApi("/sessions/revoke", { tokenShort: x.tokenShort });
+        if (!res.ok) _pmAlert(t("alert.saveFail"), _pinErr(res.j, res.status));
         _adminPaint();
       });
-      box.appendChild(row);
     }
+    if (others.some((x) => !x.isMaster)) _pinLine(box, t("pin.connectedHint"));
+
+    // 2. The boat's registered users.
+    const uh = heading("pin.usersTitle");
+    uh.style.marginTop = "14px";
+    const now = Date.now();
+    for (const p of plist) {
+      const r = row();
+      const exp = p.isMaster || !p.expiresMs ? t("pin.noExpiry")
+        : (p.expiresMs < now ? t("pin.expired") : t("pin.until").replace("{date}", _pinDate(p.expiresMs)));
+      const sub = [p.pin ? `PIN ${p.pin}` : null, exp, `${t("pin.lastAccess")} ${_pinDate(p.lastAccessMs)}`, p.notes || null]
+        .filter(Boolean).join(" · ");
+      text(r, `${p.alias} (${t(p.isMaster ? "pin.master" : "pin.guest").toLowerCase()})`, sub);
+      _pinBtn(r, t("admin.changePin"), () => _pinChangeFlow(p));
+      _pinBtn(r, t("pin.notes"), () => _pinNotesFlow(p));
+      if (!p.isMaster) {
+        _pinBtn(r, t("pin.validity"), () => _pinValidityFlow(p));
+        _pinBtn(r, t("pin.delete"), () => _pinDeleteFlow(p));
+      }
+    }
+    const add = document.createElement("div");
+    add.className = "row";
+    add.style.marginTop = "6px";
+    box.appendChild(add);
+    _pinBtn(add, t("pin.addGuest"), _pinAddGuestFlow, "primary");
   }
   async function _pinAskNew(titleKey) {
     const pin = await _pmPrompt(t(titleKey), "", t("admin.newHint"));
@@ -28921,7 +28975,6 @@
   }
   async function _adminLockNow() {
     try { await _pinApi("/pin-lock", {}); } catch { /* silent */ }
-    _pinPanelOpen = false;
     _setupFullscreenOff();
     _adminRefresh();
   }
@@ -28929,6 +28982,12 @@
   function _adminWireTiles() {
     document.querySelectorAll("#tab-setup > .setup-block").forEach((b) => {
       if (!TECH_BLOCKS.has(b.dataset.blockKey || "")) return;
+      // Rev819: the Users card shows who is connected right now.
+      if (b.dataset.blockKey === "users") {
+        let wasOpen = false;
+        b.addEventListener("click", () => { wasOpen = b.dataset.fullscreen === "1"; }, true);
+        b.addEventListener("click", () => { if (!wasOpen && b.dataset.fullscreen === "1") _pinPaintCard(); });
+      }
       b.addEventListener("click", async (ev) => {
         if (b.dataset.fullscreen === "1" || !_adminLocked()) return;
         ev.stopPropagation();

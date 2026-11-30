@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev818" />
+  <link rel="stylesheet" href="style.css?v=Rev819" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -2173,6 +2173,12 @@
            another (make a backup: this installation / update to a newer
            TinyPilot; or restore an earlier one). Below: the backup folder and
            the available backups, folded. -->
+      <!-- Rev819 (Carlos 2026-11-30: "esto debiera ser una card como las otras"):
+           who is connected now and the boat's registered users. Master PIN only. -->
+      <div class="setup-block" data-setup-order="167" data-block-key="users">
+        <div class="section-title" data-i18n="pin.cardTitle">Users</div>
+        <div id="pin-users-body"></div>
+      </div>
       <div class="setup-block" data-setup-order="166" data-block-key="backup">
         <div class="section-title" data-i18n="bk.title">Backups</div>
         <div class="row" style="margin-top:8px">
@@ -3098,6 +3104,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev818"></script>
+  <script src="app.js?v=Rev819"></script>
 </body>
 </html>

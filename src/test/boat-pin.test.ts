@@ -59,6 +59,7 @@ describe("boat-pin - the mareas model", () => {
     let r = await a.call("POST", "/pin-set", { pin: "1234", alias: "Carlos" });
     assert.equal(r.json.isMaster, true);
     assert.ok(a.getCookie(), "master is unlocked right away");
+    const masterCookie = a.getCookie();
     assert.match(r.cookie, /Max-Age=31536000/, "the cookie lives as long as the master's session (1 year), not 30 min");
     r = await a.call("POST", "/pin-set", { pin: "5678", alias: "Lucia", expiresMs: Date.now() + 86400_000 });
     assert.equal(r.json.ok, true);
@@ -71,6 +72,14 @@ describe("boat-pin - the mareas model", () => {
     // Guests never see PINs; the master does.
     const asGuest = await a.call("GET", "/pins", {}, guestCookie);
     assert.equal(asGuest.json.some((p: any) => "pin" in p), false);
+    // The master sees guests' PINs, never the master's, and the master's is
+    // not kept in plain text on disk.
+    const asMaster = (await a.call("GET", "/pins", {}, masterCookie)).json;
+    assert.equal(asMaster.find((p: any) => p.isMaster).pin, undefined, "the master's PIN is never sent");
+    assert.equal(asMaster.find((p: any) => p.alias === "Lucia").pin, "5678");
+    const raw = JSON.parse(fs.readFileSync(a.bp["o"].pinsFile, "utf-8"));
+    assert.equal(raw.pins[0].pin, undefined, "no master PIN on disk");
+    assert.equal(raw.pins.find((p: any) => p.alias === "Lucia").pin, "5678");
   });
 
   it("the layer needs a master to switch on, and the master to switch off", async () => {
