@@ -1231,7 +1231,6 @@
       "net.wsDown":     "WebSocket down",
       "net.pingFail":   "Ping failing",
       "net.wsRefused": "Signal K refuses the live connection from this device: too many Signal K tabs or apps open on it? Close some - it reconnects by itself.",
-      "tack.cancel":    "Cancel",
       "tune.gain.P.short":  "Corrects a heading error instantly with rudder. The 'act now' reflex.",
       "tune.gain.P.long":   "Raise if the AP takes too long to close a heading error. Lower if the rudder dances at every wave.",
       "tune.gain.I.short":  "Closes a sustained drift over time: if the boat sits 5° off, this nudges it back.",
@@ -2992,7 +2991,6 @@
       "net.wsDown":     "WebSocket caído",
       "net.pingFail":   "Ping falla",
       "net.wsRefused": "Signal K rechaza la conexión en vivo de este dispositivo: ¿demasiadas pestañas o apps de Signal K abiertas en él? Cierra alguna: se reconecta solo.",
-      "tack.cancel":    "Cancelar",
       "tune.gain.P.short":  "Corrige el error de rumbo al instante con más rueda. Es el reflejo 'hay que corregir ya'.",
       "tune.gain.P.long":   "Subir si el AP tarda en cerrar un desvío. Bajar si el timón 'baila' a cada ola.",
       "tune.gain.I.short":  "Cierra una deriva mantenida en el tiempo: si el barco se queda 5° a un lado, la I lo empuja de vuelta.",
@@ -4799,7 +4797,6 @@
       "net.wsDown": "WebSocket getrennt",
       "net.pingFail": "Ping schlägt fehl",
       "net.wsRefused": "Signal K lehnt die Live-Verbindung dieses Geräts ab: zu viele Signal-K-Tabs oder -Apps darauf offen? Einige schließen - es verbindet sich von selbst neu.",
-      "tack.cancel": "Abbrechen",
       "tune.gain.ap.tack.delay.short": "Countdown (Sekunden) zwischen Druck auf WENDE und dem Beginn der Drehung.",
       "tune.gain.ap.tack.delay.long": "Erhöhen, um die Crew früher zu warnen. Auf null für sofortige Ausführung.",
       "tune.gain.ap.tack.threshold.short": "Wie weit über den Wind der Pilot dreht, bevor die Wende als fertig gilt (%).",
@@ -6529,7 +6526,6 @@
       "net.wsDown": "WebSocket coupé",
       "net.pingFail": "Ping en échec",
       "net.wsRefused": "Signal K refuse la connexion en direct de cet appareil : trop d'onglets ou d'applis Signal K ouverts dessus ? Fermez-en quelques-uns, il se reconnecte tout seul.",
-      "tack.cancel": "Annuler",
       "tune.gain.ap.tack.delay.short": "Compte à rebours (secondes) entre l'appui sur VIRER et le début réel de la rotation.",
       "tune.gain.ap.tack.delay.long": "Augmentez pour prévenir l'équipage plus tôt. Mettez à zéro pour une exécution immédiate dès l'appui.",
       "tune.gain.ap.tack.threshold.short": "Jusqu'où au-delà du vent debout le pilote s'engage avant de considérer le virement terminé (%).",
@@ -12567,36 +12563,30 @@
     const p = $("#tack-port-btn");
     const s = $("#tack-star-btn");
     if (!p || !s) return;
-    const inProgress = tackState && tackState !== "none";
+    // Rev843 (Carlos 2026-12-01): a tack started from pypilot's own web
+    // or its wireless remote no longer turns the buttons orange with a
+    // big "✕" - it jarred. The buttons always look the same; the HUD over
+    // the boat shows the manoeuvre, and a tap still cancels it as before.
+    void tackState;
     const modeStr = String(state.mode || "").toLowerCase();
     const isWind = modeStr.includes("wind");
     const angleDeg = (() => {
       const v = state.pypilotValues?.["ap.tack.angle"];
       return (typeof v === "number" && v > 10 && v < 180) ? Math.round(v) : 100;
     })();
-    const kind = _tackCountdownKind === "jibe" ? "TRASLUCHADA" : "VIRADA";
-    const cancelTitle = `${t("tack.cancel") || "Cancelar"} ${kind}`;
-    // Compute the label per state:
-    //  - inProgress             → "✕" (cancel affordance)
-    //  - wind mode, idle        → "" (no misleading degrees)
-    //  - compass/gps mode, idle → the numeric ap.tack.angle
-    const label = inProgress ? "✕" : (isWind ? "" : String(angleDeg));
+    //  - wind mode        → "" (no misleading degrees)
+    //  - compass/gps mode → the numeric ap.tack.angle
+    const label = isWind ? "" : String(angleDeg);
     for (const btn of [p, s]) {
       btn.dataset.state = "tack";
       const lbl = btn.querySelector(".tack-angle-lbl");
       if (lbl && lbl.textContent !== label) lbl.textContent = label;
       // Rev521 (Carlos): no number (wind modes) -> centre the arrow.
       btn.classList.toggle("tack-no-label", label === "");
-      // Grow the ✕ so it reads as a cancel from a metre away.
-      if (lbl) lbl.style.fontSize = inProgress ? "34px" : "";
-      // Title = accessibility + hover tooltip. Explicit cancel wording
-      // during a running maneuver kills Carlos' "orange despista" bug.
-      btn.setAttribute("title", inProgress ? cancelTitle : (btn.dataset.tackTitleIdle || ""));
-    }
-    for (const b of [p, s]) {
-      if (inProgress) b.classList.add("tack-active");
-      else b.classList.remove("tack-active");
-      b.style.opacity = "";
+      if (lbl) lbl.style.fontSize = "";
+      btn.setAttribute("title", btn.dataset.tackTitleIdle || "");
+      btn.classList.remove("tack-active");
+      btn.style.opacity = "";
     }
     // Rev212 (Carlos): the pypilot ap.tack.state -> "none" transition
     // used to close the visor overlay, but our synthetic tack never

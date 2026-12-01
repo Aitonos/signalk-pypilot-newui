@@ -1311,7 +1311,6 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
    100x100 viewBox) down to the vertical centre. */
 .tack-btn.tack-no-label .tack-svg path,
 .tack-btn.tack-no-label .tack-svg polygon { transform: translateY(25px); }
-.tack-btn.tack-active { background: var(--warn); color: var(--bg); border-color: var(--warn); }
 
 /* AP: simple solid button, color-only change (no sliding knob).
    Rev22: height matches other buttons in the row (96 px), letters centered. */
