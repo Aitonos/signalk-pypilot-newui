@@ -1,5 +1,47 @@
 # Changelog
 
+## 3.21.0 — 2026-12-02 — User levels, alarms in plain words
+
+Rev834-847 on top of 3.20.0.
+
+- **Two levels of boat user:** each user is *steer only* or *admin*
+  (steer and the Technical group). The master picks it from a list when
+  adding the user and can change it later; users are always managed by the
+  master.
+- **A welcome after the PIN:** "Welcome, Ana", with what the PIN opens
+  ticked or crossed (steer, technical area), drawn like the start-up check.
+- **Adding a user:** the button sits under the connected screens; the PIN
+  window names the user; a name or PIN already taken says whose it is and
+  asks again instead of only showing an error.
+- **One user per screen:** a PIN typed on a screen that already holds a
+  session replaces it; the old one no longer stays listed as connected.
+- **The PIN window always comes back:** two PIN windows at once (AP and
+  the Signal K approval) left the first one pending, and AP stopped asking
+  for the PIN until the page was reloaded.
+- **A PIN on a screen Signal K has not approved yet** approves it too, and
+  the plugin's "PIN required" no longer makes the visor drop its Signal K
+  token and ask for access again.
+- **Alarms in plain words:** every alarm message rewritten in English,
+  Spanish, German and French ("The boat is sailing 7° off to port of the
+  set course"). Two alarms that came out in English in every language
+  (servo current near its limit, rudder nearly hard over) are translated,
+  and so are the side and the sensor names.
+- **The voice says numbers as words:** whole degrees, the decimal comma
+  where the language uses it, and units in words ("twelve point six
+  volts"), instead of reading the digits one by one. In Spanish, AIS is
+  said as a word.
+- **An ACK on any visor closes the alarm on every visor**, not only on
+  the one where it was pressed.
+- **Tack buttons stay as they are** during a tack started from pypilot's
+  own web page or its remote: no more orange buttons with a big cross.
+- **Default profile of a mode** (long press on the mode): the list opens
+  inside the mode window, in sight on phones and in landscape, and the tap
+  a phone sends on release can no longer pick a profile by itself.
+- **Tune on a phone:** the gain name and its slider each get their own
+  line when they do not fit; the Pilot and Profile boxes have the same
+  width.
+- The dialogs' default Cancel and Yes follow the visor language.
+
 ## 3.20.0 — 2026-12-01 — The boat's PIN, safer manoeuvres
 
 Rev809-833 on top of 3.19.0.
