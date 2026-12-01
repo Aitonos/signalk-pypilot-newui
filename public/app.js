@@ -315,7 +315,6 @@
       "setup.alarms.title":        "Alarms",
       "setup.alarms.hint":         "Turn each rule on or off and mute it temporarily. Active alarms appear in the banner at the top and publish canonical SK notifications for downstream SK clients.",
       "alarm.ack":                 "ACK",
-      "alarm.acked":               "Acked",
       "alarm.mute15":              "Mute 15m",
       "alarm.unmute":              "Unmute",
       "alarm.idle":                "IDLE",
@@ -2080,7 +2079,6 @@
       "setup.alarms.title":        "Alarmas",
       "setup.alarms.hint":         "Activa o desactiva cada regla y silencia temporalmente. Las alarmás activas salen en el banner de arriba y publican notificaciones SK canónicas para clientes SK externos.",
       "alarm.ack":                 "ACK",
-      "alarm.acked":               "Ack'd",
       "alarm.mute15":              "Silenciar 15m",
       "alarm.unmute":              "Reactivar",
       "alarm.idle":                "OK",
@@ -2325,7 +2323,7 @@
       "alarm.rule.heading-deviation.label":    "Fuera de rumbo",
       "alarm.rule.heading-deviation.msg":      "El piloto no mantiene el rumbo: {deg}° de error",
       "alarm.rule.cruise-drift.label":         "Barco caído del rumbo",
-      "alarm.rule.cruise-drift.msg":           "El barco navega a {deg}° desviado de {side} del rumbo marcado",
+      "alarm.rule.cruise-drift.msg":           "El barco navega a {deg}° desviado a {side} del rumbo marcado",
       "alarm.rule.unable-to-steer.label":      "El piloto no puede gobernar",
       "alarm.rule.unable-to-steer.msg":        "El piloto no puede con el barco: {deg}° de error con el motor al {duty}%",
       "alarm.rule.unable-to-steer.msgFault":   "El piloto no puede con el barco: {deg}° de error y el motor parado por exceso de corriente",
@@ -4031,7 +4029,6 @@
       "mt.err": "Manöverprotokoll fehlgeschlagen",
       "setup.alarms.hint": "Jede Regel ein- oder ausschalten und vorübergehend stummschalten. Aktive Alarme erscheinen oben im Banner und werden als Standard-SK-Benachrichtigungen für andere SK-Apps veröffentlicht.",
       "alarm.ack": "QUITT.",
-      "alarm.acked": "Quittiert",
       "alarm.mute15": "15 min stumm",
       "alarm.unmute": "Ton an",
       "alarm.idle": "RUHE",
@@ -5764,7 +5761,6 @@
       "mt.err": "Échec de la trace des manœuvres",
       "setup.alarms.hint": "Activez ou désactivez chaque règle et mettez-la en sourdine temporairement. Les alarmes actives apparaissent dans le bandeau en haut et publient des notifications SK canoniques pour les autres clients SK.",
       "alarm.ack": "ACQ",
-      "alarm.acked": "Acquittée",
       "alarm.mute15": "Muet 15 min",
       "alarm.unmute": "Réactiver le son",
       "alarm.idle": "REPOS",
@@ -26764,7 +26760,11 @@
     for (const id of Array.from(_al.dismissedIds)) {
       if (!stillActiveIds.has(id)) _al.dismissedIds.delete(id);
     }
-    const active = activeAll.filter((a) => !_al.dismissedIds.has(_alKey(a)));
+    // Rev844 (Carlos 2026-12-01): an ACK made on any visor closes the row
+    // on every visor. The ACK lives in the plugin (ackedAtMs); the other
+    // screens used to keep a grey "Ack'd" row. It shows again if the
+    // alarm fires anew (the backend clears the ACK on a new fire).
+    const active = activeAll.filter((a) => !a.ackedAtMs && !_al.dismissedIds.has(_alKey(a)));
     if (active.length === 0) {
       el.hidden = true;
       el.textContent = "";
@@ -26776,7 +26776,6 @@
     for (const a of active) {
       const row = document.createElement("div");
       row.className = "alarm-row " + (a.severity === "alarm" ? "alarm" : "warn");
-      if (a.ackedAtMs) row.classList.add("acked");
       const icon = document.createElement("span");
       icon.className = "alarm-icon";
       icon.textContent = _alSeverityIcon(a.severity);
@@ -26793,8 +26792,7 @@
       const ackBtn = document.createElement("button");
       ackBtn.className = "alarm-ack";
       ackBtn.type = "button";
-      ackBtn.textContent = a.ackedAtMs ? t("alarm.acked") : t("alarm.ack");
-      ackBtn.disabled = !!a.ackedAtMs;
+      ackBtn.textContent = t("alarm.ack");
       ackBtn.addEventListener("click", () => {
         // Rev522 (Carlos: "ACK no cierra el mensaje"): ACK silences AND
         // closes the banner row (until the alarm fires again).
@@ -26814,13 +26812,10 @@
       closeBtn.textContent = "×";
       closeBtn.addEventListener("click", () => {
         _al.dismissedIds.add(_alKey(a));
-        if (!a.ackedAtMs) {
-          fetch(`/plugins/${PLUGIN_ID}/alarms/ack/${a.ruleId}`, { method: "POST" })
-            .then(() => _alFetch())
-            .catch(() => {});
-        } else {
-          _alRenderBanner();
-        }
+        _alRenderBanner();
+        fetch(`/plugins/${PLUGIN_ID}/alarms/ack/${a.ruleId}`, { method: "POST" })
+          .then(() => _alFetch())
+          .catch(() => {});
       });
       row.appendChild(icon);
       row.appendChild(txt);
