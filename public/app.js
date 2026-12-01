@@ -24168,6 +24168,11 @@
   // del navegador (que salen con CSS del sistema operativo y rompen el
   // tema dark) por un diálogo estilizado reutilizable. _pmPrompt,
   // _pmConfirm, _pmAlert devuelven Promises.
+  // Rev842 (Carlos: "me pidió PIN, pero luego ya no"): one dialog box serves
+  // every question. A new question used to take it over and leave the old
+  // one's promise pending for ever (the PIN window then never came back).
+  // Now the old one is answered "cancel" first.
+  let _pmdCancelPending = null;
   function _pmDialogShow(kind, { title = "", body = "", bodyNode = null, defaultValue = "", okLabel, cancelLabel, danger = false } = {}) {
     return new Promise((resolve) => {
       const d = document.getElementById("pm-dialog");
@@ -24178,6 +24183,7 @@
         else { window.alert(title + (body ? "\n\n" + body : "")); resolve(); }
         return;
       }
+      if (_pmdCancelPending) _pmdCancelPending();
       const titleEl = document.getElementById("pm-dialog-title");
       const bodyEl = document.getElementById("pm-dialog-body");
       const inputEl = document.getElementById("pm-dialog-input");
@@ -24199,6 +24205,7 @@
       const settle = (value) => {
         if (settled) return;
         settled = true;
+        if (_pmdCancelPending === cancelThis) _pmdCancelPending = null;
         d.hidden = true;
         okBtn.onclick = null;
         cancelBtn.onclick = null;
@@ -24206,6 +24213,8 @@
         d.querySelectorAll("[data-pmd-close]").forEach((el) => { el.onclick = null; });
         resolve(value);
       };
+      const cancelThis = () => settle(kind === "prompt" ? null : kind === "confirm" ? false : undefined);
+      _pmdCancelPending = cancelThis;
       okBtn.onclick = () => {
         if (kind === "prompt") settle(inputEl.value);
         else if (kind === "confirm") settle(true);
