@@ -558,43 +558,47 @@
       // present, and everyone else keeps the backend fallback.
       "alarm.rule.light-wind.label": "Wind too light for wind mode",
       "alarm.rule.light-wind.msg": "Wind {kn} kn: too light for wind mode, steer by compass",
-      "alarm.rule.light-wind.msgSwitched": "Wind {kn} kn: switched to compass at {hdg}°",
+      "alarm.rule.light-wind.msgSwitched": "Wind {kn} kn: pilot switched to compass, course {hdg}°",
       "alarm.lightWind.under": "Under",
       "alarm.lightWind.warn": "Warn only",
       "alarm.lightWind.compass": "Switch to compass",
-      "alarm.rule.heading-deviation.label":    "Heading deviation",
-      "alarm.rule.heading-deviation.msg":      "Sustained AP heading error of {deg}°",
-      "alarm.rule.cruise-drift.label":         "Sustained heading drift",
-      "alarm.rule.cruise-drift.msg":           "Boat drifting {deg}° to {side} of target",
-      "alarm.rule.unable-to-steer.label":      "Unable to steer",
-      "alarm.rule.unable-to-steer.msg":        "AP losing authority: {deg}° error, servo at {duty}% duty",
-      "alarm.rule.unable-to-steer.msgFault":   "AP losing authority: {deg}° error, servo stopped by overcurrent",
+      "alarm.rule.heading-deviation.label":    "Off course",
+      "alarm.rule.heading-deviation.msg":      "The pilot is not holding the course: {deg}° error",
+      "alarm.rule.cruise-drift.label":         "Off the set course",
+      "alarm.rule.cruise-drift.msg":           "The boat is sailing {deg}° off to {side} of the set course",
+      "alarm.rule.unable-to-steer.label":      "Pilot cannot steer",
+      "alarm.rule.unable-to-steer.msg":        "The pilot cannot hold the boat: {deg}° error with the motor at {duty}%",
+      "alarm.rule.unable-to-steer.msgFault":   "The pilot cannot hold the boat: {deg}° error and the motor stopped by overcurrent",
       "alarm.rule.steer-stuck.label":          "Pilot stuck",
-      "alarm.rule.steer-stuck.msg":            "Pilot stuck: servo not pushing and the error keeps growing",
+      "alarm.rule.steer-stuck.msg":            "The pilot's motor is not pushing and the boat is going off course",
       "alarm.rule.steer-gave-up.label":        "Pilot cannot recover",
       "alarm.rule.steer-gave-up.msg":          "The pilot cannot recover. Steer by hand",
-      "alarm.rule.steer-dropped.label":        "AP disengaged",
-      "alarm.rule.steer-dropped.msg":          "Autopilot disengaged from the remote or the TinyPilot",
-      "alarm.rule.servo-overcurrent.label":    "Servo overcurrent",
-      "alarm.rule.servo-overcurrent.msg":      "Servo overcurrent {amp} A",
-      "alarm.rule.servo-temp-high.label":      "Servo controller temperature high",
-      "alarm.rule.servo-temp-high.msg":        "Servo controller temperature {temp} °C",
-      "alarm.rule.servo-motor-temp.label":     "Servo motor temperature high",
-      "alarm.rule.servo-motor-temp.msg":       "Servo motor temperature {temp} °C",
-      "alarm.rule.servo-load-high.label":      "Autopilot load high",
-      "alarm.rule.servo-load-high.msg":        "AP load {pct}% of baseline (drag or heavy weather?)",
-      "alarm.rule.low-voltage.label":          "Low voltage",
-      "alarm.rule.low-voltage.msg":            "Low voltage {volt} V",
-      "alarm.rule.sensor-lost.label":          "Sensor lost",
-      "alarm.rule.sensor-lost.msg":            "Sensor lost: {list}",
+      "alarm.rule.steer-dropped.label":        "Pilot disengaged",
+      "alarm.rule.steer-dropped.msg":          "Pilot disengaged from the remote or the TinyPilot",
+      "alarm.rule.servo-overcurrent.label":    "Overcurrent",
+      "alarm.rule.servo-overcurrent.msg":      "The pilot's motor is drawing too much: {amp} A",
+      "alarm.rule.servo-current-trim.label":      "Pilot motor near its limit",
+      "alarm.rule.servo-current-trim.msg":      "The motor is drawing {amp} A, close to its limit. Balance the sails",
+      "alarm.rule.rudder-range-trim.label":      "Rudder nearly hard over",
+      "alarm.rule.rudder-range-trim.msg":      "Rudder {deg}° to {side}, nearly hard over; balance the sails",
+      "alarm.rule.servo-temp-high.label":      "Pilot controller hot",
+      "alarm.rule.servo-temp-high.msg":        "The pilot's controller is at {temp} °C",
+      "alarm.rule.servo-motor-temp.label":     "Pilot motor hot",
+      "alarm.rule.servo-motor-temp.msg":       "The pilot's motor is at {temp} °C",
+      "alarm.rule.servo-load-high.label":      "Pilot drawing too much",
+      "alarm.rule.servo-load-high.msg":        "The pilot is drawing {pct}% more than usual. Is something dragging the rudder, or heavy weather?",
+      "alarm.rule.low-voltage.label":          "Low battery",
+      "alarm.rule.low-voltage.msg":            "Low battery: {volt} V",
+      "alarm.rule.sensor-lost.label":          "No data from a sensor",
+      "alarm.rule.sensor-lost.msg":            "No data from: {list}",
       "alarm.rule.pypilot-disconnected.label": "Pypilot disconnected",
       "alarm.rule.pypilot-sk-access.label": "pypilot asks for Signal K access",
       "alarm.rule.pypilot-sk-access.msg": "pypilot is asking for access to Signal K: approve it in Security, Access Requests",
       "alarm.rule.pypilot-disconnected.msg": "pypilot disconnected for {dur}",
-      "alarm.rule.attitude-heel-extreme.label": "Extreme heel",
-      "alarm.rule.attitude-heel-extreme.msg": "Heel {deg}° (threshold {thr}°)",
-      "alarm.rule.attitude-pitch-extreme.label": "Extreme pitch",
-      "alarm.rule.attitude-pitch-extreme.msg": "Pitch {deg}° (threshold {thr}°)",
+      "alarm.rule.attitude-heel-extreme.label": "Excessive heel",
+      "alarm.rule.attitude-heel-extreme.msg": "Heel {deg}°, limit {thr}°",
+      "alarm.rule.attitude-pitch-extreme.label": "Excessive pitch",
+      "alarm.rule.attitude-pitch-extreme.msg": "Pitch {deg}°, limit {thr}°",
       "dur.h": "{n} hour",
       "dur.hh": "{n} hours",
       "dur.m": "{n} minute",
@@ -1477,7 +1481,7 @@
       "ais.objetivo":            "target",
       "ais.voice.alarm":         "AIS alarm",
       "ais.voice.warn":          "AIS warning",
-      "ais.voice.collisionCourse": "target on collision course",
+      "ais.voice.collisionCourse": "vessel on collision course",
       "ais.ack":                 "ACK",
       "ais.acked":               "ACKED",
       "ais.voice.at":            "at",
@@ -1717,10 +1721,10 @@
       "restore.msg":         "Pypilot back after {sec}s. Restore previous target {tgt}?",
       "restore.yes":         "Yes, restore",
       "restore.no":          "No",
-      "restore.speak":       "Pypilot operational. Restore previous target?",
+      "restore.speak":       "Pypilot working. Go back to the previous course?",
       "restore.currentHdg":  "current heading",
-      "restore.doneSpeak":   "Target restored",
-      "restore.failSpeak":   "Restore failed",
+      "restore.doneSpeak":   "Previous course restored",
+      "restore.failSpeak":   "Could not restore the course",
       "restore.failed":      "Restore failed",
       "restore.working":     "Restoring... verifying pypilot confirmation",
       "restore.reason.noPy": "pypilot did not confirm",
@@ -2314,43 +2318,47 @@
       "sq.action.restore":         "Restaurar",
       "alarm.rule.light-wind.label": "Viento flojo para el modo viento",
       "alarm.rule.light-wind.msg": "Viento de {kn} nudos: demasiado flojo para el modo viento, gobierna por compás",
-      "alarm.rule.light-wind.msgSwitched": "Viento de {kn} nudos: paso a compás a {hdg}°",
+      "alarm.rule.light-wind.msgSwitched": "Viento de {kn} nudos: piloto pasado a compás, rumbo {hdg}",
       "alarm.lightWind.under": "Por debajo de",
       "alarm.lightWind.warn": "Solo avisar",
       "alarm.lightWind.compass": "Pasar a compás",
-      "alarm.rule.heading-deviation.label":    "Desvío de rumbo",
-      "alarm.rule.heading-deviation.msg":      "Error de rumbo del piloto: {deg}° sostenido",
-      "alarm.rule.cruise-drift.label":         "Desvío sostenido del rumbo",
-      "alarm.rule.cruise-drift.msg":           "El barco corre {deg}° a {side} del rumbo objetivo",
-      "alarm.rule.unable-to-steer.label":      "Piloto sin autoridad",
-      "alarm.rule.unable-to-steer.msg":        "El piloto pierde autoridad: {deg}° de error, servo al {duty}%",
-      "alarm.rule.unable-to-steer.msgFault":   "El piloto pierde autoridad: {deg}° de error, servo parado por sobrecorriente",
-      "alarm.rule.steer-stuck.label":          "Piloto pillado",
-      "alarm.rule.steer-stuck.msg":            "Piloto pillado: el servo no empuja y el error crece",
-      "alarm.rule.steer-gave-up.label":        "Piloto sin recuperación",
+      "alarm.rule.heading-deviation.label":    "Fuera de rumbo",
+      "alarm.rule.heading-deviation.msg":      "El piloto no mantiene el rumbo: {deg}° de error",
+      "alarm.rule.cruise-drift.label":         "Barco caído del rumbo",
+      "alarm.rule.cruise-drift.msg":           "El barco navega a {deg}° desviado de {side} del rumbo marcado",
+      "alarm.rule.unable-to-steer.label":      "El piloto no puede gobernar",
+      "alarm.rule.unable-to-steer.msg":        "El piloto no puede con el barco: {deg}° de error con el motor al {duty}%",
+      "alarm.rule.unable-to-steer.msgFault":   "El piloto no puede con el barco: {deg}° de error y el motor parado por exceso de corriente",
+      "alarm.rule.steer-stuck.label":          "Piloto bloqueado",
+      "alarm.rule.steer-stuck.msg":            "El motor del piloto no empuja y el barco se va del rumbo",
+      "alarm.rule.steer-gave-up.label":        "El piloto no se recupera",
       "alarm.rule.steer-gave-up.msg":          "El piloto no se recupera. Gobierna a mano",
-      "alarm.rule.steer-dropped.label":        "Piloto desacoplado",
-      "alarm.rule.steer-dropped.msg":          "Piloto desacoplado desde el mando o la TinyPilot",
-      "alarm.rule.servo-overcurrent.label":    "Sobrecorriente servo",
-      "alarm.rule.servo-overcurrent.msg":      "Sobrecorriente en el servo: {amp} A",
-      "alarm.rule.servo-temp-high.label":      "Temperatura controladora servo alta",
-      "alarm.rule.servo-temp-high.msg":        "Temperatura controladora: {temp} °C",
-      "alarm.rule.servo-motor-temp.label":     "Temperatura motor servo alta",
-      "alarm.rule.servo-motor-temp.msg":       "Temperatura del motor: {temp} °C",
-      "alarm.rule.servo-load-high.label":      "Carga del piloto alta",
-      "alarm.rule.servo-load-high.msg":        "El piloto trabaja al {pct}% de su base (¿arrastre o mal tiempo?)",
-      "alarm.rule.low-voltage.label":          "Tensión baja",
-      "alarm.rule.low-voltage.msg":            "Tensión baja: {volt} V",
-      "alarm.rule.sensor-lost.label":          "Sensor perdido",
-      "alarm.rule.sensor-lost.msg":            "Sensor perdido: {list}",
+      "alarm.rule.steer-dropped.label":        "Piloto desconectado",
+      "alarm.rule.steer-dropped.msg":          "Piloto desconectado desde el mando o la TinyPilot",
+      "alarm.rule.servo-overcurrent.label":    "Exceso de corriente",
+      "alarm.rule.servo-overcurrent.msg":      "El motor del piloto consume demasiado: {amp} amperios",
+      "alarm.rule.servo-current-trim.label":      "Motor del piloto cerca del límite",
+      "alarm.rule.servo-current-trim.msg":      "El motor consume {amp} amperios, cerca del límite. Equilibra las velas",
+      "alarm.rule.rudder-range-trim.label":      "Timón casi a tope",
+      "alarm.rule.rudder-range-trim.msg":      "Timón a {deg} grados a {side}, casi a tope; equilibra las velas",
+      "alarm.rule.servo-temp-high.label":      "Controlador del piloto caliente",
+      "alarm.rule.servo-temp-high.msg":        "El controlador del piloto está a {temp} grados",
+      "alarm.rule.servo-motor-temp.label":     "Motor del piloto caliente",
+      "alarm.rule.servo-motor-temp.msg":       "El motor del piloto está a {temp} grados",
+      "alarm.rule.servo-load-high.label":      "Exceso de consumo del piloto",
+      "alarm.rule.servo-load-high.msg":        "El piloto gasta {pct}% más de lo normal. ¿Frena algo el timón o hay mala mar?",
+      "alarm.rule.low-voltage.label":          "Batería baja",
+      "alarm.rule.low-voltage.msg":            "Batería baja: {volt} voltios",
+      "alarm.rule.sensor-lost.label":          "Sin datos de un sensor",
+      "alarm.rule.sensor-lost.msg":            "Sin datos de: {list}",
       "alarm.rule.pypilot-disconnected.label": "Pypilot desconectado",
       "alarm.rule.pypilot-sk-access.label": "pypilot pide acceso a Signal K",
       "alarm.rule.pypilot-sk-access.msg": "pypilot pide acceso a Signal K: apruébalo en Seguridad, Solicitudes de acceso",
       "alarm.rule.pypilot-disconnected.msg": "Pypilot desconectado desde hace {dur}",
-      "alarm.rule.attitude-heel-extreme.label": "Escora extrema",
-      "alarm.rule.attitude-heel-extreme.msg": "Escora {deg}° (umbral {thr}°)",
-      "alarm.rule.attitude-pitch-extreme.label": "Cabeceo extremo",
-      "alarm.rule.attitude-pitch-extreme.msg": "Cabeceo {deg}° (umbral {thr}°)",
+      "alarm.rule.attitude-heel-extreme.label": "Escora excesiva",
+      "alarm.rule.attitude-heel-extreme.msg": "Escora de {deg} grados, límite {thr}",
+      "alarm.rule.attitude-pitch-extreme.label": "Cabeceo excesivo",
+      "alarm.rule.attitude-pitch-extreme.msg": "Cabeceo de {deg} grados, límite {thr}",
       "dur.h": "{n} hora",
       "dur.hh": "{n} horas",
       "dur.m": "{n} minuto",
@@ -3238,7 +3246,7 @@
       "ais.objetivo":            "objetivo",
       "ais.voice.alarm":         "Alarma AIS",
       "ais.voice.warn":          "Aviso AIS",
-      "ais.voice.collisionCourse": "target en rumbo de colisión",
+      "ais.voice.collisionCourse": "barco en rumbo de colisión",
       "ais.ack":                 "SILENCIAR",
       "ais.acked":               "SILENCIADO",
       "ais.voice.at":            "a",
@@ -3478,10 +3486,10 @@
       "restore.msg":         "Pypilot volvio tras {sec}s. ¿Restaurar target anterior {tgt}?",
       "restore.yes":         "Si, restaurar",
       "restore.no":          "No",
-      "restore.speak":       "Pypilot operativo. ¿Restaurar target anterior?",
+      "restore.speak":       "Pypilot operativo. ¿Recuperar el rumbo anterior?",
       "restore.currentHdg":  "rumbo actual",
-      "restore.doneSpeak":   "Target restaurado",
-      "restore.failSpeak":   "Restauración fallida",
+      "restore.doneSpeak":   "Rumbo anterior recuperado",
+      "restore.failSpeak":   "No se pudo recuperar el rumbo",
       "restore.failed":      "Restauración fallida",
       "restore.working":     "Restaurando... esperando confirmación pypilot",
       "restore.reason.noPy": "pypilot no confirma",
@@ -3657,7 +3665,7 @@
       "tack.vtFailed": "Virada fallida",
       "tack.vtFailedSpeak": "Virada fallida",
       "tack.pypilotSilent": "Pypilot no responde: virada cancelada",
-      "tack.pypilotSilentSpeak": "Pypilot sin respuesta",
+      "tack.pypilotSilentSpeak": "Pypilot no responde",
     },
     de: {
       "tack": "WENDEN",
@@ -3839,37 +3847,41 @@
       "lc.st.last":  "letzte",
       "alarm.rule.light-wind.label": "Zu wenig Wind für den Windmodus",
       "alarm.rule.light-wind.msg": "Wind {kn} kn: zu schwach für den Windmodus, nach Kompass steuern",
-      "alarm.rule.light-wind.msgSwitched": "Wind {kn} kn: auf Kompass {hdg}° umgeschaltet",
+      "alarm.rule.light-wind.msgSwitched": "Wind {kn} kn: Pilot auf Kompass umgeschaltet, Kurs {hdg}°",
       "alarm.lightWind.under": "Unter",
       "alarm.lightWind.warn": "Nur warnen",
       "alarm.lightWind.compass": "Auf Kompass schalten",
-      "alarm.rule.heading-deviation.label":    "Kursabweichung",
-      "alarm.rule.heading-deviation.msg":      "AP-Kursfehler {deg}° anhaltend",
-      "alarm.rule.unable-to-steer.label":      "AP verliert Steuerung",
-      "alarm.rule.unable-to-steer.msg":        "AP verliert Autorität: {deg}° Fehler, Servo {duty}%",
-      "alarm.rule.unable-to-steer.msgFault":   "AP verliert Autorität: {deg}° Fehler, Servo durch Überstrom gestoppt",
+      "alarm.rule.heading-deviation.label":    "Kurs nicht gehalten",
+      "alarm.rule.heading-deviation.msg":      "Der Pilot hält den Kurs nicht: {deg}° Abweichung",
+      "alarm.rule.unable-to-steer.label":      "Pilot kann nicht steuern",
+      "alarm.rule.unable-to-steer.msg":        "Der Pilot kann das Boot nicht halten: {deg}° Abweichung, Motor bei {duty} %",
+      "alarm.rule.unable-to-steer.msgFault":   "Der Pilot kann das Boot nicht halten: {deg}° Abweichung, Motor wegen Überstrom gestoppt",
       "alarm.rule.steer-stuck.label":          "Pilot blockiert",
-      "alarm.rule.steer-stuck.msg":            "Pilot blockiert: Servo drückt nicht, Fehler wächst",
+      "alarm.rule.steer-stuck.msg":            "Der Pilotmotor drückt nicht und das Boot läuft aus dem Kurs",
       "alarm.rule.steer-gave-up.label":        "Pilot erholt sich nicht",
       "alarm.rule.steer-gave-up.msg":          "Der Pilot erholt sich nicht. Von Hand steuern",
-      "alarm.rule.steer-dropped.label":        "AP ausgekuppelt",
-      "alarm.rule.steer-dropped.msg":          "Autopilot über Fernbedienung oder TinyPilot ausgekuppelt",
-      "alarm.rule.servo-overcurrent.label":    "Servo-Überstrom",
-      "alarm.rule.servo-overcurrent.msg":      "Servo-Überstrom {amp} A",
-      "alarm.rule.servo-temp-high.label":      "Servo-Temperatur hoch",
-      "alarm.rule.servo-temp-high.msg":        "Servo-Temperatur {temp} °C",
-      "alarm.rule.low-voltage.label":          "Unterspannung",
-      "alarm.rule.low-voltage.msg":            "Unterspannung {volt} V",
-      "alarm.rule.sensor-lost.label":          "Sensor verloren",
-      "alarm.rule.sensor-lost.msg":            "Sensor verloren: {list}",
+      "alarm.rule.steer-dropped.label":        "Pilot ausgekuppelt",
+      "alarm.rule.steer-dropped.msg":          "Pilot über die Fernbedienung oder den TinyPilot ausgekuppelt",
+      "alarm.rule.servo-overcurrent.label":    "Überstrom",
+      "alarm.rule.servo-overcurrent.msg":      "Der Pilotmotor zieht zu viel Strom: {amp} A",
+      "alarm.rule.servo-current-trim.label":      "Pilotmotor nahe am Limit",
+      "alarm.rule.servo-current-trim.msg":      "Der Motor zieht {amp} A, nahe am Limit. Segel ausbalancieren",
+      "alarm.rule.rudder-range-trim.label":      "Ruder fast am Anschlag",
+      "alarm.rule.rudder-range-trim.msg":      "Ruder {deg}° nach {side}, fast am Anschlag; Segel ausbalancieren",
+      "alarm.rule.servo-temp-high.label":      "Pilotsteuerung heiß",
+      "alarm.rule.servo-temp-high.msg":        "Die Pilotsteuerung hat {temp} °C",
+      "alarm.rule.low-voltage.label":          "Batterie schwach",
+      "alarm.rule.low-voltage.msg":            "Batterie schwach: {volt} V",
+      "alarm.rule.sensor-lost.label":          "Keine Daten von einem Sensor",
+      "alarm.rule.sensor-lost.msg":            "Keine Daten von: {list}",
       "alarm.rule.pypilot-disconnected.label": "pypilot getrennt",
       "alarm.rule.pypilot-sk-access.label": "pypilot bittet um Signal-K-Zugang",
       "alarm.rule.pypilot-sk-access.msg": "pypilot bittet um Zugang zu Signal K: in Sicherheit, Zugriffsanfragen freigeben",
       "alarm.rule.pypilot-disconnected.msg":   "pypilot seit {dur} getrennt",
-      "alarm.rule.attitude-heel-extreme.label": "Extreme Krängung",
-      "alarm.rule.attitude-heel-extreme.msg": "Krängung {deg}° (Grenze {thr}°)",
-      "alarm.rule.attitude-pitch-extreme.label": "Extremes Stampfen",
-      "alarm.rule.attitude-pitch-extreme.msg": "Stampfen {deg}° (Grenze {thr}°)",
+      "alarm.rule.attitude-heel-extreme.label": "Zu starke Krängung",
+      "alarm.rule.attitude-heel-extreme.msg": "Krängung {deg}°, Grenze {thr}°",
+      "alarm.rule.attitude-pitch-extreme.label": "Zu starkes Stampfen",
+      "alarm.rule.attitude-pitch-extreme.msg": "Stampfen {deg}°, Grenze {thr}°",
       "dur.h": "{n} Stunde",
       "dur.hh": "{n} Stunden",
       "dur.m": "{n} Minute",
@@ -4239,12 +4251,12 @@
       "sq.col.status": "Status",
       "sq.action.ignore": "Ignorieren",
       "sq.action.restore": "Wiederherstellen",
-      "alarm.rule.cruise-drift.label": "Anhaltende Kursabweichung",
-      "alarm.rule.cruise-drift.msg": "Boot treibt {deg}° nach {side} vom Ziel",
-      "alarm.rule.servo-motor-temp.label": "Servomotor-Temperatur hoch",
-      "alarm.rule.servo-motor-temp.msg": "Servomotor-Temperatur {temp} °C",
-      "alarm.rule.servo-load-high.label": "Autopilot-Last hoch",
-      "alarm.rule.servo-load-high.msg": "AP-Last {pct}% der Referenz (Widerstand oder schweres Wetter?)",
+      "alarm.rule.cruise-drift.label": "Vom Kurs abgefallen",
+      "alarm.rule.cruise-drift.msg": "Das Boot segelt {deg}° nach {side} vom gesetzten Kurs ab",
+      "alarm.rule.servo-motor-temp.label": "Pilotmotor heiß",
+      "alarm.rule.servo-motor-temp.msg": "Der Pilotmotor hat {temp} °C",
+      "alarm.rule.servo-load-high.label": "Pilot verbraucht zu viel",
+      "alarm.rule.servo-load-high.msg": "Der Pilot verbraucht {pct} % mehr als üblich. Bremst etwas das Ruder, oder schwere See?",
       "setup.scan.title": "LAN nach pypilot_web durchsuchen",
       "setup.scan.subnet.ph": "automatisch (z. B. 192.168.1.0/24)",
       "setup.scan.btn": "Suchen",
@@ -4994,7 +5006,7 @@
       "ais.objetivo": "Ziel",
       "ais.voice.alarm": "AIS-Alarm",
       "ais.voice.warn": "AIS-Warnung",
-      "ais.voice.collisionCourse": "Ziel auf Kollisionskurs",
+      "ais.voice.collisionCourse": "Schiff auf Kollisionskurs",
       "ais.ack": "QUITT.",
       "ais.acked": "QUITTIERT",
       "ais.voice.at": "in",
@@ -5220,10 +5232,10 @@
       "restore.msg": "Pypilot nach {sec}s zurück. Vorheriges Ziel {tgt} wiederherstellen?",
       "restore.yes": "Ja, wiederherstellen",
       "restore.no": "Nein",
-      "restore.speak": "Pypilot betriebsbereit. Vorheriges Ziel wiederherstellen?",
+      "restore.speak": "Pypilot betriebsbereit. Zum vorherigen Kurs zurück?",
       "restore.currentHdg": "aktueller Kurs",
-      "restore.doneSpeak": "Ziel wiederhergestellt",
-      "restore.failSpeak": "Wiederherstellung fehlgeschlagen",
+      "restore.doneSpeak": "Vorheriger Kurs wiederhergestellt",
+      "restore.failSpeak": "Kurs konnte nicht wiederhergestellt werden",
       "restore.failed": "Wiederherstellung fehlgeschlagen",
       "restore.working": "Stelle wieder her... prüfe Bestätigung von pypilot",
       "restore.reason.noPy": "pypilot hat nicht bestätigt",
@@ -5568,37 +5580,41 @@
       "lc.st.last":  "dernière",
       "alarm.rule.light-wind.label": "Vent trop faible pour le mode vent",
       "alarm.rule.light-wind.msg": "Vent {kn} nd : trop faible pour le mode vent, barrer au compas",
-      "alarm.rule.light-wind.msgSwitched": "Vent {kn} nd : passage au compas à {hdg}°",
+      "alarm.rule.light-wind.msgSwitched": "Vent {kn} nd : pilote passé au compas, cap {hdg}°",
       "alarm.lightWind.under": "Sous",
       "alarm.lightWind.warn": "Avertir seulement",
       "alarm.lightWind.compass": "Passer au compas",
-      "alarm.rule.heading-deviation.label":    "Écart de cap",
-      "alarm.rule.heading-deviation.msg":      "Erreur de cap AP de {deg}° persistante",
-      "alarm.rule.unable-to-steer.label":      "AP en perte d'autorité",
-      "alarm.rule.unable-to-steer.msg":        "AP en perte d'autorité : {deg}° d'erreur, servo à {duty}%",
-      "alarm.rule.unable-to-steer.msgFault":   "AP en perte d'autorité : {deg}° d'erreur, servo arrêté par surintensité",
+      "alarm.rule.heading-deviation.label":    "Hors cap",
+      "alarm.rule.heading-deviation.msg":      "Le pilote ne tient pas le cap : {deg}° d'erreur",
+      "alarm.rule.unable-to-steer.label":      "Le pilote ne peut pas barrer",
+      "alarm.rule.unable-to-steer.msg":        "Le pilote ne tient plus le bateau : {deg}° d'erreur, moteur à {duty} %",
+      "alarm.rule.unable-to-steer.msgFault":   "Le pilote ne tient plus le bateau : {deg}° d'erreur, moteur arrêté par surintensité",
       "alarm.rule.steer-stuck.label":          "Pilote bloqué",
-      "alarm.rule.steer-stuck.msg":            "Pilote bloqué : le servo ne pousse plus et l'erreur augmente",
-      "alarm.rule.steer-gave-up.label":        "Pilote sans récupération",
+      "alarm.rule.steer-stuck.msg":            "Le moteur du pilote ne pousse pas et le bateau quitte son cap",
+      "alarm.rule.steer-gave-up.label":        "Le pilote ne récupère pas",
       "alarm.rule.steer-gave-up.msg":          "Le pilote ne récupère pas. Barrez à la main",
-      "alarm.rule.steer-dropped.label":        "AP désengagé",
-      "alarm.rule.steer-dropped.msg":          "Pilote désengagé depuis la télécommande ou le TinyPilot",
-      "alarm.rule.servo-overcurrent.label":    "Surintensité du servo",
-      "alarm.rule.servo-overcurrent.msg":      "Surintensité du servo {amp} A",
-      "alarm.rule.servo-temp-high.label":      "Température du servo élevée",
-      "alarm.rule.servo-temp-high.msg":        "Température du servo {temp} °C",
-      "alarm.rule.low-voltage.label":          "Tension basse",
-      "alarm.rule.low-voltage.msg":            "Tension basse {volt} V",
-      "alarm.rule.sensor-lost.label":          "Capteur perdu",
-      "alarm.rule.sensor-lost.msg":            "Capteur perdu : {list}",
+      "alarm.rule.steer-dropped.label":        "Pilote débrayé",
+      "alarm.rule.steer-dropped.msg":          "Pilote débrayé depuis la télécommande ou le TinyPilot",
+      "alarm.rule.servo-overcurrent.label":    "Surintensité",
+      "alarm.rule.servo-overcurrent.msg":      "Le moteur du pilote consomme trop : {amp} A",
+      "alarm.rule.servo-current-trim.label":      "Moteur du pilote près de sa limite",
+      "alarm.rule.servo-current-trim.msg":      "Le moteur consomme {amp} A, près de sa limite. Équilibrez les voiles",
+      "alarm.rule.rudder-range-trim.label":      "Safran presque en butée",
+      "alarm.rule.rudder-range-trim.msg":      "Safran à {deg}° sur {side}, presque en butée ; équilibrez les voiles",
+      "alarm.rule.servo-temp-high.label":      "Contrôleur du pilote chaud",
+      "alarm.rule.servo-temp-high.msg":        "Le contrôleur du pilote est à {temp} °C",
+      "alarm.rule.low-voltage.label":          "Batterie faible",
+      "alarm.rule.low-voltage.msg":            "Batterie faible : {volt} V",
+      "alarm.rule.sensor-lost.label":          "Plus de données d'un capteur",
+      "alarm.rule.sensor-lost.msg":            "Plus de données de : {list}",
       "alarm.rule.pypilot-disconnected.label": "pypilot déconnecté",
       "alarm.rule.pypilot-sk-access.label": "pypilot demande l'accès à Signal K",
       "alarm.rule.pypilot-sk-access.msg": "pypilot demande l'accès à Signal K : approuvez-le dans Sécurité, Demandes d'accès",
       "alarm.rule.pypilot-disconnected.msg":   "pypilot déconnecté depuis {dur}",
-      "alarm.rule.attitude-heel-extreme.label": "Gîte extrême",
-      "alarm.rule.attitude-heel-extreme.msg": "Gîte {deg}° (seuil {thr}°)",
-      "alarm.rule.attitude-pitch-extreme.label": "Tangage extrême",
-      "alarm.rule.attitude-pitch-extreme.msg": "Tangage {deg}° (seuil {thr}°)",
+      "alarm.rule.attitude-heel-extreme.label": "Gîte excessive",
+      "alarm.rule.attitude-heel-extreme.msg": "Gîte de {deg}°, limite {thr}°",
+      "alarm.rule.attitude-pitch-extreme.label": "Tangage excessif",
+      "alarm.rule.attitude-pitch-extreme.msg": "Tangage de {deg}°, limite {thr}°",
       "dur.h": "{n} heure",
       "dur.hh": "{n} heures",
       "dur.m": "{n} minute",
@@ -5968,12 +5984,12 @@
       "sq.col.status": "État",
       "sq.action.ignore": "Ignorer",
       "sq.action.restore": "Rétablir",
-      "alarm.rule.cruise-drift.label": "Dérive de cap persistante",
-      "alarm.rule.cruise-drift.msg": "Le bateau dérive de {deg}° sur {side} de la consigne",
-      "alarm.rule.servo-motor-temp.label": "Température moteur du servo élevée",
-      "alarm.rule.servo-motor-temp.msg": "Température moteur du servo {temp} °C",
-      "alarm.rule.servo-load-high.label": "Charge du pilote élevée",
-      "alarm.rule.servo-load-high.msg": "Charge AP à {pct}% de la référence (traînée ou gros temps ?)",
+      "alarm.rule.cruise-drift.label": "Bateau écarté du cap",
+      "alarm.rule.cruise-drift.msg": "Le bateau navigue à {deg}° sur {side} du cap fixé",
+      "alarm.rule.servo-motor-temp.label": "Moteur du pilote chaud",
+      "alarm.rule.servo-motor-temp.msg": "Le moteur du pilote est à {temp} °C",
+      "alarm.rule.servo-load-high.label": "Pilote en surconsommation",
+      "alarm.rule.servo-load-high.msg": "Le pilote consomme {pct} % de plus que d'habitude. Quelque chose freine le safran, ou mer forte ?",
       "setup.scan.title": "Rechercher pypilot_web sur le réseau local",
       "setup.scan.subnet.ph": "auto-détection (ex. 192.168.1.0/24)",
       "setup.scan.btn": "Rechercher",
@@ -6723,7 +6739,7 @@
       "ais.objetivo": "Cible",
       "ais.voice.alarm": "Alarme AIS",
       "ais.voice.warn": "Avertissement AIS",
-      "ais.voice.collisionCourse": "Cible en route de collision",
+      "ais.voice.collisionCourse": "navire en route de collision",
       "ais.ack": "ACQ",
       "ais.acked": "ACQUITTÉ",
       "ais.voice.at": "à",
@@ -6949,10 +6965,10 @@
       "restore.msg": "Pypilot de retour après {sec}s. Rétablir la consigne précédente {tgt} ?",
       "restore.yes": "Oui, rétablir",
       "restore.no": "Non",
-      "restore.speak": "Pypilot opérationnel. Rétablir la consigne précédente ?",
+      "restore.speak": "Pypilot opérationnel. Reprendre le cap précédent ?",
       "restore.currentHdg": "cap actuel",
-      "restore.doneSpeak": "Consigne rétablie",
-      "restore.failSpeak": "Échec du rétablissement",
+      "restore.doneSpeak": "Cap précédent repris",
+      "restore.failSpeak": "Impossible de reprendre le cap",
       "restore.failed": "Échec du rétablissement",
       "restore.working": "Rétablissement... attente de la confirmation de pypilot",
       "restore.reason.noPy": "pypilot n'a pas confirmé",
@@ -26629,35 +26645,65 @@
   // "alarm.rule.<id>.msg" and interpolate. If no translation is
   // registered we fall back to the backend English string, so old
   // rules keep working without a frontend change.
+  // Rev844 (Carlos 2026-12-01): side and sensor names in the visor language
+  // (they came out in English inside the Spanish sentence), whole degrees,
+  // and the decimal comma where the language uses it.
+  const _AL_SIDE = {
+    en: { port: "port", starboard: "starboard" },
+    es: { port: "babor", starboard: "estribor" },
+    de: { port: "Backbord", starboard: "Steuerbord" },
+    fr: { port: "bâbord", starboard: "tribord" },
+  };
+  const _AL_SENSOR = {
+    es: { "Heading": "rumbo", "IMU attitude": "IMU", "SOG": "velocidad GPS", "COG": "rumbo GPS", "GPS position": "posición GPS", "AWA": "ángulo del viento aparente", "AWS": "fuerza del viento aparente", "TWA": "ángulo del viento real", "TWS": "fuerza del viento real", "Rudder": "timón" },
+    en: { "Heading": "heading", "IMU attitude": "IMU", "SOG": "GPS speed", "COG": "GPS course", "GPS position": "GPS position", "AWA": "apparent wind angle", "AWS": "apparent wind speed", "TWA": "true wind angle", "TWS": "true wind speed", "Rudder": "rudder" },
+    de: { "Heading": "Kurs", "IMU attitude": "IMU", "SOG": "GPS-Fahrt", "COG": "GPS-Kurs", "GPS position": "GPS-Position", "AWA": "scheinbarer Windwinkel", "AWS": "scheinbare Windgeschwindigkeit", "TWA": "wahrer Windwinkel", "TWS": "wahre Windgeschwindigkeit", "Rudder": "Ruder" },
+    fr: { "Heading": "cap", "IMU attitude": "IMU", "SOG": "vitesse GPS", "COG": "route GPS", "GPS position": "position GPS", "AWA": "angle du vent apparent", "AWS": "vitesse du vent apparent", "TWA": "angle du vent réel", "TWS": "vitesse du vent réel", "Rudder": "safran" },
+  };
+  function _alLang() { return typeof currentLang === "function" ? currentLang() : "en"; }
+  function _alInt(s) { const n = Number(s); return Number.isFinite(n) ? String(Math.round(n)) : s; }
+  function _alDec(s) { return _alLang() === "en" ? s : String(s).replace(".", ","); }
+  function _alSide(s) {
+    const k = /^(stbd|starboard)$/i.test(s) ? "starboard" : "port";
+    return (_AL_SIDE[_alLang()] || _AL_SIDE.en)[k];
+  }
   function _alExtractArgs(id, msg) {
     const out = {};
     if (id === "heading-deviation") {
       const r = /error ([\d.]+)/.exec(msg);
-      if (r) out.deg = r[1];
+      if (r) out.deg = _alInt(r[1]);
     } else if (id === "unable-to-steer") {
       const r = /: ([\d.]+)° error, servo ([\d.]+)%/.exec(msg);
-      if (r) { out.deg = r[1]; out.duty = r[2]; }
+      if (r) { out.deg = _alInt(r[1]); out.duty = _alInt(r[2]); }
       // Rev508: "servo stopped by overcurrent" variant (no duty).
       const f = /: ([\d.]+)° error, servo stopped by overcurrent/.exec(msg);
-      if (f) { out.deg = f[1]; out.__variant = "msgFault"; }
-    } else if (id === "servo-overcurrent") {
+      if (f) { out.deg = _alInt(f[1]); out.__variant = "msgFault"; }
+    } else if (id === "servo-overcurrent" || id === "servo-current-trim") {
       const r = /([\d.]+) A/.exec(msg);
-      if (r) out.amp = r[1];
+      if (r) out.amp = _alDec(r[1]);
+    } else if (id === "rudder-range-trim") {
+      // Backend: "Rudder 28° stbd (limit 30°)".
+      const r = /Rudder ([\d.]+)° (\w+)/.exec(msg);
+      if (r) { out.deg = _alInt(r[1]); out.side = _alSide(r[2]); }
     } else if (id === "servo-temp-high" || id === "servo-motor-temp") {
       const r = /([\d.]+) °C/.exec(msg);
-      if (r) out.temp = r[1];
+      if (r) out.temp = _alInt(r[1]);
     } else if (id === "servo-load-high") {
+      // Rev844 (Carlos): "gasta un 70 % más de lo normal", not "al 170 %".
       const r = /load ([\d.]+)%/.exec(msg);
-      if (r) out.pct = r[1];
+      if (r) out.pct = String(Math.max(0, Math.round(Number(r[1]) - 100)));
     } else if (id === "cruise-drift") {
       const r = /([\d.]+)° to (\w+)/.exec(msg);
-      if (r) { out.deg = r[1]; out.side = r[2]; }
+      if (r) { out.deg = _alInt(r[1]); out.side = _alSide(r[2]); }
     } else if (id === "low-voltage") {
       const r = /([\d.]+) V/.exec(msg);
-      if (r) out.volt = r[1];
+      if (r) out.volt = _alDec(r[1]);
     } else if (id === "sensor-lost") {
       const r = /lost: (.*)$/.exec(msg);
-      if (r) out.list = r[1];
+      if (r) {
+        const names = _AL_SENSOR[_alLang()] || _AL_SENSOR.en;
+        out.list = r[1].split(", ").map((s) => names[s] || s).join(", ");
+      }
     } else if (id === "pypilot-disconnected") {
       // Rev710: backend says "pypilot disconnected for N s"; spoken, so words.
       const r = /(\d+) ?s\b/.exec(msg);
@@ -26665,7 +26711,7 @@
     } else if (id === "light-wind") {
       // Rev748: "Wind 2.5 kn: ..." / "... switched to compass at 123°".
       const r = /Wind ([\d.]+) kn/.exec(msg);
-      if (r) out.kn = r[1];
+      if (r) out.kn = _alDec(r[1]);
       const h = /compass at (\d+)°/.exec(msg);
       if (h) { out.hdg = h[1]; out.__variant = "msgSwitched"; }
     } else if (id === "attitude-heel-extreme" || id === "attitude-pitch-extreme") {
@@ -27044,10 +27090,31 @@
     if (v) u.voice = v;
   }
   try { if ("speechSynthesis" in window) window.speechSynthesis.getVoices(); } catch { /* voices load late on some browsers */ }
+  // Rev844 (Carlos 2026-12-01: "no dice 138, dice 1, 3, 8 grados"): the
+  // voice read "13.8°" digit by digit. Only for the voice: degrees and
+  // percentages whole, other decimals with the language's word, units in
+  // words, and in Spanish "AIS" said as a word ("ais"), not spelt out.
+  const _SPEECH_WORDS = {
+    en: { deg: "degrees", pct: "percent", V: "volts", A: "amps", kn: "knots", dec: " point " },
+    es: { deg: "grados", pct: "por ciento", V: "voltios", A: "amperios", kn: "nudos", dec: " coma " },
+    de: { deg: "Grad", pct: "Prozent", V: "Volt", A: "Ampere", kn: "Knoten", dec: " Komma " },
+    fr: { deg: "degrés", pct: "pour cent", V: "volts", A: "ampères", kn: "nœuds", dec: " virgule " },
+  };
+  function _speechText(text, lang) {
+    const w = _SPEECH_WORDS[lang] || _SPEECH_WORDS.en;
+    const num = (s) => Number(String(s).replace(",", "."));
+    let s = String(text);
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*°C?/g, (_, n) => `${Math.round(num(n))} ${w.deg}`);
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*%/g, (_, n) => `${Math.round(num(n))} ${w.pct}`);
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*(V|A|kn|nd)\b/g, (_, n, u) => `${n} ${w[u === "nd" ? "kn" : u]}`);
+    s = s.replace(/(\d+)[.,](\d+)/g, (_, a, b) => `${a}${w.dec}${b}`);
+    if (lang === "es") s = s.replace(/\bAIS\b/g, "ais");
+    return s;
+  }
   function _alSpeak(text) {
     try {
       if (!("speechSynthesis" in window)) return;
-      const u = new SpeechSynthesisUtterance(text);
+      const u = new SpeechSynthesisUtterance(_speechText(text, typeof currentLang === "function" ? currentLang() : "en"));
       _speechSetLang(u);
       u.rate = 1.0; u.pitch = 1.0; u.volume = 0.9;
       window.speechSynthesis.cancel();
