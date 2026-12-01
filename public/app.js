@@ -1070,7 +1070,7 @@
       "admin.lock": "Close session",
       "admin.changePin": "Change PIN",
       "admin.unlockQ": "Boat PIN",
-      "admin.unlockHint": "Technical needs an admin PIN.",
+      "admin.unlockHint": "For the technical area you need an admin PIN.",
       "admin.wrong": "Wrong PIN",
       "admin.waitUntil": "Too many tries: wait until {time}.",
       "admin.currentQ": "Current PIN",
@@ -1125,7 +1125,7 @@
       "pin.validityHint": "Leave it empty for no expiry.",
       "pin.deleteQ": "Delete the PIN of {alias}?",
       "pin.deleteBody": "Its open sessions close in both apps.",
-      "pin.guestNoTech": "Technical needs an admin PIN.",
+      "pin.guestNoTech": "For the technical area you need an admin PIN.",
       "access.pinBtn": "Enter a PIN to steer",
       "access.guestBtn": "Just look",
       "access.orAdmin": "Approve it by hand in the Signal K admin",
@@ -1148,14 +1148,18 @@
       "pin.stateOff": "PIN off: anybody can steer",
       "pin.helmQ": "PIN to steer",
       "pin.helmHint": "Steering the boat needs an authorised PIN.",
-      "pin.helmOkAgain": "Done. Press again.",
+      "pin.welcomeQ": "Welcome, {alias}",
+      "pin.welcomeBody": "The controls are unlocked.",
+      "pin.canHelm": "Steer",
+      "pin.canTech": "Technical area",
+      "pin.welcomeEnd": "You're good to go. Fair winds!",
       "pin.err.PIN_MISMATCH": "Wrong PIN.",
       "pin.err.PIN_EXPIRED": "This PIN has expired.",
       "pin.err.NO_PIN_SET": "The boat has no PIN yet.",
       "pin.err.MASTER_REQUIRED": "Only the master PIN can do this.",
       "pin.err.CURRENT_PIN_MISMATCH": "The current PIN is wrong.",
-      "pin.err.PIN_DUPLICATE": "Another person already has that PIN.",
-      "pin.err.ALIAS_DUPLICATE": "That name is already used.",
+      "pin.err.PIN_DUPLICATE": "Someone else already has that PIN. Pick another one.",
+      "pin.err.ALIAS_DUPLICATE": "That name is already used. Pick another one.",
       "pin.err.PIN_INVALID": "The PIN is 4 to 8 digits.",
       "pin.err.NO_MASTER": "Create the master PIN first.",
       "pin.err.SK_LOGIN_REQUIRED": "This device has no write access in Signal K: approve it in the Signal K admin first.",
@@ -2820,7 +2824,7 @@
       "admin.lock": "Cerrar sesión",
       "admin.changePin": "Cambiar PIN",
       "admin.unlockQ": "PIN del barco",
-      "admin.unlockHint": "Técnico necesita un PIN de admin.",
+      "admin.unlockHint": "Para la zona técnica necesitas un PIN de admin.",
       "admin.wrong": "PIN incorrecto",
       "admin.waitUntil": "Demasiados intentos: espera hasta las {time}.",
       "admin.currentQ": "PIN actual",
@@ -2875,7 +2879,7 @@
       "pin.validityHint": "Déjalo vacío para que no caduque.",
       "pin.deleteQ": "¿Borrar el PIN de {alias}?",
       "pin.deleteBody": "Sus sesiones abiertas se cierran en las dos apps.",
-      "pin.guestNoTech": "Técnico necesita un PIN de admin.",
+      "pin.guestNoTech": "Para la zona técnica necesitas un PIN de admin.",
       "access.pinBtn": "Meter PIN para gobernar",
       "access.guestBtn": "Solo mirar",
       "access.orAdmin": "Aprobarla a mano en el admin de Signal K",
@@ -2898,14 +2902,18 @@
       "pin.stateOff": "PIN desactivado: cualquiera puede gobernar",
       "pin.helmQ": "PIN para gobernar",
       "pin.helmHint": "Para gobernar el barco hace falta un PIN autorizado.",
-      "pin.helmOkAgain": "Listo. Vuelve a pulsar.",
+      "pin.welcomeQ": "Bienvenido, {alias}",
+      "pin.welcomeBody": "Los controles han sido desbloqueados.",
+      "pin.canHelm": "Gobernar",
+      "pin.canTech": "Zona técnica",
+      "pin.welcomeEnd": "¡Ya puedes operar! ¡Buena proa!",
       "pin.err.PIN_MISMATCH": "PIN incorrecto.",
       "pin.err.PIN_EXPIRED": "Este PIN ha caducado.",
       "pin.err.NO_PIN_SET": "El barco todavía no tiene PIN.",
       "pin.err.MASTER_REQUIRED": "Solo el PIN maestro puede hacer esto.",
       "pin.err.CURRENT_PIN_MISMATCH": "El PIN actual no es correcto.",
-      "pin.err.PIN_DUPLICATE": "Otra persona ya tiene ese PIN.",
-      "pin.err.ALIAS_DUPLICATE": "Ese nombre ya existe.",
+      "pin.err.PIN_DUPLICATE": "Otra persona ya tiene ese PIN. Elige otro.",
+      "pin.err.ALIAS_DUPLICATE": "Ese nombre ya existe. Elige otro.",
       "pin.err.PIN_INVALID": "El PIN tiene de 4 a 8 cifras.",
       "pin.err.NO_MASTER": "Primero crea el PIN maestro.",
       "pin.err.SK_LOGIN_REQUIRED": "Este dispositivo no tiene permiso de escritura en Signal K: apruébalo antes en el admin de Signal K.",
@@ -4662,7 +4670,7 @@
       "admin.lock": "Sitzung schließen",
       "admin.changePin": "PIN ändern",
       "admin.unlockQ": "Boots-PIN",
-      "admin.unlockHint": "Technik braucht eine Admin-PIN.",
+      "admin.unlockHint": "Für den Technikbereich brauchst du eine Admin-PIN.",
       "admin.wrong": "Falsche PIN",
       "admin.waitUntil": "Zu viele Versuche: warte bis {time}.",
       "admin.currentQ": "Aktuelle PIN",
@@ -4717,7 +4725,7 @@
       "pin.validityHint": "Leer lassen für unbefristet.",
       "pin.deleteQ": "PIN von {alias} löschen?",
       "pin.deleteBody": "Ihre offenen Sitzungen schließen sich in beiden Apps.",
-      "pin.guestNoTech": "Technik braucht eine Admin-PIN.",
+      "pin.guestNoTech": "Für den Technikbereich brauchst du eine Admin-PIN.",
       "access.pinBtn": "PIN zum Steuern eingeben",
       "access.guestBtn": "Nur ansehen",
       "access.orAdmin": "Von Hand im Signal-K-Admin freigeben",
@@ -4740,14 +4748,18 @@
       "pin.stateOff": "PIN aus: jeder kann steuern",
       "pin.helmQ": "PIN zum Steuern",
       "pin.helmHint": "Zum Steuern des Boots braucht es eine berechtigte PIN.",
-      "pin.helmOkAgain": "Fertig. Nochmal drücken.",
+      "pin.welcomeQ": "Willkommen, {alias}",
+      "pin.welcomeBody": "Die Bedienung ist freigeschaltet.",
+      "pin.canHelm": "Steuern",
+      "pin.canTech": "Technikbereich",
+      "pin.welcomeEnd": "Du kannst loslegen. Mast- und Schotbruch!",
       "pin.err.PIN_MISMATCH": "Falsche PIN.",
       "pin.err.PIN_EXPIRED": "Diese PIN ist abgelaufen.",
       "pin.err.NO_PIN_SET": "Das Boot hat noch keine PIN.",
       "pin.err.MASTER_REQUIRED": "Das kann nur die Master-PIN.",
       "pin.err.CURRENT_PIN_MISMATCH": "Die aktuelle PIN ist falsch.",
-      "pin.err.PIN_DUPLICATE": "Diese PIN hat schon jemand anderes.",
-      "pin.err.ALIAS_DUPLICATE": "Dieser Name existiert schon.",
+      "pin.err.PIN_DUPLICATE": "Diese PIN hat schon jemand anderes. Wähle eine andere.",
+      "pin.err.ALIAS_DUPLICATE": "Dieser Name existiert schon. Wähle einen anderen.",
       "pin.err.PIN_INVALID": "Die PIN hat 4 bis 8 Ziffern.",
       "pin.err.NO_MASTER": "Lege zuerst die Master-PIN an.",
       "pin.err.SK_LOGIN_REQUIRED": "Dieses Gerät hat in Signal K keine Schreibrechte: zuerst im Signal-K-Admin freigeben.",
@@ -6386,7 +6398,7 @@
       "admin.lock": "Fermer la session",
       "admin.changePin": "Changer le PIN",
       "admin.unlockQ": "PIN du bateau",
-      "admin.unlockHint": "Technique demande un PIN admin.",
+      "admin.unlockHint": "Pour la zone technique, il faut un PIN admin.",
       "admin.wrong": "PIN incorrect",
       "admin.waitUntil": "Trop d'essais : attendez jusqu'à {time}.",
       "admin.currentQ": "PIN actuel",
@@ -6441,7 +6453,7 @@
       "pin.validityHint": "Laisser vide pour sans expiration.",
       "pin.deleteQ": "Supprimer le PIN de {alias} ?",
       "pin.deleteBody": "Ses sessions ouvertes se ferment dans les deux apps.",
-      "pin.guestNoTech": "Technique demande un PIN admin.",
+      "pin.guestNoTech": "Pour la zone technique, il faut un PIN admin.",
       "access.pinBtn": "Saisir un PIN pour barrer",
       "access.guestBtn": "Seulement regarder",
       "access.orAdmin": "L'approuver à la main dans l'admin Signal K",
@@ -6464,14 +6476,18 @@
       "pin.stateOff": "PIN désactivé : tout le monde peut barrer",
       "pin.helmQ": "PIN pour piloter",
       "pin.helmHint": "Barrer le bateau demande un PIN autorisé.",
-      "pin.helmOkAgain": "C'est bon. Appuyez à nouveau.",
+      "pin.welcomeQ": "Bienvenue, {alias}",
+      "pin.welcomeBody": "Les commandes sont déverrouillées.",
+      "pin.canHelm": "Barrer",
+      "pin.canTech": "Zone technique",
+      "pin.welcomeEnd": "Vous pouvez y aller. Bon vent !",
       "pin.err.PIN_MISMATCH": "PIN incorrect.",
       "pin.err.PIN_EXPIRED": "Ce PIN a expiré.",
       "pin.err.NO_PIN_SET": "Le bateau n'a pas encore de PIN.",
       "pin.err.MASTER_REQUIRED": "Seul le PIN maître peut faire ceci.",
       "pin.err.CURRENT_PIN_MISMATCH": "Le PIN actuel est incorrect.",
-      "pin.err.PIN_DUPLICATE": "Quelqu'un d'autre a déjà ce PIN.",
-      "pin.err.ALIAS_DUPLICATE": "Ce nom existe déjà.",
+      "pin.err.PIN_DUPLICATE": "Quelqu'un d'autre a déjà ce PIN. Choisissez-en un autre.",
+      "pin.err.ALIAS_DUPLICATE": "Ce nom existe déjà. Choisissez-en un autre.",
       "pin.err.PIN_INVALID": "Le PIN a 4 à 8 chiffres.",
       "pin.err.NO_MASTER": "Créez d'abord le PIN maître.",
       "pin.err.SK_LOGIN_REQUIRED": "Cet appareil n'a pas l'accès en écriture dans Signal K : approuvez-le d'abord dans l'admin Signal K.",
@@ -28774,7 +28790,7 @@
           r.clone().json().then((j) => {
             if (j && j.pinRequired && !_adminAsking) {
               _adminAsking = true;
-              _helmUnlockFlow().then((ok) => { if (ok) _pmAlert(t("admin.okTitle"), t("pin.helmOkAgain")); })
+              _helmUnlockFlow()
                 .finally(() => { _adminAsking = false; });
             }
           }).catch(() => { /* not json */ });
@@ -28784,7 +28800,7 @@
             if (j && j.adminRequired) {
               if (_adminAsking) return;
               _adminAsking = true;
-              _adminRefresh().then(() => _adminUnlockFlow()).then((ok) => { if (ok) _pmAlert(t("admin.okTitle"), t("admin.okAgain")); })
+              _adminRefresh().then(() => _adminUnlockFlow())
                 .finally(() => { _adminAsking = false; });
             }
           }).catch(() => { /* not json */ });
@@ -29019,17 +29035,36 @@
     _adminPaint();
   }
   async function _pinAddGuestFlow() {
-    const alias = await _pmPrompt(t("pin.aliasQ"), "", t("pin.guestHint"));
+    let alias = await _pmPrompt(t("pin.aliasQ"), "", t("pin.guestHint"));
     if (alias == null || !String(alias).trim()) return;
-    const pin = await _pinAskNew("pin.guestPinQ");
+    alias = String(alias).trim();
+    let pin = await _pinAskNew("pin.guestPinQ");
     if (!pin) return;
-    const level = await _pinAskLevel(String(alias).trim());
+    const level = await _pinAskLevel(alias);
     const days = await _pmPrompt(t("pin.validityQ"), "", t("pin.validityHint"));
     if (days == null) return;
     const d = Number(String(days).trim());
     const expiresMs = String(days).trim() && Number.isFinite(d) && d > 0 ? Date.now() + d * 86400000 : null;
-    const r = await _pinApi("/pin-set", { pin, alias: String(alias).trim(), expiresMs, level });
-    if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+    // Rev839 (Carlos): a name or PIN already taken asks only that again.
+    for (;;) {
+      const r = await _pinApi("/pin-set", { pin, alias, expiresMs, level });
+      const code = r.j && r.j.error;
+      if (!r.ok && code === "PIN_DUPLICATE") {
+        await _pmAlert(t("pin.err.PIN_DUPLICATE"), "");
+        pin = await _pinAskNew("pin.guestPinQ");
+        if (!pin) break;
+        continue;
+      }
+      if (!r.ok && code === "ALIAS_DUPLICATE") {
+        await _pmAlert(t("pin.err.ALIAS_DUPLICATE"), "");
+        const a = await _pmPrompt(t("pin.aliasQ"), alias, t("pin.guestHint"));
+        if (a == null || !String(a).trim()) break;
+        alias = String(a).trim();
+        continue;
+      }
+      if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+      break;
+    }
     _adminPaint();
   }
   async function _pinChangeFlow(p) {
@@ -29038,10 +29073,14 @@
       currentPin = await _pmPrompt(t("admin.currentQ"), "", "");
       if (currentPin == null) return;
     }
-    const newPin = await _pinAskNew("admin.newQ");
-    if (!newPin) return;
-    const r = await _pinApi("/pin-change-pwd", { alias: p.alias, newPin, currentPin: currentPin != null ? String(currentPin).trim() : undefined });
-    if (!r.ok) _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
+    for (;;) {
+      const newPin = await _pinAskNew("admin.newQ");
+      if (!newPin) break;
+      const r = await _pinApi("/pin-change-pwd", { alias: p.alias, newPin, currentPin: currentPin != null ? String(currentPin).trim() : undefined });
+      if (!r.ok && r.j && r.j.error === "PIN_DUPLICATE") { await _pmAlert(t("pin.err.PIN_DUPLICATE"), ""); continue; }
+      if (!r.ok) _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
+      break;
+    }
     _adminPaint();
   }
   async function _pinNotesFlow(p) {
@@ -29073,8 +29112,8 @@
       const r = await _pinApi("/pin-unlock", { pin: String(pin).trim() });
       if (r.ok) {
         await _adminRefresh();
-        if (_admin.securityEnabled && !_adminIsAdmin()) { _pmAlert(t("pin.guestNoTech"), ""); return false; }
-        return true;
+        await _pinWelcome();
+        return !(_admin.securityEnabled && !_adminIsAdmin());
       }
       _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
     } catch (e) { _pmAlert(t("admin.wrong"), String(e)); }
@@ -29111,10 +29150,21 @@
     if (pin == null || !String(pin).trim()) return false;
     try {
       const r = await _pinApi("/pin-unlock", { pin: String(pin).trim() });
-      if (r.ok) { await _adminRefresh(); return true; }
+      if (r.ok) { await _adminRefresh(); await _pinWelcome(); return true; }
       _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
     } catch (e) { _pmAlert(t("admin.wrong"), String(e)); }
     return false;
+  }
+  // Rev839 (Carlos): after a PIN, greet by name and list what it opens.
+  function _pinWelcome() {
+    const mark = (ok) => (ok ? "✓" : "✗");
+    const body = [
+      t("pin.welcomeBody"), "",
+      `${mark(true)}  ${t("pin.canHelm")}`,
+      `${mark(_adminIsAdmin())}  ${t("pin.canTech")}`, "",
+      t("pin.welcomeEnd"),
+    ].join("\n");
+    return _pmAlert(t("pin.welcomeQ").replace("{alias}", _admin.alias || ""), body);
   }
   async function _adminLockNow() {
     try { await _pinApi("/pin-lock", {}); } catch { /* silent */ }
