@@ -5552,3 +5552,30 @@ html.product-generic #tab-info .info-sub .info-sep { display: none; }
 }
 #profile-manage { flex: 0 0 44px; }
 .tune-header .row:first-child::after { content: ""; flex: 0 0 44px; }
+/* Rev836 (Carlos, phone): the label could shrink, so a long profile name
+   pushed the Profile box wider than Pilot's. Fixed label, select may shrink. */
+.tune-header label { flex: 0 0 76px; width: 76px; }
+.tune-header select { min-width: 0; }
+
+/* Rev836 (Carlos: "título remarcado en azul, que no haga scroll, que
+   desaparezca lo de fondo"): while the default-profile list is open, the
+   window shows only that mode and its list; the list title stays put. */
+.mode-select-modal-card.def-picking .mode-popup-item[data-mode]:not(.def-owner),
+.mode-select-modal-card.def-picking .mode-popup-group-profile { display: none; }
+.mode-select-modal-card.def-picking .mode-popup-group + .mode-popup-group { border: none; margin: 0; padding: 0; }
+.mode-popup-list .mode-def-list { max-height: 60vh; padding-top: 0; }
+.mode-popup-list .mode-def-list > .mode-def-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 -6px 4px; padding: 10px 12px;
+  background: var(--bg-2, #0f1620);
+  border-bottom: 1px solid var(--accent);
+  color: var(--accent); font-size: 14px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+}
+.mode-def-head > span { flex: 1; }
+.mode-def-head > button {
+  background: none; border: none; color: var(--fg-dim); font-size: 24px; line-height: 1; padding: 0 4px; cursor: pointer;
+}
+@media (orientation: landscape) {
+  .mode-select-modal-card.def-picking { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+}

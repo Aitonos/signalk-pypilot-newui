@@ -16012,12 +16012,21 @@
     if (!MODE_PROFILE_MODES.includes(mode)) return;
     const box = li.parentElement;
     if (!box) return;
-    box.querySelectorAll(".mode-def-list").forEach((n) => n.remove());
+    _modeDefPickerClose();
     const ul = document.createElement("ul");
     ul.className = "mode-popup-list mode-popup-profile-list mode-def-list";
+    // Rev836: a fixed blue title with its own close; the rest of the window
+    // (other modes, the profile box) is hidden while this list is open.
     const head = document.createElement("li");
-    head.className = "mode-popup-group-label";
-    head.textContent = t("mode.defProfile").replace("{mode}", _modeLabel(mode, true));
+    head.className = "mode-def-head";
+    const ht = document.createElement("span");
+    ht.textContent = t("mode.defProfile").replace("{mode}", _modeLabel(mode, true));
+    const hx = document.createElement("button");
+    hx.type = "button";
+    hx.textContent = "×";
+    hx.setAttribute("aria-label", "Close");
+    hx.addEventListener("click", (ev) => { ev.stopPropagation(); _modeDefPickerClose(); });
+    head.append(ht, hx);
     ul.appendChild(head);
     const cur = (state.modeProfiles.defaults || {})[mode] || "";
     const add = (val, label) => {
@@ -16041,14 +16050,22 @@
         });
         if (r.ok) { const j = await r.json(); state.modeProfiles.defaults = j.defaults || {}; state.modeProfiles.last = j.last || {}; _renderModeSelectBtn(); }
       } catch { /* silent */ }
-      ul.remove();
+      _modeDefPickerClose();
       _modeProfilePaint(li);
     });
     li.after(ul);
+    li.classList.add("def-owner");
+    li.closest(".mode-select-modal-card")?.classList.add("def-picking");
     // Rev834: in sight, also at the bottom of a long list.
     try { ul.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch { /* silent */ }
   }
+  function _modeDefPickerClose() {
+    document.querySelectorAll(".mode-def-list").forEach((n) => n.remove());
+    document.querySelectorAll(".mode-popup-item.def-owner").forEach((n) => n.classList.remove("def-owner"));
+    document.querySelectorAll(".mode-select-modal-card.def-picking").forEach((n) => n.classList.remove("def-picking"));
+  }
   function _modeSelectPopupClose() {
+    _modeDefPickerClose();
     const m = document.getElementById("mode-select-modal");
     if (m) { m.hidden = true; m.classList.remove("open"); }
   }
