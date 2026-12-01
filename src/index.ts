@@ -101,7 +101,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev839";
+const PLUGIN_REVISION = "Rev840";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -910,6 +910,8 @@ module.exports = function (app: any) {
   };
   const _helmAllowed = (req: any, res: any): boolean => {
     if (_boatPinOf().allowsUse(req)) return true;
+    // Rev840: marked so the visor never takes it for a revoked Signal K token.
+    try { res.set("X-PIN-Required", "1"); } catch { /* */ }
     res.status(401).json({ error: "PIN required", pinRequired: true });
     return false;
   };

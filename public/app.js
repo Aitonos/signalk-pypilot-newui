@@ -1074,7 +1074,7 @@
       "admin.wrong": "Wrong PIN",
       "admin.waitUntil": "Too many tries: wait until {time}.",
       "admin.currentQ": "Current PIN",
-      "admin.newQ": "New PIN",
+      "admin.newQ": "New PIN for {alias}",
       "admin.newHint": "4 to 8 digits. If the master PIN is forgotten, it can be reset from the plugin settings in the Signal K admin.",
       "admin.againQ": "Repeat the new PIN",
       "admin.mismatch": "The two PINs differ - nothing changed",
@@ -1100,9 +1100,11 @@
       "pin.admin": "Admin",
       "pin.youAdmin": "🔓 {alias} (admin)",
       "pin.levelQ": "What can {alias} do?",
-      "pin.levelBody": "Admin also opens Technical. Users are always managed by the master.",
+      "pin.levelBody": "Users are always managed by the master.",
       "pin.levelHelm": "Steer only",
-      "pin.levelAdmin": "Admin",
+      "pin.levelAdmin": "Admin: steer and technical area",
+      "pin.pinTakenBy": "{alias} already has that PIN. Pick another one.",
+      "pin.aliasTaken": "{alias} already exists. Pick another name.",
       "pin.level": "Level",
       "pilotcfg.title": "Tack, servo and wind",
       "pin.connectedTitle": "Connected now",
@@ -1120,7 +1122,7 @@
       "pin.masterHint": "Who holds the master PIN (for example the skipper).",
       "pin.guestHint": "The person's name.",
       "pin.masterPinQ": "Master PIN",
-      "pin.guestPinQ": "Their PIN",
+      "pin.guestPinQ": "{alias}'s PIN",
       "pin.validityQ": "Valid for how many days?",
       "pin.validityHint": "Leave it empty for no expiry.",
       "pin.deleteQ": "Delete the PIN of {alias}?",
@@ -2828,7 +2830,7 @@
       "admin.wrong": "PIN incorrecto",
       "admin.waitUntil": "Demasiados intentos: espera hasta las {time}.",
       "admin.currentQ": "PIN actual",
-      "admin.newQ": "PIN nuevo",
+      "admin.newQ": "PIN nuevo de {alias}",
       "admin.newHint": "De 4 a 8 cifras. Si se olvida el PIN maestro, se puede borrar desde la configuración del plugin en el admin de Signal K.",
       "admin.againQ": "Repite el PIN nuevo",
       "admin.mismatch": "Los dos PIN no coinciden: no se ha cambiado nada",
@@ -2854,9 +2856,11 @@
       "pin.admin": "Admin",
       "pin.youAdmin": "🔓 {alias} (admin)",
       "pin.levelQ": "¿Qué puede hacer {alias}?",
-      "pin.levelBody": "Admin abre también Técnico. Los usuarios los gestiona siempre el maestro.",
+      "pin.levelBody": "Los usuarios los gestiona siempre el maestro.",
       "pin.levelHelm": "Solo gobernar",
-      "pin.levelAdmin": "Admin",
+      "pin.levelAdmin": "Admin: gobernar y zona técnica",
+      "pin.pinTakenBy": "Ese PIN ya lo tiene {alias}. Elige otro.",
+      "pin.aliasTaken": "{alias} ya existe. Elige otro nombre.",
       "pin.level": "Nivel",
       "pilotcfg.title": "Virada, servo y viento",
       "pin.connectedTitle": "Conectados ahora",
@@ -2874,7 +2878,7 @@
       "pin.masterHint": "Quién tiene el PIN maestro (por ejemplo, el patrón).",
       "pin.guestHint": "Nombre de la persona.",
       "pin.masterPinQ": "PIN maestro",
-      "pin.guestPinQ": "Su PIN",
+      "pin.guestPinQ": "PIN de {alias}",
       "pin.validityQ": "¿Cuántos días vale?",
       "pin.validityHint": "Déjalo vacío para que no caduque.",
       "pin.deleteQ": "¿Borrar el PIN de {alias}?",
@@ -4674,7 +4678,7 @@
       "admin.wrong": "Falsche PIN",
       "admin.waitUntil": "Zu viele Versuche: warte bis {time}.",
       "admin.currentQ": "Aktuelle PIN",
-      "admin.newQ": "Neue PIN",
+      "admin.newQ": "Neue PIN für {alias}",
       "admin.newHint": "4 bis 8 Ziffern. Ist die Master-PIN vergessen, lässt sie sich in den Plugin-Einstellungen im Signal-K-Admin zurücksetzen.",
       "admin.againQ": "Neue PIN wiederholen",
       "admin.mismatch": "Die PINs stimmen nicht überein - nichts geändert",
@@ -4700,9 +4704,11 @@
       "pin.admin": "Admin",
       "pin.youAdmin": "🔓 {alias} (Admin)",
       "pin.levelQ": "Was darf {alias}?",
-      "pin.levelBody": "Admin öffnet auch Technik. Benutzer verwaltet immer der Master.",
+      "pin.levelBody": "Benutzer verwaltet immer der Master.",
       "pin.levelHelm": "Nur steuern",
-      "pin.levelAdmin": "Admin",
+      "pin.levelAdmin": "Admin: steuern und Technikbereich",
+      "pin.pinTakenBy": "{alias} hat diese PIN schon. Wähle eine andere.",
+      "pin.aliasTaken": "{alias} gibt es schon. Wähle einen anderen Namen.",
       "pin.level": "Stufe",
       "pilotcfg.title": "Wende, Servo und Wind",
       "pin.connectedTitle": "Jetzt verbunden",
@@ -4720,7 +4726,7 @@
       "pin.masterHint": "Wer die Master-PIN hat (zum Beispiel der Skipper).",
       "pin.guestHint": "Name der Person.",
       "pin.masterPinQ": "Master-PIN",
-      "pin.guestPinQ": "Seine PIN",
+      "pin.guestPinQ": "PIN von {alias}",
       "pin.validityQ": "Wie viele Tage gültig?",
       "pin.validityHint": "Leer lassen für unbefristet.",
       "pin.deleteQ": "PIN von {alias} löschen?",
@@ -6402,7 +6408,7 @@
       "admin.wrong": "PIN incorrect",
       "admin.waitUntil": "Trop d'essais : attendez jusqu'à {time}.",
       "admin.currentQ": "PIN actuel",
-      "admin.newQ": "Nouveau PIN",
+      "admin.newQ": "Nouveau PIN pour {alias}",
       "admin.newHint": "4 à 8 chiffres. Si le PIN maître est oublié, il peut être réinitialisé dans les réglages du plugin, dans l'admin Signal K.",
       "admin.againQ": "Répétez le nouveau PIN",
       "admin.mismatch": "Les deux PIN diffèrent - rien n'a changé",
@@ -6428,9 +6434,11 @@
       "pin.admin": "Admin",
       "pin.youAdmin": "🔓 {alias} (admin)",
       "pin.levelQ": "Que peut faire {alias} ?",
-      "pin.levelBody": "Admin ouvre aussi Technique. Les utilisateurs restent gérés par le maître.",
+      "pin.levelBody": "Les utilisateurs restent gérés par le maître.",
       "pin.levelHelm": "Barrer seulement",
-      "pin.levelAdmin": "Admin",
+      "pin.levelAdmin": "Admin : barrer et zone technique",
+      "pin.pinTakenBy": "{alias} a déjà ce PIN. Choisissez-en un autre.",
+      "pin.aliasTaken": "{alias} existe déjà. Choisissez un autre nom.",
       "pin.level": "Niveau",
       "pilotcfg.title": "Virement, servo et vent",
       "pin.connectedTitle": "Connectés maintenant",
@@ -6448,7 +6456,7 @@
       "pin.masterHint": "Qui détient le PIN maître (par exemple le skipper).",
       "pin.guestHint": "Nom de la personne.",
       "pin.masterPinQ": "PIN maître",
-      "pin.guestPinQ": "Son PIN",
+      "pin.guestPinQ": "PIN de {alias}",
       "pin.validityQ": "Valable combien de jours ?",
       "pin.validityHint": "Laisser vide pour sans expiration.",
       "pin.deleteQ": "Supprimer le PIN de {alias} ?",
@@ -16528,7 +16536,7 @@
         const pin = await _pmPrompt(t("pin.helmQ"), "", t("access.pinHint"));
         if (pin == null || !String(pin).trim()) return;
         const r = await _deviceAccess(String(pin).trim());
-        if (r.ok) { const e = st(); if (e) e.textContent = t("access.approvedRw"); }
+        if (r.ok) { hideAccessRequestModal(); await _adminRefresh(); _pinWelcome(); }
         else _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
       });
       m.querySelector("#access-request-guest")?.addEventListener("click", async () => {
@@ -16572,7 +16580,8 @@
       const u = await _pinApi("/pin-unlock", { pin: String(pin).trim() });
       if (!u.ok) { _pmAlert(t("admin.wrong"), _pinErr(u.j, u.status)); return; }
     }
-    _adminRefresh();
+    await _adminRefresh();
+    _pinWelcome();
   }
   function hideAccessRequestModal() {
     const m = document.getElementById("access-request-modal");
@@ -16671,6 +16680,9 @@
   const _AUTH_401_THRESHOLD = 3;
   function handleAuthWrite(res) {
     if (!res) return res;
+    // Rev840 (Carlos: "me pide SK"): the plugin's "PIN required" is a 401
+    // too; three AP presses without a PIN wiped the Signal K token.
+    if (res.status === 401 && res.headers && res.headers.get("X-PIN-Required")) return res;
     if (res.status === 401) {
       _authWrite401Streak++;
       console.warn(`[pypilot-newui] auth 401 (${_authWrite401Streak}/${_AUTH_401_THRESHOLD}) on:`, res.url);
@@ -24156,7 +24168,7 @@
   // del navegador (que salen con CSS del sistema operativo y rompen el
   // tema dark) por un diálogo estilizado reutilizable. _pmPrompt,
   // _pmConfirm, _pmAlert devuelven Promises.
-  function _pmDialogShow(kind, { title = "", body = "", defaultValue = "", okLabel, cancelLabel, danger = false } = {}) {
+  function _pmDialogShow(kind, { title = "", body = "", bodyNode = null, defaultValue = "", okLabel, cancelLabel, danger = false } = {}) {
     return new Promise((resolve) => {
       const d = document.getElementById("pm-dialog");
       if (!d) {
@@ -24173,7 +24185,8 @@
       const cancelBtn = document.getElementById("pm-dialog-cancel");
       titleEl.textContent = title || "";
       bodyEl.textContent = body || "";
-      bodyEl.style.display = body ? "" : "none";
+      if (bodyNode) bodyEl.appendChild(bodyNode);   // Rev840: styled content (PIN welcome)
+      bodyEl.style.display = body || bodyNode ? "" : "none";
       inputEl.style.display = kind === "prompt" ? "" : "none";
       inputEl.value = kind === "prompt" ? (defaultValue != null ? String(defaultValue) : "") : "";
       cancelBtn.style.display = kind === "alert" ? "none" : "";
@@ -28975,6 +28988,13 @@
       });
     }
     if (others.some((x) => !x.isMaster)) _pinLine(box, t("pin.connectedHint"));
+    // Rev840 (Carlos): "Add user" between the connected screens and the list.
+    const add = document.createElement("div");
+    add.className = "row";
+    add.style.marginTop = "10px";
+    box.appendChild(add);
+    _pinBtn(add, t("pin.addGuest"), _pinAddGuestFlow, "primary");
+    _pinLastList = plist;
 
     // 2. The boat's registered users.
     const uh = heading("pin.usersTitle");
@@ -28995,16 +29015,13 @@
         _pinBtn(r, t("pin.delete"), () => _pinDeleteFlow(p));
       }
     }
-    const add = document.createElement("div");
-    add.className = "row";
-    add.style.marginTop = "6px";
-    box.appendChild(add);
-    _pinBtn(add, t("pin.addGuest"), _pinAddGuestFlow, "primary");
   }
-  async function _pinAskNew(titleKey) {
-    const pin = await _pmPrompt(t(titleKey), "", t("admin.newHint"));
+  let _pinLastList = [];   // Rev840: the list last drawn, to name a taken name or PIN at once
+  async function _pinAskNew(titleKey, alias) {
+    const title = t(titleKey).replace("{alias}", alias || "");
+    const pin = await _pmPrompt(title, "", t("admin.newHint"));
     if (pin == null) return null;
-    if (!/^\d{4,8}$/.test(String(pin).trim())) { _pmAlert(t(titleKey), t("admin.newHint")); return null; }
+    if (!/^\d{4,8}$/.test(String(pin).trim())) { _pmAlert(title, t("admin.newHint")); return null; }
     const again = await _pmPrompt(t("admin.againQ"), "", "");
     if (again == null) return null;
     if (String(again).trim() !== String(pin).trim()) { _pmAlert(t("admin.mismatch"), ""); return null; }
@@ -29022,25 +29039,52 @@
   }
   // Rev838 (Carlos): each user is "steer only" or "admin" (also Technical).
   function _pinRole(p) { return t(p.isMaster ? "pin.master" : p.level === "admin" ? "pin.admin" : "pin.guest"); }
-  // Closing the question without choosing keeps the lower level.
-  async function _pinAskLevel(alias) {
-    const admin = await _pmDialogShow("confirm", { title: t("pin.levelQ").replace("{alias}", alias), body: t("pin.levelBody"), okLabel: t("pin.levelAdmin"), cancelLabel: t("pin.levelHelm") });
-    return admin ? "admin" : "full";
+  // Rev840 (Carlos: "mejor lista de elegir"): the level is picked from a list;
+  // Cancel returns null.
+  async function _pinAskLevel(alias, current) {
+    const box = document.createElement("div");
+    box.className = "pin-level";
+    const sel = document.createElement("select");
+    for (const [v, key] of [["full", "pin.levelHelm"], ["admin", "pin.levelAdmin"]]) {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = t(key);
+      sel.appendChild(o);
+    }
+    sel.value = current === "admin" ? "admin" : "full";
+    const hint = document.createElement("div");
+    hint.className = "hint";
+    hint.textContent = t("pin.levelBody");
+    box.append(sel, hint);
+    const ok = await _pmDialogShow("confirm", { title: t("pin.levelQ").replace("{alias}", alias), bodyNode: box, okLabel: "OK", cancelLabel: t("sd.cancel") });
+    return ok ? sel.value : null;
   }
   async function _pinLevelFlow(p) {
-    const level = await _pinAskLevel(p.alias);
-    if (level === p.level) return;
+    const level = await _pinAskLevel(p.alias, p.level);
+    if (!level || level === p.level) return;
     const r = await _pinApi("/pin-update", { alias: p.alias, level });
     if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
     _adminPaint();
   }
   async function _pinAddGuestFlow() {
-    let alias = await _pmPrompt(t("pin.aliasQ"), "", t("pin.guestHint"));
-    if (alias == null || !String(alias).trim()) return;
-    alias = String(alias).trim();
-    let pin = await _pinAskNew("pin.guestPinQ");
-    if (!pin) return;
-    const level = await _pinAskLevel(alias);
+    const norm = (x) => String(x || "").trim().toLowerCase();
+    let alias = "";
+    for (;;) {
+      const a = await _pmPrompt(t("pin.aliasQ"), alias, t("pin.guestHint"));
+      if (a == null || !String(a).trim()) return;
+      alias = String(a).trim();
+      if (!_pinLastList.some((p) => norm(p.alias) === norm(alias))) break;
+      await _pmAlert(t("pin.aliasTaken").replace("{alias}", alias), "");
+    }
+    let pin;
+    for (;;) {
+      pin = await _pinAskNew("pin.guestPinQ", alias);
+      if (!pin) return;
+      const holder = _pinLastList.find((p) => p.pin && String(p.pin) === pin);
+      if (!holder) break;
+      await _pmAlert(t("pin.pinTakenBy").replace("{alias}", holder.alias), "");
+    }
+    const level = await _pinAskLevel(alias, "full");
+    if (!level) return;
     const days = await _pmPrompt(t("pin.validityQ"), "", t("pin.validityHint"));
     if (days == null) return;
     const d = Number(String(days).trim());
@@ -29050,13 +29094,14 @@
       const r = await _pinApi("/pin-set", { pin, alias, expiresMs, level });
       const code = r.j && r.j.error;
       if (!r.ok && code === "PIN_DUPLICATE") {
-        await _pmAlert(t("pin.err.PIN_DUPLICATE"), "");
-        pin = await _pinAskNew("pin.guestPinQ");
+        const m = _pinLastList.find((p) => p.isMaster);
+        await _pmAlert(m ? t("pin.pinTakenBy").replace("{alias}", m.alias) : t("pin.err.PIN_DUPLICATE"), "");
+        pin = await _pinAskNew("pin.guestPinQ", alias);
         if (!pin) break;
         continue;
       }
       if (!r.ok && code === "ALIAS_DUPLICATE") {
-        await _pmAlert(t("pin.err.ALIAS_DUPLICATE"), "");
+        await _pmAlert(t("pin.aliasTaken").replace("{alias}", alias), "");
         const a = await _pmPrompt(t("pin.aliasQ"), alias, t("pin.guestHint"));
         if (a == null || !String(a).trim()) break;
         alias = String(a).trim();
@@ -29074,8 +29119,10 @@
       if (currentPin == null) return;
     }
     for (;;) {
-      const newPin = await _pinAskNew("admin.newQ");
+      const newPin = await _pinAskNew("admin.newQ", p.alias);
       if (!newPin) break;
+      const holder = _pinLastList.find((x) => x.alias !== p.alias && x.pin && String(x.pin) === newPin);
+      if (holder) { await _pmAlert(t("pin.pinTakenBy").replace("{alias}", holder.alias), ""); continue; }
       const r = await _pinApi("/pin-change-pwd", { alias: p.alias, newPin, currentPin: currentPin != null ? String(currentPin).trim() : undefined });
       if (!r.ok && r.j && r.j.error === "PIN_DUPLICATE") { await _pmAlert(t("pin.err.PIN_DUPLICATE"), ""); continue; }
       if (!r.ok) _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
@@ -29109,7 +29156,7 @@
     const pin = await _pmPrompt(t("admin.unlockQ"), "", t("admin.unlockHint"));
     if (pin == null || !String(pin).trim()) return false;
     try {
-      const r = await _pinApi("/pin-unlock", { pin: String(pin).trim() });
+      const r = await _pinSubmit(String(pin).trim());
       if (r.ok) {
         await _adminRefresh();
         await _pinWelcome();
@@ -29149,22 +29196,51 @@
     const pin = await _pmPrompt(t("pin.helmQ"), "", t("pin.helmHint"));
     if (pin == null || !String(pin).trim()) return false;
     try {
-      const r = await _pinApi("/pin-unlock", { pin: String(pin).trim() });
+      const r = await _pinSubmit(String(pin).trim());
       if (r.ok) { await _adminRefresh(); await _pinWelcome(); return true; }
       _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
     } catch (e) { _pmAlert(t("admin.wrong"), String(e)); }
     return false;
   }
   // Rev839 (Carlos): after a PIN, greet by name and list what it opens.
+  // Rev840 (Carlos): drawn like the start-up check (green band, rows, fair winds).
   function _pinWelcome() {
-    const mark = (ok) => (ok ? "✓" : "✗");
-    const body = [
-      t("pin.welcomeBody"), "",
-      `${mark(true)}  ${t("pin.canHelm")}`,
-      `${mark(_adminIsAdmin())}  ${t("pin.canTech")}`, "",
-      t("pin.welcomeEnd"),
-    ].join("\n");
-    return _pmAlert(t("pin.welcomeQ").replace("{alias}", _admin.alias || ""), body);
+    const box = document.createElement("div");
+    box.className = "pin-welcome";
+    const band = document.createElement("div");
+    band.className = "pc-verdict pc-ready";
+    band.textContent = t("pin.welcomeBody");
+    const items = document.createElement("div");
+    items.className = "pc-items";
+    for (const [ok, key] of [[true, "pin.canHelm"], [_adminIsAdmin(), "pin.canTech"]]) {
+      const row = document.createElement("div");
+      row.className = "pc-item " + (ok ? "pc-pass" : "pc-fail");
+      const icon = document.createElement("div");
+      icon.className = "pc-item-icon";
+      icon.textContent = _pcItemIcon(ok ? "pass" : "fail");
+      const lab = document.createElement("div");
+      lab.className = "pc-item-label";
+      lab.textContent = t(key);
+      row.append(icon, lab);
+      items.appendChild(row);
+    }
+    const fair = document.createElement("div");
+    fair.className = "boot-fair";
+    fair.textContent = t("pin.welcomeEnd");
+    box.append(band, items, fair);
+    return _pmDialogShow("alert", { title: t("pin.welcomeQ").replace("{alias}", _admin.alias || ""), bodyNode: box });
+  }
+  // Rev840 (Carlos: "me pide SK"): on a screen Signal K has not approved yet,
+  // a PIN typed in any PIN window approves it too (read/write), not only
+  // the PIN session.
+  async function _pinSubmit(pin) {
+    const m = document.getElementById("access-request-modal");
+    if (m && !m.hasAttribute("hidden")) {
+      const r = await _deviceAccess(pin);
+      if (r.ok && !(r.j && r.j.skipped)) { hideAccessRequestModal(); return r; }
+      if (!r.ok && r.status !== 404) return r;
+    }
+    return _pinApi("/pin-unlock", { pin });
   }
   async function _adminLockNow() {
     try { await _pinApi("/pin-lock", {}); } catch { /* silent */ }

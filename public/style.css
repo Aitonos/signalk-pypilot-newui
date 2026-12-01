@@ -5579,3 +5579,12 @@ html.product-generic #tab-info .info-sub .info-sep { display: none; }
 @media (orientation: landscape) {
   .mode-select-modal-card.def-picking { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
 }
+
+/* Rev840: the PIN welcome uses the start-up check pieces. */
+.pin-welcome { display: flex; flex-direction: column; gap: 8px; white-space: normal; }
+.pin-welcome .pc-item { grid-template-columns: 20px 1fr; align-items: center; }
+.pin-welcome .pc-item-icon { font-size: 18px; }
+.pin-welcome .pc-item-label { font-size: 16px; }
+.pin-welcome .pc-verdict { font-weight: 700; }
+.pin-level { display: flex; flex-direction: column; gap: 10px; white-space: normal; }
+.pin-level select { width: 100%; font-size: 16px; padding: 10px; }
