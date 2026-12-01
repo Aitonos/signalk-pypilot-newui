@@ -24198,8 +24198,10 @@
       inputEl.style.display = kind === "prompt" ? "" : "none";
       inputEl.value = kind === "prompt" ? (defaultValue != null ? String(defaultValue) : "") : "";
       cancelBtn.style.display = kind === "alert" ? "none" : "";
-      okBtn.textContent = okLabel || (kind === "confirm" ? "Sí" : "OK");
-      cancelBtn.textContent = cancelLabel || "Cancelar";
+      // Rev846: the default labels in the visor language (an English screen
+      // showed "Cancelar" under every PIN window).
+      okBtn.textContent = okLabel || (kind === "confirm" ? (t("dlg.yes") || "OK") : "OK");
+      cancelBtn.textContent = cancelLabel || t("sd.cancel");
       // Rev744 (Carlos): on a deletion, "No" is the highlighted, focused button.
       okBtn.className = danger ? "ghost" : "primary";
       cancelBtn.className = danger ? "primary" : "ghost";
