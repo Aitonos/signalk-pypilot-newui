@@ -5520,3 +5520,35 @@ html.product-generic #tab-info .info-sub .info-sep { display: none; }
 #tab-setup > .setup-block { counter-increment: setup-card; }
 #tab-setup > .setup-block > .setup-block-fs-header + .section-title::before,
 #tab-setup > .setup-block > .pc-header > .section-title::before { content: counter(setup-card) ". "; }
+
+/* Rev834 (Carlos 2026-12-01): the "default profile for <mode>" list (long
+   press on a mode) reused the floating profile list, positioned against the
+   window: above it in portrait (off screen) and below it in landscape. It
+   now opens inside the mode list, right under the mode, and scrolls. */
+.mode-popup-list .mode-def-list {
+  position: static;
+  margin: 6px 0 8px;
+  max-height: 40vh;
+  overflow-y: auto;
+  box-shadow: none;
+  border-color: var(--accent);
+}
+@media (orientation: landscape) { .mode-popup-list .mode-def-list { max-height: 30vh; } }
+
+/* Rev834 (Carlos): Tune on a phone.
+   - The gain name has its own line; "was" and the value go on the next one.
+   - When the slider does not fit between the nudge buttons, it takes a line
+     of its own and the buttons share the line below.
+   - Pilot and Profile boxes are the same width (room for the gear). */
+.gain-row { container-type: inline-size; }
+.gain-row .gain-top { flex-wrap: wrap; row-gap: 2px; }
+.gain-row .name { flex: 1 1 100%; white-space: normal; overflow: visible; }
+.gain-row .gain-top > .baseline { margin-left: auto; }
+.gain-row .gain-top > .baseline[hidden] + .value { margin-left: auto; }
+@container (max-width: 560px) {
+  .gain-row .gain-bot { flex-wrap: wrap; row-gap: 8px; }
+  .gain-row .gain-bot > input[type=range] { order: -1; flex: 1 1 100%; }
+  .gain-row .gain-bot > .nudge-btn { flex: 1 1 0; }
+}
+#profile-manage { flex: 0 0 44px; }
+.tune-header .row:first-child::after { content: ""; flex: 0 0 44px; }

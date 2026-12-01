@@ -15779,8 +15779,17 @@
         if (!lpLi) lpLi = li;
         if (MODE_PROFILE_MODES.includes(lpLi.dataset.mode || "")) lpOpen();
       });
+      // Rev834: the click the phone sends when the finger is lifted after a
+      // long press must reach nothing - with the default-profile list just
+      // opened (and scrolled into view) it could land on a profile of that
+      // list and quietly make it the default.
       list.addEventListener("click", (ev) => {
-        if (lpFired) { lpFired = false; return; }   // that press opened the default picker
+        if (!lpFired) return;
+        lpFired = false;
+        ev.preventDefault();
+        ev.stopPropagation();
+      }, true);
+      list.addEventListener("click", (ev) => {
         if (ev.target.closest(".mode-def-list")) return;
         const li = ev.target.closest(".mode-popup-item");
         if (!li) return;
@@ -16036,6 +16045,8 @@
       _modeProfilePaint(li);
     });
     li.after(ul);
+    // Rev834: in sight, also at the bottom of a long list.
+    try { ul.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch { /* silent */ }
   }
   function _modeSelectPopupClose() {
     const m = document.getElementById("mode-select-modal");
