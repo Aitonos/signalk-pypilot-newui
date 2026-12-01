@@ -130,6 +130,21 @@ describe("boat-pin - fixes over the original", () => {
     assert.equal(a.bp.loadPins().find((p) => p.alias === "Bea")!.level, "admin");
     assert.equal(a.bp.loadPins()[0].level, "master");
   });
+  it("one user per screen: a second PIN on the same screen replaces the first session", async () => {
+    const a = makePlugin(tmpFile(), "a_pin");
+    await a.bp.init();
+    await a.call("POST", "/pin-set", { pin: "1234", alias: "M" });
+    const master = a.getCookie();
+    await a.call("POST", "/pin-set", { pin: "5678", alias: "Lucia" }, master);
+    await a.call("POST", "/security-layer", { enabled: true }, master);
+    // A screen opens as Lucia, then the master types his PIN on it.
+    await a.call("POST", "/pin-unlock", { pin: "5678" }, "");
+    const lucia = a.getCookie();
+    await a.call("POST", "/pin-unlock", { pin: "1234" }, lucia);
+    assert.equal(a.bp.allowsUse({ headers: { cookie: lucia } }), false, "Lucia's session on that screen is gone");
+    const list = (await a.call("GET", "/sessions", {}, a.getCookie())).json;
+    assert.equal(list.filter((x: any) => x.alias === "Lucia").length, 0);
+  });
   it("the master sees a guest's session and closes it; the guest cannot close anyone's", async () => {
     const a = makePlugin(tmpFile(), "a_pin");
     await a.bp.init();
