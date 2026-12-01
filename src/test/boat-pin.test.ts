@@ -102,6 +102,34 @@ describe("boat-pin - the mareas model", () => {
 });
 
 describe("boat-pin - fixes over the original", () => {
+  it("a user is steer-only or admin: admin opens Technical, never the users; the level changes live", async () => {
+    const a = makePlugin(tmpFile(), "a_pin");
+    await a.bp.init();
+    await a.call("POST", "/pin-set", { pin: "1234", alias: "M" });
+    const master = a.getCookie();
+    let r = await a.call("POST", "/pin-set", { pin: "2222", alias: "Ana", level: "admin" }, master);
+    assert.equal(r.json.level, "admin");
+    r = await a.call("POST", "/pin-set", { pin: "3333", alias: "Bea" }, master);
+    assert.equal(r.json.level, "full", "no level = steer only");
+    await a.call("POST", "/security-layer", { enabled: true }, master);
+    await a.call("POST", "/pin-unlock", { pin: "2222" }, "");
+    const ana = { headers: { cookie: a.getCookie() } };
+    await a.call("POST", "/pin-unlock", { pin: "3333" }, "");
+    const bea = { headers: { cookie: a.getCookie() } };
+    assert.equal(a.bp.allowsAdmin(ana), true);
+    assert.equal(a.bp.allowsMaster(ana), false, "admin is not the master");
+    assert.equal(a.bp.allowsAdmin(bea), false);
+    assert.equal(a.bp.allowsUse(bea), true);
+    // An admin cannot manage users.
+    assert.equal((await a.call("POST", "/pin-set", { pin: "4444", alias: "X" }, ana.headers.cookie)).status, 403);
+    // The master makes Bea admin: her open session follows at once.
+    r = await a.call("POST", "/pin-update", { alias: "Bea", level: "admin" }, master);
+    assert.equal(r.json.level, "admin");
+    assert.equal(a.bp.allowsAdmin(bea), true);
+    // The level survives a reload of the shared file.
+    assert.equal(a.bp.loadPins().find((p) => p.alias === "Bea")!.level, "admin");
+    assert.equal(a.bp.loadPins()[0].level, "master");
+  });
   it("the master sees a guest's session and closes it; the guest cannot close anyone's", async () => {
     const a = makePlugin(tmpFile(), "a_pin");
     await a.bp.init();

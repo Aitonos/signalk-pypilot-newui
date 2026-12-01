@@ -440,7 +440,7 @@
       "login.noToken": "Login OK but Signal K sent no token.",
       "login.network": "Network error:",
       "access.title": "This screen cannot command the pilot yet",
-      "access.body": "To use the controls, enter the boat PIN. Without a PIN you can look at the data.",
+      "access.body": "Steering from this screen needs an authorised PIN. Without one you can only look.",
       "access.step1": "Open the Signal K admin (button below).",
       "access.step2": "Go to",
       "access.step3": "Approve the request from",
@@ -1070,7 +1070,7 @@
       "admin.lock": "Close session",
       "admin.changePin": "Change PIN",
       "admin.unlockQ": "Boat PIN",
-      "admin.unlockHint": "The master PIN unlocks the Technical group on this screen until you lock it.",
+      "admin.unlockHint": "Technical needs an admin PIN.",
       "admin.wrong": "Wrong PIN",
       "admin.waitUntil": "Too many tries: wait until {time}.",
       "admin.currentQ": "Current PIN",
@@ -1081,14 +1081,14 @@
       "admin.pinSet": "Master PIN created",
       "admin.pinSetBody": "It is the boat's PIN, shared with AnchorWatch Pro if installed. This screen stays unlocked until you lock it.",
       "admin.needTitle": "Technical group locked",
-      "admin.needBody": "Unlock it with the master PIN (Setup, Technical) to do this.",
+      "admin.needBody": "An admin PIN is needed.",
       "pin.createMaster": "Create the boat's master PIN",
-      "pin.noPinsHint": "The master PIN manages the boat's PINs and unlocks the Technical group. Guest PINs can be added later. Shared with AnchorWatch Pro if installed.",
+      "pin.noPinsHint": "The master PIN manages the users. It also works in AnchorWatch Pro.",
       "pin.youMaster": "🔓 {alias} (master)",
-      "pin.youGuest": "🔓 {alias} (guest)",
-      "pin.addGuest": "Add a guest PIN",
+      "pin.youGuest": "🔓 {alias} (helm)",
+      "pin.addGuest": "Add a user",
       "pin.master": "Master",
-      "pin.guest": "Guest",
+      "pin.guest": "Helm",
       "pin.noExpiry": "no expiry",
       "pin.expired": "expired",
       "pin.until": "until {date}",
@@ -1097,13 +1097,20 @@
       "pin.validity": "Validity",
       "pin.delete": "Delete",
       "pin.cardTitle": "Users",
+      "pin.admin": "Admin",
+      "pin.youAdmin": "🔓 {alias} (admin)",
+      "pin.levelQ": "What can {alias} do?",
+      "pin.levelBody": "Admin also opens Technical. Users are always managed by the master.",
+      "pin.levelHelm": "Steer only",
+      "pin.levelAdmin": "Admin",
+      "pin.level": "Level",
       "pilotcfg.title": "Tack, servo and wind",
       "pin.connectedTitle": "Connected now",
-      "pin.connectedHint": "Close ends that screen's session in this app; it will need a PIN again to steer.",
-      "pin.usersTitle": "Registered users",
+      "pin.connectedHint": "Close takes that screen's access away until its PIN is entered again.",
+      "pin.usersTitle": "Users",
       "pin.sumUsers": "{m} users",
       "pin.sumConnected": "{n} connected · {m} users",
-      "pin.cardMasterOnly": "Only the master PIN can see and manage the users.",
+      "pin.cardMasterOnly": "Users are managed with the master PIN.",
       "pin.enterMaster": "Enter the master PIN",
       "pin.noneConnected": "Nobody else is connected.",
       "pin.since": "since",
@@ -1111,37 +1118,37 @@
       "pin.revoke": "Close",
       "pin.aliasQ": "Name",
       "pin.masterHint": "Who holds the master PIN (for example the skipper).",
-      "pin.guestHint": "Who this guest PIN is for.",
+      "pin.guestHint": "The person's name.",
       "pin.masterPinQ": "Master PIN",
-      "pin.guestPinQ": "Guest PIN",
+      "pin.guestPinQ": "Their PIN",
       "pin.validityQ": "Valid for how many days?",
       "pin.validityHint": "Leave it empty for no expiry.",
       "pin.deleteQ": "Delete the PIN of {alias}?",
       "pin.deleteBody": "Its open sessions close in both apps.",
-      "pin.guestNoTech": "A guest PIN does not open the Technical group: it needs the master PIN.",
-      "access.pinBtn": "Enter the boat PIN (control)",
-      "access.guestBtn": "Carry on as a guest (view only)",
+      "pin.guestNoTech": "Technical needs an admin PIN.",
+      "access.pinBtn": "Enter a PIN to steer",
+      "access.guestBtn": "Just look",
       "access.orAdmin": "Approve it by hand in the Signal K admin",
-      "access.pinHint": "Any boat PIN (master or guest) approves this screen to steer.",
+      "access.pinHint": "Any authorised PIN.",
       "access.approvedRw": "Approved with the boat PIN - connecting…",
       "access.approvedRo": "Approved as a guest: you can look, not steer - connecting…",
-      "pin.bootQ": "PIN control is on",
-      "pin.bootBody": "Enter a boat PIN to steer from this screen, or only look at the data.",
+      "pin.bootQ": "PIN on",
+      "pin.bootBody": "Steering from this screen needs an authorised PIN.",
       "pin.viewOnly": "Only look",
       "pin.activate": "Turn on PIN control",
       "pin.deactivate": "Turn off PIN control",
       "pin.enterPin": "Enter a PIN",
       "pin.needMaster": "This needs the master PIN.",
-      "pin.hintOff": "Turning it on needs the master PIN. Then every order to the pilot, taking it off too, asks for a boat PIN (master or guest), and the Technical group asks for the master PIN. The pilot's remote always works. AnchorWatch Pro has its own switch.",
-      "pin.hintOnLocked": "This screen cannot steer or open Technical until a boat PIN is entered.",
-      "pin.activatedBody": "Screens without a PIN can no longer steer. This one stays open with the master PIN until you close the session.",
+      "pin.hintOff": "Once on, steering needs a PIN and Technical an admin PIN.",
+      "pin.hintOnLocked": "To steer from this screen, enter a PIN.",
+      "pin.activatedBody": "From now on, steering needs a PIN.",
       "pin.deactivateQ": "Turn off PIN control?",
       "pin.deactivateBody": "Anybody with the visor will be able to steer.",
-      "pin.stateOn": "PIN control: ON - only people with a boat PIN steer",
-      "pin.stateOff": "PIN control: OFF - anybody can steer",
+      "pin.stateOn": "PIN on: steering needs a PIN",
+      "pin.stateOff": "PIN off: anybody can steer",
       "pin.helmQ": "PIN to steer",
-      "pin.helmHint": "The pilot is locked: every order to it, taking it off too, needs a boat PIN (master or guest). The pilot's own remote and the TinyPilot's button always work.",
-      "pin.helmOkAgain": "Send the order again.",
+      "pin.helmHint": "Steering the boat needs an authorised PIN.",
+      "pin.helmOkAgain": "Done. Press again.",
       "pin.err.PIN_MISMATCH": "Wrong PIN.",
       "pin.err.PIN_EXPIRED": "This PIN has expired.",
       "pin.err.NO_PIN_SET": "The boat has no PIN yet.",
@@ -2189,7 +2196,7 @@
       "login.noToken": "Entrada correcta pero Signal K no devolvió token.",
       "login.network": "Error de red:",
       "access.title": "Esta pantalla aún no manda al piloto",
-      "access.body": "Para usar los controles, mete el PIN del barco. Sin PIN puedes ver los datos.",
+      "access.body": "Para gobernar desde esta pantalla hace falta un PIN autorizado. Sin PIN solo se mira.",
       "access.step1": "Abre el admin de Signal K (botón de abajo).",
       "access.step2": "Ve a",
       "access.step3": "Aprueba la solicitud de",
@@ -2813,7 +2820,7 @@
       "admin.lock": "Cerrar sesión",
       "admin.changePin": "Cambiar PIN",
       "admin.unlockQ": "PIN del barco",
-      "admin.unlockHint": "El PIN maestro desbloquea el grupo Técnico en esta pantalla hasta que lo bloquees.",
+      "admin.unlockHint": "Técnico necesita un PIN de admin.",
       "admin.wrong": "PIN incorrecto",
       "admin.waitUntil": "Demasiados intentos: espera hasta las {time}.",
       "admin.currentQ": "PIN actual",
@@ -2824,14 +2831,14 @@
       "admin.pinSet": "PIN maestro creado",
       "admin.pinSetBody": "Es el PIN del barco, el mismo que en AnchorWatch Pro si lo tienes instalado. Esta pantalla queda desbloqueada hasta que la bloquees.",
       "admin.needTitle": "Grupo Técnico bloqueado",
-      "admin.needBody": "Desbloquéalo con el PIN maestro (Setup, Técnico) para hacer esto.",
+      "admin.needBody": "Hace falta un PIN de admin.",
       "pin.createMaster": "Crear el PIN maestro del barco",
-      "pin.noPinsHint": "El PIN maestro gestiona los PIN del barco y desbloquea el grupo Técnico. Luego se pueden añadir PIN de invitado. Es el mismo que en AnchorWatch Pro si lo tienes instalado.",
+      "pin.noPinsHint": "El PIN maestro gestiona los usuarios. Vale también en AnchorWatch Pro.",
       "pin.youMaster": "🔓 {alias} (maestro)",
-      "pin.youGuest": "🔓 {alias} (invitado)",
-      "pin.addGuest": "Añadir PIN de invitado",
+      "pin.youGuest": "🔓 {alias} (gobierno)",
+      "pin.addGuest": "Añadir usuario",
       "pin.master": "Maestro",
-      "pin.guest": "Invitado",
+      "pin.guest": "Gobierno",
       "pin.noExpiry": "sin caducidad",
       "pin.expired": "caducado",
       "pin.until": "hasta el {date}",
@@ -2840,13 +2847,20 @@
       "pin.validity": "Validez",
       "pin.delete": "Borrar",
       "pin.cardTitle": "Usuarios",
+      "pin.admin": "Admin",
+      "pin.youAdmin": "🔓 {alias} (admin)",
+      "pin.levelQ": "¿Qué puede hacer {alias}?",
+      "pin.levelBody": "Admin abre también Técnico. Los usuarios los gestiona siempre el maestro.",
+      "pin.levelHelm": "Solo gobernar",
+      "pin.levelAdmin": "Admin",
+      "pin.level": "Nivel",
       "pilotcfg.title": "Virada, servo y viento",
       "pin.connectedTitle": "Conectados ahora",
-      "pin.connectedHint": "Cerrar termina la sesión de esa pantalla en esta app; para gobernar tendrá que volver a meter un PIN.",
-      "pin.usersTitle": "Usuarios registrados",
+      "pin.connectedHint": "Cerrar quita el acceso a esa pantalla hasta que vuelva a meter su PIN.",
+      "pin.usersTitle": "Usuarios",
       "pin.sumUsers": "{m} usuarios",
       "pin.sumConnected": "{n} conectados · {m} usuarios",
-      "pin.cardMasterOnly": "Solo el PIN maestro puede ver y gestionar los usuarios.",
+      "pin.cardMasterOnly": "Los usuarios los gestiona el PIN maestro.",
       "pin.enterMaster": "Meter el PIN maestro",
       "pin.noneConnected": "No hay nadie más conectado.",
       "pin.since": "desde",
@@ -2854,37 +2868,37 @@
       "pin.revoke": "Cerrar",
       "pin.aliasQ": "Nombre",
       "pin.masterHint": "Quién tiene el PIN maestro (por ejemplo, el patrón).",
-      "pin.guestHint": "Para quién es este PIN de invitado.",
+      "pin.guestHint": "Nombre de la persona.",
       "pin.masterPinQ": "PIN maestro",
-      "pin.guestPinQ": "PIN de invitado",
+      "pin.guestPinQ": "Su PIN",
       "pin.validityQ": "¿Cuántos días vale?",
       "pin.validityHint": "Déjalo vacío para que no caduque.",
       "pin.deleteQ": "¿Borrar el PIN de {alias}?",
       "pin.deleteBody": "Sus sesiones abiertas se cierran en las dos apps.",
-      "pin.guestNoTech": "Un PIN de invitado no abre el grupo Técnico: hace falta el PIN maestro.",
-      "access.pinBtn": "Meter el PIN del barco (control)",
-      "access.guestBtn": "Seguir como invitado (solo ver)",
+      "pin.guestNoTech": "Técnico necesita un PIN de admin.",
+      "access.pinBtn": "Meter PIN para gobernar",
+      "access.guestBtn": "Solo mirar",
       "access.orAdmin": "Aprobarla a mano en el admin de Signal K",
-      "access.pinHint": "Cualquier PIN del barco (maestro o invitado) aprueba esta pantalla para gobernar.",
+      "access.pinHint": "Cualquier PIN autorizado.",
       "access.approvedRw": "Aprobada con el PIN del barco: conectando…",
       "access.approvedRo": "Aprobada como invitado: puedes ver, no gobernar. Conectando…",
-      "pin.bootQ": "El control por PIN está activado",
-      "pin.bootBody": "Mete un PIN del barco para gobernar desde esta pantalla, o solo mira los datos.",
+      "pin.bootQ": "PIN activado",
+      "pin.bootBody": "Para gobernar desde esta pantalla hace falta un PIN autorizado.",
       "pin.viewOnly": "Solo ver",
       "pin.activate": "Activar control por PIN",
       "pin.deactivate": "Desactivar control por PIN",
       "pin.enterPin": "Meter PIN",
       "pin.needMaster": "Hace falta el PIN maestro.",
-      "pin.hintOff": "Para activarlo hace falta el PIN maestro. Después, cualquier orden al piloto, también desconectarlo, pide un PIN del barco (maestro o invitado), y el grupo Técnico pide el maestro. El mando del piloto funciona siempre. AnchorWatch Pro tiene su propio interruptor.",
-      "pin.hintOnLocked": "Esta pantalla no puede gobernar ni abrir Técnico hasta que metas un PIN del barco.",
-      "pin.activatedBody": "Las pantallas sin PIN ya no pueden gobernar. Esta sigue abierta con el PIN maestro hasta que cierres la sesión.",
+      "pin.hintOff": "Al activarlo, para gobernar hace falta un PIN, y para Técnico un PIN de admin.",
+      "pin.hintOnLocked": "Para gobernar desde esta pantalla, mete un PIN.",
+      "pin.activatedBody": "Desde ahora, para gobernar hace falta un PIN.",
       "pin.deactivateQ": "¿Desactivar el control por PIN?",
       "pin.deactivateBody": "Cualquiera con el visor podrá gobernar.",
-      "pin.stateOn": "Control por PIN: ACTIVADO - solo gobierna quien tiene un PIN del barco",
-      "pin.stateOff": "Control por PIN: DESACTIVADO - cualquiera puede gobernar",
+      "pin.stateOn": "PIN activado: para gobernar hace falta un PIN",
+      "pin.stateOff": "PIN desactivado: cualquiera puede gobernar",
       "pin.helmQ": "PIN para gobernar",
-      "pin.helmHint": "El piloto está bloqueado: cualquier orden, también desconectarlo, necesita un PIN del barco (maestro o invitado). El mando del piloto y el botón del TinyPilot funcionan siempre.",
-      "pin.helmOkAgain": "Vuelve a dar la orden.",
+      "pin.helmHint": "Para gobernar el barco hace falta un PIN autorizado.",
+      "pin.helmOkAgain": "Listo. Vuelve a pulsar.",
       "pin.err.PIN_MISMATCH": "PIN incorrecto.",
       "pin.err.PIN_EXPIRED": "Este PIN ha caducado.",
       "pin.err.NO_PIN_SET": "El barco todavía no tiene PIN.",
@@ -4118,7 +4132,7 @@
       "login.noToken": "Anmeldung OK, aber Signal K hat kein Token geschickt.",
       "login.network": "Netzwerkfehler:",
       "access.title": "Dieser Bildschirm kann den Piloten noch nicht steuern",
-      "access.body": "Um die Bedienelemente zu nutzen, gib die PIN des Boots ein. Ohne PIN kannst du die Daten ansehen.",
+      "access.body": "Zum Steuern von diesem Bildschirm braucht es eine berechtigte PIN. Ohne PIN nur ansehen.",
       "access.step1": "Signal-K-Admin öffnen (Taste unten).",
       "access.step2": "Gehe zu",
       "access.step3": "Anfrage genehmigen von",
@@ -4648,7 +4662,7 @@
       "admin.lock": "Sitzung schließen",
       "admin.changePin": "PIN ändern",
       "admin.unlockQ": "Boots-PIN",
-      "admin.unlockHint": "Die Master-PIN entsperrt die Gruppe Technik auf diesem Bildschirm, bis du sie sperrst.",
+      "admin.unlockHint": "Technik braucht eine Admin-PIN.",
       "admin.wrong": "Falsche PIN",
       "admin.waitUntil": "Zu viele Versuche: warte bis {time}.",
       "admin.currentQ": "Aktuelle PIN",
@@ -4659,14 +4673,14 @@
       "admin.pinSet": "Master-PIN angelegt",
       "admin.pinSetBody": "Das ist die PIN des Boots, dieselbe wie in AnchorWatch Pro, falls installiert. Dieser Bildschirm bleibt entsperrt, bis du ihn sperrst.",
       "admin.needTitle": "Gruppe Technik gesperrt",
-      "admin.needBody": "Mit der Master-PIN entsperren (Setup, Technik), um das zu tun.",
+      "admin.needBody": "Dafür braucht es eine Admin-PIN.",
       "pin.createMaster": "Master-PIN des Boots anlegen",
-      "pin.noPinsHint": "Die Master-PIN verwaltet die PINs des Boots und entsperrt die Gruppe Technik. Gast-PINs lassen sich später hinzufügen. Dieselbe wie in AnchorWatch Pro, falls installiert.",
+      "pin.noPinsHint": "Die Master-PIN verwaltet die Benutzer. Sie gilt auch in AnchorWatch Pro.",
       "pin.youMaster": "🔓 {alias} (Master)",
-      "pin.youGuest": "🔓 {alias} (Gast)",
-      "pin.addGuest": "Gast-PIN hinzufügen",
+      "pin.youGuest": "🔓 {alias} (Steuern)",
+      "pin.addGuest": "Benutzer hinzufügen",
       "pin.master": "Master",
-      "pin.guest": "Gast",
+      "pin.guest": "Steuern",
       "pin.noExpiry": "unbefristet",
       "pin.expired": "abgelaufen",
       "pin.until": "bis {date}",
@@ -4675,13 +4689,20 @@
       "pin.validity": "Gültigkeit",
       "pin.delete": "Löschen",
       "pin.cardTitle": "Benutzer",
+      "pin.admin": "Admin",
+      "pin.youAdmin": "🔓 {alias} (Admin)",
+      "pin.levelQ": "Was darf {alias}?",
+      "pin.levelBody": "Admin öffnet auch Technik. Benutzer verwaltet immer der Master.",
+      "pin.levelHelm": "Nur steuern",
+      "pin.levelAdmin": "Admin",
+      "pin.level": "Stufe",
       "pilotcfg.title": "Wende, Servo und Wind",
       "pin.connectedTitle": "Jetzt verbunden",
-      "pin.connectedHint": "Schließen beendet die Sitzung dieses Bildschirms in dieser App; zum Steuern braucht er wieder eine PIN.",
-      "pin.usersTitle": "Registrierte Benutzer",
+      "pin.connectedHint": "Schließen entzieht diesem Bildschirm den Zugang, bis die PIN wieder eingegeben wird.",
+      "pin.usersTitle": "Benutzer",
       "pin.sumUsers": "{m} Benutzer",
       "pin.sumConnected": "{n} verbunden · {m} Benutzer",
-      "pin.cardMasterOnly": "Nur die Master-PIN kann die Benutzer sehen und verwalten.",
+      "pin.cardMasterOnly": "Benutzer werden mit der Master-PIN verwaltet.",
       "pin.enterMaster": "Master-PIN eingeben",
       "pin.noneConnected": "Sonst ist niemand verbunden.",
       "pin.since": "seit",
@@ -4689,37 +4710,37 @@
       "pin.revoke": "Schließen",
       "pin.aliasQ": "Name",
       "pin.masterHint": "Wer die Master-PIN hat (zum Beispiel der Skipper).",
-      "pin.guestHint": "Für wen diese Gast-PIN ist.",
+      "pin.guestHint": "Name der Person.",
       "pin.masterPinQ": "Master-PIN",
-      "pin.guestPinQ": "Gast-PIN",
+      "pin.guestPinQ": "Seine PIN",
       "pin.validityQ": "Wie viele Tage gültig?",
       "pin.validityHint": "Leer lassen für unbefristet.",
       "pin.deleteQ": "PIN von {alias} löschen?",
       "pin.deleteBody": "Ihre offenen Sitzungen schließen sich in beiden Apps.",
-      "pin.guestNoTech": "Eine Gast-PIN öffnet die Gruppe Technik nicht: dafür braucht es die Master-PIN.",
-      "access.pinBtn": "PIN des Boots eingeben (Steuern)",
-      "access.guestBtn": "Als Gast weiter (nur ansehen)",
+      "pin.guestNoTech": "Technik braucht eine Admin-PIN.",
+      "access.pinBtn": "PIN zum Steuern eingeben",
+      "access.guestBtn": "Nur ansehen",
       "access.orAdmin": "Von Hand im Signal-K-Admin freigeben",
-      "access.pinHint": "Jede PIN des Boots (Master oder Gast) gibt diesen Bildschirm zum Steuern frei.",
+      "access.pinHint": "Jede berechtigte PIN.",
       "access.approvedRw": "Mit der PIN des Boots freigegeben - verbinde…",
       "access.approvedRo": "Als Gast freigegeben: ansehen ja, steuern nein - verbinde…",
-      "pin.bootQ": "Die PIN-Kontrolle ist an",
-      "pin.bootBody": "Gib eine PIN des Boots ein, um von diesem Bildschirm zu steuern, oder sieh dir nur die Daten an.",
+      "pin.bootQ": "PIN an",
+      "pin.bootBody": "Zum Steuern von diesem Bildschirm braucht es eine berechtigte PIN.",
       "pin.viewOnly": "Nur ansehen",
       "pin.activate": "PIN-Kontrolle einschalten",
       "pin.deactivate": "PIN-Kontrolle ausschalten",
       "pin.enterPin": "PIN eingeben",
       "pin.needMaster": "Dafür braucht es die Master-PIN.",
-      "pin.hintOff": "Zum Einschalten braucht es die Master-PIN. Danach verlangt jeder Befehl an den Piloten, auch das Auskuppeln, eine PIN des Boots (Master oder Gast), und die Gruppe Technik die Master-PIN. Die Fernbedienung des Piloten geht immer. AnchorWatch Pro hat einen eigenen Schalter.",
-      "pin.hintOnLocked": "Dieser Bildschirm kann weder steuern noch Technik öffnen, bis eine PIN des Boots eingegeben ist.",
-      "pin.activatedBody": "Bildschirme ohne PIN können nicht mehr steuern. Dieser bleibt mit der Master-PIN offen, bis du die Sitzung schließt.",
+      "pin.hintOff": "Danach braucht Steuern eine PIN und Technik eine Admin-PIN.",
+      "pin.hintOnLocked": "Zum Steuern von diesem Bildschirm eine PIN eingeben.",
+      "pin.activatedBody": "Ab jetzt braucht Steuern eine PIN.",
       "pin.deactivateQ": "PIN-Kontrolle ausschalten?",
       "pin.deactivateBody": "Jeder mit dem Visor kann dann steuern.",
-      "pin.stateOn": "PIN-Kontrolle: AN - nur wer eine PIN des Boots hat, steuert",
-      "pin.stateOff": "PIN-Kontrolle: AUS - jeder kann steuern",
+      "pin.stateOn": "PIN an: Steuern braucht eine PIN",
+      "pin.stateOff": "PIN aus: jeder kann steuern",
       "pin.helmQ": "PIN zum Steuern",
-      "pin.helmHint": "Der Pilot ist gesperrt: jeder Befehl, auch das Auskuppeln, braucht eine PIN des Boots (Master oder Gast). Die Fernbedienung des Piloten und die Taste am TinyPilot funktionieren immer.",
-      "pin.helmOkAgain": "Gib den Befehl noch einmal.",
+      "pin.helmHint": "Zum Steuern des Boots braucht es eine berechtigte PIN.",
+      "pin.helmOkAgain": "Fertig. Nochmal drücken.",
       "pin.err.PIN_MISMATCH": "Falsche PIN.",
       "pin.err.PIN_EXPIRED": "Diese PIN ist abgelaufen.",
       "pin.err.NO_PIN_SET": "Das Boot hat noch keine PIN.",
@@ -5835,7 +5856,7 @@
       "login.noToken": "Connexion OK mais Signal K n'a pas envoyé de jeton.",
       "login.network": "Erreur réseau :",
       "access.title": "Cet écran ne commande pas encore le pilote",
-      "access.body": "Pour utiliser les commandes, saisissez le PIN du bateau. Sans PIN, vous pouvez regarder les données.",
+      "access.body": "Barrer depuis cet écran demande un PIN autorisé. Sans PIN, on regarde seulement.",
       "access.step1": "Ouvrez l'admin Signal K (bouton ci-dessous).",
       "access.step2": "Allez dans",
       "access.step3": "Approuvez la demande de",
@@ -6365,7 +6386,7 @@
       "admin.lock": "Fermer la session",
       "admin.changePin": "Changer le PIN",
       "admin.unlockQ": "PIN du bateau",
-      "admin.unlockHint": "Le PIN maître déverrouille le groupe Technique sur cet écran jusqu'à ce que vous le verrouilliez.",
+      "admin.unlockHint": "Technique demande un PIN admin.",
       "admin.wrong": "PIN incorrect",
       "admin.waitUntil": "Trop d'essais : attendez jusqu'à {time}.",
       "admin.currentQ": "PIN actuel",
@@ -6376,14 +6397,14 @@
       "admin.pinSet": "PIN maître créé",
       "admin.pinSetBody": "C'est le PIN du bateau, le même que dans AnchorWatch Pro s'il est installé. Cet écran reste déverrouillé jusqu'à ce que vous le verrouilliez.",
       "admin.needTitle": "Groupe Technique verrouillé",
-      "admin.needBody": "Déverrouillez-le avec le PIN maître (Setup, Technique) pour faire ceci.",
+      "admin.needBody": "Il faut un PIN admin.",
       "pin.createMaster": "Créer le PIN maître du bateau",
-      "pin.noPinsHint": "Le PIN maître gère les PIN du bateau et déverrouille le groupe Technique. Des PIN invités peuvent être ajoutés ensuite. Le même que dans AnchorWatch Pro s'il est installé.",
+      "pin.noPinsHint": "Le PIN maître gère les utilisateurs. Il vaut aussi dans AnchorWatch Pro.",
       "pin.youMaster": "🔓 {alias} (maître)",
-      "pin.youGuest": "🔓 {alias} (invité)",
-      "pin.addGuest": "Ajouter un PIN invité",
+      "pin.youGuest": "🔓 {alias} (barre)",
+      "pin.addGuest": "Ajouter un utilisateur",
       "pin.master": "Maître",
-      "pin.guest": "Invité",
+      "pin.guest": "Barre",
       "pin.noExpiry": "sans expiration",
       "pin.expired": "expiré",
       "pin.until": "jusqu'au {date}",
@@ -6392,13 +6413,20 @@
       "pin.validity": "Validité",
       "pin.delete": "Supprimer",
       "pin.cardTitle": "Utilisateurs",
+      "pin.admin": "Admin",
+      "pin.youAdmin": "🔓 {alias} (admin)",
+      "pin.levelQ": "Que peut faire {alias} ?",
+      "pin.levelBody": "Admin ouvre aussi Technique. Les utilisateurs restent gérés par le maître.",
+      "pin.levelHelm": "Barrer seulement",
+      "pin.levelAdmin": "Admin",
+      "pin.level": "Niveau",
       "pilotcfg.title": "Virement, servo et vent",
       "pin.connectedTitle": "Connectés maintenant",
-      "pin.connectedHint": "Fermer termine la session de cet écran dans cette app ; il lui faudra un PIN pour barrer à nouveau.",
-      "pin.usersTitle": "Utilisateurs enregistrés",
+      "pin.connectedHint": "Fermer retire l'accès à cet écran jusqu'à ce que son PIN soit saisi à nouveau.",
+      "pin.usersTitle": "Utilisateurs",
       "pin.sumUsers": "{m} utilisateurs",
       "pin.sumConnected": "{n} connectés · {m} utilisateurs",
-      "pin.cardMasterOnly": "Seul le PIN maître peut voir et gérer les utilisateurs.",
+      "pin.cardMasterOnly": "Les utilisateurs se gèrent avec le PIN maître.",
       "pin.enterMaster": "Saisir le PIN maître",
       "pin.noneConnected": "Personne d'autre n'est connecté.",
       "pin.since": "depuis",
@@ -6406,37 +6434,37 @@
       "pin.revoke": "Fermer",
       "pin.aliasQ": "Nom",
       "pin.masterHint": "Qui détient le PIN maître (par exemple le skipper).",
-      "pin.guestHint": "Pour qui est ce PIN invité.",
+      "pin.guestHint": "Nom de la personne.",
       "pin.masterPinQ": "PIN maître",
-      "pin.guestPinQ": "PIN invité",
+      "pin.guestPinQ": "Son PIN",
       "pin.validityQ": "Valable combien de jours ?",
       "pin.validityHint": "Laisser vide pour sans expiration.",
       "pin.deleteQ": "Supprimer le PIN de {alias} ?",
       "pin.deleteBody": "Ses sessions ouvertes se ferment dans les deux apps.",
-      "pin.guestNoTech": "Un PIN invité n'ouvre pas le groupe Technique : il faut le PIN maître.",
-      "access.pinBtn": "Saisir le PIN du bateau (pilotage)",
-      "access.guestBtn": "Continuer en invité (lecture seule)",
+      "pin.guestNoTech": "Technique demande un PIN admin.",
+      "access.pinBtn": "Saisir un PIN pour barrer",
+      "access.guestBtn": "Seulement regarder",
       "access.orAdmin": "L'approuver à la main dans l'admin Signal K",
-      "access.pinHint": "Tout PIN du bateau (maître ou invité) autorise cet écran à piloter.",
+      "access.pinHint": "Tout PIN autorisé.",
       "access.approvedRw": "Approuvé avec le PIN du bateau - connexion…",
       "access.approvedRo": "Approuvé en invité : vous pouvez regarder, pas piloter - connexion…",
-      "pin.bootQ": "Le contrôle par PIN est activé",
-      "pin.bootBody": "Saisissez un PIN du bateau pour piloter depuis cet écran, ou regardez seulement les données.",
+      "pin.bootQ": "PIN activé",
+      "pin.bootBody": "Barrer depuis cet écran demande un PIN autorisé.",
       "pin.viewOnly": "Seulement regarder",
       "pin.activate": "Activer le contrôle par PIN",
       "pin.deactivate": "Désactiver le contrôle par PIN",
       "pin.enterPin": "Saisir un PIN",
       "pin.needMaster": "Il faut le PIN maître.",
-      "pin.hintOff": "Pour l'activer, il faut le PIN maître. Ensuite, chaque ordre au pilote, le débrayer aussi, demande un PIN du bateau (maître ou invité), et le groupe Technique le PIN maître. La télécommande du pilote fonctionne toujours. AnchorWatch Pro a son propre interrupteur.",
-      "pin.hintOnLocked": "Cet écran ne peut ni piloter ni ouvrir Technique tant qu'un PIN du bateau n'est pas saisi.",
-      "pin.activatedBody": "Les écrans sans PIN ne peuvent plus piloter. Celui-ci reste ouvert avec le PIN maître jusqu'à ce que vous fermiez la session.",
+      "pin.hintOff": "Ensuite, barrer demande un PIN et Technique un PIN admin.",
+      "pin.hintOnLocked": "Pour barrer depuis cet écran, saisissez un PIN.",
+      "pin.activatedBody": "Désormais, barrer demande un PIN.",
       "pin.deactivateQ": "Désactiver le contrôle par PIN ?",
       "pin.deactivateBody": "Tout le monde avec le visor pourra piloter.",
-      "pin.stateOn": "Contrôle par PIN : ACTIVÉ - seuls ceux qui ont un PIN du bateau pilotent",
-      "pin.stateOff": "Contrôle par PIN : DÉSACTIVÉ - tout le monde peut piloter",
+      "pin.stateOn": "PIN activé : barrer demande un PIN",
+      "pin.stateOff": "PIN désactivé : tout le monde peut barrer",
       "pin.helmQ": "PIN pour piloter",
-      "pin.helmHint": "Le pilote est verrouillé : chaque ordre, le débrayer aussi, demande un PIN du bateau (maître ou invité). La télécommande du pilote et le bouton du TinyPilot fonctionnent toujours.",
-      "pin.helmOkAgain": "Redonnez l'ordre.",
+      "pin.helmHint": "Barrer le bateau demande un PIN autorisé.",
+      "pin.helmOkAgain": "C'est bon. Appuyez à nouveau.",
       "pin.err.PIN_MISMATCH": "PIN incorrect.",
       "pin.err.PIN_EXPIRED": "Ce PIN a expiré.",
       "pin.err.NO_PIN_SET": "Le bateau n'a pas encore de PIN.",
@@ -18644,12 +18672,14 @@
       renderTargetArrow();
       let ok = false;
       let engageRefusal = null;   // Rev812
+      let pinMissing = false;     // Rev838: 401 - the PIN window asks, nothing else
       const sentTs = Date.now();   // Rev787
       const apIdAtSend = state.autopilotId || "";   // Rev794
       try {
         if (wasEngaged) {
           const r = await _apRetry(apDisengage);
           ok = !!(r && r.ok);
+          if (r && r.status === 401) pinMissing = true;
         } else {
           // Rev84: BACK to parallel Promise.all after Rev83's serial fix
           // introduced a click-reliability regression (Carlos: "no
@@ -18670,7 +18700,8 @@
           const rTgt = (capturedTarget != null && PRODUCT !== "generic") ? await _apRetry(() => apSetTargetRad(capturedTarget)) : { ok: true };
           const rEng = (rTgt && rTgt.ok) ? await _apRetry(apEngage) : rTgt;
           ok = !!(rEng && rEng.ok);
-          if (!ok && rEng && typeof rEng.json === "function") {
+          if (rEng && rEng.status === 401) pinMissing = true;
+          if (!ok && !pinMissing && rEng && typeof rEng.json === "function") {
             try { const j = await rEng.clone().json(); engageRefusal = j && j.error ? String(j.error) : null; } catch { /* no body */ }
           }
           if (ok) _preparedClear();   // Rev684: used
@@ -18717,7 +18748,8 @@
         eng.classList.add("failed");
         setTimeout(() => eng.classList.remove("failed"), 1500);
         // Rev710: a disengage that did not get through must be said aloud.
-        if (wasEngaged) _apWarnToast(t(PRODUCT === "generic" ? "ap.disengageFailedGeneric" : "ap.disengageFailed"));
+        if (pinMissing) { /* the PIN window is already open */ }
+        else if (wasEngaged) _apWarnToast(t(PRODUCT === "generic" ? "ap.disengageFailedGeneric" : "ap.disengageFailed"));
         // Rev812: an engage the backend refused (no fresh heading / wind) too.
         else if (engageRefusal) _apWarnToast(t("ap.engageRefused") + " (" + engageRefusal + ")");
       }
@@ -28788,7 +28820,9 @@
   }
   let _adminAsking = false;
   // Locked = this app asks for the PIN and this screen is not the master's.
-  function _adminLocked() { return !!(_admin.securityEnabled && !(_admin.unlocked && _admin.isMaster)); }
+  // Rev838: an admin PIN opens Technical too.
+  function _adminIsAdmin() { return !!(_admin.unlocked && (_admin.isMaster || _admin.level === "admin")); }
+  function _adminLocked() { return !!(_admin.securityEnabled && !_adminIsAdmin()); }
   function _pinBtn(parent, label, fn, cls) {
     const b = document.createElement("button");
     b.type = "button";
@@ -28840,7 +28874,7 @@
       _pinBtn(tools, t("pin.enterPin"), _helmUnlockFlow, "primary");
       _pinLine(tools, t("pin.hintOnLocked"));
     } else {
-      _pinLine(tools, t(_admin.isMaster ? "pin.youMaster" : "pin.youGuest").replace("{alias}", _admin.alias || ""), "row");
+      _pinLine(tools, t(_admin.isMaster ? "pin.youMaster" : _admin.level === "admin" ? "pin.youAdmin" : "pin.youGuest").replace("{alias}", _admin.alias || ""), "row");
       _pinBtn(tools, t("admin.lock"), _adminLockNow);
       if (master) _pinBtn(tools, t("pin.deactivate"), _pinDeactivateFlow);
     }
@@ -28916,7 +28950,7 @@
     if (!others.length) _pinLine(box, t("pin.noneConnected"));
     for (const x of others.concat(me)) {
       const r = row();
-      const who = `${x.alias} (${t(x.isMaster ? "pin.master" : "pin.guest").toLowerCase()})${x.isMe ? ` · ${t("pin.thisScreen")}` : ""}`;
+      const who = `${x.alias} (${_pinRole(x).toLowerCase()})${x.isMe ? ` · ${t("pin.thisScreen")}` : ""}`;
       text(r, who, `${x.device} · ${x.ip} · ${t("pin.since")} ${_pinDate(x.createdMs)}`);
       if (!x.isMaster && !x.isMe) _pinBtn(r, t("pin.revoke"), async () => {
         const res = await _pinApi("/sessions/revoke", { tokenShort: x.tokenShort });
@@ -28936,10 +28970,11 @@
         : (p.expiresMs < now ? t("pin.expired") : t("pin.until").replace("{date}", _pinDate(p.expiresMs)));
       const sub = [p.pin ? `PIN ${p.pin}` : null, exp, `${t("pin.lastAccess")} ${_pinDate(p.lastAccessMs)}`, p.notes || null]
         .filter(Boolean).join(" · ");
-      text(r, `${p.alias} (${t(p.isMaster ? "pin.master" : "pin.guest").toLowerCase()})`, sub);
+      text(r, `${p.alias} (${_pinRole(p).toLowerCase()})`, sub);
       _pinBtn(r, t("admin.changePin"), () => _pinChangeFlow(p));
       _pinBtn(r, t("pin.notes"), () => _pinNotesFlow(p));
       if (!p.isMaster) {
+        _pinBtn(r, t("pin.level"), () => _pinLevelFlow(p));
         _pinBtn(r, t("pin.validity"), () => _pinValidityFlow(p));
         _pinBtn(r, t("pin.delete"), () => _pinDeleteFlow(p));
       }
@@ -28969,16 +29004,31 @@
     else _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));
     _adminRefresh();
   }
+  // Rev838 (Carlos): each user is "steer only" or "admin" (also Technical).
+  function _pinRole(p) { return t(p.isMaster ? "pin.master" : p.level === "admin" ? "pin.admin" : "pin.guest"); }
+  // Closing the question without choosing keeps the lower level.
+  async function _pinAskLevel(alias) {
+    const admin = await _pmDialogShow("confirm", { title: t("pin.levelQ").replace("{alias}", alias), body: t("pin.levelBody"), okLabel: t("pin.levelAdmin"), cancelLabel: t("pin.levelHelm") });
+    return admin ? "admin" : "full";
+  }
+  async function _pinLevelFlow(p) {
+    const level = await _pinAskLevel(p.alias);
+    if (level === p.level) return;
+    const r = await _pinApi("/pin-update", { alias: p.alias, level });
+    if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
+    _adminPaint();
+  }
   async function _pinAddGuestFlow() {
     const alias = await _pmPrompt(t("pin.aliasQ"), "", t("pin.guestHint"));
     if (alias == null || !String(alias).trim()) return;
     const pin = await _pinAskNew("pin.guestPinQ");
     if (!pin) return;
+    const level = await _pinAskLevel(String(alias).trim());
     const days = await _pmPrompt(t("pin.validityQ"), "", t("pin.validityHint"));
     if (days == null) return;
     const d = Number(String(days).trim());
     const expiresMs = String(days).trim() && Number.isFinite(d) && d > 0 ? Date.now() + d * 86400000 : null;
-    const r = await _pinApi("/pin-set", { pin, alias: String(alias).trim(), expiresMs });
+    const r = await _pinApi("/pin-set", { pin, alias: String(alias).trim(), expiresMs, level });
     if (!r.ok) _pmAlert(t("alert.saveFail"), _pinErr(r.j, r.status));
     _adminPaint();
   }
@@ -29023,7 +29073,7 @@
       const r = await _pinApi("/pin-unlock", { pin: String(pin).trim() });
       if (r.ok) {
         await _adminRefresh();
-        if (_admin.securityEnabled && !_admin.isMaster) { _pmAlert(t("pin.guestNoTech"), ""); return false; }
+        if (_admin.securityEnabled && !_adminIsAdmin()) { _pmAlert(t("pin.guestNoTech"), ""); return false; }
         return true;
       }
       _pmAlert(t("admin.wrong"), _pinErr(r.j, r.status));

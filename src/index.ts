@@ -101,7 +101,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev837";
+const PLUGIN_REVISION = "Rev838";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -910,7 +910,7 @@ module.exports = function (app: any) {
   };
   const _helmAllowed = (req: any, res: any): boolean => {
     if (_boatPinOf().allowsUse(req)) return true;
-    res.status(401).json({ error: "a boat PIN is required to change anything", pinRequired: true });
+    res.status(401).json({ error: "PIN required", pinRequired: true });
     return false;
   };
   /** Apps outside the visor (KIP, Freeboard: Signal K Autopilot API and
@@ -999,8 +999,8 @@ module.exports = function (app: any) {
    *  group is locked: with this plugin's PIN layer on, only the MASTER's
    *  session (cookie) opens it. Steering: _helmAllowed (Rev814). */
   const requireAdmin = (req: any, res: any): boolean => {
-    if (_boatPinOf().allowsMaster(req)) return true;
-    res.status(403).json({ error: "master PIN required", adminRequired: true });
+    if (_boatPinOf().allowsAdmin(req)) return true;   // Rev838: master or an admin PIN
+    res.status(403).json({ error: "admin PIN required", adminRequired: true });
     return false;
   };
   /** Rev745 (GPT + Gemini F1): backups and images can hold the wifi key,
