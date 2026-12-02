@@ -13541,6 +13541,13 @@
       _tackForceLongArcSign = 0;
       _tackPendingFinalTargetRad = null;
       _startTackStepperLongArc(send, sign);
+    } else if (_tackPendingFinalTargetRad != null && _tackCountdownDir
+               && _tackAccumulatedRotationDeg >= TACK_STEPPER_SAFE_ARC_DEG) {
+      // Rev854: a long compass turn (tack plus taps) goes round in steps on
+      // the side asked for, never by pypilot's short way.
+      const send = _tackPendingFinalTargetRad;
+      _tackPendingFinalTargetRad = null;
+      _startTackStepperLongArc(send, _tackCountdownDir === "port" ? -1 : 1);
     } else if (_tackPendingFinalTargetRad != null) {
       const send = _tackPendingFinalTargetRad;
       _tackPendingFinalTargetRad = null;
@@ -18333,6 +18340,13 @@
   const TACK_STEPPER_INTERMEDIATE_DEG = 130;
   const TACK_STEPPER_ROTATE_THRESHOLD_DEG = 110;
   const TACK_STEPPER_TARGET_TOL_DEG = 8;
+  // Rev854 (Carlos sea trial 2026-12-02 17:12-17:13): a compass tack of
+  // 100 plus eight +10 taps (180 deg) sent the final target in one go;
+  // pypilot takes the short way and the boat turned to the OTHER side.
+  // From this many degrees on, the boat is walked round in steps on the
+  // side asked for, and the final target is only sent once it is less
+  // than this far away on that side.
+  const TACK_STEPPER_SAFE_ARC_DEG = 150;
   function _startTackStepperLongArc(finalTargetRad, forceSign) {
     if (typeof state.heading !== "number") return;
     _tackStepperState = {
@@ -18365,7 +18379,9 @@
     }
     // Also stop if the short-arc from heading now goes in the requested
     // direction - one final write reaches the target on the correct side.
-    if (Math.sign(arcToFinal) === s.sign) {
+    // Rev854: only when it is clearly shorter (a 178 deg arc can flip side
+    // with the next heading sample).
+    if (Math.sign(arcToFinal) === s.sign && Math.abs(arcToFinal) <= TACK_STEPPER_SAFE_ARC_DEG) {
       apSetTargetRad(s.finalTargetRad);
       _stopTackStepper();
       return;
@@ -18590,8 +18606,17 @@
             // update its final destination too. Otherwise its next step
             // would overwrite the freshly-nudged target with the pre-
             // nudge one and the sailor's tap would appear ignored.
-            if (_tackStepperState) _tackStepperState.finalTargetRad = finalTarget;
-            apSetTargetRad(finalTarget);
+            // Rev854: with the stepper running it alone writes (a direct
+            // write of a ~180 deg target let pypilot take the short way).
+            // A turn that grows past the safe arc starts the stepper.
+            if (_tackStepperState) {
+              _tackStepperState.finalTargetRad = finalTarget;
+            } else if (_tackCountdownDir && !String(_maneuverModeAtStart || "").includes("wind")
+                       && _tackAccumulatedRotationDeg >= TACK_STEPPER_SAFE_ARC_DEG) {
+              _startTackStepperLongArc(finalTarget, _tackCountdownDir === "port" ? -1 : 1);
+            } else {
+              apSetTargetRad(finalTarget);
+            }
           } else {
             // No countdown running: normal nudge write.
             apSetTargetRad(finalTarget);

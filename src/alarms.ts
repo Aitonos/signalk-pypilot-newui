@@ -168,6 +168,15 @@ export const RULE_RUDDER_TRIM_RAD   = 40 * Math.PI / 180; // 40 deg absolute
 export const RULE_PYPILOT_DISC_SEC = 15;
 export const PYPILOT_DISC_ENGAGED_WINDOW_MS = 5 * 60_000;
 
+/** Rev854 (Carlos sea trial 2026-12-02 17:36): in GPS and NAV modes pypilot
+ *  steers by the GPS track (COG), so the compass heading sits a few degrees
+ *  off its command with current, leeway or compass deviation while the boat
+ *  follows the route exactly. Heading-error rules mean nothing there. */
+export function steersByTrack(c: { sample?: { mode?: string | null; modeRef?: string | null } | null }): boolean {
+  const m = String(c.sample?.modeRef ?? c.sample?.mode ?? "").toLowerCase();
+  return m === "gps" || m === "nav";
+}
+
 export const DEFAULT_RULES: RuleDef[] = [
   {
     id: "heading-deviation",
@@ -190,6 +199,7 @@ export const DEFAULT_RULES: RuleDef[] = [
       // maniobra por su cuenta y el "error" que reporta pypilot es
       // el gap intencionado durante el swing.
       if (c.maneuverPseudoActive) return false;
+      if (steersByTrack(c)) return false;   // Rev854
       // Rev748: a big target change is still being steered to.
       if (c.courseChangeSettling) return false;
       // Rev323 mode-aware threshold. En wind / true-wind el heading
@@ -224,6 +234,7 @@ export const DEFAULT_RULES: RuleDef[] = [
       if (!c.kpis || !c.sample || !c.sample.engaged) return false;
       if (c.maneuverInProgress) return false; // Rev311: silencio en maniobra
       if (c.maneuverPseudoActive) return false; // Rev323: idem pseudo-modo
+      if (steersByTrack(c)) return false;   // Rev854
       if (c.courseChangeSettling) return false;  // Rev748
       const mean = c.kpis.window1m.meanErrorRad;
       return typeof mean === "number" && Math.abs(mean) > (5 * Math.PI / 180);
