@@ -1158,6 +1158,7 @@
       "pin.welcomePerms": "You can:",
       "pin.canHelm": "Steer",
       "pin.canTech": "Technical area",
+      "pin.canUsers": "Create and change users",
       "pin.welcomeEnd": "You're good to go. Fair winds!",
       "pin.err.PIN_MISMATCH": "Wrong PIN.",
       "pin.err.PIN_EXPIRED": "This PIN has expired.",
@@ -2917,6 +2918,7 @@
       "pin.welcomePerms": "Tienes permisos para:",
       "pin.canHelm": "Gobernar",
       "pin.canTech": "Zona técnica",
+      "pin.canUsers": "Crear y modificar usuarios",
       "pin.welcomeEnd": "¡Ya puedes operar! ¡Buena proa!",
       "pin.err.PIN_MISMATCH": "PIN incorrecto.",
       "pin.err.PIN_EXPIRED": "Este PIN ha caducado.",
@@ -4768,6 +4770,7 @@
       "pin.welcomePerms": "Du darfst:",
       "pin.canHelm": "Steuern",
       "pin.canTech": "Technikbereich",
+      "pin.canUsers": "Benutzer anlegen und ändern",
       "pin.welcomeEnd": "Du kannst loslegen. Mast- und Schotbruch!",
       "pin.err.PIN_MISMATCH": "Falsche PIN.",
       "pin.err.PIN_EXPIRED": "Diese PIN ist abgelaufen.",
@@ -6501,6 +6504,7 @@
       "pin.welcomePerms": "Vous pouvez :",
       "pin.canHelm": "Barrer",
       "pin.canTech": "Zone technique",
+      "pin.canUsers": "Créer et modifier les utilisateurs",
       "pin.welcomeEnd": "Vous pouvez y aller. Bon vent !",
       "pin.err.PIN_MISMATCH": "PIN incorrect.",
       "pin.err.PIN_EXPIRED": "Ce PIN a expiré.",
@@ -29283,7 +29287,8 @@
     perms.textContent = t("pin.welcomePerms");
     const items = document.createElement("div");
     items.className = "pc-items";
-    for (const [ok, key] of [[true, "pin.canHelm"], [_adminIsAdmin(), "pin.canTech"]]) {
+    // Rev849 (Carlos): the master also sees "create and change users".
+    for (const [ok, key] of [[true, "pin.canHelm"], [_adminIsAdmin(), "pin.canTech"], [!!(_admin.unlocked && _admin.isMaster), "pin.canUsers"]]) {
       const row = document.createElement("div");
       row.className = "pc-item " + (ok ? "pc-pass" : "pc-fail");
       const icon = document.createElement("div");
