@@ -51,6 +51,7 @@ import {
 import { ProfileAdvisor, type AdvisoryEvent } from "./profile-advisor";
 import { ProfileChangeLog, type ProfileChangeSource } from "./profile-change-log";
 import { GainChangeLog, GAIN_PATH_RE } from "./gain-change-log";
+import { SUPERVISOR_ADMIN_FIELD_RE } from "./constants";
 import { NavDb } from "./nav-db";
 import { wrapPi } from "./angles";
 import { processGustRestores, type GustRestore, type HeavyRestore } from "./gust-restore";
@@ -101,7 +102,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev851";
+const PLUGIN_REVISION = "Rev853";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -2085,11 +2086,18 @@ module.exports = function (app: any) {
         // route there checks its own rights - behind this guard nobody could
         // enter a PIN (Rev820 bug).
         const PIN_FREE_RE = /^\/(access\/|watch\/(focus|release)$|alarms\/(ack|mute)\/|visor-prefs\/ais-(ack|unack)$|maneuver-trace\/events?$|black-box\/seen)/;
+        // Rev853 (Carlos): Diagnostics & advice (Doctor, session recorder),
+        // the tuning knobs and the profile notes are for admin users: a helm
+        // user only steers.
+        const ADMIN_ROUTE_RE = /^\/(doctor\/|session-recorder\/|tuning\/knobs$|profiles\/metadata\/)/;
         const guard = (req: any, res: any, next: () => void) => { if (_helmAllowed(req, res)) next(); };
+        const adminGuard = (req: any, res: any, next: () => void) => { if (_helmAllowed(req, res) && requireAdmin(req, res)) next(); };
         const guarded: any = Object.create(base);
         for (const m of ["post", "put", "delete"]) {
           guarded[m] = (path: unknown, ...handlers: unknown[]) =>
-            typeof path === "string" && PIN_FREE_RE.test(path) ? base[m](path, ...handlers) : base[m](path, guard, ...handlers);
+            typeof path === "string" && PIN_FREE_RE.test(path) ? base[m](path, ...handlers)
+              : typeof path === "string" && ADMIN_ROUTE_RE.test(path) ? base[m](path, adminGuard, ...handlers)
+              : base[m](path, guard, ...handlers);
         }
         router = guarded;
       }
@@ -4829,6 +4837,10 @@ module.exports = function (app: any) {
       router.post("/supervisor/config", (req: any, res: any) => {
         if (!props.allowWrites) return res.status(403).json({ error: "allowWrites disabled" });
         const b = req.body || {};
+        // Rev853 (Carlos): the Smart pilot settings (and the sensor helpers,
+        // tack catch-up, NAV) are for admin users; the alarm settings sent
+        // here stay open to any PIN.
+        if (Object.keys(b).some((k) => SUPERVISOR_ADMIN_FIELD_RE.test(k)) && !requireAdmin(req, res)) return;
         const patch: Partial<PluginProps> = {};
         if (typeof b.autoProfileEnabled === "boolean") patch.autoProfileEnabled = b.autoProfileEnabled;
         if (typeof b.autoProfileLight  === "string") patch.autoProfileLight  = b.autoProfileLight.trim();

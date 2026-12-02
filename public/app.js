@@ -20164,6 +20164,13 @@
       }
       const v = e.target.value;
       if (v === state.profile) return;
+      // Rev853 (Carlos): the Tune tab is for admin users (a helm user
+      // picks a profile from the mode window).
+      if (_adminLocked()) {
+        setSelect("#profile-select", state.profile);
+        _adminUnlockFlow().then((ok) => { if (ok) { setSelect("#profile-select", v); pluginRaw("profile", v); } });
+        return;
+      }
       pluginRaw("profile", v);
     };
     $("#profile-select").addEventListener("change", _profileSelectOnChange);
@@ -26416,7 +26423,7 @@
     try { _activateTab("setup"); } catch { /* silent */ }
     const b = document.querySelector(`.setup-block[data-block-key="${key}"]`);
     if (!b) return;
-    if (TECH_BLOCKS.has(key) && _adminLocked() && !(await _adminUnlockFlow())) return;
+    if (ADMIN_BLOCKS.has(key) && _adminLocked() && !(await _adminUnlockFlow())) return;
     _setupFullscreenOn(b);
   }
   function _bootBlockTitle(key) {
@@ -28811,6 +28818,10 @@
     { id: "tech", i18n: "setup.group.tech", blocks: ["blackbox", "calibration", "connection", "advanced", "paths", "emergency", "backup", "users", "pilotcfg", "chart"] },
   ];
   const TECH_BLOCKS = new Set(SETUP_GROUPS[2].blocks);
+  // Rev853 (Carlos): Diagnostics & advice and Smart pilot are for admin
+  // users too - a helm user only steers. They stay in the Sailing group,
+  // locked like the Technical cards.
+  const ADMIN_BLOCKS = new Set([...TECH_BLOCKS, "doctor", "smartpilot"]);
   function reorderSetupBlocks() {
     const setup = document.getElementById("tab-setup");
     if (!setup) return;
@@ -28954,8 +28965,13 @@
   }
   function _adminPaint() {
     document.querySelectorAll("#tab-setup > .setup-block, body > .setup-block").forEach((b) => {
-      if (TECH_BLOCKS.has(b.dataset.blockKey || "")) b.classList.toggle("setup-locked", _adminLocked());
+      if (ADMIN_BLOCKS.has(b.dataset.blockKey || "")) b.classList.toggle("setup-locked", _adminLocked());
     });
+    // Rev852-853 (Carlos): the whole Tune tab is for admin users: greyed
+    // like the Technical cards without an admin PIN; tapping still asks
+    // for it. A helm user picks a profile from the mode window.
+    const tune = document.getElementById("tab-tune");
+    if (tune) tune.classList.toggle("tune-admin-locked", _adminLocked());
     const tools = document.getElementById("admin-tools");
     if (!tools) return;
     tools.textContent = "";
@@ -29335,7 +29351,7 @@
   // A locked Technical tile asks the PIN instead of opening.
   function _adminWireTiles() {
     document.querySelectorAll("#tab-setup > .setup-block").forEach((b) => {
-      if (!TECH_BLOCKS.has(b.dataset.blockKey || "")) return;
+      if (!ADMIN_BLOCKS.has(b.dataset.blockKey || "")) return;
       // Rev819: the Users card shows who is connected right now.
       if (b.dataset.blockKey === "users") {
         let wasOpen = false;

@@ -13,3 +13,9 @@
  *  - ServoHealth baseline learner (only counts on-load samples)
  */
 export const SERVO_ON_MIN_A = 0.3;
+
+/** Rev853 (Carlos): fields of POST /supervisor/config that only an admin
+ *  user (or the master) may change: Smart pilot, sensor helpers, tack
+ *  catch-up, NAV. The alarm fields sent to the same route stay open to any
+ *  boat PIN. */
+export const SUPERVISOR_ADMIN_FIELD_RE = /^(apbSource|autoDisengage|autoProfile|failSafe|gustStrategy|leeway|navAdvance|profileAdvisor|rollFf|steerRecovery|tackCatchup)/;

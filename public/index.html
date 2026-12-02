@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev851" />
+  <link rel="stylesheet" href="style.css?v=Rev853" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -1792,17 +1792,6 @@
           <div id="smart-steer-rec-status" class="hint" style="font-family:ui-monospace,monospace"></div>
         </div>
 
-        <!-- Subsection 4: sensor helpers (Rev300, unified in Rev304). -->
-        <div class="conn-sub">
-          <div class="conn-sub-title" data-i18n="smart.helpers.title">Sensor helpers</div>
-          <div class="hint" data-i18n="smart.helpers.hint">Opt-in. Leaves everything at 0 to disable. Leeway estimates side-slip from heel and boat speed; publishes on our own path so it does not collide with signalk-derived-data. Failsafe boat speed keeps the wind chain alive when speedo AND GPS both drop.</div>
-          <div id="smart-leeway-slider"></div>
-          <div id="smart-failsafe-slider"></div>
-          <div class="hint" style="font-family:ui-monospace,monospace">
-            <span data-i18n="smart.helpers.sourceLabel">BSP source:</span>
-            <b id="smart-bsp-source">—</b>
-          </div>
-        </div>
 
         <!-- Rev303/304: no Save button. Auto-save fires on any
              debounced change; this line only surfaces the last
@@ -2176,6 +2165,17 @@
         <div class="section-title" data-i18n="pilotcfg.title">Tack, servo and wind</div>
         <div id="config-sliders" class="gains-container">
           <!-- Configuration RangeSetting sliders injected by app.js. -->
+        </div>
+        <!-- Rev853 (Carlos): sensor helpers moved here from Smart pilot (Technical). -->
+        <div class="conn-sub">
+          <div class="conn-sub-title" data-i18n="smart.helpers.title">Sensor helpers</div>
+          <div class="hint" data-i18n="smart.helpers.hint">Opt-in. Leaves everything at 0 to disable. Leeway estimates side-slip from heel and boat speed; publishes on our own path so it does not collide with signalk-derived-data. Failsafe boat speed keeps the wind chain alive when speedo AND GPS both drop.</div>
+          <div id="smart-leeway-slider"></div>
+          <div id="smart-failsafe-slider"></div>
+          <div class="hint" style="font-family:ui-monospace,monospace">
+            <span data-i18n="smart.helpers.sourceLabel">BSP source:</span>
+            <b id="smart-bsp-source">—</b>
+          </div>
         </div>
       </div>
       <div class="setup-block" data-setup-order="100" data-block-key="chart">
@@ -3111,6 +3111,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev851"></script>
+  <script src="app.js?v=Rev853"></script>
 </body>
 </html>

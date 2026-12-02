@@ -5082,6 +5082,10 @@ body.tour-on #tide-pop .popup-box { max-width: min(560px, 94vw); max-height: non
 #admin-tools .hint { font-weight: 400; }
 #tab-setup .setup-block.setup-locked { opacity: 0.45; }
 #tab-setup .setup-block.setup-locked .section-title::after { content: " 🔒"; }
+/* Rev852-853: the Tune tab, greyed like the Technical cards. */
+#tab-tune.tune-admin-locked .tune-header,
+#tab-tune.tune-admin-locked .tune-unlock-row,
+#tab-tune.tune-admin-locked .gains-container { opacity: 0.45; }
 
 /* Rev668: each copy with its Restore button. */
 .bk-row { display: flex; gap: 8px; align-items: center; }
