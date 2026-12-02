@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.22.0 — 2026-12-02 — A Helm user only steers; long compass turns on the side asked for
+
+Rev848-855 on top of 3.21.0.
+
+- **User levels Master, Admin and Helm.** A Helm user only steers: Tune,
+  Diagnostics & advice and Smart pilot are for Admin users and the master,
+  greyed with a padlock in the visor and refused by the server as well.
+  A Helm user can still pick a profile from the mode window, set up the
+  alarms and silence them.
+- **The welcome after the PIN says the level**: "As a Helm user, you can:"
+  with steer, technical area and create and change users, each ticked or
+  crossed.
+- **Long compass turns go the way you asked** (sea trial on 2 December): a
+  tack of 100° plus +10 taps up to 180° sent the final course in one go, and
+  pypilot, taking the short way, turned the boat to the other side. From
+  150° on, the visor now walks the boat round in steps on the side asked for
+  and only sends the final course once it is clearly on that side. Checked
+  in a simulation with the visor's own code: 120 turns from 150° to 260°,
+  both sides, with compass noise, none the wrong way.
+- **No false "off the set course" in NAV and GPS**: there pypilot steers by
+  the GPS track, so the compass sits a few degrees off with current or
+  leeway while the boat follows the route exactly. The heading-error alarms
+  stay quiet in those modes.
+- **Sensor helpers** (leeway, fail-safe boat speed) move from Smart pilot
+  to the Technical card Tack, servo and wind.
+
 ## 3.21.0 — 2026-12-02 — User levels, alarms in plain words
 
 Rev834-847 on top of 3.20.0.
