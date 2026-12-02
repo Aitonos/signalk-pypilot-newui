@@ -1155,6 +1155,7 @@
       "pin.helmHint": "Steering the boat needs an authorised PIN.",
       "pin.welcomeQ": "Welcome, {alias}",
       "pin.welcomeBody": "The controls are unlocked.",
+      "pin.welcomePerms": "You can:",
       "pin.canHelm": "Steer",
       "pin.canTech": "Technical area",
       "pin.welcomeEnd": "You're good to go. Fair winds!",
@@ -2913,6 +2914,7 @@
       "pin.helmHint": "Para gobernar el barco hace falta un PIN autorizado.",
       "pin.welcomeQ": "Bienvenido, {alias}",
       "pin.welcomeBody": "Los controles han sido desbloqueados.",
+      "pin.welcomePerms": "Tienes permisos para:",
       "pin.canHelm": "Gobernar",
       "pin.canTech": "Zona técnica",
       "pin.welcomeEnd": "¡Ya puedes operar! ¡Buena proa!",
@@ -4763,6 +4765,7 @@
       "pin.helmHint": "Zum Steuern des Boots braucht es eine berechtigte PIN.",
       "pin.welcomeQ": "Willkommen, {alias}",
       "pin.welcomeBody": "Die Bedienung ist freigeschaltet.",
+      "pin.welcomePerms": "Du darfst:",
       "pin.canHelm": "Steuern",
       "pin.canTech": "Technikbereich",
       "pin.welcomeEnd": "Du kannst loslegen. Mast- und Schotbruch!",
@@ -6495,6 +6498,7 @@
       "pin.helmHint": "Barrer le bateau demande un PIN autorisé.",
       "pin.welcomeQ": "Bienvenue, {alias}",
       "pin.welcomeBody": "Les commandes sont déverrouillées.",
+      "pin.welcomePerms": "Vous pouvez :",
       "pin.canHelm": "Barrer",
       "pin.canTech": "Zone technique",
       "pin.welcomeEnd": "Vous pouvez y aller. Bon vent !",
@@ -29273,6 +29277,10 @@
     const band = document.createElement("div");
     band.className = "pc-verdict pc-ready";
     band.textContent = t("pin.welcomeBody");
+    // Rev848 (Carlos): "Tienes permisos para:" above the list.
+    const perms = document.createElement("div");
+    perms.className = "pin-welcome-perms";
+    perms.textContent = t("pin.welcomePerms");
     const items = document.createElement("div");
     items.className = "pc-items";
     for (const [ok, key] of [[true, "pin.canHelm"], [_adminIsAdmin(), "pin.canTech"]]) {
@@ -29290,7 +29298,7 @@
     const fair = document.createElement("div");
     fair.className = "boot-fair";
     fair.textContent = t("pin.welcomeEnd");
-    box.append(band, items, fair);
+    box.append(band, perms, items, fair);
     return _pmDialogShow("alert", { title: t("pin.welcomeQ").replace("{alias}", _admin.alias || ""), bodyNode: box });
   }
   // Rev840 (Carlos: "me pide SK"): on a screen Signal K has not approved yet,

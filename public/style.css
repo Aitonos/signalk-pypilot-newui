@@ -5585,5 +5585,6 @@ html.product-generic #tab-info .info-sub .info-sep { display: none; }
 .pin-welcome .pc-item-icon { font-size: 18px; }
 .pin-welcome .pc-item-label { font-size: 16px; }
 .pin-welcome .pc-verdict { font-weight: 700; }
+.pin-welcome .pin-welcome-perms { font-size: 16px; font-weight: 700; margin-top: 4px; }
 .pin-level { display: flex; flex-direction: column; gap: 10px; white-space: normal; }
 .pin-level select { width: 100%; font-size: 16px; padding: 10px; }
