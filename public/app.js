@@ -1155,7 +1155,9 @@
       "pin.helmHint": "Steering the boat needs an authorised PIN.",
       "pin.welcomeQ": "Welcome, {alias}",
       "pin.welcomeBody": "The controls are unlocked.",
-      "pin.welcomePerms": "You can:",
+      "pin.welcomePermsMaster": "As the master, you can:",
+      "pin.welcomePermsAdmin": "As an admin, you can:",
+      "pin.welcomePermsHelm": "As a helm user, you can:",
       "pin.canHelm": "Steer",
       "pin.canTech": "Technical area",
       "pin.canUsers": "Create and change users",
@@ -2915,7 +2917,9 @@
       "pin.helmHint": "Para gobernar el barco hace falta un PIN autorizado.",
       "pin.welcomeQ": "Bienvenido, {alias}",
       "pin.welcomeBody": "Los controles han sido desbloqueados.",
-      "pin.welcomePerms": "Tienes permisos para:",
+      "pin.welcomePermsMaster": "Como maestro, tienes permisos para:",
+      "pin.welcomePermsAdmin": "Como admin, tienes permisos para:",
+      "pin.welcomePermsHelm": "Como usuario de gobierno, tienes permisos para:",
       "pin.canHelm": "Gobernar",
       "pin.canTech": "Zona técnica",
       "pin.canUsers": "Crear y modificar usuarios",
@@ -4767,7 +4771,9 @@
       "pin.helmHint": "Zum Steuern des Boots braucht es eine berechtigte PIN.",
       "pin.welcomeQ": "Willkommen, {alias}",
       "pin.welcomeBody": "Die Bedienung ist freigeschaltet.",
-      "pin.welcomePerms": "Du darfst:",
+      "pin.welcomePermsMaster": "Als Master darfst du:",
+      "pin.welcomePermsAdmin": "Als Admin darfst du:",
+      "pin.welcomePermsHelm": "Als Rudergänger darfst du:",
       "pin.canHelm": "Steuern",
       "pin.canTech": "Technikbereich",
       "pin.canUsers": "Benutzer anlegen und ändern",
@@ -6501,7 +6507,9 @@
       "pin.helmHint": "Barrer le bateau demande un PIN autorisé.",
       "pin.welcomeQ": "Bienvenue, {alias}",
       "pin.welcomeBody": "Les commandes sont déverrouillées.",
-      "pin.welcomePerms": "Vous pouvez :",
+      "pin.welcomePermsMaster": "En tant que maître, vous pouvez :",
+      "pin.welcomePermsAdmin": "En tant qu'admin, vous pouvez :",
+      "pin.welcomePermsHelm": "En tant que barreur, vous pouvez :",
       "pin.canHelm": "Barrer",
       "pin.canTech": "Zone technique",
       "pin.canUsers": "Créer et modifier les utilisateurs",
@@ -29284,7 +29292,8 @@
     // Rev848 (Carlos): "Tienes permisos para:" above the list.
     const perms = document.createElement("div");
     perms.className = "pin-welcome-perms";
-    perms.textContent = t("pin.welcomePerms");
+    // Rev850 (Carlos): the heading names the level.
+    perms.textContent = t(_admin.isMaster ? "pin.welcomePermsMaster" : _admin.level === "admin" ? "pin.welcomePermsAdmin" : "pin.welcomePermsHelm");
     const items = document.createElement("div");
     items.className = "pc-items";
     // Rev849 (Carlos): the master also sees "create and change users".
