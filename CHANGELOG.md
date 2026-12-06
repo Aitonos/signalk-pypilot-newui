@@ -1,5 +1,50 @@
 # Changelog
 
+## 3.23.0 — 2026-12-06 — Who controls the pilot: user and device control, a history of every order
+
+Rev856-860 on top of 3.22.0.
+
+- **Safety fix: every order from the visor now goes through the boat PIN.**
+  Engaging already did, but taking the pilot off, changing mode, changing
+  course and tacking went through the Signal K Autopilot API, which only
+  checks the device's Signal K write access. A screen keeps that access
+  after its PIN session is closed, deleted or expired, so it could still
+  change mode, course and tack. These orders now use the plugin's own
+  routes, behind the PIN like engage. KIP and Freeboard-SK are unchanged
+  (Signal K security approves them).
+- **Two switches for the master** in Technical › Users. *User control
+  (PIN)*: controlling the pilot needs a boat PIN. *Device control* (needs
+  the first one on): only the devices the master authorises can control
+  the pilot; any other device is a view-only screen, with everything that
+  acts on the pilot greyed out and Tune and Setup locked. Silencing alarms
+  and AIS still works on every screen. With the master PIN the pilot can be
+  controlled from any device. Off by default, for crewed boats, charter or
+  children aboard; suggested by Moeritsen on the OpenMarine forum.
+- **Each device has its own identity**: the master gives it a name
+  ("Helm tablet"), and the MAC address is shown as a hint when it is on the
+  boat's Wi-Fi. The authorisation belongs to the device, so it stays when
+  someone locks and unlocks the PIN, or another person uses the same tablet.
+- **History of every order** (Users, master only): time, user, device,
+  where the boat was, heading, speed and the pilot's state, refused orders
+  included. Filter by day and user, download as CSV or as GPX to see the
+  orders on a chart. Kept 90 days. It never holds a PIN, a password or a
+  device's full id. Orders from KIP or Freeboard-SK show as "Signal K app".
+- **Logbook: who controlled the pilot.** Every sample records the user
+  and device that last gave the pilot an order, and the trip summary shows
+  the share of pilot-on time for each. With PIN control on, past
+  trips are for the master only; anybody else sees the trip in progress.
+  Deleting, renaming or discarding a trip is also the master's, and
+  renaming a trip now needs a PIN (it did not).
+- **The visor reloads itself after every update**, with a fresh address so
+  a phone cannot serve the cached page, and never in the middle of a tack.
+- **Wind tack after a cancel**: the visor assumed the pilot went back to
+  its wind mode, but pypilot stays in compass when somebody else touched
+  the pilot meanwhile; the visor now shows the mode the pilot really has. A
+  tack the pilot refuses for a reason that waiting will not fix is no longer
+  retried ten times: the visor says why straight away.
+- **Info no longer links to pypilot's own web page**: it steers with no PIN
+  at all. The link stays in Technical, which is for admin users.
+
 ## 3.22.0 — 2026-12-02 — A Helm user only steers; long compass turns on the side asked for
 
 Rev848-855 on top of 3.21.0.
