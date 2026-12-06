@@ -1,5 +1,28 @@
 # Changelog
 
+## 3.23.1 — 2026-12-07 — A tenth of the network traffic
+
+Rev861-862 on top of 3.23.0. After a day on the water where the boat's
+router choked, we measured what each visor asks the server: about 100
+requests a minute per screen. Now about 12.
+
+- **One request every 5 s** (`/visor/tick`) instead of six: the network
+  check, the plugin status, the alarm state and the shared visor settings
+  come in one answer. The alarm state still comes every 5 s, with the
+  screen off too, so nothing that sounds changes.
+- **AUTOWIND is no longer polled**: it already arrives over Signal K's
+  WebSocket.
+- **Alarm rules** are asked again only when one changes, on any screen, and
+  every 5 minutes.
+- **The Setup cards' status** (log capture, manoeuvre trace, session
+  recorder, watch inspector, Smart pilot) is asked only while Setup is on
+  screen. Their timers were never stopped, so a visor that had once been in
+  Setup kept asking all day.
+- **With the page hidden** (screen off, another tab) the pypilot values
+  refresh pauses.
+- Measured on the boat with the same screens open: from about 220 to about
+  20 requests a minute.
+
 ## 3.23.0 — 2026-12-06 — Who controls the pilot: user and device control, a history of every order
 
 Rev856-860 on top of 3.22.0.
