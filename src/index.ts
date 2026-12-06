@@ -103,7 +103,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev860";
+const PLUGIN_REVISION = "Rev862";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -1040,6 +1040,9 @@ module.exports = function (app: any) {
     return false;
   };
 
+  /** Rev862: moves when an alarm rule changes (enable, mute, severity);
+   *  the visor asks the rules again only then (and every 5 min). */
+  let _alarmRulesRev = 0;
   // ---- Rev857: what each user does (user-log.ts) and who had the helm.
   let _userLog: UserLog | null = null;
   const _userLogOf = (): UserLog => {
@@ -2384,6 +2387,28 @@ module.exports = function (app: any) {
         });
       });
 
+      // Rev862 (audit 2026-12-06: each visor asked /status twice, the alarm
+      // state, the visor prefs and more, every 5 s - ~100 requests a minute
+      // per screen). One answer every 5 s with what the visor polls: the
+      // three /status fields its poll reads, the alarm state (what sounds),
+      // the shared visor prefs (small: settings + silenced AIS) and a
+      // counter that moves when an alarm rule changes, so the rules are
+      // asked again only then.
+      router.get("/visor/tick", (req: any, res: any) => {
+        _deviceTouch(req, res);
+        try { res.set("Cache-Control", "no-store"); } catch { /* */ }
+        res.json({
+          status: {
+            revision: PLUGIN_REVISION,
+            healthy: client?.healthy ?? false,
+            maintenance: _maintActive() ? { reason: _maintenance!.reason, sinceMs: _maintenance!.sinceMs } : null,
+          },
+          alarms: alarms ? alarms.snapshot() : null,
+          prefs: getVisorPrefs().snapshot(),
+          rulesRev: _alarmRulesRev,
+        });
+      });
+
       router.get("/paths", (_req: any, res: any) => {
         const items: any[] = [];
         for (const [name, meta] of Object.entries(lastCatalog)) {
@@ -2860,12 +2885,14 @@ module.exports = function (app: any) {
         const mins = Number(req.query?.min);
         const durMs = isFinite(mins) && mins > 0 ? mins * 60_000 : 15 * 60_000;
         const ok = alarms.mute(String(req.params?.id || ""), durMs);
+        if (ok) _alarmRulesRev++;   // Rev862
         res.json({ ok, durationMs: durMs });
       });
       router.post("/alarms/enable/:id", (req: any, res: any) => {
         if (!alarms) { res.status(503).json({ error: "alarms not initialised" }); return; }
         const on = String(req.query?.on ?? "1") !== "0";
         const ok = alarms.setEnabled(String(req.params?.id || ""), on);
+        if (ok) _alarmRulesRev++;   // Rev862
         res.json({ ok, enabled: on });
       });
       // Rev342 (Carlos, 2026-09-28): change the severity of one rule
@@ -2880,6 +2907,7 @@ module.exports = function (app: any) {
         }
         const ok = alarms.setRuleSeverity(id, sev);
         if (!ok) return res.status(404).json({ error: "unknown rule id" });
+        _alarmRulesRev++;   // Rev862
         // Persist the override so it survives a plugin restart.
         try {
           const map = { ...(props.alarmSeverityOverrides || {}) };

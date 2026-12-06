@@ -7482,6 +7482,111 @@
   let _netBannerState = "";  // "", "warn", "recovering"
   const NET_REOPEN_GRACE_MS = 5000;
   let _netGraceUntil = 0;
+  // Rev862: what the status poll did with /status, fed by the visor tick
+  // (revision -> reload, pypilot healthy, maintenance).
+  function _onStatusPoll(j) {
+    if (!j || typeof j !== "object") return;
+    // Rev682: a visor left open across a plugin update runs the old code
+    // (e.g. its downwind gain writes lack the mark Rev678 added, so the
+    // server refuses them once a PIN is set). Reload on a new revision.
+    // Rev856 (Carlos 2026-12-05, "siempre, como en mareas"; Michael saw an
+    // old visor after updating): engaged or not, but never in the middle
+    // of a tack. And with a new address, as AnchorWatch does (its Rev505):
+    // a plain reload() can bring the cached page back on a phone, and the
+    // once-per-revision guard would then leave it old for good.
+    try {
+      const mine = (document.querySelector('script[src*="app.js"]')?.src.match(/v=(Rev\d+)/) || [])[1];
+      // Once per revision: a cached old page must not reload in a loop.
+      let done = "";
+      try { done = sessionStorage.getItem("pypilot-newui.reloadedFor") || ""; } catch { /* silent */ }
+      const tackState = state.pypilotValues?.["ap.tack.state"];
+      const tackBusy = !!(state.virtualTack && state.virtualTack.active)
+        || (tackState != null && tackState !== "" && tackState !== "none");
+      if (mine && j.revision && j.revision !== mine && done !== j.revision && !tackBusy) {
+        try { sessionStorage.setItem("pypilot-newui.reloadedFor", j.revision); } catch { /* silent */ }
+        console.info(`[visor] plugin ${j.revision}, this page ${mine}: reloading`);
+        const u = new URL(location.href);
+        u.searchParams.set("v", j.revision);
+        location.replace(u.toString());
+        return;
+      }
+    } catch { /* silent */ }
+    if (typeof j.healthy !== "boolean") return;
+    const prev = state.pypilotHealthy;
+    if (PRODUCT === "generic") j.healthy = true;   // Rev792: pypilot's health is not the spin-off's
+    state.pypilotHealthy = j.healthy;
+    { const m = !!j.maintenance; if (m !== !!state.maintenance) { state.maintenance = j.maintenance || null; renderEngage(); } }   // Rev742
+    if (prev !== j.healthy) {
+      renderEngage();
+      // Rev267 (Carlos): TGT y diamond dependen del flag healthy;
+      // fuerza el repintado del compás y del label ahora, no esperando
+      // al siguiente delta.
+      try { renderTargetArrow(); } catch { /* silent */ }
+      try { scheduleRenderControl(); } catch { /* silent */ }
+      if (prev === true && j.healthy === false) {
+        // Rev268: snapshot al cortar por si más tarde toca ofrecer
+        // restauración del target.
+        _pypilotCaptureDisconnectSnapshot();
+      }
+      if (prev === false && j.healthy === true) {
+        _pypilotShowReconnectedToast();
+        // Rev268: banner "¿restaurar target?" si estabamos engaged
+        // y el corte ha durado entre 20 s y 5 min.
+        _pypilotMaybeOfferRestore();
+      }
+    }
+  }
+
+  // Rev862 (audit 2026-12-06: ~100 requests a minute per screen). ONE request
+  // every 5 s, hidden or not (the alarm state is what sounds): it is the
+  // network ping (round trip, 4 s timeout), the status poll, the alarm state
+  // and the shared visor prefs. Rules are asked again only when their counter
+  // moves (or every 5 min). A plugin without /visor/tick (404) gets the old
+  // separate requests.
+  let _vtLegacy = false;
+  let _vtRulesRev = null;
+  async function _visorTick() {
+    if (_vtLegacy) { _netHealthPing(); _legacyStatusPoll(); _alFetch(); return; }
+    const t0 = performance.now();
+    let j = null;
+    try {
+      const r = await fetch(`/plugins/${PLUGIN_ID}/visor/tick`, {
+        credentials: "include",
+        cache: "no-store",
+        signal: AbortSignal.timeout(4000),
+      });
+      const rtt = performance.now() - t0;
+      if (r.ok) {
+        _lastPingRttMs = Math.round(rtt);
+        _lastPingErrTs = null;
+        j = await r.json();
+      } else if (r.status === 404) {
+        _vtLegacy = true;
+        _visorTick();
+        return;
+      } else if (r.status !== 401) {  // ignore auth churn
+        _lastPingErrTs = Date.now();
+      }
+    } catch {
+      _lastPingErrTs = Date.now();
+    }
+    if (!j) return;
+    try { _onStatusPoll(j.status); } catch { /* silent */ }
+    try { _alApplyTick(j.alarms, j.rulesRev); } catch { /* silent */ }
+    try {
+      if (j.prefs && typeof j.prefs === "object") {
+        if (!j.prefs.initialized) _vpFetch();   // first run: it uploads the old local prefs
+        else _vpApply(j.prefs);
+      }
+    } catch { /* silent */ }
+  }
+  async function _legacyStatusPoll() {
+    try {
+      const r = await fetch(`/plugins/${PLUGIN_ID}/status`, { credentials: "include" });
+      if (r.ok) _onStatusPoll(await r.json());
+    } catch { /* silent */ }
+  }
+
   async function _netHealthPing() {
     const t0 = performance.now();
     try {
@@ -7574,8 +7679,9 @@
   function _netHealthStart() {
     _netHealthTick();
     setInterval(_netHealthTick, 2000);
-    _netHealthPing();
-    setInterval(_netHealthPing, 5000);
+    // Rev862: the visor tick is the ping (and the status and alarm polls).
+    _visorTick();
+    setInterval(_visorTick, 5000);
   }
   // Rev446 (Carlos): "pantalla completa en el navegador y hacer que la
   // pantalla ni se apague ni se atenúe, como YouTube". One floating
@@ -20843,7 +20949,13 @@
     if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
     return `${(b / 1024 / 1024).toFixed(2)} MB`;
   }
+  // Rev861 (audit 2026-12-06): the Setup cards' status timers were never
+  // stopped, so every visor that had once been in Setup kept asking for
+  // them all day. They only ask while Setup is on screen; entering Setup
+  // refreshes them at once (_tabPostActivate).
+  function _setupInView() { return !document.hidden && !!document.querySelector("#tab-setup.active"); }
   async function _lcRefreshStatus() {
+    if (!_setupInView()) return;   // Rev861: only while Setup is on screen
     try {
       const r = await skFetch(`/plugins/${PLUGIN_ID}/log-capture/status`);
       if (!r.ok) return;
@@ -20910,6 +21022,7 @@
   // Mirrors the log-capture card patterns so the sailor gets the same
   // muscle memory (toggle + status pill + Show recent).
   async function _mtRefreshStatus() {
+    if (!_setupInView()) return;   // Rev861: only while Setup is on screen
     try {
       const r = await skFetch(`/plugins/${PLUGIN_ID}/maneuver-trace/status`);
       if (!r.ok) return;
@@ -20973,6 +21086,7 @@
   // /watch/status every 3 s while it's on screen.
   let _watchInspectorTimer = null;
   async function _refreshWatchInspector() {
+    if (!_setupInView()) return;   // Rev861: only while Setup is on screen
     try {
       const r = await skFetch(`/plugins/${PLUGIN_ID}/watch/status`);
       if (!r.ok) return;
@@ -21033,6 +21147,7 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
   async function _sessRefreshStatus() {
+    if (!_setupInView()) return;   // Rev861: only while Setup is on screen
     try {
       const r = await skFetch(`/plugins/${PLUGIN_ID}/session-recorder/status`);
       if (!r.ok) return;
@@ -21453,6 +21568,7 @@
     } catch { /* silent */ }
   }
   async function _smartRefreshStatus() {
+    if (!_setupInView()) return;   // Rev861: only while Setup is on screen
     try {
       const r = await skFetch(`/plugins/${PLUGIN_ID}/supervisor/status`);
       if (!r.ok) return;
@@ -24088,6 +24204,9 @@
     // Rev104: same for the Doctor.
     if (id === "setup") {
       loadStatus(); refreshPaths(); sqOnTabEnter(); pcOnTabEnter(); doctorOnTabEnter();
+      // Rev861: the cards' status, at once (their timers skip while Setup is not shown).
+      // After the panel is marked active (a swipe marks it on the next frame).
+      setTimeout(() => { for (const f of [_sessRefreshStatus, _lcRefreshStatus, _mtRefreshStatus, _refreshWatchInspector, _smartRefreshStatus]) { try { f(); } catch { /* silent */ } } }, 150);
       // Rev189 (Carlos): "Sigue cargando mal los valores de sliders en
       // la primera carga y hay que darle a reload, esto ademas afecta al
       // delay de tack, a diagnosticos, etc". Always refresh on Setup
@@ -26841,17 +26960,27 @@
   };
   const AL_REPLAY_SEC = 25;         // repeat unacked alarm sound every N s
 
-  async function _alFetch() {
+  // Rev861 (audit 2026-12-06: ~54 requests a minute per visor). The alarm
+  // STATE (what sounds) is asked every round, as before, hidden or not. The
+  // RULES only paint the settings card: asked on load, right after a change
+  // made here (_alFetch(true)), and every 5 min for changes made on another
+  // screen.
+  let _alRulesTs = 0;
+  let _autowindAsked = false;
+  const AL_RULES_EVERY_MS = 5 * 60_000;
+  async function _alFetch(forceRules = false) {
     try {
+      const needRules = forceRules === true || !_alRulesTs || Date.now() - _alRulesTs > AL_RULES_EVERY_MS;
       const [stateRes, rulesRes] = await Promise.all([
         fetch(`/plugins/${PLUGIN_ID}/alarms/state`),
-        fetch(`/plugins/${PLUGIN_ID}/alarms/rules`),
+        needRules ? fetch(`/plugins/${PLUGIN_ID}/alarms/rules`) : Promise.resolve(null),
       ]);
       if (stateRes.ok) _al.state = await stateRes.json();
-      if (rulesRes.ok) {
+      if (rulesRes && rulesRes.ok) {
         const rj = await rulesRes.json();
         _al.rules = rj.rules || [];
         _al.lightWind = rj.lightWind || null;   // Rev748
+        _alRulesTs = Date.now();
       }
       _alRenderBanner();
       _alRenderConfig();
@@ -26859,7 +26988,10 @@
     } catch { /* silent */ }
     // Rev498: shared visor prefs ride the same 5 s poll.
     _vpFetch();
-    _autowindFetch();
+    // Rev861: AUTOWIND is not polled any more - the plugin publishes every
+    // change on steering.autopilot.autowind (same object as GET /autowind)
+    // and Signal K sends the last value on (re)subscribe. Asked once at boot.
+    if (!_autowindAsked) { _autowindAsked = true; _autowindFetch(); }
   }
   function _alSeverityIcon(sev) {
     return sev === "alarm" ? "!" : sev === "warn" ? "⚠" : "ℹ";
@@ -27028,7 +27160,7 @@
         _al.dismissedIds.add(_alKey(a));
         _alRenderBanner();
         skFetch(`/plugins/${PLUGIN_ID}/alarms/ack/${a.ruleId}`, { method: "POST" })
-          .then(() => _alFetch())
+          .then(() => _alFetch(true))
           .catch(() => {});
       });
       // Rev121: X button - dismiss locally (hides until the underlying
@@ -27043,7 +27175,7 @@
         _al.dismissedIds.add(_alKey(a));
         _alRenderBanner();
         fetch(`/plugins/${PLUGIN_ID}/alarms/ack/${a.ruleId}`, { method: "POST" })
-          .then(() => _alFetch())
+          .then(() => _alFetch(true))
           .catch(() => {});
       });
       row.appendChild(icon);
@@ -27109,7 +27241,7 @@
               body: JSON.stringify({ alarmsEnabled: ids }),
             });
           })
-          .then(() => _alFetch())
+          .then(() => _alFetch(true))
           .catch(() => {});
       });
       toggle.appendChild(cb);
@@ -27159,7 +27291,7 @@
         const url = muted
           ? `/plugins/${PLUGIN_ID}/alarms/mute/${r.id}?min=0.01`   // ~0.6s = clear mute
           : `/plugins/${PLUGIN_ID}/alarms/mute/${r.id}?min=15`;
-        fetch(url, { method: "POST" }).then(() => _alFetch()).catch(() => {});
+        fetch(url, { method: "POST" }).then(() => _alFetch(true)).catch(() => {});
       });
       // Rev374 (Carlos, 2026-09-30): per-rule severity override
       // dropdown. Closes the Rev342 backend loop
@@ -27256,7 +27388,7 @@
       Object.assign(lw, patch.lightWindKn != null ? { kn: patch.lightWindKn } : {}, patch.lightWindAction ? { action: patch.lightWindAction } : {});
       skFetch(`/plugins/${PLUGIN_ID}/supervisor/config`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch),
-      }).then(() => _alFetch()).catch(() => {});
+      }).then(() => _alFetch(true)).catch(() => {});
     };
     const lab = document.createElement("span");
     lab.textContent = t("alarm.lightWind.under");
@@ -27382,10 +27514,30 @@
       setTimeout(() => _alSpeak(spoken), 350);
     }
   }
+
+  // Rev862: the alarm part of the visor tick. The state is the same object
+  // /alarms/state returns; the rules come again only when their counter moved
+  // (a change made on any screen) or every 5 min.
+  function _alApplyTick(snap, rulesRev) {
+    if (!_al.timer) return;   // alarmsStart() not run yet
+    if (rulesRev != null && _vtRulesRev != null && rulesRev !== _vtRulesRev) {
+      _vtRulesRev = rulesRev;
+      _alFetch(true);
+      return;
+    }
+    if (rulesRev != null) _vtRulesRev = rulesRev;
+    if (Date.now() - _alRulesTs > AL_RULES_EVERY_MS) { _alFetch(true); return; }
+    if (snap && typeof snap === "object") _al.state = snap;
+    _alRenderBanner();
+    _alRenderConfig();
+    _alMaybePlaySound();
+  }
   function alarmsStart() {
     if (_al.timer) return;
     _alFetch();
-    _al.timer = setInterval(_alFetch, 5000);  // Rev355: 2s -> 5s (alarms fetch; sticky panel still gets net-health via WS)
+    // Rev862: no own timer any more - the visor tick brings the alarm state
+    // every 5 s (_alApplyTick). Rev355 had it at 5 s already.
+    _al.timer = true;
     // Rev375 (Carlos, 2026-09-30): 1 Hz mute countdown updater. Walks
     // any .ac-status[data-muted-until] pill and updates its mm:ss
     // in place, no fetch. When the countdown reaches zero, triggers
@@ -27409,7 +27561,7 @@
           const ss = String(remainSec % 60).padStart(2, "0");
           node.textContent = `${t("alarm.muted")} ${mm}:${ss}`;
         }
-        if (expired) _alFetch();
+        if (expired) _alFetch(true);
       }, 1000);
     }
   }
@@ -30003,62 +30155,7 @@
     // "Pypilot conectado" toast that autohides in a few seconds so
     // the sailor gets positive confirmation, not just the absence
     // of an alarm.
-    setInterval(async () => {
-      try {
-        const r = await fetch(`/plugins/${PLUGIN_ID}/status`, { credentials: "include" });
-        if (!r.ok) return;
-        const j = await r.json();
-        // Rev682: a visor left open across a plugin update runs the old code
-        // (e.g. its downwind gain writes lack the mark Rev678 added, so the
-        // server refuses them once a PIN is set). Reload on a new revision.
-        // Rev856 (Carlos 2026-12-05, "siempre, como en mareas"; Michael saw an
-        // old visor after updating): engaged or not, but never in the middle
-        // of a tack. And with a new address, as AnchorWatch does (its Rev505):
-        // a plain reload() can bring the cached page back on a phone, and the
-        // once-per-revision guard would then leave it old for good.
-        try {
-          const mine = (document.querySelector('script[src*="app.js"]')?.src.match(/v=(Rev\d+)/) || [])[1];
-          // Once per revision: a cached old page must not reload in a loop.
-          let done = "";
-          try { done = sessionStorage.getItem("pypilot-newui.reloadedFor") || ""; } catch { /* silent */ }
-          const tackState = state.pypilotValues?.["ap.tack.state"];
-          const tackBusy = !!(state.virtualTack && state.virtualTack.active)
-            || (tackState != null && tackState !== "" && tackState !== "none");
-          if (mine && j.revision && j.revision !== mine && done !== j.revision && !tackBusy) {
-            try { sessionStorage.setItem("pypilot-newui.reloadedFor", j.revision); } catch { /* silent */ }
-            console.info(`[visor] plugin ${j.revision}, this page ${mine}: reloading`);
-            const u = new URL(location.href);
-            u.searchParams.set("v", j.revision);
-            location.replace(u.toString());
-            return;
-          }
-        } catch { /* silent */ }
-        if (typeof j.healthy !== "boolean") return;
-        const prev = state.pypilotHealthy;
-        if (PRODUCT === "generic") j.healthy = true;   // Rev792: pypilot's health is not the spin-off's
-        state.pypilotHealthy = j.healthy;
-        { const m = !!j.maintenance; if (m !== !!state.maintenance) { state.maintenance = j.maintenance || null; renderEngage(); } }   // Rev742
-        if (prev !== j.healthy) {
-          renderEngage();
-          // Rev267 (Carlos): TGT y diamond dependen del flag healthy;
-          // fuerza el repintado del compás y del label ahora, no esperando
-          // al siguiente delta.
-          try { renderTargetArrow(); } catch { /* silent */ }
-          try { scheduleRenderControl(); } catch { /* silent */ }
-          if (prev === true && j.healthy === false) {
-            // Rev268: snapshot al cortar por si más tarde toca ofrecer
-            // restauración del target.
-            _pypilotCaptureDisconnectSnapshot();
-          }
-          if (prev === false && j.healthy === true) {
-            _pypilotShowReconnectedToast();
-            // Rev268: banner "¿restaurar target?" si estabamos engaged
-            // y el corte ha durado entre 20 s y 5 min.
-            _pypilotMaybeOfferRestore();
-          }
-        }
-      } catch { /* silent */ }
-    }, 5000);  // Rev355 (Carlos, 2026-09-30, log audit): was 1000ms → 5000ms. The pypilot-healthy toast is a courtesy signal, not a HUD; 5s cadence is enough and eliminates the /status spam that dominated the browser network tab.
+    // Rev862: the status poll is part of the visor tick now (_visorTick).
     // Rev21: pull current pypilot values once so sliders show real positions
     // (gains, config, calibration inputs). Retry after 3s in case the
     // catalog arrives late.
@@ -30124,6 +30221,7 @@
       // trial logs) and makes "open Setup → values already there" the
       // common case regardless of how long the tab stayed on CONTROL.
       setInterval(() => {
+        if (document.hidden) return;   // Rev861: not while nobody looks
         try { refreshPypilotValues().catch(() => {}); } catch { /* silent */ }
       }, 10_000);
     })();
