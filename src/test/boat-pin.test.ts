@@ -49,8 +49,8 @@ function tmpFile(): string {
 
 describe("boat-pin - the mareas model", () => {
   it("the shared file sits next to the plugins' data folders", () => {
-    const f = boatPinsFile("/home/pi/.signalk/plugin-config-data/signalk-pypilot-newui");
-    assert.equal(f.replace(/\\/g, "/").endsWith("/home/pi/.signalk/plugin-config-data/boat-pins.json"), true);
+    const f = boatPinsFile("/srv/boat/.signalk/plugin-config-data/signalk-pypilot-newui");
+    assert.equal(f.replace(/\\/g, "/").endsWith("/srv/boat/.signalk/plugin-config-data/boat-pins.json"), true);
   });
 
   it("first PIN = master with auto-unlock; guests only by the master", async () => {
