@@ -56,4 +56,19 @@ describe("trip recorder - live trip (Rev516)", () => {
     const sum = r.stop();
     assert.ok(sum && sum.distanceNm > TRIP_MIN_DISTANCE_NM, `kept: ${sum?.distanceNm}`);
   });
+
+  it("Rev857: who had the helm - share of the pilot-on time by user · device", () => {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "trip-"));
+    const r = new TripRecorder({ dataDir, flushIntervalMs: 3_600_000 } as any);
+    r.start({ navStateAtStart: "sailing", gainsAtStart: null, revision: "test" });
+    const t0 = Date.now();
+    for (let i = 0; i < 40; i++) r.sample({ ...sample(t0 + i * 1000, 42.27), helm: "Carlos · Móvil" });
+    for (let i = 40; i < 50; i++) r.sample({ ...sample(t0 + i * 1000, 42.27), helm: "Lucía · Tablet caña" });
+    for (let i = 50; i < 60; i++) r.sample({ ...sample(t0 + i * 1000, 42.27), engaged: false, helm: null });   // by hand
+    const sum = r.summary(r.currentTripId()!) as any;
+    assert.equal(Math.round(sum.helmShare["Carlos · Móvil"]), 80);
+    assert.equal(Math.round(sum.helmShare["Lucía · Tablet caña"]), 20);
+    r.flushNow();
+    assert.match(fs.readFileSync(r.jsonlPath(r.currentTripId()!), "utf8"), /"helm":"Lucía · Tablet caña"/);
+  });
 });

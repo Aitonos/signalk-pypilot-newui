@@ -20,7 +20,7 @@ import { DisplayPresets } from "./display-presets";
 import { BlackBox, BlackBoxSample } from "./black-box";
 import { pruneLogDir } from "./log-retention";
 import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route-nav";
-import { adjustedFinalWindRad } from "./virtual-tack";
+import { adjustedFinalWindRad, vtStartRefusal } from "./virtual-tack";
 import { applyFirefoxFix, firefoxFixStatus } from "./firefox-fix";
 import { ServoHealthMonitor, ServoHealthSnapshot } from "./servo-health";
 import { AlarmEngine, resolveEnabled, CourseChangeWatch, LIGHT_WIND_DEFAULT_KN, GENERIC_RULES } from "./alarms";
@@ -79,7 +79,8 @@ import { SteerWatch } from "./steer-watch";
 import { AutowindDecider, WindSubMode, AUTOWIND_DEFAULT_THRESHOLD_DEG, AUTOWIND_MIN_TWS_KN, freshNumber, decisionTwaDeg } from "./autowind";
 import { ManeuverGate } from "./maneuver-gate";
 import { AdminPin } from "./admin-pin";
-import { BoatPin, boatPinsFile } from "./boat-pin";
+import { BoatPin, boatPinsFile, clientIp, shortDevice } from "./boat-pin";
+import { UserLog, UserLogEntry, pickDetail, actionOf, toCsv, toGpx, shortId } from "./user-log";
 import { backupImageName, SD_PROBE_COMMAND, SD_BACK_COMMAND, sdImageMiB, sdReadConsistentCommand, isSdImageName, sdImagesToDrop, sdDestinations, isAllowedFolder, folderRoots } from "./tinypilot-sd";
 import { parsePypilotConf, planRestore, CatalogEntry } from "./settings-restore";
 import { CLOCK_PROBE_COMMAND, parseClockProbe, decideClockSync, setClockCommand } from "./tinypilot-clock";
@@ -102,7 +103,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev855";
+const PLUGIN_REVISION = "Rev860";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -893,6 +894,7 @@ module.exports = function (app: any) {
         saveLayer: (on) => _pinLocalWrite({ layer: on }),
         skWriteAllowed: _skWriteAllowed,
         legacyPinMatches: (pin) => _adminPinOf().isSet() && _adminPinOf().matchesPin(pin),
+        deviceIdOf: (req) => _deviceIdOf(req),   // Rev857
         log: (m) => app.debug?.(m),
       });
       boatPinReady = boatPin.init();
@@ -909,12 +911,191 @@ module.exports = function (app: any) {
     const strategy = (app as any).securityStrategy;
     return !!strategy && !(typeof strategy.isDummy === "function" && strategy.isDummy());
   };
+  /** Rev856 (Michael, OpenMarine #36; Carlos 2026-12-05: "solo activable por
+   *  Master", for crewed boats, charter, children): only the screens the
+   *  master approves may steer; any other screen with a PIN only watches.
+   *  Off by default. In force only while the PIN layer is on. */
+  let _helmApproval: boolean | null = null;
+  const _helmApprovalSet = (): boolean => {
+    if (_helmApproval === null) _helmApproval = _pinLocalRead().helmApproval === true;
+    return _helmApproval;
+  };
+  const _helmApprovalActive = (): boolean => _helmApprovalSet() && _boatPinOf().layerEnabled();
+
+  // ---- Rev857 (Carlos 2026-12-06: "tanto controles por PIN para usuarios
+  // como por dispositivo; si no, es un jaleo"): each device has its own id
+  // (cookie pnu_device, 10 years), a name the master gives it, and the
+  // "may steer" mark. The approval belongs to the device, so it survives
+  // PIN lock / unlock and a different person on the same tablet. The MAC is
+  // only a hint for naming (boat Wi-Fi only; phones randomise it; never an
+  // identity). Kept in devices.json next to the plugin's data.
+  interface DeviceRec { name: string | null; label: string; ip: string; mac: string | null; firstMs: number; lastMs: number; helm: boolean }
+  const DEVICE_COOKIE = "pnu_device";
+  let _devices: Record<string, DeviceRec> | null = null;
+  let _devicesSavedTs = 0;
+  const _devicesFile = (): string => require("path").join(app.getDataDirPath ? app.getDataDirPath() : ".", "devices.json");
+  /** Rev857 (deploy 2026-12-06 00:22): a device seen for under a minute,
+   *  never named nor approved, is forgotten an hour later - the extra ids a
+   *  first page load makes with parallel requests, and scripts without
+   *  cookies. Returns how many went. */
+  const _devicesPrune = (devs: Record<string, DeviceRec>, now = Date.now()): number => {
+    let n = 0;
+    for (const [id, d] of Object.entries(devs)) {
+      if (!d.name && !d.helm && d.lastMs - d.firstMs < 60_000 && now - d.lastMs > 3600_000) { delete devs[id]; n++; }
+    }
+    return n;
+  };
+  const _devicesLoad = (): Record<string, DeviceRec> => {
+    if (!_devices) {
+      try { _devices = JSON.parse(require("fs").readFileSync(_devicesFile(), "utf8")) || {}; } catch { _devices = {}; }
+      _devicesPrune(_devices!);
+    }
+    return _devices!;
+  };
+  const _devicesSave = (): void => {
+    try {
+      const fs = require("fs");
+      const tmp = `${_devicesFile()}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(_devicesLoad(), null, 1), { mode: 0o600 });
+      fs.renameSync(tmp, _devicesFile());
+      _devicesSavedTs = Date.now();
+    } catch { /* non-fatal */ }
+  };
+  /** The MAC of a boat-network address, from the kernel's ARP table. */
+  const _macOf = (ip: string): string | null => {
+    try {
+      for (const line of String(require("fs").readFileSync("/proc/net/arp", "utf8")).split("\n").slice(1)) {
+        const c = line.trim().split(/\s+/);
+        if (c[0] === ip && /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/i.test(c[3] || "") && c[3] !== "00:00:00:00:00:00") return c[3].toLowerCase();
+      }
+    } catch { /* not Linux, or no table */ }
+    return null;
+  };
+  const _deviceIdOf = (req: any): string | null => {
+    if (req?._pnuDeviceId) return req._pnuDeviceId;
+    const m = /(?:^|;\s*)pnu_device=([a-f0-9]{32})/.exec(String(req?.headers?.cookie || ""));
+    return m ? m[1] : null;
+  };
+  const _addSetCookie = (res: any, c: string): void => {
+    try {
+      if (typeof res.append === "function") { res.append("Set-Cookie", c); return; }
+      const prev = typeof res.getHeader === "function" ? res.getHeader("Set-Cookie") : undefined;
+      res.setHeader?.("Set-Cookie", prev ? ([] as string[]).concat(prev as any, c) : c);
+    } catch { /* headers already sent */ }
+  };
+  /** Notes when and from where the request's device was last seen. With
+   *  `create`, a browser without one gets an id (and its cookie): only real
+   *  orders create devices, never reads - a monitoring script polling
+   *  /status without cookies made one per call (deploy 2026-12-06).
+   *  Returns the id. */
+  const _deviceTouch = (req: any, res: any, create = false): string | null => {
+    let id = _deviceIdOf(req);
+    if (id && !_devicesLoad()[id] && !create) return id;   // a cookie we forgot: not back from a read
+    if (!id && res && create) {
+      id = require("crypto").randomBytes(16).toString("hex") as string;
+      req._pnuDeviceId = id;
+      _addSetCookie(res, `${DEVICE_COOKIE}=${id}; Path=/plugins/${PLUGIN_ID}; HttpOnly; Max-Age=${10 * 365 * 86400}; SameSite=Lax`);
+    }
+    if (!id) return null;
+    const devs = _devicesLoad();
+    const now = Date.now();
+    const ip = clientIp(req);
+    const label = shortDevice(String(req?.headers?.["user-agent"] || ""));
+    let d = devs[id];
+    let changed = false;
+    if (!d) { d = devs[id] = { name: null, label, ip, mac: null, firstMs: now, lastMs: now, helm: false }; changed = true; _devicesPrune(devs, now); }
+    if (d.ip !== ip) { d.ip = ip; changed = true; }
+    if (d.label !== label && label !== "?") { d.label = label; changed = true; }
+    if (changed || now - d.lastMs > 60_000) {
+      const mac = _macOf(ip);
+      if (mac && mac !== d.mac) { d.mac = mac; changed = true; }
+    }
+    d.lastMs = now;
+    if (changed || now - _devicesSavedTs > 10 * 60_000) _devicesSave();
+    return id;
+  };
+  const _deviceName = (id: string | null, req?: any): string => {
+    const d = id ? _devicesLoad()[id] : undefined;
+    return d ? (d.name || d.label) : shortDevice(String(req?.headers?.["user-agent"] || ""));
+  };
+  /** Rev857: with "only approved screens" on, this request's device may steer
+   *  (the master's own screens always do). */
+  const _screenMaySteer = (req: any): boolean => {
+    if (!_helmApprovalActive()) return true;
+    const s = _boatPinOf().session(req);
+    if (!s.valid) return false;
+    if (s.isMaster) return true;
+    const id = _deviceIdOf(req);
+    return !!(id && _devicesLoad()[id]?.helm === true);
+  };
   const _helmAllowed = (req: any, res: any): boolean => {
-    if (_boatPinOf().allowsUse(req)) return true;
-    // Rev840: marked so the visor never takes it for a revoked Signal K token.
-    try { res.set("X-PIN-Required", "1"); } catch { /* */ }
-    res.status(401).json({ error: "PIN required", pinRequired: true });
+    if (!_boatPinOf().allowsUse(req)) {
+      // Rev840: marked so the visor never takes it for a revoked Signal K token.
+      try { res.set("X-PIN-Required", "1"); } catch { /* */ }
+      res.status(401).json({ error: "PIN required", pinRequired: true });
+      return false;
+    }
+    if (_screenMaySteer(req)) return true;
+    res.status(403).json({ error: "this screen is not approved to steer", helmApprovalRequired: true });
     return false;
+  };
+
+  // ---- Rev857: what each user does (user-log.ts) and who had the helm.
+  let _userLog: UserLog | null = null;
+  const _userLogOf = (): UserLog => {
+    if (!_userLog) _userLog = new UserLog(app.getDataDirPath ? app.getDataDirPath() : ".");
+    return _userLog;
+  };
+  /** "Who was steering": the last user + device whose order to the pilot got
+   *  through. The logbook writes it on each sample while the pilot is on. */
+  let _helmBy: { label: string; ts: number } | null = null;
+  const STEER_ACTIONS = new Set(["engage", "mode", "target", "tack", "tack-wind", "hold-compass", "disengage"]);
+  const _numPath = (p: string): number | null => {
+    try { const v = app.getSelfPath ? app.getSelfPath(p) : null; return typeof v === "number" && isFinite(v) ? v : null; } catch { return null; }
+  };
+  const _userLogWrite = (who: { user: string | null; level: string | null; deviceId: string | null; device: string | null; ip: string | null },
+    action: string, detail: Record<string, unknown> | undefined, status: number): void => {
+    const d = apProvider?.data as any;
+    const target = typeof d?.target === "number" ? d.target : null;
+    const entry: UserLogEntry = {
+      ts: Date.now(), ...who, deviceId: shortId(who.deviceId), action, ...(detail ? { detail } : {}), status,
+      lat: _numPath("navigation.position.value.latitude"), lon: _numPath("navigation.position.value.longitude"),
+      sog: _numPath("navigation.speedOverGround.value"), cog: _numPath("navigation.courseOverGroundTrue.value"),
+      heading: _numPath("navigation.headingMagnetic.value") ?? _numPath("navigation.headingTrue.value"),
+      engaged: d ? !!d.engaged : null, mode: d?.mode != null ? String(d.mode) : null, target,
+    };
+    _userLogOf().write(entry);
+    const steers = STEER_ACTIONS.has(action) || (action === "raw" && typeof detail?.name === "string" && String(detail.name).startsWith("ap."));
+    if (status < 400 && steers) _helmBy = { label: `${who.user ?? "-"} · ${who.device ?? "?"}`, ts: entry.ts };
+  };
+  /** Wraps a write route: notes the device, then logs the order with who
+   *  sent it and how it ended (refusals too). */
+  const LOG_SKIP_RE = /^\/(maneuver-trace\/events?|watch\/(focus|release))$/;
+  const _userLogMiddleware = (route: string, method: string) => (req: any, res: any, next: () => void): void => {
+    // The visor's own telemetry (sent on page load) never creates a device.
+    const devId = _deviceTouch(req, res, !LOG_SKIP_RE.test(route));
+    if (LOG_SKIP_RE.test(route)) { next(); return; }
+    // Who, as the order arrives (a PIN typed or closed now changes it after).
+    const s = _boatPinOf().session(req);
+    const who = { user: s.valid ? s.alias ?? null : null, level: s.valid ? s.level ?? null : null,
+      deviceId: devId, device: _deviceName(devId, req), ip: clientIp(req) };
+    const action = actionOf(method, route);
+    const detail = pickDetail(req.body, req.params);
+    let status = 200;
+    let done = false;
+    const finish = (body?: any): void => {
+      if (done) return;
+      done = true;
+      // A PIN typed now: the new user is the one in the answer.
+      if (action === "pin-unlock" && body && body.ok && body.alias) { who.user = body.alias; who.level = body.level ?? null; }
+      _userLogWrite(who, action, detail, Number(res.statusCode) >= 400 ? Number(res.statusCode) : status);
+    };
+    const origStatus = res.status?.bind(res);
+    if (origStatus) res.status = (n: number) => { status = n; return origStatus(n); };
+    const origJson = res.json?.bind(res);
+    if (origJson) res.json = (b: any) => { finish(b); return origJson(b); };
+    if (typeof res.on === "function") res.on("finish", () => finish());
+    next();
   };
   /** Apps outside the visor (KIP, Freeboard: Signal K Autopilot API and
    *  PUT) carry no PIN session. With the PIN on they may steer only if
@@ -1530,8 +1711,18 @@ module.exports = function (app: any) {
             if (typeof fn !== "function") continue;
             ifaceSk[m] = async (...a: any[]) => {
               const why = _remoteHelmRefusal();
-              if (why) throw new Error(why);
-              return fn(...a);
+              // Rev857: in the user log as "Signal K app" (that API does not
+              // say who): KIP, Freeboard and the like.
+              const skWho = { user: "Signal K app", level: null, deviceId: null, device: "Signal K API", ip: null };
+              const skAction = m === "setState" ? `state:${String(a[0])}` : m === "engage" || m === "disengage" ? m
+                : m === "setMode" ? "mode" : m === "setTarget" ? "target" : m === "tack" ? "tack" : m;
+              const skDetail = typeof a[0] === "string" || typeof a[0] === "number" ? { value: a[0] } : undefined;
+              if (why) { _userLogWrite(skWho, skAction, skDetail, 403); throw new Error(why); }
+              try {
+                const r = await fn(...a);
+                _userLogWrite(skWho, skAction, skDetail, 200);
+                return r;
+              } catch (e) { _userLogWrite(skWho, skAction, skDetail, 500); throw e; }
             };
           }
           app.registerAutopilotProvider(ifaceSk, apProvider.pilotIds);
@@ -2093,11 +2284,16 @@ module.exports = function (app: any) {
         const guard = (req: any, res: any, next: () => void) => { if (_helmAllowed(req, res)) next(); };
         const adminGuard = (req: any, res: any, next: () => void) => { if (_helmAllowed(req, res) && requireAdmin(req, res)) next(); };
         const guarded: any = Object.create(base);
-        for (const m of ["post", "put", "delete"]) {
-          guarded[m] = (path: unknown, ...handlers: unknown[]) =>
-            typeof path === "string" && PIN_FREE_RE.test(path) ? base[m](path, ...handlers)
-              : typeof path === "string" && ADMIN_ROUTE_RE.test(path) ? base[m](path, adminGuard, ...handlers)
-              : base[m](path, guard, ...handlers);
+        // Rev857: PATCH too (renaming a trip went through without a PIN), and
+        // every write is logged with its user and device (user-log.ts).
+        for (const m of ["post", "put", "delete", "patch"]) {
+          guarded[m] = (path: unknown, ...handlers: unknown[]) => {
+            if (typeof path !== "string") return base[m](path, ...handlers);
+            const log = _userLogMiddleware(path, m);
+            return PIN_FREE_RE.test(path) ? base[m](path, log, ...handlers)
+              : ADMIN_ROUTE_RE.test(path) ? base[m](path, log, adminGuard, ...handlers)
+              : base[m](path, log, guard, ...handlers);
+          };
         }
         router = guarded;
       }
@@ -2138,6 +2334,7 @@ module.exports = function (app: any) {
       });
 
       router.get("/status", (_req: any, res: any) => {
+        _deviceTouch(_req, res);   // Rev857: "last seen" of a known device (reads never create one)
         res.json({
           revision: PLUGIN_REVISION,
           version: PLUGIN_PKG_VERSION,
@@ -2235,6 +2432,76 @@ module.exports = function (app: any) {
       // Rev813: the boat's PIN layer (boat-pin.ts): the same API as
       // signalk-mareas-ihm's /api/access, here under /access.
       _boatPinOf().registerRoutes(router, "/access");
+      // Rev856: "only approved screens steer" (see _helmAllowed). Under
+      // /access/, so the guard leaves it alone; the master is checked here.
+      router.get("/access/helm-approval", (req: any, res: any) => {
+        try { res.set("Cache-Control", "no-store"); } catch { /* */ }
+        _deviceTouch(req, res);
+        // approved: this screen may steer now (what the visor greys by).
+        res.json({ enabled: _helmApprovalSet(), active: _helmApprovalActive(), approved: _screenMaySteer(req) });
+      });
+      // Rev857: the boat's devices (master only): name, MAC hint, may steer.
+      const _masterOnly = (req: any, res: any): boolean => {
+        if (_boatPinOf().allowsMaster(req)) return true;
+        res.status(403).json({ ok: false, error: "MASTER_REQUIRED", masterRequired: true });
+        return false;
+      };
+      router.get("/access/devices", (req: any, res: any) => {
+        try { res.set("Cache-Control", "no-store"); } catch { /* */ }
+        const me = _deviceTouch(req, res);
+        if (!_masterOnly(req, res)) return;
+        if (_devicesPrune(_devicesLoad()) > 0) _devicesSave();   // leftovers of a moment go when the list opens
+        const out = Object.entries(_devicesLoad()).map(([id, d]) => ({ id, ...d, isMe: id === me }));
+        out.sort((a, b) => b.lastMs - a.lastMs);
+        res.json(out);
+      });
+      router.post("/access/devices", (req: any, res: any) => {
+        try { res.set("Cache-Control", "no-store"); } catch { /* */ }
+        if (!_skWriteAllowed(req)) { res.status(403).json({ ok: false, error: "SK_LOGIN_REQUIRED" }); return; }
+        if (!_masterOnly(req, res)) return;
+        const id = String(req.body?.deviceId || "");
+        const d = _devicesLoad()[id];
+        if (!/^[a-f0-9]{32}$/.test(id) || !d) { res.status(404).json({ ok: false, error: "NO_DEVICE" }); return; }
+        if (req.body?.forget === true) { delete _devicesLoad()[id]; _devicesSave(); res.json({ ok: true, forgotten: true }); return; }
+        if (typeof req.body?.name === "string") d.name = req.body.name.trim().slice(0, 40) || null;
+        if (typeof req.body?.helm === "boolean") d.helm = req.body.helm;
+        _devicesSave();
+        res.json({ ok: true, device: { id, ...d } });
+      });
+      // Rev857: what each user did (master only). Days with a file, and one
+      // day's entries newest first (optional user filter, "" = no PIN).
+      router.get("/access/user-log", (req: any, res: any) => {
+        try { res.set("Cache-Control", "no-store"); } catch { /* */ }
+        if (!_masterOnly(req, res)) return;
+        const log = _userLogOf();
+        const days = log.days();
+        const day = /^\d{8}$/.test(String(req.query?.day || "")) ? String(req.query.day) : (days[0] || "");
+        const user = typeof req.query?.user === "string" ? req.query.user : undefined;
+        const rows = day ? log.read(day, user) : [];
+        res.json({ days, day, total: rows.length, entries: rows.slice(-500).reverse() });
+      });
+      router.get("/access/user-log/download", (req: any, res: any) => {
+        if (!_masterOnly(req, res)) return;
+        const day = String(req.query?.day || "");
+        if (!/^\d{8}$/.test(day)) { res.status(400).json({ error: "day=YYYYMMDD" }); return; }
+        const user = typeof req.query?.user === "string" && req.query.user !== "*" ? req.query.user : undefined;
+        const rows = _userLogOf().read(day, user);
+        const gpx = String(req.query?.format || "") === "gpx";
+        const base = `user-log-${day}${user !== undefined ? `-${user.replace(/[^A-Za-z0-9_-]/g, "") || "nopin"}` : ""}`;
+        res.setHeader("Content-Disposition", `attachment; filename="${base}.${gpx ? "gpx" : "csv"}"`);
+        res.type(gpx ? "application/gpx+xml" : "text/csv").send(gpx ? toGpx(rows, base) : toCsv(rows));
+      });
+      router.post("/access/helm-approval", (req: any, res: any) => {
+        try { res.set("Cache-Control", "no-store"); } catch { /* */ }
+        if (!_skWriteAllowed(req)) { res.status(403).json({ ok: false, error: "SK_LOGIN_REQUIRED" }); return; }
+        const s = _boatPinOf().session(req);
+        if (!s.valid || !s.isMaster) { res.status(403).json({ ok: false, error: "MASTER_REQUIRED" }); return; }
+        const on = req.body?.enabled === true || req.body?.enabled === "true";
+        _helmApproval = on;
+        _pinLocalWrite({ helmApproval: on });
+        _diagLog("visor-access", `only approved screens steer: ${on ? "on" : "off"} (by ${s.alias})`);
+        res.json({ ok: true, enabled: on, active: _helmApprovalActive() });
+      });
       router.get("/config/export", (req: any, res: any) => {
         if (!requireAdmin(req, res)) return;
         if (!client) { res.status(503).json({ error: "pypilot client not connected" }); return; }
@@ -3249,7 +3516,13 @@ module.exports = function (app: any) {
           if (e?.code === "confirm_long_jibe") {
             return res.status(428).json({ error: e.message, code: e.code, deltaDeg: e.deltaDeg });
           }
-          res.status(409).json({ error: e?.message || String(e) });
+          // Rev857 (QA 2026-12-05 23:49:37): 409 only for "a tack is still
+          // closing" - the visor retries that for 5 s. Anything else (pilot
+          // in compass, off, no fresh wind or heading) will not change by
+          // waiting: 422, no retries, and the visor says why.
+          const msg = e?.message || String(e);
+          const refusal = vtStartRefusal(msg);
+          res.status(refusal.status).json({ error: msg, code: refusal.code });
         }
       });
 
@@ -5629,22 +5902,28 @@ module.exports = function (app: any) {
         }
         res.json({ ok: true, enabled: props.tripRecorderEnabled });
       });
-      router.get("/trip-recorder/list", (_req: any, res: any) => {
+      // Rev857 (Carlos 2026-12-06: "el invitado no debiera poder ver la
+      // bitácora, solo el viaje en curso"): with the PIN on, past trips are
+      // the master's; anybody else sees only the trip being recorded.
+      const _tripOpenTo = (req: any, id: string): boolean =>
+        _boatPinOf().allowsMaster(req) || (!!tripRecorder && id === tripRecorder.currentTripId());
+      router.get("/trip-recorder/list", (req: any, res: any) => {
         if (!tripRecorder) return res.status(503).json({ error: "recorder not initialised" });
         // Return list + attach summary for each so the visor can render
         // the card grid with one call.
         const liveId = tripRecorder.currentTripId();
-        const rows = tripRecorder.list().map((r) => ({
+        const rows = tripRecorder.list().filter((r) => _tripOpenTo(req, r.id)).map((r) => ({
           ...r,
           summary: tripRecorder!.summary(r.id),
           // Rev516: the trip being recorded right now.
           live: r.id === liveId,
         }));
-        res.json({ trips: rows });
+        res.json({ trips: rows, pastHidden: !_boatPinOf().allowsMaster(req) });
       });
       router.get("/trip-recorder/summary/:id", (req: any, res: any) => {
         if (!tripRecorder) return res.status(503).json({ error: "recorder not initialised" });
         const id = String(req.params.id || "").replace(/[^A-Za-z0-9\-]/g, "");
+        if (!_tripOpenTo(req, id)) return res.status(403).json({ error: "master PIN required", masterRequired: true });
         const sum = tripRecorder.summary(id);
         if (!sum) return res.status(404).json({ error: "not found" });
         // Rev327 (Carlos, 2026-09-28): attach the friendly name if the
@@ -5657,6 +5936,7 @@ module.exports = function (app: any) {
       router.patch("/trip-recorder/trip/:id/name", (req: any, res: any) => {
         if (!tripRecorder) return res.status(503).json({ error: "recorder not initialised" });
         if (!props.allowWrites) return res.status(403).json({ error: "allowWrites disabled" });
+        if (!_masterOnly(req, res)) return;   // Rev857
         const id = String(req.params.id || "").replace(/[^A-Za-z0-9\-]/g, "");
         const body = req.body || {};
         const name = typeof body.name === "string" ? body.name : "";
@@ -5667,6 +5947,7 @@ module.exports = function (app: any) {
       router.get("/trip-recorder/download/:id", (req: any, res: any) => {
         if (!tripRecorder) return res.status(503).json({ error: "recorder not initialised" });
         const id = String(req.params.id || "").replace(/[^A-Za-z0-9\-]/g, "");
+        if (!_tripOpenTo(req, id)) return res.status(403).json({ error: "master PIN required", masterRequired: true });   // Rev857
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const fs = require("fs");
         // Rev516: trip in progress -> write the pending samples first.
@@ -5687,6 +5968,8 @@ module.exports = function (app: any) {
         if (props.tripRecorderEnabled === false) return res.status(409).json({ error: "logbook disabled" });
         const action = String(req.body?.action || "");
         if ((action === "discard" || action === "restart") && !props.allowWrites) return res.status(403).json({ error: "allowWrites disabled" });
+        // Rev857: throwing a trip away is the master's (stop / pause / start are anybody's).
+        if ((action === "discard" || action === "restart") && !_masterOnly(req, res)) return;
         const stateRaw = app.getSelfPath ? app.getSelfPath("navigation.state.value") : null;
         const navState = typeof stateRaw === "string" ? stateRaw : "moored";
         let ok = false;
@@ -5709,6 +5992,7 @@ module.exports = function (app: any) {
       router.delete("/trip-recorder/trip/:id", (req: any, res: any) => {
         if (!tripRecorder) return res.status(503).json({ error: "recorder not initialised" });
         if (!props.allowWrites) return res.status(403).json({ error: "allowWrites disabled" });
+        if (!_masterOnly(req, res)) return;   // Rev857
         const id = String(req.params.id || "").replace(/[^A-Za-z0-9\-]/g, "");
         const ok = tripRecorder.deleteTrip(id);
         res.json({ ok });
@@ -6517,6 +6801,8 @@ module.exports = function (app: any) {
         engaged: !!s.engaged,
         mode: s.mode,
         state: navState,
+        // Rev857: who had the helm (user · device) while the pilot steered.
+        helm: s.engaged ? (_helmBy?.label ?? null) : null,
       };
       tripRecorder.sample(sample);
     }

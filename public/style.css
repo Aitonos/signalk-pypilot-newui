@@ -5086,6 +5086,20 @@ body.tour-on #tide-pop .popup-box { max-width: min(560px, 94vw); max-height: non
 #tab-tune.tune-admin-locked .tune-header,
 #tab-tune.tune-admin-locked .tune-unlock-row,
 #tab-tune.tune-admin-locked .gains-container { opacity: 0.45; }
+/* Rev856 (Michael, OpenMarine #36; Carlos: "solo mira no debiera hacer nada,
+   todo lo tocable en gris y ningún acceso a las partes truculentas"): a
+   screen the master has not approved to steer. Greyed like the locked cards,
+   and dead to the touch. Silencing alarms and AIS stays (the server leaves it
+   free on purpose), and so do this screen's own display choices. */
+body.helm-watch-only #tab-control .row-tack-mode,
+body.helm-watch-only #tab-control .row-nudge-ap,
+body.helm-watch-only #center-btn,
+body.helm-watch-only button[id^="aproado-"],
+body.helm-watch-only button[id^="empopado-"],
+body.helm-watch-only #tab-tune .tune-header,
+body.helm-watch-only #tab-tune .tune-unlock-row,
+body.helm-watch-only #tab-tune .gains-container,
+body.helm-watch-only #tab-setup .setup-block.setup-locked { opacity: 0.45; pointer-events: none; }
 
 /* Rev668: each copy with its Restore button. */
 .bk-row { display: flex; gap: 8px; align-items: center; }

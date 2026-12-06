@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev855" />
+  <link rel="stylesheet" href="style.css?v=Rev860" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -2238,8 +2238,6 @@
           <div class="info-title">PyPilot New-UI</div>
           <div class="info-sub">
             <span id="info-version">v? &middot; Rev?</span>
-            <span class="info-sep">&middot;</span>
-            <a id="info-oldui-link" href="#" target="_blank" rel="noopener" data-i18n="info.classic.link.placeholder">Classic pypilot UI</a>
           </div>
         </div>
 
@@ -2476,7 +2474,7 @@
               <li><b>Remote Control Console (Emergency)</b>: escalated restart triad &mdash; <i>restart pypilot_web</i> (~3&ndash;5 s, AP keeps steering), <i>RESTART pypilot</i> (~10&ndash;15 s, AP drops the heading), <i>reboot Pi</i> (~35&ndash;60 s full outage). Every action asks for a <i>helm-manned</i> confirmation first.</li>
               <li><b>Watchdog + reconnect</b> (Rev258&ndash;268): pong-based heartbeat detects a dead pypilot inside 20 s, greys out AP-affecting controls, hides the target, and speaks "Pypilot disconnected for N seconds". On reconnect: <i>Pypilot operational</i> voice + toast. If the outage lasted 20 s to 5 min, offers to restore the last target with a banner.</li>
               <li><b>Language</b>: EN / ES / DE / FR. Stored per browser.</li>
-              <li><b>Groups and admin PIN</b>: Setup is split into Sailing, Settings and Technical. Technical (black box, calibration, connection, advanced settings, paths, emergency, backup) can be locked with an admin PIN of 4 to 8 digits, checked by the server; unlocked for 12 hours on that screen. Without a PIN nothing is locked. Forgotten PIN: tick &quot;Forget the admin PIN&quot; in the plugin config of the Signal K admin.</li>
+              <li><b>Boat PIN, users and devices</b>: Setup is split into Sailing, Settings and Technical. In Technical &rsaquo; Users the master has two switches. <i>User control (PIN)</i>: controlling the pilot needs a boat PIN (silencing an alarm never does); a Helm user only controls the pilot, an Admin user also opens Tune, Diagnostics &amp; advice, Smart pilot and Technical. <i>Device control</i> (needs the first one on): only the devices the master authorises can control the pilot; the others are view-only screens: they see everything, with every control greyed out. With the master PIN the pilot can be controlled from any device. The master names each device and sees the <i>History</i>: who did what, from which device and where the boat was (90 days, CSV and GPX). Forgotten master PIN: tick &quot;Forget the boat&#39;s PINs&quot; in the plugin config of the Signal K admin.</li>
               <li><b>pypilot advanced settings</b>: everything pypilot's own web client shows, grouped, in this style. Values are read only for the groups you open; changes need &quot;Allow changes&quot;, and installation settings (amber) ask first.</li>
               <li><b>Settings backup</b>: every day a readable copy of all the settings (plugin, pypilot, every profile from the TinyPilot's pypilot.conf, visor preferences) goes to <code>~/Backups-pypilot-newui/</code> on the Signal K Raspberry Pi; the last 30 are kept. Never the SSH password. The tile turns amber when there is no recent copy or nothing was downloaded this month.</li>
               <li><b>Logbook</b>: while a trip is recorded, Pause / Resume (time and distance stop), Stop (closes it now; the next one starts after mooring or anchoring), Restart and Delete.</li>
@@ -2564,7 +2562,7 @@
               <li><b>Consola de control remoto (Emergencia)</b>: tr&iacute;ada de reinicio escalado &mdash; <i>restart pypilot_web</i> (~3&ndash;5 s, el AP sigue pilotando), <i>REINICIAR pypilot</i> (~10&ndash;15 s, el AP suelta el rumbo), <i>reboot Pi</i> (~35&ndash;60 s, corte total). Cada acci&oacute;n pide confirmaci&oacute;n <i>tim&oacute;n atendido</i> antes de ejecutar.</li>
               <li><b>Watchdog + reconexi&oacute;n</b> (Rev258&ndash;268): heartbeat basado en pong detecta un pypilot muerto en menos de 20 s, engrisece los controles que afectan al AP, oculta el target y locuta "Pypilot desconectado desde hace N segundos". Al reconectar: voz + toast "Pypilot operativo". Si la interrupci&oacute;n dur&oacute; entre 20 s y 5 min, ofrece restaurar el &uacute;ltimo target con un banner.</li>
               <li><b>Idioma</b>: EN / ES / DE / FR. Se guarda por navegador.</li>
-              <li><b>Grupos y PIN de administrador</b>: Setup se divide en Navegaci&oacute;n, Ajustes y T&eacute;cnico. T&eacute;cnico (caja negra, calibraci&oacute;n, conexi&oacute;n, ajustes avanzados, paths, emergencia, copia de seguridad) se puede bloquear con un PIN de 4 a 8 cifras que comprueba el servidor; queda desbloqueado 12 horas en esa pantalla. Sin PIN no se bloquea nada. Si lo olvidas: marca &quot;Forget the admin PIN&quot; en la configuraci&oacute;n del plugin en el admin de Signal K.</li>
+              <li><b>PIN del barco, usuarios y dispositivos</b>: Setup se divide en Navegaci&oacute;n, Ajustes y T&eacute;cnico. En T&eacute;cnico &rsaquo; Usuarios el maestro tiene dos interruptores. <i>Control por usuarios (PIN)</i>: para controlar el piloto hace falta un PIN del barco (para silenciar una alarma, nunca); un usuario Timonel solo controla el piloto, uno Admin abre adem&aacute;s Ajustes, Diagn&oacute;stico, Piloto inteligente y T&eacute;cnico. <i>Control por dispositivos</i> (necesita el primero encendido): solo controlan el piloto los dispositivos a los que el maestro autorice el mando; los dem&aacute;s son pantallas de solo consulta: pueden verlo todo, pero no operar. Con el PIN maestro se controla el piloto desde cualquier dispositivo. El maestro pone nombre a cada dispositivo y ve el <i>Historial</i>: qui&eacute;n hizo qu&eacute;, desde qu&eacute; dispositivo y d&oacute;nde estaba el barco (90 d&iacute;as, CSV y GPX). Si olvidas el PIN maestro: marca &quot;Forget the boat&#39;s PINs&quot; en la configuraci&oacute;n del plugin en el admin de Signal K.</li>
               <li><b>Ajustes avanzados de pypilot</b>: todo lo que muestra el cliente web de pypilot, agrupado y con este estilo. Solo se leen los grupos que abres; para cambiar hay que marcar &quot;Permitir cambios&quot;, y los ajustes de instalaci&oacute;n (en &aacute;mbar) piden confirmaci&oacute;n.</li>
               <li><b>Copia de seguridad de ajustes</b>: cada d&iacute;a se guarda una copia legible de todos los ajustes (plugin, pypilot, todos los perfiles del pypilot.conf de la TinyPilot, preferencias del visor) en <code>~/Backups-pypilot-newui/</code> de la Raspberry de Signal K; se guardan las 30 &uacute;ltimas. Nunca la contrase&ntilde;a SSH. La baldosa se pone en &aacute;mbar si no hay copia reciente o este mes no has descargado ninguna.</li>
               <li><b>Bit&aacute;cora</b>: mientras se graba un viaje, Pausar / Seguir (no cuentan tiempo ni distancia), Parar (lo cierra ya; el siguiente empieza al amarrar o fondear), Reiniciar y Borrar.</li>
@@ -3111,6 +3109,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev855"></script>
+  <script src="app.js?v=Rev860"></script>
 </body>
 </html>

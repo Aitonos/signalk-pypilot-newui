@@ -14,6 +14,7 @@ import {
   DEG,
   RAD2DEG,
   DEFAULT_MAX_STEP_DEG,
+  vtStartRefusal,
 } from "../virtual-tack";
 
 const EPS = 1e-6;
@@ -541,5 +542,15 @@ describe("virtual-tack / computeTackGeometry — angleNewRadOverride (Rev416 fix
     });
     assert.ok(Math.abs(g.angleNewRad - deg(-30)) < 1e-6,
       `out-of-range override ignored, got ${g.angleNewRad * RAD2DEG}`);
+  });
+});
+
+describe("vtStartRefusal (Rev857)", () => {
+  it("409 only while a tack is closing; the rest 422 with a reason", () => {
+    assert.deepEqual(vtStartRefusal("virtual-tack already active (phase=cancelling, id=vt-1)"), { status: 409, code: "busy" });
+    assert.deepEqual(vtStartRefusal("virtual-tack session superseded"), { status: 409, code: "busy" });
+    assert.deepEqual(vtStartRefusal("virtual-tack only valid in wind modes (current=compass)"), { status: 422, code: "not_wind_mode" });
+    assert.deepEqual(vtStartRefusal("virtual-tack requires engaged autopilot"), { status: 422, code: "refused" });
+    assert.deepEqual(vtStartRefusal("virtual-tack: no fresh wind angle (x) - manoeuvre refused"), { status: 422, code: "refused" });
   });
 });

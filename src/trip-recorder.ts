@@ -47,6 +47,8 @@ export interface TripSample {
   engaged: boolean;
   mode: string | null;
   state: string | null;     // navigation.state at this tick
+  /** Rev857: who had the helm ("user · device") while the pilot was on. */
+  helm?: string | null;
 }
 
 export interface TripHeader {
@@ -108,6 +110,8 @@ export interface TripSummary {
   // AP context
   pctEngaged: number;
   modeShare: Record<string, number>;
+  /** Rev857: share of the pilot-on time by who had the helm ("user · device"). */
+  helmShare?: Record<string, number>;
 
   // Meta
   navStateAtStart: string;
@@ -157,6 +161,7 @@ export class TripRecorder {
   private energyAhSum = 0; private lastAmpTs: number | null = null;
   private engagedTicks = 0; private allTicks = 0;
   private modeShareTicks: Record<string, number> = {};
+  private helmTicks: Record<string, number> = {};
   private lastLat: number | null = null; private lastLon: number | null = null;
   private lastPosTs = 0;
   private distanceMeters = 0;
@@ -309,6 +314,7 @@ export class TripRecorder {
     if (typeof s.servoCur === "number") this.lastAmpTs = s.ts;
     if (s.engaged) this.engagedTicks += 1;
     if (s.mode) this.modeShareTicks[s.mode] = (this.modeShareTicks[s.mode] ?? 0) + 1;
+    if (s.engaged && s.helm) this.helmTicks[s.helm] = (this.helmTicks[s.helm] ?? 0) + 1;
     // Distance: integrate great-circle between consecutive positions.
     if (typeof s.lat === "number" && typeof s.lon === "number") {
       if (this.lastLat != null && this.lastLon != null) {
@@ -404,6 +410,7 @@ export class TripRecorder {
 
       pctEngaged: this.allTicks > 0 ? (this.engagedTicks / this.allTicks) * 100 : 0,
       modeShare: Object.fromEntries(Object.entries(this.modeShareTicks).map(([k, v]) => [k, this.allTicks > 0 ? (v / this.allTicks) * 100 : 0])),
+      ...(Object.keys(this.helmTicks).length ? { helmShare: Object.fromEntries(Object.entries(this.helmTicks).map(([k, v]) => [k, this.engagedTicks > 0 ? (v / this.engagedTicks) * 100 : 0])) } : {}),
 
       navStateAtStart: this.header?.navStateAtStart ?? "?",
       revision: this.header?.revision ?? "?",
@@ -461,6 +468,7 @@ export class TripRecorder {
     this.energyAhSum = 0; this.lastAmpTs = null;
     this.engagedTicks = 0; this.allTicks = 0;
     this.modeShareTicks = {};
+    this.helmTicks = {};
     this.lastLat = null; this.lastLon = null; this.lastPosTs = 0;
     this.distanceMeters = 0;
     this.peakWindTs = null; this.peakWindKn = null;

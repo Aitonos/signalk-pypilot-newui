@@ -615,6 +615,7 @@
       "ap.resultUnknown": "No confirmation from the autopilot. Check it on the autopilot itself.",
       "ap.adjustFailed": "The autopilot did not accept the course change.",
       "ap.tackFailed": "The autopilot did not accept the tack.",
+      "vt.notWindMode": "No tack: the pilot is not in a wind mode. Pick a wind mode, or tap again to tack in the mode it is in.",
       "ap.modeFailed": "The autopilot did not confirm the mode change.",
       "ap.pilotChanged": "The default autopilot changed while the order was on its way. Check the autopilot.",
       "ap.tackWait": "Tack sent. Wait for it to finish before another one.",
@@ -1112,6 +1113,32 @@
       "pilotcfg.title": "Tack, servo and wind",
       "pin.connectedTitle": "Connected now",
       "pin.connectedHint": "Close takes that screen's access away until its PIN is entered again.",
+      "pin.ctlUsers": "User control (PIN)",
+      "pin.ctlUsersHint": "On: controlling the pilot needs a boat PIN. Off: anybody on the boat's network can control it.",
+      "pin.ctlDevices": "Device control",
+      "pin.ctlDevicesHint": "Only authorised devices can control the pilot. The others can see everything but cannot operate it. With the master PIN the pilot can be controlled from any device.",
+      "pin.switchInUsers": "The master switches it on and off in Users.",
+      "pin.devicesTitle": "Devices",
+      "pin.devNone": "No device yet.",
+      "pin.devName": "Name",
+      "pin.devNameQ": "Name for this device",
+      "pin.devForget": "Forget",
+      "pin.devForgetQ": "Forget {name}? It will show up as a new device next time.",
+      "pin.devLastSeen": "last seen",
+      "pin.logTitle": "History",
+      "pin.logHint": "What each user did, from which device, and where the boat was. Kept for 90 days.",
+      "pin.logShow": "Show",
+      "pin.logAll": "Everybody",
+      "pin.logNoPin": "Without PIN",
+      "pin.logEmpty": "Nothing that day.",
+      "pin.logRefused": "refused",
+      "pin.logMore": "{n} more in the CSV",
+      "pin.helmNeedsPin": "Works only while User control (PIN) is on.",
+      "pin.helmSteers": "control authorised",
+      "pin.helmWatches": "view only",
+      "pin.helmApprove": "Authorise control",
+      "pin.helmUnapprove": "Withdraw control",
+      "pin.youWatchOnly": "🔒 {alias} · View-only screen. To control the pilot, the master has to authorise control on this device.",
       "pin.usersTitle": "Users",
       "pin.sumUsers": "{m} users",
       "pin.sumConnected": "{n} connected · {m} users",
@@ -1144,13 +1171,13 @@
       "pin.deactivate": "Turn off PIN control",
       "pin.enterPin": "Enter a PIN",
       "pin.needMaster": "This needs the master PIN.",
-      "pin.hintOff": "Once on, steering needs a PIN and Technical an admin PIN.",
-      "pin.hintOnLocked": "To steer from this screen, enter a PIN.",
+      "pin.hintOff": "Once on, controlling the pilot needs a PIN, and Technical an admin PIN.",
+      "pin.hintOnLocked": "To control the pilot from this screen, enter a PIN.",
       "pin.activatedBody": "From now on, steering needs a PIN.",
       "pin.deactivateQ": "Turn off PIN control?",
       "pin.deactivateBody": "Anybody with the visor will be able to steer.",
-      "pin.stateOn": "PIN on: steering needs a PIN",
-      "pin.stateOff": "PIN off: anybody can steer",
+      "pin.stateOn": "PIN on: controlling the pilot needs a PIN",
+      "pin.stateOff": "PIN off: anybody can control the pilot",
       "pin.helmQ": "PIN to steer",
       "pin.helmHint": "Steering the boat needs an authorised PIN.",
       "pin.welcomeQ": "Welcome, {alias}",
@@ -1702,6 +1729,8 @@
       "trips.kpi.heelMax":      "Heel max",
       "trips.kpi.tacks":        "Tacks",
       "trips.kpi.engaged":      "AP engaged",
+      "trips.kpi.helm":         "Who controlled the pilot",
+      "trips.pastHidden": "With the PIN on, only the master sees past trips. Here you see the trip in progress.",
       "trips.kpi.voltAvg":      "Voltage avg",
       "trips.kpi.voltMin":      "Voltage min",
       "trips.kpi.voltSags":     "Sags < 11.5 V",
@@ -2378,6 +2407,7 @@
       "ap.resultUnknown": "El piloto no lo ha confirmado. Compruébalo en el propio piloto.",
       "ap.adjustFailed": "El piloto no ha aceptado el cambio de rumbo.",
       "ap.tackFailed": "El piloto no ha aceptado la virada.",
+      "vt.notWindMode": "No se ha virado: el piloto no está en modo viento. Elige un modo de viento, o vuelve a tocar para virar en el modo en que está.",
       "ap.modeFailed": "El piloto no ha confirmado el cambio de modo.",
       "ap.pilotChanged": "El piloto por defecto ha cambiado mientras se enviaba la orden. Comprueba el piloto.",
       "ap.tackWait": "Virada enviada. Espera a que termine antes de otra.",
@@ -2874,6 +2904,32 @@
       "pilotcfg.title": "Virada, servo y viento",
       "pin.connectedTitle": "Conectados ahora",
       "pin.connectedHint": "Cerrar quita el acceso a esa pantalla hasta que vuelva a meter su PIN.",
+      "pin.ctlUsers": "Control por usuarios (PIN)",
+      "pin.ctlUsersHint": "Encendido: para controlar el piloto hace falta un PIN del barco. Apagado: cualquiera en la red del barco puede controlarlo.",
+      "pin.ctlDevices": "Control por dispositivos",
+      "pin.ctlDevicesHint": "Solo controlan el piloto los dispositivos autorizados. Los demás pueden verlo todo, pero no podrán operar. Con el PIN maestro se controla el piloto desde cualquier dispositivo.",
+      "pin.switchInUsers": "El maestro lo enciende y lo apaga en Usuarios.",
+      "pin.devicesTitle": "Dispositivos",
+      "pin.devNone": "Todavía no hay ningún dispositivo.",
+      "pin.devName": "Nombre",
+      "pin.devNameQ": "Nombre de este dispositivo",
+      "pin.devForget": "Olvidar",
+      "pin.devForgetQ": "¿Olvidar {name}? La próxima vez saldrá como un dispositivo nuevo.",
+      "pin.devLastSeen": "última conexión",
+      "pin.logTitle": "Historial",
+      "pin.logHint": "Qué hizo cada usuario, desde qué dispositivo y dónde estaba el barco. Se guarda durante 90 días.",
+      "pin.logShow": "Ver",
+      "pin.logAll": "Todos",
+      "pin.logNoPin": "Sin PIN",
+      "pin.logEmpty": "Nada ese día.",
+      "pin.logRefused": "rechazada",
+      "pin.logMore": "{n} más en el CSV",
+      "pin.helmNeedsPin": "Solo funciona con el control por usuarios (PIN) encendido.",
+      "pin.helmSteers": "mando autorizado",
+      "pin.helmWatches": "solo consulta",
+      "pin.helmApprove": "Autorizar el mando",
+      "pin.helmUnapprove": "Desautorizar el mando",
+      "pin.youWatchOnly": "🔒 {alias} · Pantalla de solo consulta. Para controlar el piloto, el maestro tiene que autorizarte el mando.",
       "pin.usersTitle": "Usuarios",
       "pin.sumUsers": "{m} usuarios",
       "pin.sumConnected": "{n} conectados · {m} usuarios",
@@ -2906,13 +2962,13 @@
       "pin.deactivate": "Desactivar control por PIN",
       "pin.enterPin": "Meter PIN",
       "pin.needMaster": "Hace falta el PIN maestro.",
-      "pin.hintOff": "Al activarlo, para gobernar hace falta un PIN, y para Técnico un PIN de admin.",
-      "pin.hintOnLocked": "Para gobernar desde esta pantalla, mete un PIN.",
+      "pin.hintOff": "Al activarlo, para controlar el piloto hace falta un PIN, y para Técnico un PIN de admin.",
+      "pin.hintOnLocked": "Para controlar el piloto desde esta pantalla, mete un PIN.",
       "pin.activatedBody": "Desde ahora, para gobernar hace falta un PIN.",
       "pin.deactivateQ": "¿Desactivar el control por PIN?",
       "pin.deactivateBody": "Cualquiera con el visor podrá gobernar.",
-      "pin.stateOn": "PIN activado: para gobernar hace falta un PIN",
-      "pin.stateOff": "PIN desactivado: cualquiera puede gobernar",
+      "pin.stateOn": "PIN activado: para controlar el piloto hace falta un PIN",
+      "pin.stateOff": "PIN desactivado: cualquiera puede controlar el piloto",
       "pin.helmQ": "PIN para gobernar",
       "pin.helmHint": "Para gobernar el barco hace falta un PIN autorizado.",
       "pin.welcomeQ": "Bienvenido, {alias}",
@@ -3470,6 +3526,8 @@
       "trips.kpi.heelMax":      "Escora max",
       "trips.kpi.tacks":        "Bordos",
       "trips.kpi.engaged":      "AP enganchado",
+      "trips.kpi.helm":         "Quién controlaba el piloto",
+      "trips.pastHidden": "Con el PIN activado, solo el maestro ve los viajes anteriores. Aquí ves el viaje en curso.",
       "trips.kpi.voltAvg":      "Voltaje med",
       "trips.kpi.voltMin":      "Voltaje min",
       "trips.kpi.voltSags":     "Sags < 11.5 V",
@@ -3905,6 +3963,7 @@
       "ap.resultUnknown": "Keine Bestätigung vom Autopiloten. Am Autopiloten selbst prüfen.",
       "ap.adjustFailed": "Der Autopilot hat die Kursänderung nicht angenommen.",
       "ap.tackFailed": "Der Autopilot hat die Wende nicht angenommen.",
+      "vt.notWindMode": "Keine Wende: der Pilot ist in keinem Windmodus. Wählen Sie einen Windmodus, oder tippen Sie erneut, um im aktuellen Modus zu wenden.",
       "ap.modeFailed": "Der Autopilot hat den Moduswechsel nicht bestätigt.",
       "ap.pilotChanged": "Der Standard-Autopilot hat sich während des Befehls geändert. Den Autopiloten prüfen.",
       "ap.tackWait": "Wende gesendet. Vor der nächsten abwarten, bis sie fertig ist.",
@@ -4728,6 +4787,32 @@
       "pilotcfg.title": "Wende, Servo und Wind",
       "pin.connectedTitle": "Jetzt verbunden",
       "pin.connectedHint": "Schließen entzieht diesem Bildschirm den Zugang, bis die PIN wieder eingegeben wird.",
+      "pin.ctlUsers": "Benutzersteuerung (PIN)",
+      "pin.ctlUsersHint": "An: um den Piloten zu steuern, braucht man eine Boots-PIN. Aus: jeder im Bordnetz kann ihn steuern.",
+      "pin.ctlDevices": "Gerätesteuerung",
+      "pin.ctlDevicesHint": "Nur freigegebene Geräte können den Piloten steuern. Die anderen sehen alles, können aber nichts bedienen. Mit der Master-PIN lässt sich der Pilot von jedem Gerät aus steuern.",
+      "pin.switchInUsers": "Der Master schaltet sie unter Benutzer ein und aus.",
+      "pin.devicesTitle": "Geräte",
+      "pin.devNone": "Noch kein Gerät.",
+      "pin.devName": "Name",
+      "pin.devNameQ": "Name für dieses Gerät",
+      "pin.devForget": "Vergessen",
+      "pin.devForgetQ": "{name} vergessen? Beim nächsten Mal erscheint es als neues Gerät.",
+      "pin.devLastSeen": "zuletzt verbunden",
+      "pin.logTitle": "Verlauf",
+      "pin.logHint": "Was jeder Benutzer getan hat, von welchem Gerät aus und wo das Boot war. Wird 90 Tage lang gespeichert.",
+      "pin.logShow": "Anzeigen",
+      "pin.logAll": "Alle",
+      "pin.logNoPin": "Ohne PIN",
+      "pin.logEmpty": "An diesem Tag nichts.",
+      "pin.logRefused": "abgelehnt",
+      "pin.logMore": "{n} weitere in der CSV",
+      "pin.helmNeedsPin": "Wirkt nur bei eingeschalteter Benutzersteuerung (PIN).",
+      "pin.helmSteers": "Steuerung freigegeben",
+      "pin.helmWatches": "nur Ansicht",
+      "pin.helmApprove": "Steuerung freigeben",
+      "pin.helmUnapprove": "Freigabe entziehen",
+      "pin.youWatchOnly": "🔒 {alias} · Bildschirm nur zur Ansicht. Um den Piloten zu steuern, muss der Master die Steuerung auf diesem Gerät freigeben.",
       "pin.usersTitle": "Benutzer",
       "pin.sumUsers": "{m} Benutzer",
       "pin.sumConnected": "{n} verbunden · {m} Benutzer",
@@ -4760,13 +4845,13 @@
       "pin.deactivate": "PIN-Kontrolle ausschalten",
       "pin.enterPin": "PIN eingeben",
       "pin.needMaster": "Dafür braucht es die Master-PIN.",
-      "pin.hintOff": "Danach braucht Steuern eine PIN und Technik eine Admin-PIN.",
-      "pin.hintOnLocked": "Zum Steuern von diesem Bildschirm eine PIN eingeben.",
+      "pin.hintOff": "Danach braucht man zum Steuern des Piloten eine PIN und für Technik eine Admin-PIN.",
+      "pin.hintOnLocked": "Um den Piloten von diesem Bildschirm aus zu steuern, eine PIN eingeben.",
       "pin.activatedBody": "Ab jetzt braucht Steuern eine PIN.",
       "pin.deactivateQ": "PIN-Kontrolle ausschalten?",
       "pin.deactivateBody": "Jeder mit dem Visor kann dann steuern.",
-      "pin.stateOn": "PIN an: Steuern braucht eine PIN",
-      "pin.stateOff": "PIN aus: jeder kann steuern",
+      "pin.stateOn": "PIN an: um den Piloten zu steuern, braucht man eine PIN",
+      "pin.stateOff": "PIN aus: jeder kann den Piloten steuern",
       "pin.helmQ": "PIN zum Steuern",
       "pin.helmHint": "Zum Steuern des Boots braucht es eine berechtigte PIN.",
       "pin.welcomeQ": "Willkommen, {alias}",
@@ -5220,6 +5305,8 @@
       "trips.kpi.heelMax": "Krängung max",
       "trips.kpi.tacks": "Wenden",
       "trips.kpi.engaged": "AP eingeschaltet",
+      "trips.kpi.helm": "Wer den Piloten steuerte",
+      "trips.pastHidden": "Bei eingeschalteter PIN sieht nur der Master frühere Fahrten. Hier sehen Sie die laufende Fahrt.",
       "trips.kpi.voltAvg": "Spannung Ø",
       "trips.kpi.voltMin": "Spannung min",
       "trips.kpi.voltSags": "Einbrüche < 11,5 V",
@@ -5641,6 +5728,7 @@
       "ap.resultUnknown": "Pas de confirmation du pilote. Vérifiez sur le pilote lui-même.",
       "ap.adjustFailed": "Le pilote n'a pas accepté le changement de cap.",
       "ap.tackFailed": "Le pilote n'a pas accepté le virement.",
+      "vt.notWindMode": "Pas de virement : le pilote n'est pas dans un mode vent. Choisissez un mode vent, ou touchez à nouveau pour virer dans le mode actuel.",
       "ap.modeFailed": "Le pilote n'a pas confirmé le changement de mode.",
       "ap.pilotChanged": "Le pilote par défaut a changé pendant l'envoi de la commande. Vérifiez le pilote.",
       "ap.tackWait": "Virement envoyé. Attendez qu'il se termine avant un autre.",
@@ -6464,6 +6552,32 @@
       "pilotcfg.title": "Virement, servo et vent",
       "pin.connectedTitle": "Connectés maintenant",
       "pin.connectedHint": "Fermer retire l'accès à cet écran jusqu'à ce que son PIN soit saisi à nouveau.",
+      "pin.ctlUsers": "Contrôle par utilisateurs (PIN)",
+      "pin.ctlUsersHint": "Activé : commander le pilote demande un PIN du bateau. Désactivé : tout le monde sur le réseau du bord peut le commander.",
+      "pin.ctlDevices": "Contrôle par appareils",
+      "pin.ctlDevicesHint": "Seuls les appareils autorisés commandent le pilote. Les autres voient tout, mais ne peuvent rien actionner. Avec le PIN maître, on commande le pilote depuis n'importe quel appareil.",
+      "pin.switchInUsers": "Le maître l'active et le désactive dans Utilisateurs.",
+      "pin.devicesTitle": "Appareils",
+      "pin.devNone": "Aucun appareil pour l'instant.",
+      "pin.devName": "Nom",
+      "pin.devNameQ": "Nom de cet appareil",
+      "pin.devForget": "Oublier",
+      "pin.devForgetQ": "Oublier {name} ? La prochaine fois, il apparaîtra comme un nouvel appareil.",
+      "pin.devLastSeen": "dernière connexion",
+      "pin.logTitle": "Historique",
+      "pin.logHint": "Ce que chaque utilisateur a fait, depuis quel appareil et où était le bateau. Conservé pendant 90 jours.",
+      "pin.logShow": "Afficher",
+      "pin.logAll": "Tous",
+      "pin.logNoPin": "Sans PIN",
+      "pin.logEmpty": "Rien ce jour-là.",
+      "pin.logRefused": "refusée",
+      "pin.logMore": "{n} de plus dans le CSV",
+      "pin.helmNeedsPin": "Ne fonctionne qu'avec le contrôle par utilisateurs (PIN) activé.",
+      "pin.helmSteers": "commande autorisée",
+      "pin.helmWatches": "consultation seule",
+      "pin.helmApprove": "Autoriser la commande",
+      "pin.helmUnapprove": "Retirer l'autorisation",
+      "pin.youWatchOnly": "🔒 {alias} · Écran en consultation seule. Pour commander le pilote, le maître doit autoriser la commande sur cet appareil.",
       "pin.usersTitle": "Utilisateurs",
       "pin.sumUsers": "{m} utilisateurs",
       "pin.sumConnected": "{n} connectés · {m} utilisateurs",
@@ -6496,13 +6610,13 @@
       "pin.deactivate": "Désactiver le contrôle par PIN",
       "pin.enterPin": "Saisir un PIN",
       "pin.needMaster": "Il faut le PIN maître.",
-      "pin.hintOff": "Ensuite, barrer demande un PIN et Technique un PIN admin.",
-      "pin.hintOnLocked": "Pour barrer depuis cet écran, saisissez un PIN.",
+      "pin.hintOff": "Ensuite, commander le pilote demande un PIN, et Technique un PIN admin.",
+      "pin.hintOnLocked": "Pour commander le pilote depuis cet écran, saisissez un PIN.",
       "pin.activatedBody": "Désormais, barrer demande un PIN.",
       "pin.deactivateQ": "Désactiver le contrôle par PIN ?",
       "pin.deactivateBody": "Tout le monde avec le visor pourra piloter.",
-      "pin.stateOn": "PIN activé : barrer demande un PIN",
-      "pin.stateOff": "PIN désactivé : tout le monde peut barrer",
+      "pin.stateOn": "PIN activé : commander le pilote demande un PIN",
+      "pin.stateOff": "PIN désactivé : tout le monde peut commander le pilote",
       "pin.helmQ": "PIN pour piloter",
       "pin.helmHint": "Barrer le bateau demande un PIN autorisé.",
       "pin.welcomeQ": "Bienvenue, {alias}",
@@ -6956,6 +7070,8 @@
       "trips.kpi.heelMax": "Gîte max",
       "trips.kpi.tacks": "Virements",
       "trips.kpi.engaged": "AP engagé",
+      "trips.kpi.helm": "Qui commandait le pilote",
+      "trips.pastHidden": "Avec le PIN activé, seul le maître voit les sorties passées. Ici, vous voyez la sortie en cours.",
       "trips.kpi.voltAvg": "Tension moy.",
       "trips.kpi.voltMin": "Tension min",
       "trips.kpi.voltSags": "Chutes < 11,5 V",
@@ -8085,6 +8201,20 @@
         const wasActive = prev && prev.active;
         state.virtualTack = value || null;
         const isActive = state.virtualTack && state.virtualTack.active;
+        // Rev857: the backend drops the VT (shield down, ~5 s after the end):
+        // take the mode the pilot really has, in case it changed after the
+        // terminal snapshot (a late restore, or none at all).
+        if (prev && !state.virtualTack) {
+          const realMode = state.values ? state.values["steering.autopilot.mode"] : null;
+          if (typeof realMode === "string" && realMode && realMode !== state.mode) {
+            console.info(`[vt] shield down: mode ${state.mode} -> ${realMode} (what the pilot reports)`);
+            state.mode = realMode;
+            state._confirmedMode = realMode;
+            try { setSelect("#mode-select", realMode); } catch {}
+            try { _renderModeSelectBtn(); } catch {}
+            try { renderTackButton(state.pypilotValues?.["ap.tack.state"]); } catch {}
+          }
+        }
         // On FIRST active snapshot: remember pre-VT mode/target (needed
         // for rollback restoration), pin display to finalWindTargetRad,
         // open the read-only HUD overlay.
@@ -8138,9 +8268,18 @@
             // and failed. _modeBeforeVt could hold "compass" when the
             // FSM's own compass delta beat the first VT snapshot to this
             // device - that left one screen on COMPASS and another on WIND.
-            const modeAfter = (typeof state.virtualTack?.windMode === "string" && state.virtualTack.windMode)
-              ? state.virtualTack.windMode
-              : state._modeBeforeVt;
+            // Rev857 (QA 2026-12-05 23:49): NOT always - after a cancel the
+            // backend leaves compass when somebody (here the steer-watch
+            // recovery) touched the pilot. The visor showed WIND with the
+            // pilot in COMPASS, and the next tack tap went out as a wind
+            // tack. The mode the pilot really published is in state.values
+            // (kept even while the VT shield ignores it): that one wins.
+            const realMode = state.values ? state.values["steering.autopilot.mode"] : null;
+            const modeAfter = (typeof realMode === "string" && realMode)
+              ? realMode
+              : (typeof state.virtualTack?.windMode === "string" && state.virtualTack.windMode)
+                ? state.virtualTack.windMode
+                : state._modeBeforeVt;
             if (typeof modeAfter === "string") {
               state.mode = modeAfter;
               state._confirmedMode = modeAfter;   // self-audit Rev541
@@ -16976,7 +17115,12 @@
     if (_pypilotWriteBlocked("apDisengage (sent anyway)")) { /* logged only */ }
     if (!await ensureAutopilotId()) return;
     _mtLog("disengage", { via: "apDisengage" });
-    const url = `/signalk/v2/api/vessels/self/autopilots/${state.autopilotId}/disengage`;
+    // Rev856 (self-audit 2026-12-05): through our own route, behind the boat
+    // PIN like engage. The Signal K API only checks the device's write right,
+    // which a screen keeps after its PIN is closed, deleted or expired.
+    const url = PRODUCT === "generic"
+      ? `/signalk/v2/api/vessels/self/autopilots/${state.autopilotId}/disengage`
+      : `/plugins/${PLUGIN_ID}/ap/disengage`;
     // Rev712 (self-audit): with the Pi out of reach the POST could hang for
     // minutes, keeping the button locked and the warning unsaid. 8 s, then
     // the caller reports it did not get through.
@@ -16986,7 +17130,10 @@
     if (_pypilotWriteBlocked("apSetMode")) return { ok: false, blocked: true };
     if (!await ensureAutopilotId()) return;
     _mtLog("mode_change", { requested: mode });
-    const url = `/signalk/v2/api/vessels/self/autopilots/${state.autopilotId}/mode`;
+    // Rev856: our own route, behind the boat PIN (see apDisengage).
+    const url = PRODUCT === "generic"
+      ? `/signalk/v2/api/vessels/self/autopilots/${state.autopilotId}/mode`
+      : `/plugins/${PLUGIN_ID}/ap/mode`;
     return handleAuth(await skFetch(url, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -17064,7 +17211,10 @@
       curTargetDeg, headingDeg, awaDeg, twaDeg,
       mode: state.mode, engaged: state.engaged,
     });
-    const url = `/signalk/v2/api/vessels/self/autopilots/${state.autopilotId}/target`;
+    // Rev856: our own route, behind the boat PIN (see apDisengage).
+    const url = PRODUCT === "generic"
+      ? `/signalk/v2/api/vessels/self/autopilots/${state.autopilotId}/target`
+      : `/plugins/${PLUGIN_ID}/ap/target`;
     const res = await handleAuth(await skFetch(url, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -17084,7 +17234,10 @@
     _lastVisorTackWriteTs = Date.now();
     const chk = PRODUCT === "generic" ? { ok: true } : await _pypilotPingCheck();   // Rev788
     if (!chk.ok) { _pypilotPingFailToast(chk.reason); return { ok: false, status: 503, blocked: true, reason: chk.reason }; }
-    const url = `/signalk/v2/api/vessels/self/autopilots/${state.autopilotId}/tack/${direction}`;
+    // Rev856: our own route, behind the boat PIN (see apDisengage).
+    const url = PRODUCT === "generic"
+      ? `/signalk/v2/api/vessels/self/autopilots/${state.autopilotId}/tack/${direction}`
+      : `/plugins/${PLUGIN_ID}/ap/tack/${direction}`;
     return handleAuth(await skFetch(url, { method: "POST" }));
   }
   // Rev186/189 (Carlos): _predictTackTarget was REMOVED in Rev189.
@@ -19375,6 +19528,26 @@
             const err = await r.text().catch(() => String(r.status));
             console.warn(`[vt] start failed: ${err}`);
             _flashTackFailed(dir);
+            // Rev857: a refusal that waiting will not fix (422) says why.
+            // "Not in a wind mode" also puts the visor back on the pilot's
+            // real mode, so the next tap is the right kind of tack.
+            if (r.status === 422) {
+              let code = "";
+              try { code = JSON.parse(err).code || ""; } catch { /* not json */ }
+              if (code === "not_wind_mode") {
+                const realMode = state.values ? state.values["steering.autopilot.mode"] : null;
+                if (typeof realMode === "string" && realMode) {
+                  state.mode = realMode;
+                  state._confirmedMode = realMode;
+                  try { setSelect("#mode-select", realMode); } catch {}
+                  try { _renderModeSelectBtn(); } catch {}
+                  try { renderTackButton(state.pypilotValues?.["ap.tack.state"]); } catch {}
+                }
+                _apWarnToast(t("vt.notWindMode"));
+              } else {
+                _apWarnToast(t("ap.tackFailed"));
+              }
+            }
           } else {
             console.info(`[vt] start ok (dir=${dir} requestId=${requestId})`);
           }
@@ -20519,15 +20692,9 @@
         const pyv = !j.pypilotVersion ? "" : /^pypilot/i.test(j.pypilotVersion) ? j.pypilotVersion : `pypilot ${j.pypilotVersion}`;
         iv.textContent = [ver, rev, PRODUCT === "generic" ? "" : pyv].filter(Boolean).join(" · ");   // Rev799: no pypilot version in the spin-off
       }
-      const io = document.getElementById("info-oldui-link");
-      if (io && j.host) {
-        io.href = `http://${j.host}:${j.port}/`;
-        // Rev129 (Carlos): i18n key with {host}/{port} sub. The bundle
-        // was hard-coded in ES and leaked into every language.
-        io.textContent = t("info.classic.link")
-          .replace("{host}", j.host)
-          .replace("{port}", String(j.port));
-      }
+      // Rev856 (Carlos 2026-12-05): no link to the classic pypilot_web UI in
+      // Info any more. That page steers with no PIN at all, so the visor
+      // stops pointing people at it (the PIN only guards our own visor).
       // Rev130: /status just told us the host, port, SSH user - update
       // the Setup card status badges so they show the fresh values.
       _refreshSetupBadges();
@@ -22084,8 +22251,11 @@
       _updateSetupSummary("trips", t("trips.empty") || "—", "");
     }
     _tripsRenderControls(list, stat);
+    // Rev857 (Carlos 2026-12-06): with the PIN on, past trips are the
+    // master's; anybody else sees the trip in progress only. Say so.
+    const pastHint = data && data.pastHidden ? `<div class="hint" style="padding:6px 0">${t("trips.pastHidden")}</div>` : "";
     if (trips.length === 0) {
-      list.innerHTML = `<div style="opacity:0.6;font-size:13px;padding:14px 0">${t("trips.empty")}</div>`;
+      list.innerHTML = `${pastHint}<div style="opacity:0.6;font-size:13px;padding:14px 0">${t("trips.empty")}</div>`;
       _tripsCache = [];
       return;
     }
@@ -22103,6 +22273,7 @@
       return;
     }
     list.textContent = "";
+    if (pastHint) list.insertAdjacentHTML("beforeend", pastHint);
     for (const trip of filtered) _tripsAppendRow(list, trip);
   }
   // Rev648 (Carlos 2026-11-06): stop / pause / resume / delete / restart the
@@ -22676,6 +22847,14 @@
       cards += mkCard(t("trips.kpi.pointsOfSail"), `${up}% ${t("trips.kpi.upwind")} · ${rc}% ${t("trips.kpi.reach")} · ${dw}% ${t("trips.kpi.downwind")}`);
     }
     cards += mkCard(t("trips.kpi.engaged"),  fmt(s.pctEngaged, "%", 0));
+    // Rev857 (Carlos 2026-12-06): who had the helm (user · device), share
+    // of the pilot-on time. Names come from people: escaped.
+    if (s.helmShare && Object.keys(s.helmShare).length) {
+      const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const who = Object.entries(s.helmShare).sort((a, b) => b[1] - a[1])
+        .map(([k, v]) => `${esc(k)} ${Math.round(v)}%`).join("<br>");
+      cards += mkCard(t("trips.kpi.helm"), `<span style="font-size:14px">${who}</span>`);
+    }
     // Rev332 (Carlos, 2026-09-28): quitados voltajes (med y min) del
     // resumen del viaje — el peak de bajada de tensión sigue apareciendo
     // como highlight cuando ocurre. Solo queda Ah consumidos aquí.
@@ -28925,6 +29104,8 @@
         }
         if (r && r.status === 403 && String(r.url || "").includes(`/plugins/${PLUGIN_ID}/`)) {
           r.clone().json().then((j) => {
+            // Rev856: this screen only watches - grey it at once, ask nothing.
+            if (j && j.helmApprovalRequired) { _helmWatchRefresh(true); return; }
             if (j && j.adminRequired) {
               if (_adminAsking) return;
               _adminAsking = true;
@@ -28956,17 +29137,46 @@
     return txt && txt !== key ? txt : (code || `HTTP ${status}`);
   }
   async function _adminRefresh() {
+    const prevWatch = !!_admin.watchOnly;
     try {
       const r = await _pinApi("");
-      if (r.status === 200) _admin = r.j;
+      if (r.status === 200) _admin = { ...r.j, watchOnly: prevWatch };
     } catch { /* keep the last state */ }
+    await _helmWatchRefresh(false);
     _adminPaint();
   }
+  // Rev856 (Michael, OpenMarine #36; Carlos: "solo mira no debiera hacer
+  // nada"): with "only approved screens steer" on, a screen with a PIN the
+  // master has not approved only watches. The server refuses its orders
+  // (403); here everything that acts on the pilot or the boat goes grey.
+  let _helmWatchTs = 0;
+  async function _helmWatchRefresh(paint) {
+    const before = !!_admin.watchOnly;
+    let watch = false;
+    if (_admin.securityEnabled && _admin.unlocked) {
+      try {
+        const r = await _pinApi("/helm-approval");
+        if (r.status === 200) watch = r.j.approved === false;
+        else watch = before;   // keep the last answer on a network hiccup
+      } catch { watch = before; }
+    }
+    _helmWatchTs = Date.now();
+    _admin.watchOnly = watch;
+    if (paint && watch !== before) _adminPaint();
+  }
+  // The master can approve this screen from another one: look again now
+  // and then (only while the PIN is on and this screen holds a session).
+  setInterval(() => {
+    if (document.hidden || !_admin.securityEnabled || !_admin.unlocked) return;
+    if (Date.now() - _helmWatchTs < 10_000) return;
+    _helmWatchRefresh(true);
+  }, 5_000);
   let _adminAsking = false;
   // Locked = this app asks for the PIN and this screen is not the master's.
-  // Rev838: an admin PIN opens Technical too.
+  // Rev838: an admin PIN opens Technical too. Rev856: never on a screen that
+  // only watches.
   function _adminIsAdmin() { return !!(_admin.unlocked && (_admin.isMaster || _admin.level === "admin")); }
-  function _adminLocked() { return !!(_admin.securityEnabled && !_adminIsAdmin()); }
+  function _adminLocked() { return !!(_admin.securityEnabled && (!_adminIsAdmin() || _admin.watchOnly)); }
   function _pinBtn(parent, label, fn, cls) {
     const b = document.createElement("button");
     b.type = "button";
@@ -28989,8 +29199,15 @@
     try { return new Date(ms).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch { return "-"; }
   }
   function _adminPaint() {
+    // Rev856: a screen that only watches gets every Setup card locked but
+    // the language (style.css: greyed and dead, it cannot be opened).
+    const watch = !!(_admin.securityEnabled && _admin.unlocked && _admin.watchOnly);
+    document.body.classList.toggle("helm-watch-only", watch);
     document.querySelectorAll("#tab-setup > .setup-block, body > .setup-block").forEach((b) => {
-      if (ADMIN_BLOCKS.has(b.dataset.blockKey || "")) b.classList.toggle("setup-locked", _adminLocked());
+      const key = b.dataset.blockKey || "";
+      if (watch) b.classList.toggle("setup-locked", key !== "language");
+      else if (ADMIN_BLOCKS.has(key)) b.classList.toggle("setup-locked", _adminLocked());
+      else b.classList.remove("setup-locked");
     });
     // Rev852-853 (Carlos): the whole Tune tab is for admin users: greyed
     // like the Technical cards without an admin PIN; tapping still asks
@@ -29017,15 +29234,15 @@
     st.style.color = on ? "var(--good, #2e9d4f)" : "var(--warn, #d08a00)";
     const master = !!(_admin.unlocked && _admin.isMaster);
     if (!on) {
-      _pinBtn(tools, t("pin.activate"), _pinActivateFlow, "primary");
+      // Rev857: switched on and off in Users (two switches), not here.
       _pinLine(tools, t("pin.hintOff"));
+      _pinLine(tools, t("pin.switchInUsers"));
     } else if (!_admin.unlocked) {
       _pinBtn(tools, t("pin.enterPin"), _helmUnlockFlow, "primary");
       _pinLine(tools, t("pin.hintOnLocked"));
     } else {
-      _pinLine(tools, t(_admin.isMaster ? "pin.youMaster" : _admin.level === "admin" ? "pin.youAdmin" : "pin.youGuest").replace("{alias}", _admin.alias || ""), "row");
+      _pinLine(tools, t(watch ? "pin.youWatchOnly" : _admin.isMaster ? "pin.youMaster" : _admin.level === "admin" ? "pin.youAdmin" : "pin.youGuest").replace("{alias}", _admin.alias || ""), "row");
       _pinBtn(tools, t("admin.lock"), _adminLockNow);
-      if (master) _pinBtn(tools, t("pin.deactivate"), _pinDeactivateFlow);
     }
     _pinPaintCard();
   }
@@ -29042,9 +29259,9 @@
     if (!body) return;
     const seq = ++_pinCardSeq;
     const master = !!(_admin.unlocked && _admin.isMaster);
-    const [pins, sessions] = master
-      ? await Promise.all([_pinApi("/pins"), _pinApi("/sessions")])
-      : [null, null];
+    const [pins, sessions, helmAp, devicesR] = master
+      ? await Promise.all([_pinApi("/pins"), _pinApi("/sessions"), _pinApi("/helm-approval"), _pinApi("/devices")])
+      : [null, null, null, null];
     if (seq !== _pinCardSeq) return;   // a newer paint is on its way
     body.textContent = "";
     const box = document.createElement("div");
@@ -29092,15 +29309,55 @@
     const slist = Array.isArray(sessions.j) ? sessions.j : [];
     _updateSetupSummary("users", t("pin.sumConnected").replace("{n}", slist.length).replace("{m}", plist.length), "good");
 
-    // 1. Who is connected now (this screen last).
+    // 0. Rev857 (Carlos 2026-12-06: "el master debe poder con dos sliders
+    // activar modo control usuarios y modo dispositivos; usuarios da acceso
+    // al segundo, manda usuarios sobre dispositivos"). Users = the boat PIN.
+    // Devices (Michael, OpenMarine #36) = besides a PIN, only approved
+    // devices steer; it needs the first one on. The master steers from any.
+    const helmOn = !!(helmAp && helmAp.status === 200 && helmAp.j.enabled);
+    const dlist = devicesR && devicesR.status === 200 && Array.isArray(devicesR.j) ? devicesR.j : [];
+    const devById = new Map(dlist.map((d) => [d.id, d]));
+    const devLabel = (d) => (d ? (d.name || d.label) : null);
+    const toggle = (labelKey, hintKey, checked, disabled, onChange) => {
+      const l = document.createElement("label");
+      l.className = "smart-toggle-row";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = checked;
+      cb.disabled = disabled;
+      cb.addEventListener("change", () => onChange(cb.checked, cb));
+      const sp = document.createElement("span");
+      sp.style.fontWeight = "700";
+      sp.textContent = t(labelKey);
+      l.append(cb, sp);
+      box.appendChild(l);
+      if (hintKey) _pinLine(box, t(hintKey));
+      return cb;
+    };
+    toggle("pin.ctlUsers", "pin.ctlUsersHint", !!_admin.securityEnabled, false, async (on, cb) => {
+      if (on) await _pinActivateFlow(); else await _pinDeactivateFlow();
+      await _adminRefresh();
+      cb.checked = !!_admin.securityEnabled;
+    });
+    toggle("pin.ctlDevices", _admin.securityEnabled ? "pin.ctlDevicesHint" : "pin.helmNeedsPin", helmOn, !_admin.securityEnabled, async (on, cb) => {
+      const res = await _pinApi("/helm-approval", { enabled: on });
+      if (!res.ok) { _pmAlert(t("alert.saveFail"), _pinErr(res.j, res.status)); cb.checked = !on; }
+      _adminPaint();
+    });
+    const helmActive = helmOn && !!_admin.securityEnabled;
+
+    // 1. Who is connected now (this screen last): the person and the device.
     heading("pin.connectedTitle");
     const others = slist.filter((x) => !x.isMe);
     const me = slist.filter((x) => x.isMe);
     if (!others.length) _pinLine(box, t("pin.noneConnected"));
     for (const x of others.concat(me)) {
       const r = row();
-      const who = `${x.alias} (${_pinRole(x).toLowerCase()})${x.isMe ? ` · ${t("pin.thisScreen")}` : ""}`;
-      text(r, who, `${x.device} · ${x.ip} · ${t("pin.since")} ${_pinDate(x.createdMs)}`);
+      const dev = devById.get(x.deviceId);
+      const steers = x.isMaster || !!(dev && dev.helm);
+      const helmTag = helmActive ? ` · ${t(steers ? "pin.helmSteers" : "pin.helmWatches")}` : "";
+      const who = `${x.alias} (${_pinRole(x).toLowerCase()}) · ${devLabel(dev) || x.device}${x.isMe ? ` · ${t("pin.thisScreen")}` : ""}${helmTag}`;
+      text(r, who, `${x.ip} · ${t("pin.since")} ${_pinDate(x.createdMs)}`);
       if (!x.isMaster && !x.isMe) _pinBtn(r, t("pin.revoke"), async () => {
         const res = await _pinApi("/sessions/revoke", { tokenShort: x.tokenShort });
         if (!res.ok) _pmAlert(t("alert.saveFail"), _pinErr(res.j, res.status));
@@ -29135,6 +29392,88 @@
         _pinBtn(r, t("pin.delete"), () => _pinDeleteFlow(p));
       }
     }
+
+    // 3. Rev857: the boat's devices - a name each (the MAC is only a hint
+    // to tell them apart on the boat Wi-Fi) and, with device control on,
+    // which ones steer.
+    const dh = heading("pin.devicesTitle");
+    dh.style.marginTop = "22px";
+    if (!dlist.length) _pinLine(box, t("pin.devNone"));
+    for (const d of dlist) {
+      const r = row();
+      const tag = helmActive ? ` · ${t(d.helm ? "pin.helmSteers" : "pin.helmWatches")}` : "";
+      const sub = [d.name ? d.label : null, d.mac ? `MAC ${d.mac}` : null, d.ip, `${t("pin.devLastSeen")} ${_pinDate(d.lastMs)}`].filter(Boolean).join(" · ");
+      text(r, `${devLabel(d)}${d.isMe ? ` · ${t("pin.thisScreen")}` : ""}${tag}`, sub);
+      _pinBtn(r, t("pin.devName"), async () => {
+        const name = await _pmPrompt(t("pin.devNameQ"), d.name || "", d.label);
+        if (name == null) return;
+        const res = await _pinApi("/devices", { deviceId: d.id, name: String(name) });
+        if (!res.ok) _pmAlert(t("alert.saveFail"), _pinErr(res.j, res.status));
+        _adminPaint();
+      });
+      if (helmActive) _pinBtn(r, t(d.helm ? "pin.helmUnapprove" : "pin.helmApprove"), async () => {
+        const res = await _pinApi("/devices", { deviceId: d.id, helm: !d.helm });
+        if (!res.ok) _pmAlert(t("alert.saveFail"), _pinErr(res.j, res.status));
+        _adminPaint();
+      }, d.helm ? undefined : "primary");
+      if (!d.isMe) _pinBtn(r, t("pin.devForget"), async () => {
+        if (!(await _pmConfirm(t("pin.devForgetQ").replace("{name}", devLabel(d)), ""))) return;
+        const res = await _pinApi("/devices", { deviceId: d.id, forget: true });
+        if (!res.ok) _pmAlert(t("alert.saveFail"), _pinErr(res.j, res.status));
+        _adminPaint();
+      });
+    }
+
+    // 4. Rev857: what each user did, with the boat's position (90 days).
+    // Loaded only when asked: a busy day is hundreds of lines.
+    const lh = heading("pin.logTitle");
+    lh.style.marginTop = "22px";
+    _pinLine(box, t("pin.logHint"));
+    const lr = row();
+    const daySel = document.createElement("select");
+    const userSel = document.createElement("select");
+    for (const [v, lbl] of [["*", t("pin.logAll")], ...plist.map((p) => [p.alias, p.alias]), ["", t("pin.logNoPin")], ["Signal K app", "Signal K app"]]) {
+      const o = document.createElement("option"); o.value = v; o.textContent = lbl; userSel.appendChild(o);
+    }
+    lr.append(daySel, userSel);
+    const logBox = document.createElement("div");
+    logBox.style.cssText = "display:flex;flex-direction:column;gap:2px;font-size:13px;max-height:360px;overflow:auto";
+    const q = () => `day=${encodeURIComponent(daySel.value)}${userSel.value === "*" ? "" : `&user=${encodeURIComponent(userSel.value)}`}`;
+    const showLog = async () => {
+      const r = await _pinApi(`/user-log?${q()}`);
+      logBox.textContent = "";
+      if (r.status !== 200) { _pinLine(logBox, _pinErr(r.j, r.status)); return; }
+      if (!daySel.options.length || daySel.dataset.filled !== "1") {
+        const keep = daySel.value;
+        daySel.textContent = "";
+        for (const d of r.j.days || []) {
+          const o = document.createElement("option");
+          o.value = d;
+          o.textContent = `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}`;
+          daySel.appendChild(o);
+        }
+        daySel.value = keep || r.j.day || "";
+        daySel.dataset.filled = "1";
+      }
+      const rows = r.j.entries || [];
+      if (!rows.length) { _pinLine(logBox, t("pin.logEmpty")); return; }
+      for (const e of rows) {
+        const hh = new Date(e.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const det = e.detail ? ` ${Object.values(e.detail).join(" ")}` : "";
+        const ln = document.createElement("div");
+        ln.textContent = `${hh} · ${e.user ?? t("pin.logNoPin")} · ${e.device ?? "?"} · ${e.action}${det}${e.status >= 400 ? ` · ${t("pin.logRefused")}` : ""}`;
+        if (e.status >= 400) ln.style.opacity = "0.6";
+        logBox.appendChild(ln);
+      }
+      if (r.j.total > rows.length) _pinLine(logBox, t("pin.logMore").replace("{n}", String(r.j.total - rows.length)));
+    };
+    daySel.addEventListener("change", showLog);
+    userSel.addEventListener("change", showLog);
+    _pinBtn(lr, t("pin.logShow"), async () => { await showLog(); csvB.disabled = gpxB.disabled = !daySel.value; }, "primary");
+    const csvB = _pinBtn(lr, "CSV", () => window.open(`${_PIN_API}/user-log/download?${q()}&format=csv`, "_blank"));
+    const gpxB = _pinBtn(lr, "GPX", () => window.open(`${_PIN_API}/user-log/download?${q()}&format=gpx`, "_blank"));
+    csvB.disabled = gpxB.disabled = true;   // until "Show" has brought the days
+    box.appendChild(logBox);
   }
   let _pinLastList = [];   // Rev840: the list last drawn, to name a taken name or PIN at once
   async function _pinAskNew(titleKey, alias) {
@@ -29671,17 +30010,26 @@
         const j = await r.json();
         // Rev682: a visor left open across a plugin update runs the old code
         // (e.g. its downwind gain writes lack the mark Rev678 added, so the
-        // server refuses them once a PIN is set). Reload on a new revision,
-        // only with the autopilot off - never under the sailor's hands.
+        // server refuses them once a PIN is set). Reload on a new revision.
+        // Rev856 (Carlos 2026-12-05, "siempre, como en mareas"; Michael saw an
+        // old visor after updating): engaged or not, but never in the middle
+        // of a tack. And with a new address, as AnchorWatch does (its Rev505):
+        // a plain reload() can bring the cached page back on a phone, and the
+        // once-per-revision guard would then leave it old for good.
         try {
           const mine = (document.querySelector('script[src*="app.js"]')?.src.match(/v=(Rev\d+)/) || [])[1];
           // Once per revision: a cached old page must not reload in a loop.
           let done = "";
           try { done = sessionStorage.getItem("pypilot-newui.reloadedFor") || ""; } catch { /* silent */ }
-          if (mine && j.revision && j.revision !== mine && state.engaged === false && done !== j.revision) {
+          const tackState = state.pypilotValues?.["ap.tack.state"];
+          const tackBusy = !!(state.virtualTack && state.virtualTack.active)
+            || (tackState != null && tackState !== "" && tackState !== "none");
+          if (mine && j.revision && j.revision !== mine && done !== j.revision && !tackBusy) {
             try { sessionStorage.setItem("pypilot-newui.reloadedFor", j.revision); } catch { /* silent */ }
             console.info(`[visor] plugin ${j.revision}, this page ${mine}: reloading`);
-            location.reload();
+            const u = new URL(location.href);
+            u.searchParams.set("v", j.revision);
+            location.replace(u.toString());
             return;
           }
         } catch { /* silent */ }

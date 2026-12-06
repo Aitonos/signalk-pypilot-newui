@@ -468,3 +468,14 @@ export function isWindConverged(opts: {
     Math.abs(signedAngleDelta(opts.angleNowRad, opts.angleTargetRad)) <= tol
   );
 }
+
+/** Rev857 (QA 2026-12-05 23:49:37): how /virtual-tack/start answers a
+ *  refusal. 409 only when a tack is still closing (the visor retries that
+ *  for 5 s); anything waiting will not fix (pilot in compass or off, no
+ *  fresh wind or heading) is 422, so the visor says why at once instead
+ *  of retrying ten times. */
+export function vtStartRefusal(message: string): { status: 409 | 422; code: "busy" | "not_wind_mode" | "refused" } {
+  if (/already active|superseded/.test(message)) return { status: 409, code: "busy" };
+  if (/only valid in wind modes/.test(message)) return { status: 422, code: "not_wind_mode" };
+  return { status: 422, code: "refused" };
+}

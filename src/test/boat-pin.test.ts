@@ -191,6 +191,43 @@ describe("boat-pin - fixes over the original", () => {
   });
 });
 
+describe("boat-pin - the device behind each session (Rev857)", () => {
+  it("a session keeps the plugin's device id and /sessions shows it; without deviceIdOf it is null", async () => {
+    const file = tmpFile();
+    let dev = "dev-tablet-1";
+    const withDev = new BoatPin({
+      pinsFile: file, cookieName: "d_pin", cookiePath: "/x",
+      loadSessions: () => null, saveSessions: () => { /* */ }, loadLayer: () => false, saveLayer: () => { /* */ },
+      skWriteAllowed: () => true, deviceIdOf: () => dev,
+    });
+    await withDev.init();
+    const routes: Record<string, (req: any, res: any) => unknown> = {};
+    withDev.registerRoutes({ get: (p, h) => { routes[`GET ${p}`] = h; }, post: (p, h) => { routes[`POST ${p}`] = h; } }, "/access");
+    let cookie = "";
+    const call = async (m: string, p: string, body: any = {}, c?: string) => {
+      const out: any = { status: 200, json: null };
+      const res: any = { set() { /* */ }, setHeader(n: string, v: string) { if (n === "Set-Cookie") { const x = /d_pin=([a-f0-9]*)/.exec(v); cookie = x && x[1] ? `d_pin=${x[1]}` : ""; } },
+        status(s: number) { out.status = s; return res; }, json(j: any) { out.json = j; return res; } };
+      await routes[`${m} /access${p}`]({ body, headers: { cookie: c ?? cookie, "user-agent": "Mozilla/5.0 (Linux; Android 14) Chrome/120" }, socket: { remoteAddress: "10.0.0.5" } }, res);
+      return out;
+    };
+    await call("POST", "/pin-set", { pin: "1234", alias: "M" });
+    const master = cookie;
+    await call("POST", "/pin-set", { pin: "5678", alias: "Lucia" }, master);
+    dev = "dev-tablet-2";
+    await call("POST", "/pin-unlock", { pin: "5678" }, "");
+    const list = (await call("GET", "/sessions", {}, master)).json;
+    assert.equal(list.find((s: any) => s.alias === "M").deviceId, "dev-tablet-1");
+    assert.equal(list.find((s: any) => s.alias === "Lucia").deviceId, "dev-tablet-2");
+    // AnchorWatch passes no deviceIdOf: nothing changes there.
+    const a = makePlugin(file, "a_pin");
+    await a.bp.init();
+    await a.call("POST", "/pin-unlock", { pin: "1234" }, "");
+    const l2 = (await a.call("GET", "/sessions", {}, a.getCookie())).json;
+    assert.equal(l2[0].deviceId, null);
+  });
+});
+
 describe("boat-pin - one PIN list, two independent plugins", () => {
   it("a PIN made in one plugin unlocks the other; the layer and sessions stay per plugin", async () => {
     const file = tmpFile();
