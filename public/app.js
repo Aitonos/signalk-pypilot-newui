@@ -822,6 +822,7 @@
       "route.say.compass": "Autopilot in compass on the current heading.",
       "route.say.lostRoute": "Route lost.",
       "route.say.lostPos": "No GPS position.",
+      "route.say.remoteNudge": "Remote control {deg} degrees: route paused, autopilot in compass. To go back to the route, choose NAV.",
       "route.bigTurnQ": "NAV will turn {deg} degrees. Continue?",
       "route.bigTurnBody": "The route leg points far from the current heading.",
       "autowind.needsGps":    "needs GPS for true wind",
@@ -2613,6 +2614,7 @@
       "route.say.compass": "Piloto en compás con el rumbo actual.",
       "route.say.lostRoute": "Ruta perdida.",
       "route.say.lostPos": "Sin posición GPS.",
+      "route.say.remoteNudge": "Mando a distancia, {deg} grados: ruta en pausa, piloto en compás. Para volver a la ruta, elige NAV.",
       "route.bigTurnQ": "NAV va a girar {deg} grados. ¿Continuar?",
       "route.bigTurnBody": "El tramo de la ruta apunta lejos del rumbo actual.",
       "autowind.needsGps":    "necesita GPS para el viento real",
@@ -4496,6 +4498,7 @@
       "route.say.compass": "Autopilot im Kompassmodus auf aktuellem Kurs.",
       "route.say.lostRoute": "Route verloren.",
       "route.say.lostPos": "Keine GPS-Position.",
+      "route.say.remoteNudge": "Fernbedienung {deg} Grad: Route pausiert, Autopilot im Kompassmodus. Zurück zur Route mit NAV.",
       "route.bigTurnQ": "NAV wird um {deg} Grad drehen. Weiter?",
       "route.bigTurnBody": "Der Routenabschnitt zeigt weit weg vom aktuellen Kurs.",
       "autowind.needsGps": "braucht GPS für wahren Wind",
@@ -6261,6 +6264,7 @@
       "route.say.compass": "Pilote en compas sur le cap actuel.",
       "route.say.lostRoute": "Route perdue.",
       "route.say.lostPos": "Pas de position GPS.",
+      "route.say.remoteNudge": "Télécommande {deg} degrés : route en pause, pilote en compas. Pour reprendre la route, choisissez NAV.",
       "route.bigTurnQ": "NAV va tourner de {deg} degrés. Continuer ?",
       "route.bigTurnBody": "Le segment de route pointe loin du cap actuel.",
       "autowind.needsGps": "nécessite le GPS pour le vent réel",
@@ -15910,13 +15914,17 @@
       msg = t("route.say.dest").replace("{wp}", ev.reached || "") + (ev.compass ? " " + t("route.say.compass") : "");
     } else if (ev.kind === "nav-lost") {
       msg = t(ev.reason === "no-route" ? "route.say.lostRoute" : "route.say.lostPos") + " " + t("route.say.compass");
+    } else if (ev.kind === "nav-paused") {
+      // Rev863: a +-1/+-10 from the remote in NAV (plugin: nav-remote-nudge).
+      const d = Number(ev.deltaDeg);
+      msg = t("route.say.remoteNudge").replace("{deg}", Number.isFinite(d) ? (d > 0 ? "+" : "") + d : "");
     }
     if (!msg) return;
     try { _alSpeak(msg); } catch { /* silent */ }
     try {
       let el = document.getElementById("pypilot-reconnect-toast");
       if (!el) { el = document.createElement("div"); el.id = "pypilot-reconnect-toast"; el.className = "pypilot-reconnect-toast"; document.body.appendChild(el); }
-      el.classList.toggle("warn", ev.kind === "nav-lost");
+      el.classList.toggle("warn", ev.kind === "nav-lost" || ev.kind === "nav-paused");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._hideTimer);

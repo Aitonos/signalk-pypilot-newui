@@ -19,6 +19,7 @@ import { VisorPrefs } from "./visor-prefs";
 import { DisplayPresets } from "./display-presets";
 import { BlackBox, BlackBoxSample } from "./black-box";
 import { pruneLogDir } from "./log-retention";
+import { NavRemoteNudge } from "./nav-remote-nudge";
 import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route-nav";
 import { adjustedFinalWindRad, vtStartRefusal } from "./virtual-tack";
 import { applyFirefoxFix, firefoxFixStatus } from "./firefox-fix";
@@ -103,7 +104,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev862";
+const PLUGIN_REVISION = "Rev863";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -1610,6 +1611,9 @@ module.exports = function (app: any) {
           // collapsed into a lost delta (trace analysis 2026-09-30).
           const changedField = apProvider.receiveValue(name, value);
           if (changedField) pushAutopilotUpdate(changedField);
+        }
+        if (name === "ap.heading_command" || name === "ap.mode" || name === "ap.enabled") {
+          try { _navNudgeObserve(name, value); } catch { /* silent */ }
         }
         if (name === "ap.enabled") {
           // Rev513: re-sync the direction on engage / disengage (after the
@@ -7243,6 +7247,34 @@ module.exports = function (app: any) {
       _routeInFlight = false;
     }
   }
+  // Rev863 (Carlos, sail of 2026-12-06): +-1 / +-10 from the remote (or the
+  // TinyPilot keys) in NAV. The route puts its heading back within a second,
+  // so the press used to do nothing. Now it does what the visor's +-1/+-10 do
+  // in NAV: compass on the current heading plus the nudge. See
+  // src/nav-remote-nudge.ts for how a press is told from a route change.
+  const navRemoteNudge = new NavRemoteNudge();
+  let _navNudgeBusy = false;
+  function _navNudgeObserve(name: string, value: unknown): void {
+    const inNav = _routeInNav() && !!props.allowWrites;
+    if (name !== "ap.heading_command") { if (!inNav) navRemoteNudge.reset(); return; }
+    const delta = navRemoteNudge.observe(value, inNav, Date.now());
+    if (delta == null || _navNudgeBusy || !apProvider) return;
+    if (apProvider.isVirtualTackActive()) return;
+    _navNudgeBusy = true;
+    const who = { user: "Remote control", level: null, deviceId: null, device: "pypilot remote or keys", ip: null };
+    // eslint-disable-next-line no-console
+    console.log(`[route] remote nudge ${delta > 0 ? "+" : ""}${delta} in NAV -> compass`);
+    apProvider.holdCompass(delta * Math.PI / 180, "remote nudge in nav")
+      .then(() => {
+        _routeAnnounce("nav-paused", { reason: "remote", deltaDeg: delta });
+        _userLogWrite(who, "remote-nudge-nav", { value: delta }, 200);
+      })
+      .catch((e: any) => {
+        app.debug?.(`[route] remote nudge: ${e?.message || e}`);
+        _userLogWrite(who, "remote-nudge-nav", { value: delta }, 500);
+      })
+      .finally(() => { _navNudgeBusy = false; });
+  }
   // Rev525 (Carlos 2026-10-20): black box. See src/black-box.ts.
   function _bbTrigger(kind: string, detail: string): void {
     try { blackBox?.trigger(kind, detail); } catch { /* silent */ }
@@ -8695,7 +8727,11 @@ module.exports = function (app: any) {
     // and the SK autopilot API bridge.
     if (name === "ap.enabled") return WATCH_HIGH;
     if (name === "ap.mode") return WATCH_HIGH;
-    if (name === "ap.heading_command") return WATCH_HIGH;
+    // Rev863: every change, not every 0.5 s - a remote press in NAV lasts
+    // less than a second before the route's APB puts the heading back
+    // (nav-remote-nudge). In NAV that is ~1 change a second; in the other
+    // modes it only changes when someone gives an order.
+    if (name === "ap.heading_command") return 0;
     if (name === "servo.engaged") return WATCH_HIGH;
     // Rev695: pypilot's own heading, slowly - lets the autopilot check tell
     // "the IMU is silent" from "pypilot cannot write to Signal K" (#6).
