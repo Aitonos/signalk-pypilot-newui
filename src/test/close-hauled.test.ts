@@ -270,6 +270,17 @@ describe("anti-header", () => {
     assert.ok(!events(outs).some((e) => e.kind === "kick"));
   });
 
+  it("after a tack, waits for the AWA to settle on the new tack (bow still in the wind)", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 31_000);
+    tack(s, 3, 0, 3);
+    const hanging = run(s, 8000, { awaDeg: -10, stwKn: 3 });   // 8 s still near the wind
+    assert.ok(!events(hanging).some((e) => e.kind === "kick" || e.kind === "backed"));
+    run(s, 3000, { awaDeg: -32, stwKn: 4 });                  // settles
+    const outs = header(s, 6, 3000);
+    assert.ok(events(outs).some((e) => e.kind === "kick"), "protection back on");
+  });
+
   it("off above 45 deg (not close-hauled)", () => {
     const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 60);
     run(s, 5000);

@@ -68,6 +68,10 @@ export const WRITE_STEP_DEG = 0.5;
 export const SAILOR_ECHO_MS = 1_500;       // our own write echoing back
 export const SAILOR_TOL_DEG = 0.6;     // a +-1 from the sailor must count
 export const POST_TACK_GRACE_MS = 4_000;
+// GPT review: pypilot can call a tack done with the bow still in the wind
+// (tack.threshold). After the 4 s the protection waits for the AWA to settle
+// on the new tack (above critical + 3), 15 s at most.
+export const POST_TACK_GRACE_MAX_MS = 15_000;
 export const AWA_TAU_S = 0.6;
 export const RATE_WINDOW_MS = 1_000;
 export const PERSIST_MS = 400;
@@ -159,6 +163,7 @@ export class CloseHauled {
   /** Tack finished: waiting (max 3 s) for the command to show the new side. */
   private pendingExit: { inN: number; vRef: number | null; mode: string; newSign: number; until: number } | null = null;
   private graceUntil = 0;
+  private graceMaxUntil = 0;
   private stwHist: { ts: number; v: number }[] = [];
 
   // our writes
@@ -294,6 +299,7 @@ export class CloseHauled {
 
     if (tackJustDone) {
       this.graceUntil = now + POST_TACK_GRACE_MS;
+      this.graceMaxUntil = now + POST_TACK_GRACE_MAX_MS;
       this._resetSignal();
       const ts = this.tackStart;
       this.tackStart = null;
@@ -345,9 +351,13 @@ export class CloseHauled {
 
     // ---- wind signal ----
     const sig = this._signal(i, now, dt);
+    // after a tack: protection off until the AWA has settled on the new tack
+    const settled = now >= this.graceUntil
+      && (now >= this.graceMaxUntil || (sig != null && sig.emaN > this.o.antiHeaderCriticalDeg + 3) || this.graceMaxUntil === 0);
+    if (settled) this.graceMaxUntil = 0;
 
     // ---- backed (crossed and stopped) ----
-    if (this.o.antiHeaderMode !== "off" && sig && now >= this.graceUntil) {
+    if (this.o.antiHeaderMode !== "off" && sig && settled) {
       if (sig.emaN < BACKED_DEG) {
         if (this.backedSince == null) this.backedSince = now;
         const held = now - this.backedSince;
@@ -370,7 +380,7 @@ export class CloseHauled {
     if (this.phase === "backed") return out;
 
     // ---- anti-header ----
-    if (this.o.antiHeaderMode !== "off" && sig && !this.frozen && now >= this.graceUntil) {
+    if (this.o.antiHeaderMode !== "off" && sig && !this.frozen && settled) {
       const lvl = this._riskLevel(i, sig, cmdN, mode);
       if (lvl) {
         if (this.condLevel == null || this._rank(lvl) > this._rank(this.condLevel)) this.condLevel = lvl;

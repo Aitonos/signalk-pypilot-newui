@@ -105,7 +105,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev865";
+const PLUGIN_REVISION = "Rev866";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -7364,9 +7364,46 @@ module.exports = function (app: any) {
     const detail = (ev as any).toDeg != null ? { value: (ev as any).toDeg } : (ev as any).outDeg != null ? { value: (ev as any).outDeg } : (ev as any).deg != null ? { value: (ev as any).deg } : undefined;
     try { _userLogWrite(who, `close-hauled:${ev.kind}${(ev as any).shadow ? ":shadow" : ""}`, detail, 200); } catch { /* silent */ }
     if (ev.kind === "backed") {
+      // GPT review: the vane sees the bow cross, not whether the genoa backed.
       _emitEmergencyNotification("close-hauled-backed", ev.shadow
-        ? "Bow through the wind and boat stopped (genoa backed?). Take the helm."
-        : "Bow through the wind and boat stopped (genoa backed). Pilot on compass. Take the helm.");
+        ? "Wind on the other side. Take the helm."
+        : "Wind on the other side. Pilot on compass. Take the helm.");
+    }
+  }
+  // Rev865 (GPT review): every upwind tack, with or without the exit ramp,
+  // gets a 60 s report - metres made to windward (STW x cos TWA) and the
+  // lowest speed - so 33 / 41 / 45 deg exits can be compared on the water.
+  let _tackRepWasBusy = false;
+  let _tackRepEntry: { absDeg: number; exitOn: boolean } | null = null;
+  let _tackRep: { t0: number; last: number; m: number; vMin: number; covered: number; entryDeg: number; exitOn: boolean } | null = null;
+  function _tackReportTick(now: number, busy: boolean, windMode: boolean, cmd: number | null, stwKn: number | null): void {
+    if (busy && !_tackRepWasBusy) {
+      _tackRep = null;
+      _tackRepEntry = windMode && cmd != null ? { absDeg: Math.abs(((cmd % 360) + 540) % 360 - 180), exitOn: !!props.tackExitEnabled } : null;
+    }
+    if (!busy && _tackRepWasBusy && _tackRepEntry && _tackRepEntry.absDeg < 60) {
+      _tackRep = { t0: now, last: now, m: 0, vMin: Infinity, covered: 0, entryDeg: _tackRepEntry.absDeg, exitOn: _tackRepEntry.exitOn };
+    }
+    _tackRepWasBusy = busy;
+    if (!_tackRep || busy) return;
+    const r = _tackRep;
+    const dt = Math.min(1, (now - r.last) / 1000);
+    r.last = now;
+    let twa: number | null = null;
+    try { twa = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.angleTrueWater") : null, now, 3000); } catch { twa = null; }
+    if (stwKn != null && twa != null) {
+      r.m += (stwKn / 1.943844) * Math.cos(Math.abs(twa)) * dt;
+      r.vMin = Math.min(r.vMin, stwKn);
+      r.covered += dt;
+    }
+    if (now - r.t0 >= 60_000) {
+      _tackRep = null;
+      if (r.covered < 45) return;   // not enough data for a fair number
+      const rep = { kind: "tack-report", windwardM: Math.round(r.m), minKn: Math.round(r.vMin * 10) / 10, entryDeg: Math.round(r.entryDeg), exitDeg: r.exitOn ? (props.tackExitAwaDeg ?? 41) : null };
+      // eslint-disable-next-line no-console
+      console.log(`[close-hauled] ${JSON.stringify(rep)}`);
+      _closeHauledPublish(rep as any);
+      try { _userLogWrite({ user: "Smart Pilot", level: null, deviceId: null, device: "close-hauled", ip: null }, "close-hauled:tack-report", { value: rep.windwardM }, 200); } catch { /* silent */ }
     }
   }
   function _closeHauledTick(): void {
@@ -7393,6 +7430,10 @@ module.exports = function (app: any) {
       tackBusy,
     });
     for (const ev of out.events) _closeHauledEvent(ev);
+    try {
+      const m = String(mode || "").toLowerCase();
+      _tackReportTick(now, tackBusy, engaged && (m === "wind" || m === "true wind"), typeof cmdRaw === "number" ? cmdRaw : null, _closeHauledStwKn());
+    } catch { /* silent */ }
     if (out.holdCompass) {
       apProvider.holdCompass(0, "close-hauled backed").catch((e: any) => app.debug?.(`[close-hauled] compass: ${e?.message || e}`));
     } else if (out.writeDeg != null && props.allowWrites) {

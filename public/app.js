@@ -687,7 +687,9 @@
       "ch.say.exitHold": "Speed not back: staying at {deg} degrees.",
       "ch.say.kick": "Header: bearing away {deg} degrees.",
       "ch.say.kickShadow": "Anti-header test: would have borne away {deg} degrees.",
-      "ch.say.backed": "Bow through the wind. Take the helm.",
+      "ch.say.backed": "Wind on the other side. Take the helm.",
+      "ch.tackReport": "Tack: {m} m to windward in 60 s, lowest {kn} kn{exit}.",
+      "ch.tackReportExit": " (exit {deg}°)",
       "smart.gust.title":          "Gust strategy",
       "smart.gust.hint":           "Detects when AWS jumps 5 kn+ in 5 s and applies the chosen action.",
       "smart.gust.strategy":       "Strategy on gust",
@@ -2500,7 +2502,9 @@
       "ch.say.exitHold": "No recupera velocidad: me quedo a {deg} grados.",
       "ch.say.kick": "Rolada: arribando {deg} grados.",
       "ch.say.kickShadow": "Prueba anti-rolada: habría arribado {deg} grados.",
-      "ch.say.backed": "Proa cruzada. Toma el timón.",
+      "ch.say.backed": "Viento por la otra amura. Toma el timón.",
+      "ch.tackReport": "Virada: {m} m a barlovento en 60 s, mínima {kn} nudos{exit}.",
+      "ch.tackReportExit": " (salida {deg}°)",
       "smart.gust.title":          "Estrategia frente a rachas",
       "smart.gust.hint":           "Detecta cuando el AWS sube 5 kn o más en 5 s y aplica la acción elegida.",
       "smart.gust.strategy":       "Acción en racha",
@@ -4421,7 +4425,9 @@
       "ch.say.exitHold": "Keine Fahrt: bleibe bei {deg} Grad.",
       "ch.say.kick": "Dreher: falle {deg} Grad ab.",
       "ch.say.kickShadow": "Anti-Dreher-Test: wäre {deg} Grad abgefallen.",
-      "ch.say.backed": "Bug durch den Wind. Übernehmen Sie das Ruder.",
+      "ch.say.backed": "Wind auf dem anderen Bug. Übernehmen Sie das Ruder.",
+      "ch.tackReport": "Wende: {m} m Höhe in 60 s, Minimum {kn} kn{exit}.",
+      "ch.tackReportExit": " (Ausgang {deg}°)",
       "smart.gust.title": "Böen-Strategie",
       "smart.gust.hint": "Erkennt, wenn AWS in 5 s um 5 kn+ springt, und führt die gewählte Aktion aus.",
       "smart.gust.strategy": "Strategie bei Böe",
@@ -6208,7 +6214,9 @@
       "ch.say.exitHold": "Vitesse pas revenue : je reste à {deg} degrés.",
       "ch.say.kick": "Refusante : j'abats de {deg} degrés.",
       "ch.say.kickShadow": "Essai anti-refusante : aurait abattu de {deg} degrés.",
-      "ch.say.backed": "Étrave passée. Prenez la barre.",
+      "ch.say.backed": "Vent sur l'autre amure. Prenez la barre.",
+      "ch.tackReport": "Virement : {m} m au vent en 60 s, minimum {kn} nd{exit}.",
+      "ch.tackReportExit": " (sortie {deg}°)",
       "smart.gust.title": "Stratégie rafales",
       "smart.gust.hint": "Détecte quand l'AWS saute de 5 nd+ en 5 s et applique l'action choisie.",
       "smart.gust.strategy": "Stratégie en rafale",
@@ -16039,6 +16047,12 @@
     else if (ev.kind === "kick" && ev.shadow) { msg = t("ch.say.kickShadow").replace("{deg}", deg(ev.kickDeg)); speak = false; }
     else if (ev.kind === "kick") { msg = t("ch.say.kick").replace("{deg}", deg(ev.kickDeg)); warn = true; }
     else if (ev.kind === "backed") { msg = t("ch.say.backed"); warn = true; }
+    else if (ev.kind === "tack-report") {
+      // Rev865: toast only - to compare exit angles on the water.
+      msg = t("ch.tackReport").replace("{m}", String(ev.windwardM)).replace("{kn}", String(ev.minKn).replace(".", t("route.decimal") || "."))
+        .replace("{exit}", ev.exitDeg != null ? t("ch.tackReportExit").replace("{deg}", String(ev.exitDeg)) : "");
+      speak = false;
+    }
     if (!msg) return;
     if (speak) { try { _alSpeak(msg); } catch { /* silent */ } }
     try {
