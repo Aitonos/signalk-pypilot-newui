@@ -690,6 +690,7 @@
       "ch.say.backed": "Wind on the other side. Take the helm.",
       "ch.tackReport": "Tack: {m} m to windward in 60 s, lowest {kn} kn{exit}.",
       "ch.tackReportExit": " (exit {deg}°)",
+      "ch.say.vaneFrozen": "The vane is not moving: anti-header paused.",
       "smart.gust.title":          "Gust strategy",
       "smart.gust.hint":           "Detects when AWS jumps 5 kn+ in 5 s and applies the chosen action.",
       "smart.gust.strategy":       "Strategy on gust",
@@ -2505,6 +2506,7 @@
       "ch.say.backed": "Viento por la otra amura. Toma el timón.",
       "ch.tackReport": "Virada: {m} m a barlovento en 60 s, mínima {kn} nudos{exit}.",
       "ch.tackReportExit": " (salida {deg}°)",
+      "ch.say.vaneFrozen": "La veleta no se mueve: anti-rolada en pausa.",
       "smart.gust.title":          "Estrategia frente a rachas",
       "smart.gust.hint":           "Detecta cuando el AWS sube 5 kn o más en 5 s y aplica la acción elegida.",
       "smart.gust.strategy":       "Acción en racha",
@@ -4428,6 +4430,7 @@
       "ch.say.backed": "Wind auf dem anderen Bug. Übernehmen Sie das Ruder.",
       "ch.tackReport": "Wende: {m} m Höhe in 60 s, Minimum {kn} kn{exit}.",
       "ch.tackReportExit": " (Ausgang {deg}°)",
+      "ch.say.vaneFrozen": "Windfahne bewegt sich nicht: Anti-Dreher pausiert.",
       "smart.gust.title": "Böen-Strategie",
       "smart.gust.hint": "Erkennt, wenn AWS in 5 s um 5 kn+ springt, und führt die gewählte Aktion aus.",
       "smart.gust.strategy": "Strategie bei Böe",
@@ -6217,6 +6220,7 @@
       "ch.say.backed": "Vent sur l'autre amure. Prenez la barre.",
       "ch.tackReport": "Virement : {m} m au vent en 60 s, minimum {kn} nd{exit}.",
       "ch.tackReportExit": " (sortie {deg}°)",
+      "ch.say.vaneFrozen": "La girouette ne bouge pas : anti-refusante en pause.",
       "smart.gust.title": "Stratégie rafales",
       "smart.gust.hint": "Détecte quand l'AWS saute de 5 nd+ en 5 s et applique l'action choisie.",
       "smart.gust.strategy": "Stratégie en rafale",
@@ -16047,6 +16051,7 @@
     else if (ev.kind === "kick" && ev.shadow) { msg = t("ch.say.kickShadow").replace("{deg}", deg(ev.kickDeg)); speak = false; }
     else if (ev.kind === "kick") { msg = t("ch.say.kick").replace("{deg}", deg(ev.kickDeg)); warn = true; }
     else if (ev.kind === "backed") { msg = t("ch.say.backed"); warn = true; }
+    else if (ev.kind === "vane-frozen") { msg = t("ch.say.vaneFrozen"); warn = true; }
     else if (ev.kind === "tack-report") {
       // Rev865: toast only - to compare exit angles on the water.
       msg = t("ch.tackReport").replace("{m}", String(ev.windwardM)).replace("{kn}", String(ev.minKn).replace(".", t("route.decimal") || "."))

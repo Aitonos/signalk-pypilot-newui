@@ -65,8 +65,19 @@ export const RAMP_REOPEN_DROP_KN = 0.8;
 export const RAMP_TIME_MS = 40_000;        // no log: close linearly in 40 s
 export const RAMP_MAX_MS = 120_000;
 export const WRITE_STEP_DEG = 0.5;
-export const SAILOR_ECHO_MS = 1_500;       // our own write echoing back
-export const SAILOR_TOL_DEG = 0.6;     // a +-1 from the sailor must count
+// Gemini code review: a time window after our writes hid the sailor's +-1
+// while a ramp kept writing, and a late echo looked like the sailor. Now the
+// command is compared with every angle we wrote in the last 3.5 s (and the
+// one before our first write): anything else is the sailor.
+export const OWN_WINDOW_MS = 3_500;
+export const OWN_TOL_DEG = 0.35;
+export const WRITE_MAX_N_DEG = 90;          // never written past a beam reach
+export const TRUE_WIND_MAX_CMD_DEG = 75;    // true wind: upwind commands only
+export const MIN_AWS_KN = 3;                // no wind, no header
+export const GAP_FULL_RESET_MS = 3_000;     // gap 1-3 s: keep the filtered value
+export const FAST_HOLD_MS = 5_000;          // a tack that barely slowed...
+export const FAST_MIN_ELAPSED_MS = 8_000;   // ...closes after these
+export const CRITICAL_CMD_MARGIN_DEG = 3;   // critical never above command - 3
 export const POST_TACK_GRACE_MS = 4_000;
 // GPT review: pypilot can call a tack done with the bow still in the wind
 // (tack.threshold). After the 4 s the protection waits for the AWA to settle
@@ -159,25 +170,29 @@ export class CloseHauled {
   private lastTs: number | null = null;
   private wasEngagedWind = false;
   private lastMode: string | null = null;
+  private lastSign: number | null = null;
 
   // tack tracking
   private wasTackBusy = false;
-  private tackStart: { inN: number; vRef: number | null; mode: string; oldSign: number } | null = null;
+  private tackStart: { inN: number; vRef: number | null; mode: string; oldSign: number; restoreN: number | null } | null = null;
   /** Tack finished: waiting (max 3 s) for the command to show the new side. */
-  private pendingExit: { inN: number; vRef: number | null; mode: string; newSign: number; until: number } | null = null;
+  private pending: { inN: number; vRef: number | null; mode: string; newSign: number; until: number; restoreN: number | null } | null = null;
   private graceUntil = 0;
   private graceMaxUntil = 0;
   private stwHist: { ts: number; v: number }[] = [];
 
   // our writes
   private lastWriteN: number | null = null;
-  private lastWriteTs = 0;
+  /** Angles we wrote (and the one before our first write) still possibly
+   *  on their way back from pypilot: anything else is the sailor. */
+  private own: { n: number; ts: number; pre: boolean }[] = [];
   private sign = 1;
 
   // exit ramp
   private ramp: {
     inN: number; outN: number; curN: number; vRef: number | null;
     vMin: number; vPeak: number; startTs: number; byLog: boolean; timeFromN: number; timeStartTs: number;
+    fastSince: number | null;
   } | null = null;
 
   // anti-header signal
@@ -189,6 +204,7 @@ export class CloseHauled {
   private condSince: number | null = null;
   private condLevel: KickLevel | null = null;
   private lastShadowTs = 0;
+  private lastShadowLevel: KickLevel | null = null;
   private rawHist: { ts: number; v: number }[] = [];
   private motionHist: { ts: number; yaw: number; roll: number; dt: number }[] = [];
   private frozen = false;
@@ -206,8 +222,15 @@ export class CloseHauled {
 
   update(patch: Partial<CloseHauledOptions>): void {
     this.o = { ...this.o, ...patch };
-    if (!this.o.tackExitEnabled && this.phase === "exit") { this.ramp = null; this.phase = "idle"; }
-    if (this.o.antiHeaderMode !== "active" && this.phase === "kick") { this.kick = null; this.phase = this.ramp ? "exit" : "idle"; }
+    // a ramp paused under a kick must not come back either
+    if (!this.o.tackExitEnabled) {
+      this.ramp = null;
+      if (this.phase === "exit") this._toIdle();
+    }
+    if (this.o.antiHeaderMode !== "active" && this.phase === "kick") {
+      this.kick = null;
+      if (this.ramp) this.phase = "exit"; else this._toIdle();
+    }
   }
 
   getOptions(): Readonly<CloseHauledOptions> { return this.o; }
@@ -222,20 +245,18 @@ export class CloseHauled {
     this.ramp = null;
     this.kick = null;
     this.tackStart = null;
-    this.pendingExit = null;
+    this.pending = null;
     this.lastWriteN = null;
-    this.emaN = null;
-    this.emaHist = [];
+    this.own = [];
+    this._resetSignal(true);
     this.awsHist = [];
-    this.rawHist = [];
-    this.lastAwaTs = null;
     this.inZone = false;
-    this.condSince = null;
-    this.condLevel = null;
     this.backedSince = null;
     this.backedFired = false;
-    this.frozen = false;
     this.lastMode = null;
+    this.lastSign = null;
+    this.graceUntil = 0;
+    this.graceMaxUntil = 0;
   }
 
   tick(i: CloseHauledInput): CloseHauledOutput {
@@ -244,10 +265,7 @@ export class CloseHauled {
     const dt = this.lastTs == null ? 0.2 : clamp((now - this.lastTs) / 1000, 0, 2);
     this.lastTs = now;
 
-    // speed history (for v_ref), kept whatever the mode
-    if (i.stwKn != null) {
-      this.stwHist.push({ ts: now, v: i.stwKn });
-    }
+    if (i.stwKn != null) this.stwHist.push({ ts: now, v: i.stwKn });
     this.stwHist = this.stwHist.filter((s) => now - s.ts <= V_REF_WINDOW_MS);
 
     const mode = String(i.mode || "").toLowerCase();
@@ -259,37 +277,37 @@ export class CloseHauled {
       return out;
     }
     this.wasEngagedWind = true;
-    // wind <-> true wind (AUTOWIND): the commanded angle changes meaning
-    // (apparent vs true). Whatever was running stops; the signal restarts.
+    // wind <-> true wind: the commanded angle changes meaning. Stop.
     if (this.lastMode != null && mode !== this.lastMode) {
       if (this.phase === "exit") out.events.push({ kind: "exit-cancel", why: "mode" });
       if (this.phase === "kick") out.events.push({ kind: "kick-cancel", why: "mode" });
-      this.ramp = null; this.kick = null; this.pendingExit = null;
-      if (this.phase !== "backed") this.phase = "idle";
-      this.lastWriteN = null;
-      this._resetSignal();
+      this.ramp = null; this.kick = null; this.pending = null;
+      this._toIdle();
+      this._resetSignal(true);
     }
     this.lastMode = mode;
 
     // ---- tacks ----
     if (i.tackBusy && !this.wasTackBusy) {
-      // tack starting: remember the entry angle (the sailor's, not a ramp or
-      // kick value), its side and the speed before it
-      const entry = this.phase === "exit" && this.ramp ? this.ramp.inN
-        : this.phase === "kick" && this.kick ? this.kick.baseN
+      // the sailor's angle (not a ramp or kick value), its side, the speed
+      // before it (two tacks in a row keep the first reference)
+      const busy = this.ramp != null || this.kick != null;
+      const entry = this.ramp ? this.ramp.inN
+        : this.kick ? this.kick.baseN
         : (i.cmdDeg != null ? Math.abs(norm180(i.cmdDeg)) : null);
       const oldSign = i.cmdDeg != null ? (norm180(i.cmdDeg) >= 0 ? 1 : -1) : this.sign;
-      const vRef = this._mean(this.stwHist, now, V_REF_WINDOW_MS);
-      this.tackStart = entry != null ? { inN: entry, vRef, mode, oldSign } : null;
-      this.pendingExit = null;
-      // a tack cancels whatever we were doing
+      const mean = this._mean(this.stwHist, now, V_REF_WINDOW_MS);
+      const vRef = this.ramp && this.ramp.vRef != null ? Math.max(this.ramp.vRef, mean ?? 0) : mean;
+      this.tackStart = entry != null ? { inN: entry, vRef, mode, oldSign, restoreN: busy ? entry : null } : null;
+      this.pending = null;
       if (this.phase === "exit") out.events.push({ kind: "exit-cancel", why: "new tack" });
       if (this.phase === "kick") out.events.push({ kind: "kick-cancel", why: "tack" });
-      this.ramp = null; this.kick = null; this.phase = "idle";
+      this.ramp = null; this.kick = null;
+      this._toIdle();
     }
     if (i.tackBusy) {
       this.wasTackBusy = true;
-      this._resetSignal();
+      this._resetSignal(true);
       return out;
     }
     const tackJustDone = this.wasTackBusy;
@@ -297,74 +315,90 @@ export class CloseHauled {
 
     if (i.cmdDeg == null) return out;
     const cmd = norm180(i.cmdDeg);
-    // our own writes keep the sign; otherwise follow the command
-    if (!(this.phase !== "idle" && this.lastWriteN != null)) this.sign = cmd >= 0 ? 1 : -1;
-    const cmdN = cmd * this.sign;
 
     if (tackJustDone) {
       this.graceUntil = now + POST_TACK_GRACE_MS;
       this.graceMaxUntil = now + POST_TACK_GRACE_MAX_MS;
-      this._resetSignal();
+      this._resetSignal(true);
       const ts = this.tackStart;
       this.tackStart = null;
-      if (this.o.tackExitEnabled && ts && ts.inN < CLOSE_HAULED_MAX_ENTRY_DEG && ts.mode === mode) {
-        // SAFETY: the new side is the opposite of the old one, and the exit
-        // only starts once pypilot's command shows it. "Tack done" can arrive
-        // before the mirrored command: taking the side from the old command
-        // would send the exit angle on the OLD side, back through the wind.
-        // A command that never changes side = the tack was aborted.
-        this.pendingExit = { inN: ts.inN, vRef: ts.vRef, mode, newSign: -ts.oldSign, until: now + 3000 };
+      // SAFETY: the new side is the opposite of the old one, and nothing is
+      // written until pypilot's command shows it ("tack done" can arrive
+      // before the mirrored command). A command that never changes side =
+      // the tack was aborted.
+      if (ts && ts.mode === mode) {
+        this.pending = { inN: ts.inN, vRef: ts.vRef, mode, newSign: -ts.oldSign, until: now + 3000, restoreN: ts.restoreN };
       }
     }
-    if (this.pendingExit) {
-      const pe = this.pendingExit;
-      if (mode !== pe.mode || now > pe.until) { this.pendingExit = null; }
-      else if ((cmd >= 0 ? 1 : -1) === pe.newSign && Math.abs(cmd) > 1) {
-        this.pendingExit = null;
-        this.sign = pe.newSign;
-        // Gemini (2nd review): the 4 s count from the command on the new
-        // side, not from "tack done" (a 2.5 s Wi-Fi delay would eat them).
+    if (this.pending) {
+      const pe = this.pending;
+      if (mode !== pe.mode || now > pe.until) {
+        // aborted tack: same side; do not keep the protection off for 15 s
+        this.pending = null;
+        this.graceMaxUntil = 0;
+      } else if ((cmd >= 0 ? 1 : -1) === pe.newSign && Math.abs(cmd) > 1) {
+        this.pending = null;
+        this._setSign(pe.newSign);
+        // the 4 s count from the command on the new side (Gemini 2nd review)
         this.graceUntil = Math.max(this.graceUntil, now + POST_TACK_GRACE_MS);
         const inN = pe.inN;
-        const ts = pe;
         const outN = mode === "wind" ? this.o.tackExitAwaDeg : inN + TRUE_WIND_EXIT_PLUS_DEG;
-        const vNow = this._mean(this.stwHist, now, V_AVG_WINDOW_MS);
-        const recover = this.o.tackExitRecoverPct / 100;
-        const alreadyFast = ts.vRef != null && vNow != null && vNow >= recover * ts.vRef;
-        if (outN > inN + 0.5 && !alreadyFast) {
-          const byLog = ts.vRef != null && vNow != null;
+        if (this.o.tackExitEnabled && inN < CLOSE_HAULED_MAX_ENTRY_DEG && outN > inN + 0.5) {
+          const vNow = i.stwKn;   // the latest reading: the 5 s mean still holds pre-tack speed
+          const byLog = pe.vRef != null && vNow != null;
           this.ramp = {
-            inN, outN, curN: outN, vRef: ts.vRef, vMin: vNow ?? 0, vPeak: vNow ?? 0,
-            startTs: now, byLog, timeFromN: outN, timeStartTs: now,
+            inN, outN, curN: outN, vRef: pe.vRef, vMin: vNow ?? 0, vPeak: vNow ?? 0,
+            startTs: now, byLog, timeFromN: outN, timeStartTs: now, fastSince: null,
           };
           this.phase = "exit";
-          this._write(out, outN, now);
+          this._beginOwn(cmd * this.sign, now);
+          this._write(out, outN, now, true);
           out.events.push({ kind: "exit-start", outDeg: outN, inDeg: inN, byLog });
           return out;
         }
+        if (pe.restoreN != null && Math.abs(cmd * this.sign - pe.restoreN) > WRITE_STEP_DEG) {
+          // tacked during a kick or a ramp: pypilot mirrored OUR angle; the
+          // new tack gets the sailor's
+          this._write(out, pe.restoreN, now, true);
+          this.lastWriteN = null;
+          return out;
+        }
       } else {
-        return out;   // still waiting for the new side: nothing else meanwhile
+        return out;   // still waiting for the new side
       }
     }
 
-    // ---- the sailor took over? (a command we did not write) ----
-    if (this.phase !== "idle" && this.phase !== "backed" && this.lastWriteN != null
-        && now - this.lastWriteTs > SAILOR_ECHO_MS && Math.abs(cmdN - this.lastWriteN) > SAILOR_TOL_DEG) {
+    // ---- side: ours while we drive, otherwise the command's ----
+    if (!((this.phase === "exit" || this.phase === "kick") && this.lastWriteN != null)) {
+      this._setSign(cmd >= 0 ? 1 : -1);
+    }
+    const cmdN = cmd * this.sign;
+
+    // ---- the sailor took over? (a command that is none of ours) ----
+    if ((this.phase === "exit" || this.phase === "kick") && this.lastWriteN != null && !this._isOwn(cmdN, now)) {
       if (this.phase === "exit") out.events.push({ kind: "exit-cancel", why: "sailor" });
       if (this.phase === "kick") out.events.push({ kind: "kick-cancel", why: "sailor" });
-      this.ramp = null; this.kick = null; this.phase = "idle"; this.lastWriteN = null;
-      this.sign = cmd >= 0 ? 1 : -1;
+      this.ramp = null; this.kick = null;
+      this._toIdle();
+      this._setSign(cmd >= 0 ? 1 : -1);
     }
 
     // ---- wind signal ----
-    const sig = this._signal(i, now, dt);
-    // after a tack: protection off until the AWA has settled on the new tack
+    const sig = this._signal(i, now, dt, out);
+    // Only close-hauled / close reach commands are ours to watch: downwind
+    // the vane swinging across the stern must never look like a header.
+    const upwindCmd = cmdN >= 0 && cmdN < (mode === "wind" ? CLOSE_HAULED_MAX_ENTRY_DEG : TRUE_WIND_MAX_CMD_DEG);
+    if (!upwindCmd && this.phase === "idle") { this.inZone = false; this.backedSince = null; }
+    const windOk = i.awsKn == null || i.awsKn >= MIN_AWS_KN;
+    const c = this._critical(cmdN, mode);
     const settled = now >= this.graceUntil
-      && (now >= this.graceMaxUntil || (sig != null && sig.emaN > this.o.antiHeaderCriticalDeg + 3) || this.graceMaxUntil === 0);
+      && (this.graceMaxUntil === 0 || now >= this.graceMaxUntil || (sig != null && sig.emaN > c + 3));
     if (settled) this.graceMaxUntil = 0;
+    const watch = this.o.antiHeaderMode !== "off" && sig != null && settled && !this.frozen && windOk
+      && (upwindCmd || this.phase !== "idle");
 
     // ---- backed (crossed and stopped) ----
-    if (this.o.antiHeaderMode !== "off" && sig && settled) {
+    if (watch && sig) {
       if (sig.emaN < BACKED_DEG) {
         if (this.backedSince == null) this.backedSince = now;
         const held = now - this.backedSince;
@@ -374,12 +408,12 @@ export class CloseHauled {
           const shadow = this.o.antiHeaderMode === "shadow";
           out.events.push({ kind: "backed", shadow, awaDeg: sig.emaN, stwKn: i.stwKn });
           if (!shadow) {
-            // Carlos 07-12, as GPT proposed: no automatic manoeuvre and no
-            // mode change (compass with no steerage piles on rudder). Only
-            // our own temporary kick is taken back: the pilot is left with
-            // the sailor's angle, in the sailor's mode.
+            // alarm only, no mode change (Carlos 07-12, as GPT proposed);
+            // only our own kick is taken back
             if (this.kick) this._write(out, this.kick.baseN, now, true);
-            this.ramp = null; this.kick = null; this.phase = "backed";
+            this.ramp = null; this.kick = null;
+            this.phase = "backed";
+            this.lastWriteN = null; this.own = [];
           }
           return out;
         }
@@ -387,38 +421,50 @@ export class CloseHauled {
         this.backedSince = null;
         if (sig.emaN > 0) {
           this.backedFired = false;
-          if (this.phase === "backed") this.phase = "idle";   // wind back on our side
+          if (this.phase === "backed") this._toIdle();
         }
       }
     }
     if (this.phase === "backed") return out;
 
     // ---- anti-header ----
-    if (this.o.antiHeaderMode !== "off" && sig && !this.frozen && settled) {
-      const lvl = this._riskLevel(i, sig, cmdN, mode);
+    if (watch && sig) {
+      const lvl = this._riskLevel(i, sig, cmdN, mode, c);
       if (lvl) {
         if (this.condLevel == null || this._rank(lvl) > this._rank(this.condLevel)) this.condLevel = lvl;
         if (this.condSince == null) this.condSince = now;
       } else { this.condSince = null; this.condLevel = null; }
-      const confirmed = this.condSince != null && (now - this.condSince >= PERSIST_MS || lvl === "emergency");
+      // an emergency skips the 0.4 s only on an established signal (not on
+      // the first sample after a gap)
+      const confirmed = this.condSince != null && (now - this.condSince >= PERSIST_MS || (lvl === "emergency" && sig.rateOk));
       if (confirmed && this.condLevel) {
         const level = this.condLevel;
         let kickDeg = this._kickFor(level);
         if (this._lull(now)) kickDeg = Math.min(kickDeg, LULL_KICK_MAX_DEG);
         if (this.o.antiHeaderMode === "shadow") {
-          if (now - this.lastShadowTs >= SHADOW_COOLDOWN_MS) {
+          const higher = this.lastShadowLevel != null && this._rank(level) > this._rank(this.lastShadowLevel);
+          if (now - this.lastShadowTs >= SHADOW_COOLDOWN_MS || higher) {
             this.lastShadowTs = now;
+            this.lastShadowLevel = level;
             out.events.push({ kind: "kick", shadow: true, level, kickDeg, awaDeg: sig.emaN, rateDegS: sig.rateN, fromDeg: cmdN, toDeg: cmdN + kickDeg });
+            this.condSince = null; this.condLevel = null;
           }
-        } else if (this.phase !== "kick" || (this.kick && kickDeg > this.kick.kickN && !this.kick.cut)) {
-          const baseN = this.phase === "kick" && this.kick ? this.kick.baseN : (this.phase === "exit" && this.ramp ? this.ramp.curN : cmdN);
+        } else {
+          const k = this.kick;
+          const baseN = k ? k.baseN : (this.phase === "exit" && this.ramp ? this.ramp.curN : cmdN);
           const toN = baseN + kickDeg;
-          this.kick = { baseN, kickN: kickDeg, curN: toN, level, startTs: now, cut: false, returning: false };
-          this.phase = "kick";
-          this._write(out, toN, now);
-          out.events.push({ kind: "kick", shadow: false, level, kickDeg, awaDeg: sig.emaN, rateDegS: sig.rateN, fromDeg: baseN, toDeg: toN });
-          this.condSince = null; this.condLevel = null;
-          return out;
+          // new kick, a bigger one, or a new header while the last one was
+          // coming back / had been cut: kick again from the sailor's angle
+          const again = !k || toN > k.curN + WRITE_STEP_DEG;
+          if (again) {
+            if (!this.kick) this._beginOwn(cmdN, now);
+            this.kick = { baseN, kickN: kickDeg, curN: toN, level, startTs: now, cut: false, returning: false };
+            this.phase = "kick";
+            this._write(out, toN, now, true);
+            out.events.push({ kind: "kick", shadow: false, level, kickDeg, awaDeg: sig.emaN, rateDegS: sig.rateN, fromDeg: baseN, toDeg: toN });
+            this.condSince = null; this.condLevel = null;
+            return out;
+          }
         }
       }
     }
@@ -427,14 +473,20 @@ export class CloseHauled {
     if (this.phase === "kick" && this.kick) {
       const k = this.kick;
       if (!sig) return out;   // no fresh wind: pypilot holds the kick; wait
-      const bearAway = i.yawRateDegS != null ? -i.yawRateDegS * this.sign : null;
-      if (!k.cut && bearAway != null && bearAway > KICK_CUT_BEARAWAY_DEG_S && sig.rateN >= 0) {
-        k.cut = true;
-        const cutTo = mode === "wind" ? Math.max(k.baseN + KICK_CUT_KEEP_DEG, sig.emaN + 3) : k.baseN + KICK_CUT_KEEP_DEG;
-        if (cutTo < k.curN) { k.curN = cutTo; this._write(out, cutTo, now); }
+      if (this.frozen) {
+        k.returning = true;   // the vane is dead: nothing to protect from, go back
+      } else {
+        const bearAway = i.yawRateDegS != null ? -i.yawRateDegS * this.sign : null;
+        if (!k.cut && bearAway != null && bearAway > KICK_CUT_BEARAWAY_DEG_S && sig.rateN >= 0) {
+          k.cut = true;
+          const cutTo = mode === "wind" ? Math.max(k.baseN + KICK_CUT_KEEP_DEG, sig.emaN + 3) : k.baseN + KICK_CUT_KEEP_DEG;
+          if (cutTo < k.curN) { k.curN = cutTo; this._write(out, cutTo, now, true); }
+        }
+        const safe = sig.emaN > c + KICK_RETURN_MARGIN_DEG && sig.rateN >= 0;
+        const risky = sig.emaN < c + 2 || sig.rateN < -1;
+        if (safe || now - k.startTs > KICK_MAX_MS) k.returning = true;
+        else if (k.returning && risky) k.returning = false;   // a new header: stop coming back
       }
-      const safe = sig.emaN > this.o.antiHeaderCriticalDeg + KICK_RETURN_MARGIN_DEG && sig.rateN >= 0;
-      if (safe || now - k.startTs > KICK_MAX_MS) k.returning = true;
       if (k.returning) {
         const next = Math.max(k.baseN, k.curN - KICK_RETURN_DEG_S * dt);
         k.curN = next;
@@ -442,11 +494,8 @@ export class CloseHauled {
           this._write(out, k.baseN, now, true);
           out.events.push({ kind: "kick-done", deg: k.baseN });
           this.kick = null;
-          if (this.ramp) {
-            // resume the exit ramp from where we are now
-            this.ramp.curN = k.baseN;
-            this.phase = "exit";
-          } else this.phase = "idle";
+          if (this.ramp) { this.ramp.curN = k.baseN; this.phase = "exit"; }
+          else this._toIdle();
         } else this._write(out, next, now);
       }
       return out;
@@ -456,16 +505,17 @@ export class CloseHauled {
     if (this.phase === "exit" && this.ramp) {
       const r = this.ramp;
       const v = this._mean(this.stwHist, now, V_AVG_WINDOW_MS);
-      if (r.byLog && v == null) {
-        // log lost mid-ramp: close by time from here
-        r.byLog = false; r.timeFromN = r.curN; r.timeStartTs = now;
-      }
+      if (r.byLog && v == null) { r.byLog = false; r.timeFromN = r.curN; r.timeStartTs = now; }
       let target: number;
       if (r.byLog && v != null && r.vRef != null) {
         r.vMin = Math.min(r.vMin, v);
         r.vPeak = Math.max(r.vPeak, v);
-        const denom = Math.max(V_DENOM_MIN_KN, (this.o.tackExitRecoverPct / 100) * r.vRef - r.vMin);
-        const frac = clamp((v - r.vMin) / denom, 0, 1);
+        const goal = (this.o.tackExitRecoverPct / 100) * r.vRef;
+        const denom = Math.max(V_DENOM_MIN_KN, goal - r.vMin);
+        let frac = clamp((v - r.vMin) / denom, 0, 1);
+        // a tack that barely slowed: back at speed for 5 s, 8 s after the tack
+        if (v >= goal) { if (r.fastSince == null) r.fastSince = now; } else r.fastSince = null;
+        if (r.fastSince != null && now - r.fastSince >= FAST_HOLD_MS && now - r.startTs >= FAST_MIN_ELAPSED_MS) frac = 1;
         target = r.outN - (r.outN - r.inN) * frac;
         if (target < r.curN) r.curN = Math.max(target, r.curN - RAMP_CLOSE_DEG_S * dt);
         else if (target > r.curN && r.vPeak - v > RAMP_REOPEN_DROP_KN) r.curN = Math.min(target, r.curN + RAMP_REOPEN_DEG_S * dt);
@@ -477,10 +527,10 @@ export class CloseHauled {
       if (r.curN <= r.inN + 0.05) {
         this._write(out, r.inN, now, true);
         out.events.push({ kind: "exit-done", deg: r.inN });
-        this.ramp = null; this.phase = "idle";
+        this.ramp = null; this._toIdle();
       } else if (now - r.startTs > RAMP_MAX_MS) {
         out.events.push({ kind: "exit-hold", deg: Math.round(r.curN) });
-        this.ramp = null; this.phase = "idle";
+        this.ramp = null; this._toIdle();
       } else {
         this._write(out, r.curN, now);
       }
@@ -490,73 +540,128 @@ export class CloseHauled {
 
   // ---------- helpers ----------
 
+  private _toIdle(): void {
+    if (this.phase !== "backed") this.phase = "idle";
+    this.lastWriteN = null;
+    this.own = [];
+  }
+
+  /** A side change (tack, sailor) restarts everything measured per side. */
+  private _setSign(s: number): void {
+    if (this.lastSign != null && s !== this.lastSign) {
+      this._resetSignal(true);
+      this.backedSince = null;
+      this.backedFired = false;
+      this.inZone = false;
+      if (this.phase === "backed") this.phase = "idle";
+    }
+    this.sign = s;
+    this.lastSign = s;
+  }
+
+  /** Before our first write of a ramp or kick: pypilot's current command may
+   *  still echo for a while after it. */
+  private _beginOwn(preN: number, now: number): void {
+    this.own = [{ n: preN, ts: now, pre: true }];
+  }
+
+  private _isOwn(cmdN: number, now: number): boolean {
+    this.own = this.own.filter((o) => now - o.ts <= OWN_WINDOW_MS || o.n === this.lastWriteN);
+    const hit = this.own.find((o) => Math.abs(cmdN - o.n) <= OWN_TOL_DEG);
+    if (this.lastWriteN != null && Math.abs(cmdN - this.lastWriteN) <= OWN_TOL_DEG) {
+      this.own = this.own.filter((o) => !o.pre);   // our write arrived: the old value is history
+      return true;
+    }
+    return hit != null;
+  }
+
   private _write(out: CloseHauledOutput, n: number, now: number, force = false): void {
-    if (!force && this.lastWriteN != null && Math.abs(n - this.lastWriteN) < WRITE_STEP_DEG) return;
-    const rounded = Math.round(n * 10) / 10;
+    // never across the wind, never past a beam reach
+    const nn = clamp(n, 0, WRITE_MAX_N_DEG);
+    if (!force && this.lastWriteN != null && Math.abs(nn - this.lastWriteN) < WRITE_STEP_DEG) return;
+    const rounded = Math.round(nn * 10) / 10;
     out.writeDeg = norm180(rounded * this.sign);
     this.lastWriteN = rounded;
-    this.lastWriteTs = now;
+    this.own.push({ n: rounded, ts: now, pre: false });
   }
 
   private _mean(h: { ts: number; v: number }[], now: number, windowMs: number): number | null {
     const xs = h.filter((s) => now - s.ts <= windowMs);
     if (xs.length === 0) return null;
-    // a mean over a window the data does not cover is not that mean
     if (now - xs[0].ts < windowMs * 0.5 && windowMs > V_AVG_WINDOW_MS) return null;
     return xs.reduce((a, s) => a + s.v, 0) / xs.length;
   }
 
-  private _resetSignal(): void {
-    this.emaN = null;
+  /** full: forget the filtered value too (side change, tack, long gap). */
+  private _resetSignal(full: boolean): void {
+    if (full) {
+      this.emaN = null;
+      this.rawHist = [];
+      this.motionHist = [];
+      this.frozen = false;
+    }
     this.emaHist = [];
     this.condSince = null;
     this.condLevel = null;
     this.lastAwaTs = null;
   }
 
+  /** Critical angle for this command: never at or above what the sailor
+   *  steers (a command of 24 with a critical of 25 kicked forever). */
+  private _critical(cmdN: number, mode: string): number {
+    const c = this.o.antiHeaderCriticalDeg;
+    return mode === "wind" ? Math.max(EMERGENCY_DEG, Math.min(c, cmdN - CRITICAL_CMD_MARGIN_DEG)) : c;
+  }
+
   /** Filtered normalised AWA and its rate; null when the vane is not fresh. */
-  private _signal(i: CloseHauledInput, now: number, dt: number): { emaN: number; rateN: number; rateOk: boolean } | null {
+  private _signal(i: CloseHauledInput, now: number, dt: number, out: CloseHauledOutput): { emaN: number; rateN: number; rateOk: boolean } | null {
     if (i.awsKn != null) {
       this.awsHist.push({ ts: now, v: i.awsKn });
       this.awsHist = this.awsHist.filter((s) => now - s.ts <= LULL_WINDOW_MS + 500);
     }
-    if (i.awaDeg == null) {
-      return null;
-    }
-    // a gap: forget derivatives (old samples would make a false rate)
-    if (this.lastAwaTs != null && now - this.lastAwaTs > DATA_GAP_MS) this._resetSignal();
+    if (i.awaDeg == null) return null;
+    // a gap: forget the rate; a long one, the filtered value too
+    if (this.lastAwaTs != null && now - this.lastAwaTs > DATA_GAP_MS) this._resetSignal(now - this.lastAwaTs > GAP_FULL_RESET_MS);
     this.lastAwaTs = now;
-    const awaN = norm180(i.awaDeg) * this.sign;
-    // frozen vane: fresh frames, same value for 5 s while close-hauled
+    let awaN = norm180(i.awaDeg) * this.sign;
+    // circular: follow the filtered value the short way round (across the
+    // stern a swing from +160 to -165 is 35 deg, not 325 through 0)
+    if (this.emaN != null) awaN = this.emaN + norm180(awaN - this.emaN);
+
+    // frozen vane: the same value for 5 s while the boat turned or rolled
     this.rawHist.push({ ts: now, v: awaN });
     this.rawHist = this.rawHist.filter((s) => now - s.ts <= FROZEN_WINDOW_MS);
     this.motionHist.push({ ts: now, yaw: i.yawRateDegS ?? 0, roll: i.rollRateDegS ?? 0, dt });
     this.motionHist = this.motionHist.filter((s) => now - s.ts <= FROZEN_WINDOW_MS);
     const covered = this.rawHist.length >= 10 && now - this.rawHist[0].ts >= FROZEN_WINDOW_MS - 500;
+    const sameVal = covered && this.rawHist.every((s) => s.v === this.rawHist[0].v);
     const turned = Math.abs(this.motionHist.reduce((a, s) => a + s.yaw * s.dt, 0));
     const rollRms = Math.sqrt(this.motionHist.reduce((a, s) => a + s.roll * s.roll, 0) / Math.max(1, this.motionHist.length));
     const moved = turned > FROZEN_MIN_TURN_DEG || rollRms > FROZEN_MIN_ROLL_RMS;
-    const allSame = covered && moved && this.rawHist.every((s) => s.v === this.rawHist[0].v);
-    if (allSame && this.inZone && !this.frozen) this.frozen = true;
-    else if (!allSame && this.frozen) this.frozen = false;
+    if (!this.frozen && sameVal && moved && this.inZone) {
+      this.frozen = true;
+      out.events.push({ kind: "vane-frozen" });
+    } else if (this.frozen && covered && !sameVal) {
+      this.frozen = false;   // only a vane that moves again is alive again
+    }
 
     const a = 1 - Math.exp(-Math.max(dt, 0.01) / AWA_TAU_S);
     this.emaN = this.emaN == null ? awaN : this.emaN + a * (awaN - this.emaN);
+    this.emaN = norm180(this.emaN);
     this.emaHist.push({ ts: now, v: this.emaN });
     this.emaHist = this.emaHist.filter((s) => now - s.ts <= RATE_WINDOW_MS + 300);
     const old = this.emaHist.find((s) => now - s.ts >= RATE_WINDOW_MS * 0.8);
     const rateOk = old != null;
-    const rateN = old ? (this.emaN - old.v) / ((now - old.ts) / 1000) : 0;
-    // close-hauled zone with hysteresis
-    if (!this.inZone && this.emaN < ZONE_ENTER_DEG) this.inZone = true;
+    const rateN = old ? norm180(this.emaN - old.v) / ((now - old.ts) / 1000) : 0;
+    // close-hauled zone with hysteresis (never entered from the other side)
+    if (!this.inZone && this.emaN >= 0 && this.emaN < ZONE_ENTER_DEG) this.inZone = true;
     else if (this.inZone && this.emaN > ZONE_EXIT_DEG) this.inZone = false;
     return { emaN: this.emaN, rateN, rateOk };
   }
 
-  private _riskLevel(i: CloseHauledInput, s: { emaN: number; rateN: number; rateOk: boolean }, cmdN: number, mode: string): KickLevel | null {
+  private _riskLevel(i: CloseHauledInput, s: { emaN: number; rateN: number; rateOk: boolean }, cmdN: number, mode: string, c: number): KickLevel | null {
     if (!this.inZone) return null;
     if (s.emaN < BACKED_DEG) return null;          // already crossed: that is "backed"
-    const c = this.o.antiHeaderCriticalDeg;
     if (s.emaN < EMERGENCY_DEG) return "emergency";
     const bearAway = i.yawRateDegS != null ? -i.yawRateDegS * this.sign : 0;
     const rolling = i.rollRateDegS != null && Math.abs(i.rollRateDegS) > ROLL_VETO_DEG_S;
@@ -564,14 +669,11 @@ export class CloseHauled {
     if (bearAway > BEARAWAY_VETO_DEG_S) return null;
     if (s.emaN < c) return rolling ? null : "critical";
     if (!s.rateOk || rolling) return null;
-    // Only the part of the fall the wind is to blame for: if the boat itself
-    // luffed (a wave pushed the bow up) the AWA falls by the same amount, and
-    // pypilot is already steering it back (Gemini review #7).
+    // only the part of the fall the wind is to blame for (a luff of the boat
+    // itself lowers the AWA too, and pypilot is already steering it back)
     const luff = i.yawRateDegS != null ? i.yawRateDegS * this.sign : 0;
     const windRate = s.rateN + Math.max(0, luff);
     if (mode === "wind" && s.emaN < cmdN - RELATIVE_DROP_DEG && windRate < RELATIVE_RATE_DEG_S) return "predict";
-    // Will cross the critical angle within 1.5 s: a small kick now beats a
-    // big one later (the filter already costs ~0.6 s).
     if (s.emaN + windRate * PREDICT_S < c) return "predict";
     return null;
   }

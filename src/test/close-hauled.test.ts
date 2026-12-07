@@ -112,11 +112,12 @@ describe("tack exit", () => {
     assert.ok(Math.abs(s.cmd - closed) <= 0.3 * 10 + 0.6, "slowly");
   });
 
-  it("no ramp when the boat barely slowed", () => {
+  it("a tack that barely slowed: the exit closes quickly (8 s + 5 s at speed)", () => {
     const s = sim({ tackExitEnabled: true }, 33);
     run(s, 31_000);
-    const t = tack(s, 6.9, 0, 6.9);
-    assert.ok(!events(t).some((e) => e.kind === "exit-start"));
+    tack(s, 6.9, 0, 6.9);
+    run(s, 25_000, { stwKn: 6.9, awaDeg: s.cmd });
+    assert.equal(s.cmd, -33);
   });
 
   it("the sailor's +-1 cancels the ramp", () => {
@@ -295,14 +296,15 @@ describe("anti-header", () => {
     assert.equal(s.ch.status().frozen, false);
   });
 
-  it("a frozen vane (same value while the boat turns and rolls) suspends it", () => {
+  it("a frozen vane (same value while the boat rolls) is reported and suspends it", () => {
     const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
     run(s, 5000, (e) => ({ awaDeg: 33 + Math.sin(e / 300) }));
-    run(s, 6000, (e) => ({ awaDeg: 24, yawRateDegS: 0.1, rollRateDegS: 2.5 * Math.sin(e / 400) }));   // frozen at 24 (< critical), the boat rolls
-    const st = s.ch.status();
-    assert.equal(st.frozen, true);
-    const n = writes(s.log.slice(-10)).length;
-    assert.equal(n, 0);
+    const outs = run(s, 6000, (e) => ({ awaDeg: 33, rollRateDegS: 2.5 * Math.sin(e / 400) }));   // stuck at 33 while rolling
+    assert.equal(s.ch.status().frozen, true);
+    assert.ok(events(outs).some((e) => e.kind === "vane-frozen"));
+    const later = run(s, 5000, (e) => ({ awaDeg: 10, rollRateDegS: 2.5 * Math.sin(e / 400) }));
+    assert.equal(s.ch.status().frozen, false, "a vane that moves again is alive");
+    void later;
   });
 
   it("a data gap clears the rate (no false prediction after the gap)", () => {
@@ -341,5 +343,212 @@ describe("backed", () => {
     run(s, 5000);
     const outs = run(s, 1000, { awaDeg: -12, stwKn: 6.5 });
     assert.ok(!events(outs).some((e) => e.kind === "backed"));
+  });
+});
+
+// Gemini code review of Rev868 (2026-12-07): each finding reproduced here
+// first, then fixed (Rev869).
+describe("code review Rev868", () => {
+  it("C2 SAFETY: downwind in wind mode, AWA swinging across the stern never writes (no gybe order)", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 165, { awaDeg: 160 });
+    run(s, 5000);
+    const outs = run(s, 3000, (e) => ({ awaDeg: e < 1500 ? -165 : 170 }));
+    assert.equal(writes(outs).length, 0, `wrote ${writes(outs)}`);
+    assert.ok(!events(outs).some((e) => e.kind === "kick" || e.kind === "backed"));
+  });
+
+  it("C1 SAFETY: a second header while the kick is coming back stops the return and kicks again", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 5000);
+    header(s, 6, 3000);                    // first kick
+    run(s, 4000, { awaDeg: 36 });          // safe again: returning
+    const mid = s.cmd;
+    assert.ok(mid > 33 && mid < 50, `returning, at ${mid}`);
+    const outs = run(s, 3000, (e) => ({ awaDeg: 36 - e / 1000 * 10 }));   // second, fast header
+    const w = writes(outs);
+    assert.ok(w.some((x) => x > mid), `bore away again (writes ${w})`);
+    assert.ok(Math.min(...w.slice(-3)) >= mid - 1, "did not keep closing toward the wind");
+  });
+
+  it("B2: the sailor's +-1 during a moving ramp cancels it (not overwritten)", () => {
+    const s = sim({ tackExitEnabled: true }, 33);
+    run(s, 31_000);
+    tack(s, 3.5);
+    run(s, 4000, (e) => ({ stwKn: 3.5 + e / 4000 * 1.5, awaDeg: s.cmd }));   // ramp moving
+    const sailor = s.cmd - 1;              // port tack: -1 = one more degree open
+    s.cmd = sailor;
+    const outs = run(s, 3000, (e) => ({ stwKn: 5 + e / 3000, awaDeg: s.cmd }));
+    assert.ok(events(outs).some((e) => e.kind === "exit-cancel"));
+    assert.equal(writes(outs).length, 0, "nothing written over the sailor");
+    assert.equal(s.cmd, sailor);
+  });
+
+  it("B2: our own write echoing late (Wi-Fi 2 s) is not taken for the sailor", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 5000);
+    // kick, but pypilot's command keeps showing 33 for 2 s (echo delayed)
+    let awa = 33;
+    const sent: { t: number; deg: number }[] = [];
+    const outs: CloseHauledOutput[] = [];
+    for (let e = 0; e < 8000; e += DT) {
+      s.t += DT; awa = Math.max(15, awa - 6 * DT / 1000);
+      const out = s.ch.tick({ ...(s.base as CloseHauledInput), cmdDeg: s.cmd, awaDeg: awa, nowMs: s.t });
+      outs.push(out);
+      if (out.writeDeg != null) sent.push({ t: s.t, deg: out.writeDeg });
+      const arrived = sent.filter((x) => s.t - x.t >= 2000);   // pypilot shows it 2 s later
+      if (arrived.length) s.cmd = arrived[arrived.length - 1].deg;
+    }
+    assert.ok(sent.length > 0, "kicked");
+    assert.ok(!events(outs).some((e) => e.kind === "kick-cancel"), "no false sailor cancel");
+  });
+
+  it("B3: backed, then the sailor sails off on the other tack: protection works again", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 5000);
+    header(s, 6, 3000);
+    run(s, 4000, { awaDeg: -15, stwKn: 1.5 });       // backed
+    s.cmd = -35;                                      // sailor: port tack
+    run(s, 6000, { awaDeg: -35, stwKn: 5 });
+    assert.notEqual(s.ch.status().phase, "backed");
+    const outs = header(s, 6, 3000);                  // header on port
+    assert.ok(events(outs).some((e) => e.kind === "kick"), "protected on the new tack");
+    for (const w of writes(outs)) assert.ok(w < -35, `bear away on port: ${w}`);
+  });
+
+  it("B4: vane frozen during a kick: reported, the kick is undone, it stays frozen when the boat calms", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 5000, (e) => ({ awaDeg: 33 + Math.sin(e / 300) }));
+    const outs = run(s, 7000, (e) => ({ awaDeg: 24, rollRateDegS: 2.5 * Math.sin(e / 400) }));
+    assert.ok(events(outs).some((e) => e.kind === "vane-frozen"), "vane-frozen reported");
+    run(s, 15_000, { awaDeg: 24, rollRateDegS: 0, yawRateDegS: 0 });   // boat calm, vane still dead
+    assert.equal(s.ch.status().frozen, true, "still frozen");
+    assert.equal(s.cmd, 33, "kick undone");
+  });
+
+  it("short native tack (3 s): the exit still starts (pre-tack speed not counted as 'already fast')", () => {
+    const s = sim({ tackExitEnabled: true }, 33);
+    run(s, 31_000);
+    run(s, 3000, { tackBusy: true, stwKn: 6.8 });
+    s.cmd = -33;
+    const outs = run(s, 400, { stwKn: 6.2, awaDeg: -33 });
+    assert.ok(events(outs).some((e) => e.kind === "exit-start"));
+  });
+
+  it("a clean tack that never slows still closes (no 120 s stuck open)", () => {
+    const s = sim({ tackExitEnabled: true }, 33);
+    run(s, 31_000);
+    run(s, 3000, { tackBusy: true, stwKn: 6.8 });
+    s.cmd = -33;
+    run(s, 30_000, { stwKn: 6.5, awaDeg: -38 });
+    assert.equal(s.cmd, -33);
+  });
+
+  it("two tacks in a row keep the original reference speed", () => {
+    const s = sim({ tackExitEnabled: true }, 33);
+    run(s, 31_000);
+    tack(s, 3.5);
+    run(s, 15_000, { stwKn: 4.2, awaDeg: -40 });   // still slow, tack again
+    tack(s, 3.5);
+    run(s, 20_000, { stwKn: 4.8, awaDeg: 40 });    // 4.8 is not 85 % of 7
+    assert.ok(s.cmd > 34, `did not close on a slow boat: ${s.cmd}`);
+  });
+
+  it("tack during a kick (exit off): the new tack gets the sailor's angle, not the kick's", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 5000);
+    header(s, 6, 3000);
+    const k = s.cmd;
+    assert.ok(k > 40);
+    run(s, 4000, { tackBusy: true });
+    s.cmd = -k;                                     // pypilot mirrors the kicked angle
+    run(s, 1000, { awaDeg: -40 });
+    assert.equal(s.cmd, -33);
+  });
+
+  it("aborted tack: the protection is not left off for 15 s", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25, tackExitEnabled: true }, 33);
+    run(s, 31_000);
+    run(s, 4000, { tackBusy: true, stwKn: 4 });
+    run(s, 4000, { tackBusy: false, awaDeg: 27, stwKn: 4 });   // never changed side
+    const outs = header(s, 6, 3000);
+    assert.ok(events(outs).some((e) => e.kind === "kick"), "protected");
+  });
+
+  it("switched on already at the critical angle: no endless kicks", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 24, { awaDeg: 24 });
+    const outs = run(s, 60_000, (e) => ({ awaDeg: 24 + Math.sin(e / 700) }));
+    assert.equal(events(outs).filter((e) => e.kind === "kick").length, 0);
+  });
+
+  it("shadow: an escalation within the cooldown is still reported", () => {
+    const s = sim({ antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 5000);
+    const outs = run(s, 4000, (e) => ({ awaDeg: e < 1500 ? 33 - e / 1000 * 6 : 10 }));
+    const ks = events(outs).filter((e) => e.kind === "kick") as any[];
+    assert.ok(ks.some((k) => k.level === "emergency"), `levels ${ks.map((k) => k.level)}`);
+  });
+
+  it("right after a data gap, one low sample is not an emergency", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 5000);
+    run(s, 2000, { awaDeg: null });
+    const outs = run(s, 200, { awaDeg: 12 });
+    assert.equal(writes(outs).length, 0);
+  });
+
+  it("no kicks with almost no wind (AWS < 3 kn)", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33, { awsKn: 2 });
+    run(s, 5000);
+    const outs = header(s, 6, 3000, { awsKn: 2 });
+    assert.equal(writes(outs).length, 0);
+  });
+
+  it("lull cap really caps an emergency kick at 10", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25, antiHeaderKickDeg: 20 }, 33);
+    run(s, 5000);
+    // the lull first (AWS 20 -> 14 in 1.5 s, AWA steady), then the AWA dives
+    run(s, 1500, (e) => ({ awaDeg: 33, awsKn: 20 - e / 1500 * 6 }));
+    const outs = run(s, 1500, { awaDeg: 10, awsKn: 14 });
+    const ks = events(outs).filter((e) => e.kind === "kick" && !(e as any).shadow) as any[];
+    assert.ok(ks.length > 0);
+    assert.ok(ks.every((k) => k.kickDeg <= 10), `kicks ${ks.map((k) => k.kickDeg)}`);
+    assert.ok(s.cmd <= 43.1, `cmd ${s.cmd}`);
+  });
+
+  it("early cut: once the boat bears away fast and the AWA stopped falling, the kick is trimmed", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 5000);
+    header(s, 6, 3000);
+    const kicked = s.cmd;
+    // starboard tack: bearing away = turning to port = negative yaw rate
+    const outs = run(s, 600, { awaDeg: 24, yawRateDegS: -6 });
+    const w = writes(outs);
+    assert.ok(w.length > 0 && w[0] < kicked, `trimmed from ${kicked} to ${w[0]}`);
+    assert.ok(w[0] >= 33 + 6, "keeps at least 6 deg of the kick");
+  });
+
+  it("a kick during the exit ramp pauses it, then the ramp resumes and finishes", () => {
+    const s = sim({ tackExitEnabled: true, antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 31_000);
+    tack(s, 3.5);
+    run(s, 6000, { stwKn: 3.6, awaDeg: -40 });
+    const outs1 = header(s, 8, 3000);
+    assert.ok(events(outs1).some((e) => e.kind === "kick"));
+    const outs2 = run(s, 60_000, (e) => ({ stwKn: Math.min(6.5, 3.6 + e / 20_000 * 3), awaDeg: -38 }));
+    const ev = events(outs2);
+    assert.ok(ev.some((e) => e.kind === "kick-done"), "kick done");
+    assert.ok(ev.some((e) => e.kind === "exit-done"), "ramp finished");
+    assert.equal(s.cmd, -33);
+  });
+
+  it("update(): switching the exit off while a kick paused the ramp does not resume it", () => {
+    const s = sim({ tackExitEnabled: true, antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 31_000);
+    tack(s, 3.5);
+    run(s, 5000, { stwKn: 3.6, awaDeg: -40 });
+    header(s, 8, 3000);                     // kick over the ramp
+    s.ch.update({ tackExitEnabled: false });
+    const outs = run(s, 40_000, { stwKn: 3.6, awaDeg: -40 });
+    assert.ok(!events(outs).some((e) => e.kind === "exit-done" || e.kind === "exit-hold"));
   });
 });
