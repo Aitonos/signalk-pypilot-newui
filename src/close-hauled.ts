@@ -13,8 +13,8 @@
 //    puts on the rudder through its own loop. First in shadow mode: it only
 //    reports what it would have done.
 // 3. Backed. If the bow has crossed and the boat has stopped there is no
-//    automatic way out: loud alarm and, in active mode, compass on the
-//    current heading (never disengage).
+//    automatic way out: loud alarm only. In active mode our own kick is
+//    taken back; no mode change, never disengage.
 //
 // ONE controller, the only writer of the commanded angle for these
 // features, so the tack-exit ramp and a kick never fight.
@@ -134,8 +134,6 @@ export type KickLevel = "predict" | "critical" | "emergency";
 export interface CloseHauledOutput {
   /** Commanded angle to write (pypilot frame), or null. */
   writeDeg: number | null;
-  /** Active mode and backed: switch to compass on the current heading. */
-  holdCompass: boolean;
   events: CloseHauledEvent[];
 }
 
@@ -235,7 +233,7 @@ export class CloseHauled {
   }
 
   tick(i: CloseHauledInput): CloseHauledOutput {
-    const out: CloseHauledOutput = { writeDeg: null, holdCompass: false, events: [] };
+    const out: CloseHauledOutput = { writeDeg: null, events: [] };
     const now = i.nowMs;
     const dt = this.lastTs == null ? 0.2 : clamp((now - this.lastTs) / 1000, 0, 2);
     this.lastTs = now;
@@ -367,14 +365,21 @@ export class CloseHauled {
           const shadow = this.o.antiHeaderMode === "shadow";
           out.events.push({ kind: "backed", shadow, awaDeg: sig.emaN, stwKn: i.stwKn });
           if (!shadow) {
-            out.holdCompass = true;
+            // Carlos 07-12, as GPT proposed: no automatic manoeuvre and no
+            // mode change (compass with no steerage piles on rudder). Only
+            // our own temporary kick is taken back: the pilot is left with
+            // the sailor's angle, in the sailor's mode.
+            if (this.kick) this._write(out, this.kick.baseN, now, true);
             this.ramp = null; this.kick = null; this.phase = "backed";
           }
           return out;
         }
       } else {
         this.backedSince = null;
-        if (sig.emaN > 0) this.backedFired = false;
+        if (sig.emaN > 0) {
+          this.backedFired = false;
+          if (this.phase === "backed") this.phase = "idle";   // wind back on our side
+        }
       }
     }
     if (this.phase === "backed") return out;

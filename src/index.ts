@@ -105,7 +105,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev866";
+const PLUGIN_REVISION = "Rev867";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -7367,7 +7367,7 @@ module.exports = function (app: any) {
       // GPT review: the vane sees the bow cross, not whether the genoa backed.
       _emitEmergencyNotification("close-hauled-backed", ev.shadow
         ? "Wind on the other side. Take the helm."
-        : "Wind on the other side. Pilot on compass. Take the helm.");
+        : "Wind on the other side. Take the helm.");
     }
   }
   // Rev865 (GPT review): every upwind tack, with or without the exit ramp,
@@ -7434,9 +7434,7 @@ module.exports = function (app: any) {
       const m = String(mode || "").toLowerCase();
       _tackReportTick(now, tackBusy, engaged && (m === "wind" || m === "true wind"), typeof cmdRaw === "number" ? cmdRaw : null, _closeHauledStwKn());
     } catch { /* silent */ }
-    if (out.holdCompass) {
-      apProvider.holdCompass(0, "close-hauled backed").catch((e: any) => app.debug?.(`[close-hauled] compass: ${e?.message || e}`));
-    } else if (out.writeDeg != null && props.allowWrites) {
+    if (out.writeDeg != null && props.allowWrites) {
       _closeHauledSend(out.writeDeg);
     }
     // the 5 Hz watches follow the mode (the 5 s sweep would be late)

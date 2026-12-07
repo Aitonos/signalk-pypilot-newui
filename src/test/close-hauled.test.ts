@@ -308,13 +308,17 @@ describe("anti-header", () => {
 });
 
 describe("backed", () => {
-  it("crossed and stopped: alarm; active -> compass on the current heading", () => {
+  it("crossed and stopped: alarm only, no mode change, our kick taken back", () => {
     const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
     run(s, 5000);
+    header(s, 6, 3000);                     // kicked: command above 33
+    assert.ok(s.cmd > 33);
     const outs = run(s, 4000, { awaDeg: -15, stwKn: 1.5 });
     const b = events(outs).find((e) => e.kind === "backed") as any;
     assert.ok(b && !b.shadow);
-    assert.ok(outs.some((o) => o.holdCompass));
+    assert.equal(s.cmd, 33, "back to the sailor's angle");
+    const later = run(s, 5000, { awaDeg: -20, stwKn: 0.5 });
+    assert.equal(writes(later).length, 0, "and nothing more while backed");
   });
 
   it("shadow: alarm only, no compass", () => {
@@ -322,7 +326,7 @@ describe("backed", () => {
     run(s, 5000);
     const outs = run(s, 4000, { awaDeg: -15, stwKn: 1.5 });
     assert.ok(events(outs).some((e) => e.kind === "backed"));
-    assert.ok(!outs.some((o) => o.holdCompass));
+    assert.equal(writes(outs).length, 0);
   });
 
   it("a vane flick across 0 for under 2 s with speed is not backed", () => {
