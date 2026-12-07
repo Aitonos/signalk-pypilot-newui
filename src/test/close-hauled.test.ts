@@ -288,10 +288,17 @@ describe("anti-header", () => {
     assert.equal(writes(outs).length, 0);
   });
 
-  it("a frozen vane (same value, fresh frames) suspends it", () => {
+  it("steady wind, flat water: a vane sitting on 33 for 6 s is NOT frozen", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 5000, (e) => ({ awaDeg: 33 + Math.round(Math.sin(e / 300)) }));
+    run(s, 6000, { awaDeg: 33, yawRateDegS: 0.1, rollRateDegS: 0.3 });
+    assert.equal(s.ch.status().frozen, false);
+  });
+
+  it("a frozen vane (same value while the boat turns and rolls) suspends it", () => {
     const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
     run(s, 5000, (e) => ({ awaDeg: 33 + Math.sin(e / 300) }));
-    run(s, 6000, { awaDeg: 24 });             // frozen at 24 (< critical)
+    run(s, 6000, (e) => ({ awaDeg: 24, yawRateDegS: 0.1, rollRateDegS: 2.5 * Math.sin(e / 400) }));   // frozen at 24 (< critical), the boat rolls
     const st = s.ch.status();
     assert.equal(st.frozen, true);
     const n = writes(s.log.slice(-10)).length;

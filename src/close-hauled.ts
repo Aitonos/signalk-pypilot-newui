@@ -96,6 +96,11 @@ export const BACKED_HOLD_MS = 2_000;
 export const BACKED_HOLD_NO_LOG_MS = 4_000;
 export const BACKED_STW_KN = 2.5;
 export const FROZEN_WINDOW_MS = 5_000;
+// Gemini (2nd review): the vane gives whole degrees and is damped; in steady
+// wind and flat water it can sit on 33 for 5 s and be fine. Frozen only if
+// the boat moved meanwhile (turned > 2 deg or rolled) and the vane did not.
+export const FROZEN_MIN_TURN_DEG = 2;
+export const FROZEN_MIN_ROLL_RMS = 1.5;
 
 export interface CloseHauledInput {
   nowMs: number;
@@ -185,6 +190,7 @@ export class CloseHauled {
   private condLevel: KickLevel | null = null;
   private lastShadowTs = 0;
   private rawHist: { ts: number; v: number }[] = [];
+  private motionHist: { ts: number; yaw: number; roll: number; dt: number }[] = [];
   private frozen = false;
 
   // kick
@@ -316,6 +322,9 @@ export class CloseHauled {
       else if ((cmd >= 0 ? 1 : -1) === pe.newSign && Math.abs(cmd) > 1) {
         this.pendingExit = null;
         this.sign = pe.newSign;
+        // Gemini (2nd review): the 4 s count from the command on the new
+        // side, not from "tack done" (a 2.5 s Wi-Fi delay would eat them).
+        this.graceUntil = Math.max(this.graceUntil, now + POST_TACK_GRACE_MS);
         const inN = pe.inN;
         const ts = pe;
         const outN = mode === "wind" ? this.o.tackExitAwaDeg : inN + TRUE_WIND_EXIT_PLUS_DEG;
@@ -521,8 +530,13 @@ export class CloseHauled {
     // frozen vane: fresh frames, same value for 5 s while close-hauled
     this.rawHist.push({ ts: now, v: awaN });
     this.rawHist = this.rawHist.filter((s) => now - s.ts <= FROZEN_WINDOW_MS);
+    this.motionHist.push({ ts: now, yaw: i.yawRateDegS ?? 0, roll: i.rollRateDegS ?? 0, dt });
+    this.motionHist = this.motionHist.filter((s) => now - s.ts <= FROZEN_WINDOW_MS);
     const covered = this.rawHist.length >= 10 && now - this.rawHist[0].ts >= FROZEN_WINDOW_MS - 500;
-    const allSame = covered && this.rawHist.every((s) => s.v === this.rawHist[0].v);
+    const turned = Math.abs(this.motionHist.reduce((a, s) => a + s.yaw * s.dt, 0));
+    const rollRms = Math.sqrt(this.motionHist.reduce((a, s) => a + s.roll * s.roll, 0) / Math.max(1, this.motionHist.length));
+    const moved = turned > FROZEN_MIN_TURN_DEG || rollRms > FROZEN_MIN_ROLL_RMS;
+    const allSame = covered && moved && this.rawHist.every((s) => s.v === this.rawHist[0].v);
     if (allSame && this.inZone && !this.frozen) this.frozen = true;
     else if (!allSame && this.frozen) this.frozen = false;
 
