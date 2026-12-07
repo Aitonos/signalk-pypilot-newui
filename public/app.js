@@ -27473,6 +27473,9 @@
     s = s.replace(/(\d+(?:[.,]\d+)?)\s*(V|A|kn|nd)\b/g, (_, n, u) => `${n} ${w[u === "nd" ? "kn" : u]}`);
     s = s.replace(/(\d+)[.,](\d+)/g, (_, a, b) => `${a}${w.dec}${b}`);
     if (lang === "es") s = s.replace(/\bAIS\b/g, "ais");
+    // Rev864 (Carlos): the Spanish voice read "Pypilot" as "pipiloto".
+    // Only what is spoken changes; the screen still says Pypilot.
+    if (lang === "es") s = s.replace(/\bpypilot\b/gi, "Paipailot");
     return s;
   }
   function _alSpeak(text) {
