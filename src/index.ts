@@ -20,6 +20,7 @@ import { DisplayPresets } from "./display-presets";
 import { BlackBox, BlackBoxSample } from "./black-box";
 import { pruneLogDir } from "./log-retention";
 import { NavRemoteNudge } from "./nav-remote-nudge";
+import { CloseHauled, CLOSE_HAULED_DEFAULTS, AntiHeaderMode, CloseHauledEvent } from "./close-hauled";
 import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route-nav";
 import { adjustedFinalWindRad, vtStartRefusal } from "./virtual-tack";
 import { applyFirefoxFix, firefoxFixStatus } from "./firefox-fix";
@@ -104,7 +105,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev864";
+const PLUGIN_REVISION = "Rev865";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -140,6 +141,8 @@ const WATCH_HIGH: number = 0.5;   // 2 Hz - only the couple of state paths that 
 /** Rev280 / Rev812: pypilot keys that move the rudder directly. */
 const DIRECT_SERVO_RE = /^servo\.(command|position|raw|rawcommand|raw_command|velocity|torque|watts|amps|voltage_command|controller_command|pwm|duty)$/i;
 const WATCH_MED: number = 1;      // 1 Hz - core telemetry watched permanently (voltage, current, engaged)
+const CLOSE_HAULED_WATCH_S: number = 0.2;   // Rev865: 5 Hz, wind modes only
+const CLOSE_HAULED_KEYS = ["wind.direction", "wind.speed", "imu.headingrate", "imu.rollrate"];
 const WATCH_LOW: number = 10;     // 0.1 Hz - resting rate for RangeSettings the user opted-in but is not looking at
 // Rev579 (GPT audit B05): most SSH output kept per command.
 const SSH_OUT_MAX = 256 * 1024;
@@ -312,6 +315,13 @@ interface PluginProps {
    *  inside the arrival circle or past its perpendicular (first of the two),
    *  or only past the perpendicular (abeam of the point: no corner cut). */
   navAdvanceOn?: "circle-or-perpendicular" | "perpendicular";
+  // Rev865 (Carlos 2026-12-07): close-hauled helpers (src/close-hauled.ts).
+  tackExitEnabled?: boolean;
+  tackExitAwaDeg?: number;
+  tackExitRecoverPct?: number;
+  antiHeaderMode?: "off" | "shadow" | "active";
+  antiHeaderCriticalDeg?: number;
+  antiHeaderKickDeg?: number;
   // Rev167 (Carlos): gust *strategy*, not just a warning. Was Rev165
   // gustDetectorEnabled; now the user picks what to do when a gust
   // lands:
@@ -1688,6 +1698,8 @@ module.exports = function (app: any) {
           // keys, remote, native UI) while underway raises it.
           apProvider.onAppEngageOrder = () => { steerWatch.noteAppOrder(); };
           // Rev545: SK autopilot API "courseNextPoint" -> route follower.
+          // Rev865: close-hauled helpers (5 Hz tick; idle outside wind modes).
+          try { _closeHauledStart(); } catch { /* silent */ }
           apProvider.onCourseNextPoint = async () => {
             const ok = await _routeAdvance(await app.getCourse(), "manual");
             if (!ok) throw new Error("no next waypoint");
@@ -2183,6 +2195,7 @@ module.exports = function (app: any) {
       // Rev140: stop the watch sweep timer and drop focus state so a
       // subsequent enable does not resurrect stale subscriptions.
       _stopWatchSweep();
+      _closeHauledStop();   // Rev865
       _focusWatches.clear();
       _lastAppliedWatches = {};
       // Rev143: close any in-flight session before dropping the
@@ -5137,6 +5150,13 @@ module.exports = function (app: any) {
           lightWindAction: props.lightWindAction ?? "warn",
           apbSource: props.apbSource ?? "auto",
           navAdvanceOn: props.navAdvanceOn ?? "circle-or-perpendicular",
+          tackExitEnabled: !!props.tackExitEnabled,
+          tackExitAwaDeg: props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg,
+          tackExitRecoverPct: props.tackExitRecoverPct ?? CLOSE_HAULED_DEFAULTS.tackExitRecoverPct,
+          antiHeaderMode: props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode,
+          antiHeaderCriticalDeg: props.antiHeaderCriticalDeg ?? CLOSE_HAULED_DEFAULTS.antiHeaderCriticalDeg,
+          antiHeaderKickDeg: props.antiHeaderKickDeg ?? CLOSE_HAULED_DEFAULTS.antiHeaderKickDeg,
+          closeHauled: closeHauled ? closeHauled.status() : null,
         });
       });
       router.post("/supervisor/config", (req: any, res: any) => {
@@ -5243,7 +5263,17 @@ module.exports = function (app: any) {
         if (b.navAdvanceOn === "perpendicular" || b.navAdvanceOn === "circle-or-perpendicular") {
           patch.navAdvanceOn = b.navAdvanceOn;
         }
+        // Rev865: close-hauled helpers.
+        if (typeof b.tackExitEnabled === "boolean") patch.tackExitEnabled = b.tackExitEnabled;
+        if (typeof b.tackExitAwaDeg === "number") patch.tackExitAwaDeg = clampNumber(b.tackExitAwaDeg, 35, 55, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg);
+        if (typeof b.tackExitRecoverPct === "number") patch.tackExitRecoverPct = clampNumber(b.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct);
+        if (b.antiHeaderMode === "off" || b.antiHeaderMode === "shadow" || b.antiHeaderMode === "active") patch.antiHeaderMode = b.antiHeaderMode;
+        if (typeof b.antiHeaderCriticalDeg === "number") patch.antiHeaderCriticalDeg = clampNumber(b.antiHeaderCriticalDeg, 15, 30, CLOSE_HAULED_DEFAULTS.antiHeaderCriticalDeg);
+        if (typeof b.antiHeaderKickDeg === "number") patch.antiHeaderKickDeg = clampNumber(b.antiHeaderKickDeg, 10, 30, CLOSE_HAULED_DEFAULTS.antiHeaderKickDeg);
         Object.assign(props, patch);
+        if (closeHauled) {
+          try { closeHauled.update(_closeHauledOpts()); } catch { /* silent */ }
+        }
         // Rev292 (bug A): hot-apply the pypilot-disconnect sustain
         // window so the sailor sees the change without a plugin restart.
         if (typeof patch.alarmPypilotDiscSec === "number" && alarms) {
@@ -6541,6 +6571,14 @@ module.exports = function (app: any) {
       apbSource: (["auto","steerTo","bearing"] as const).includes(options.apbSource as any)
         ? options.apbSource : "auto",
       navAdvanceOn: options.navAdvanceOn === "perpendicular" ? "perpendicular" : "circle-or-perpendicular",
+      // Rev865: close-hauled helpers.
+      tackExitEnabled: options.tackExitEnabled === true,
+      tackExitAwaDeg: clampNumber(options.tackExitAwaDeg, 35, 55, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg),
+      tackExitRecoverPct: clampNumber(options.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct),
+      antiHeaderMode: (["off", "shadow", "active"] as const).includes(options.antiHeaderMode as any)
+        ? options.antiHeaderMode : CLOSE_HAULED_DEFAULTS.antiHeaderMode,
+      antiHeaderCriticalDeg: clampNumber(options.antiHeaderCriticalDeg, 15, 30, CLOSE_HAULED_DEFAULTS.antiHeaderCriticalDeg),
+      antiHeaderKickDeg: clampNumber(options.antiHeaderKickDeg, 10, 30, CLOSE_HAULED_DEFAULTS.antiHeaderKickDeg),
     };
   }
 
@@ -7274,6 +7312,124 @@ module.exports = function (app: any) {
         _userLogWrite(who, "remote-nudge-nav", { value: delta }, 500);
       })
       .finally(() => { _navNudgeBusy = false; });
+  }
+  // Rev865 (Carlos 2026-12-07): close-hauled helpers - tack exit by speed,
+  // anti-header (shadow by default), backed alarm. One controller, the only
+  // writer of the commanded angle for these features. 5 Hz while engaged
+  // in a wind mode, nothing otherwise. See src/close-hauled.ts.
+  let closeHauled: CloseHauled | null = null;
+  let _closeHauledTimer: ReturnType<typeof setInterval> | null = null;
+  let _closeHauledWatching = false;
+  let _closeHauledSeq = 0;
+  let _closeHauledInFlight = false;
+  let _closeHauledQueued: number | null = null;   // latest write waiting for the one in flight
+  function _closeHauledOpts() {
+    return {
+      tackExitEnabled: !!props.tackExitEnabled,
+      tackExitAwaDeg: props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg,
+      tackExitRecoverPct: props.tackExitRecoverPct ?? CLOSE_HAULED_DEFAULTS.tackExitRecoverPct,
+      antiHeaderMode: (props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode) as AntiHeaderMode,
+      antiHeaderCriticalDeg: props.antiHeaderCriticalDeg ?? CLOSE_HAULED_DEFAULTS.antiHeaderCriticalDeg,
+      antiHeaderKickDeg: props.antiHeaderKickDeg ?? CLOSE_HAULED_DEFAULTS.antiHeaderKickDeg,
+    };
+  }
+  function _closeHauledWanted(): boolean {
+    return !!props.tackExitEnabled || (props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode) !== "off";
+  }
+  function _closeHauledWatchOn(): boolean {
+    if (!_closeHauledWanted() || !apProvider || !apProvider.data.engaged) return false;
+    const m = String(apProvider.data.mode || "").toLowerCase();
+    return m === "wind" || m === "true wind";
+  }
+  function _closeHauledStwKn(): number | null {
+    try {
+      const v = freshNumber(app.getSelfPath ? app.getSelfPath("navigation.speedThroughWater") : null, Date.now(), 3000);
+      return v == null ? null : v * 1.943844;
+    } catch { return null; }
+  }
+  function _closeHauledPublish(ev: CloseHauledEvent): void {
+    try {
+      app.handleMessage(PLUGIN_ID, {
+        context: "vessels." + app.selfId,
+        updates: [{ $source: SOURCE_LABEL, timestamp: new Date().toISOString(),
+          values: [{ path: "steering.autopilot.pypilot.closeHauled", value: { event: { id: ++_closeHauledSeq, ts: Date.now(), ...ev } } }] }],
+      });
+    } catch { /* silent */ }
+  }
+  function _closeHauledEvent(ev: CloseHauledEvent): void {
+    // eslint-disable-next-line no-console
+    console.log(`[close-hauled] ${JSON.stringify(ev)}`);
+    _closeHauledPublish(ev);
+    const who = { user: "Smart Pilot", level: null, deviceId: null, device: "close-hauled", ip: null };
+    const detail = (ev as any).toDeg != null ? { value: (ev as any).toDeg } : (ev as any).outDeg != null ? { value: (ev as any).outDeg } : (ev as any).deg != null ? { value: (ev as any).deg } : undefined;
+    try { _userLogWrite(who, `close-hauled:${ev.kind}${(ev as any).shadow ? ":shadow" : ""}`, detail, 200); } catch { /* silent */ }
+    if (ev.kind === "backed") {
+      _emitEmergencyNotification("close-hauled-backed", ev.shadow
+        ? "Bow through the wind and boat stopped (genoa backed?). Take the helm."
+        : "Bow through the wind and boat stopped (genoa backed). Pilot on compass. Take the helm.");
+    }
+  }
+  function _closeHauledTick(): void {
+    if (!closeHauled || !client || !apProvider) return;
+    const now = Date.now();
+    const engaged = !!apProvider.data.engaged;
+    const mode = apProvider.data.mode ? String(apProvider.data.mode) : null;
+    const cmdRaw = (client as any).getState ? (client as any).getState("ap.heading_command") : client.getValues()["ap.heading_command"];
+    const tackState = (client as any).getState ? (client as any).getState("ap.tack.state") : client.getValues()["ap.tack.state"];
+    const tackBusy = (typeof tackState === "string" && tackState !== "none") || apProvider.isVirtualTackActive();
+    const sensor = (k: string, ms: number): number | null => {
+      try { return (client as any).getSensor ? (client as any).getSensor(k, ms) : null; } catch { return null; }
+    };
+    const out = closeHauled.tick({
+      nowMs: now,
+      engaged,
+      mode,
+      cmdDeg: typeof cmdRaw === "number" && Number.isFinite(cmdRaw) ? cmdRaw : null,
+      awaDeg: sensor("wind.direction", 1000),
+      awsKn: sensor("wind.speed", 1000),
+      yawRateDegS: sensor("imu.headingrate", 1000),
+      rollRateDegS: sensor("imu.rollrate", 1000),
+      stwKn: _closeHauledStwKn(),
+      tackBusy,
+    });
+    for (const ev of out.events) _closeHauledEvent(ev);
+    if (out.holdCompass) {
+      apProvider.holdCompass(0, "close-hauled backed").catch((e: any) => app.debug?.(`[close-hauled] compass: ${e?.message || e}`));
+    } else if (out.writeDeg != null && props.allowWrites) {
+      _closeHauledSend(out.writeDeg);
+    }
+    // the 5 Hz watches follow the mode (the 5 s sweep would be late)
+    const want = _closeHauledWatchOn();
+    if (want !== _closeHauledWatching) {
+      _closeHauledWatching = want;
+      try { _applyWatches(client, lastCatalog); } catch { /* silent */ }
+    }
+  }
+  /** One write at a time; a newer one waits and goes as soon as the one in
+   *  flight is done (dropping it would leave pypilot on an older angle and
+   *  the controller would take that for an order of the sailor). */
+  function _closeHauledSend(deg: number): void {
+    if (_closeHauledInFlight) { _closeHauledQueued = deg; return; }
+    if (!apProvider) return;
+    _closeHauledInFlight = true;
+    apProvider.setTargetIfWanted(deg * Math.PI / 180, () => !!apProvider && !!apProvider.data.engaged)
+      .catch((e: any) => app.debug?.(`[close-hauled] write: ${e?.message || e}`))
+      .finally(() => {
+        _closeHauledInFlight = false;
+        const q = _closeHauledQueued;
+        _closeHauledQueued = null;
+        if (q != null && closeHauled) _closeHauledSend(q);
+      });
+  }
+  function _closeHauledStart(): void {
+    if (_closeHauledTimer) return;
+    closeHauled = new CloseHauled(_closeHauledOpts());
+    _closeHauledTimer = setInterval(() => { try { _closeHauledTick(); } catch (e: any) { app.debug?.(`[close-hauled] ${e?.message || e}`); } }, 200);
+  }
+  function _closeHauledStop(): void {
+    if (_closeHauledTimer) { clearInterval(_closeHauledTimer); _closeHauledTimer = null; }
+    closeHauled = null;
+    _closeHauledWatching = false;
   }
   // Rev525 (Carlos 2026-10-20): black box. See src/black-box.ts.
   function _bbTrigger(kind: string, detail: string): void {
@@ -8771,6 +8927,9 @@ module.exports = function (app: any) {
     // adds to the servo command, sampled once a second (pypilot computes
     // them at the IMU rate anyway; 1 Hz costs the TinyPilot nothing
     // measurable, see docs/_audit_pypilot_gains_0.56_2026-10-30.md).
+    // Rev865: close-hauled helpers need the vane and the IMU rates at 5 Hz,
+    // but only while engaged in a wind mode (else the usual rates).
+    if (_closeHauledWatchOn() && CLOSE_HAULED_KEYS.includes(name)) return CLOSE_HAULED_WATCH_S;
     if (name === "imu.headingrate") return WATCH_MED;
     // Rev573 (audit 3.8.0 #A): the gains themselves, always. They were
     // only watched while the visor's Tune tab was on screen, so the

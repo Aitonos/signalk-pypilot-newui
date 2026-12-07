@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev864" />
+  <link rel="stylesheet" href="style.css?v=Rev865" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -1757,6 +1757,43 @@
           <div id="smart-gust-status" class="hint" style="font-family:ui-monospace,monospace"></div>
         </div>
 
+        <!-- Rev865 (Carlos 2026-12-07): close-hauled helpers. -->
+        <div class="conn-sub">
+          <div class="conn-sub-title" data-i18n="smart.ch.title">Close-hauled</div>
+          <div class="hint" data-i18n="smart.ch.hint">Two helpers for sailing upwind in wind or true wind mode.</div>
+          <label class="smart-toggle-row">
+            <input type="checkbox" id="smart-ch-exit-enabled" />
+            <span data-i18n="smart.ch.exit.enable">Tack exit by speed</span>
+          </label>
+          <div class="hint" data-i18n="smart.ch.exit.hint"></div>
+          <div class="row">
+            <label data-i18n="smart.ch.exit.awa">Exit angle (apparent)</label>
+            <select id="smart-ch-exit-awa"></select>
+          </div>
+          <div class="row">
+            <label data-i18n="smart.ch.exit.pct">Back to your angle at</label>
+            <select id="smart-ch-exit-pct"></select>
+          </div>
+          <div class="row">
+            <label data-i18n="smart.ch.ah.mode">Anti-header</label>
+            <select id="smart-ch-ah-mode">
+              <option value="off" data-i18n="smart.ch.ah.off">Off</option>
+              <option value="shadow" data-i18n="smart.ch.ah.shadow">Test (report only)</option>
+              <option value="active" data-i18n="smart.ch.ah.active">On</option>
+            </select>
+          </div>
+          <div class="hint" data-i18n="smart.ch.ah.hint"></div>
+          <div class="row">
+            <label data-i18n="smart.ch.ah.crit">Critical angle (apparent)</label>
+            <select id="smart-ch-ah-crit"></select>
+          </div>
+          <div class="hint" data-i18n="smart.ch.ah.critHint"></div>
+          <div class="row">
+            <label data-i18n="smart.ch.ah.kick">Biggest kick</label>
+            <select id="smart-ch-ah-kick"></select>
+          </div>
+        </div>
+
         <!-- Rev669 (Carlos 2026-11-09): NAV waypoint advance rule. -->
         <div class="conn-sub">
           <div class="conn-sub-title" data-i18n="smart.nav.title">Routes (NAV)</div>
@@ -3109,6 +3146,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev864"></script>
+  <script src="app.js?v=Rev865"></script>
 </body>
 </html>
