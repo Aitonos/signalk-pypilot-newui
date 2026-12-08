@@ -691,10 +691,10 @@
       "ch.say.kick": "Header: bearing away {deg} degrees.",
       "ch.say.kickShadow": "Anti-header test: would have borne away {deg} degrees.",
       "ch.say.backed": "Wind on the other side. Take the helm.",
-      "ch.tackReport": "Tack: {m} m to windward in 60 s; down to {min} kn, back to {end} kn{src}{exit}.",
+      "ch.tackReport": "Tack: speed dropped to {min} knots; a minute later, {end}. Made {m} m towards the wind.{exit}",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (log)",
-      "ch.tackReportExit": " (exit {deg}°)",
+      "ch.tackReportExit": " Tack exit at {deg}°.",
       "ch.say.vaneFrozen": "The vane is not moving: anti-header paused.",
       "smart.gust.title":          "Gust strategy",
       "smart.gust.hint":           "Detects when AWS jumps 5 kn+ in 5 s and applies the chosen action.",
@@ -1778,6 +1778,7 @@
       "trips.hl.minVolt":       "Min voltage",
       "trips.hl.checkServo":    "check servo wiring",
       "trips.hl.gybe": "Gybe",
+      "trips.hl.anchor": "Anchored",
       "trips.hl.tack":          "Tack",
       "trips.hl.at":            "at",
       // Reconnect restore banner
@@ -2513,10 +2514,10 @@
       "ch.say.kick": "Rolada: arribando {deg} grados.",
       "ch.say.kickShadow": "Prueba anti-rolada: habría arribado {deg} grados.",
       "ch.say.backed": "Viento por la otra amura. Toma el timón.",
-      "ch.tackReport": "Virada: {m} m a barlovento en 60 s; bajó a {min} nudos y recuperó {end}{src}{exit}.",
+      "ch.tackReport": "Virada: la velocidad bajó a {min} nudos y al minuto ibas a {end}. Ganaste {m} m hacia el viento.{exit}",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (corredera)",
-      "ch.tackReportExit": " (salida {deg}°)",
+      "ch.tackReportExit": " Salida de virada a {deg}°.",
       "ch.say.vaneFrozen": "La veleta no se mueve: anti-rolada en pausa.",
       "smart.gust.title":          "Estrategia frente a rachas",
       "smart.gust.hint":           "Detecta cuando el AWS sube 5 kn o más en 5 s y aplica la acción elegida.",
@@ -3606,6 +3607,7 @@
       "trips.hl.minVolt":       "Voltaje mínimo",
       "trips.hl.checkServo":    "revisar cableado servo",
       "trips.hl.gybe": "Trasluchada",
+      "trips.hl.anchor": "Fondeo",
       "trips.hl.tack":          "Virada",
       "trips.hl.at":            "a las",
       // Banner de restauración tras reconexion
@@ -4443,10 +4445,10 @@
       "ch.say.kick": "Dreher: falle {deg} Grad ab.",
       "ch.say.kickShadow": "Anti-Dreher-Test: wäre {deg} Grad abgefallen.",
       "ch.say.backed": "Wind auf dem anderen Bug. Übernehmen Sie das Ruder.",
-      "ch.tackReport": "Wende: {m} m Höhe in 60 s; runter auf {min} kn, wieder {end} kn{src}{exit}.",
+      "ch.tackReport": "Wende: Fahrt fiel auf {min} Knoten, eine Minute später {end}. {m} m Höhe gewonnen.{exit}",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (Logge)",
-      "ch.tackReportExit": " (Ausgang {deg}°)",
+      "ch.tackReportExit": " Wende-Ausgang bei {deg}°.",
       "ch.say.vaneFrozen": "Windfahne bewegt sich nicht: Anti-Dreher pausiert.",
       "smart.gust.title": "Böen-Strategie",
       "smart.gust.hint": "Erkennt, wenn AWS in 5 s um 5 kn+ springt, und führt die gewählte Aktion aus.",
@@ -5416,6 +5418,7 @@
       "trips.hl.minVolt": "Min. Spannung",
       "trips.hl.checkServo": "Servoverkabelung prüfen",
       "trips.hl.gybe": "Halse",
+      "trips.hl.anchor": "Vor Anker",
       "trips.hl.tack": "Wende",
       "trips.hl.at": "um",
       "restore.msg": "Pypilot nach {sec}s zurück. Vorheriges Ziel {tgt} wiederherstellen?",
@@ -6239,10 +6242,10 @@
       "ch.say.kick": "Refusante : j'abats de {deg} degrés.",
       "ch.say.kickShadow": "Essai anti-refusante : aurait abattu de {deg} degrés.",
       "ch.say.backed": "Vent sur l'autre amure. Prenez la barre.",
-      "ch.tackReport": "Virement : {m} m au vent en 60 s ; tombé à {min} nd, revenu à {end} nd{src}{exit}.",
+      "ch.tackReport": "Virement : la vitesse est tombée à {min} nœuds, une minute après {end}. {m} m gagnés au vent.{exit}",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (loch)",
-      "ch.tackReportExit": " (sortie {deg}°)",
+      "ch.tackReportExit": " Sortie de virement à {deg}°.",
       "ch.say.vaneFrozen": "La girouette ne bouge pas : anti-refusante en pause.",
       "smart.gust.title": "Stratégie rafales",
       "smart.gust.hint": "Détecte quand l'AWS saute de 5 nd+ en 5 s et applique l'action choisie.",
@@ -7212,6 +7215,7 @@
       "trips.hl.minVolt": "Tension min",
       "trips.hl.checkServo": "vérifier le câblage du servo",
       "trips.hl.gybe": "Empannage",
+      "trips.hl.anchor": "Mouillage",
       "trips.hl.tack": "Virement",
       "trips.hl.at": "à",
       "restore.msg": "Pypilot de retour après {sec}s. Rétablir la consigne précédente {tgt} ?",
@@ -16095,7 +16099,7 @@
       // Rev865: toast only - to compare exit angles on the water.
       const kn = (v) => (v == null ? "?" : String(v).replace(".", t("route.decimal") || "."));
       msg = t("ch.tackReport").replace("{m}", String(ev.windwardM)).replace("{min}", kn(ev.minKn)).replace("{end}", kn(ev.endKn))
-        .replace("{src}", ev.source === "gps" ? t("ch.srcGps") : ev.source === "log" ? t("ch.srcLog") : "")
+        .replace("{src}", "")
         .replace("{exit}", ev.exitDeg != null ? t("ch.tackReportExit").replace("{deg}", String(ev.exitDeg)) : "");
       speak = false;
     }
@@ -22867,6 +22871,19 @@
     if (summary?.minVoltV != null && summary?.minVoltV < 11 && summary?.minVoltTs != null) {
       const s = nearest(summary.minVoltTs);
       if (s) makeMarker(s, "🔋", `${t("trips.hl.minVolt")}: <b>${summary.minVoltV.toFixed(2)} V</b><br>${_tsShort(summary.minVoltTs)}<br><span style='color:#ff9500'>${t("trips.hl.checkServo")}</span>`);
+    }
+    // Rev873 (Carlos 2026-12-08): where the anchor went down (AnchorWatch),
+    // with the time anchored.
+    const _dm = (v, pos, neg) => {
+      const a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
+      return `${d}°${m.toFixed(3)}' ${v >= 0 ? pos : neg}`;
+    };
+    for (const a of (summary && Array.isArray(summary.anchors) ? summary.anchors : [])) {
+      if (typeof a.lat !== "number" || typeof a.lon !== "number") continue;
+      const html = `<div style="font-size:22px;line-height:1;text-shadow:0 0 3px #000">⚓</div>`;
+      const icon = L.divIcon({ html, className: "trip-highlight-icon", iconSize: [28,28], iconAnchor: [14,14] });
+      L.marker([a.lat, a.lon], { icon }).addTo(_tripMap).bindPopup(
+        `${t("trips.hl.anchor")}: <b>${_tsShort(a.dropTs)} – ${a.liftTs ? _tsShort(a.liftTs) : "…"}</b><br>${_dm(a.lat, "N", "S")} ${_dm(a.lon, "E", "W")}`);
     }
     // Rev772 (Carlos: "una virada es un bordo o una trasluchada, no un
     // cambio leve de rumbo"): the markers are the backend's tacks and gybes

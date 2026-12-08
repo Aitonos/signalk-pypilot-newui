@@ -121,6 +121,8 @@ export interface TripSummary {
   pausedMs?: number;
   /** Rev872: time anchored or moored inside the trip (not in durationMs). */
   anchoredMs?: number;
+  /** Rev873: each anchoring: when, where the anchor is, when lifted. */
+  anchors?: { dropTs: number; lat: number; lon: number; liftTs: number | null }[];
 }
 
 interface Options {
@@ -164,6 +166,8 @@ export class TripRecorder {
   private engagedTicks = 0; private allTicks = 0;
   /** Rev872: time anchored or moored inside the trip, and the last sample. */
   private anchoredMs = 0;
+  /** Rev873: anchorings inside the trip (from AnchorWatch). */
+  private anchors: { dropTs: number; lat: number; lon: number; liftTs: number | null }[] = [];
   private lastSampleTs: number | null = null;
   private modeShareTicks: Record<string, number> = {};
   private helmTicks: Record<string, number> = {};
@@ -186,6 +190,33 @@ export class TripRecorder {
   currentStartTs(): number | null { return this.startTs; }
   currentSampleCount(): number { return this.sampleCount; }
   isPaused(): boolean { return this.pausedSince != null; }
+
+  /**
+   * Rev873 (Carlos 2026-12-08: "marca posición del ancla en la bitácora, eso
+   * lo tienes de mareas"): AnchorWatch publishes navigation.anchor.state and
+   * .position. Each anchoring inside the trip is kept: when, where the anchor
+   * is, when it was lifted. A re-set anchor (moved more than 30 m) updates it.
+   */
+  anchorSeen(state: unknown, pos: unknown, now = Date.now()): void {
+    if (!this.currentFile) return;
+    const on = state === "on";
+    const p = pos && typeof pos === "object" ? pos as { latitude?: unknown; longitude?: unknown } : null;
+    const lat = p && typeof p.latitude === "number" && Number.isFinite(p.latitude) ? p.latitude : null;
+    const lon = p && typeof p.longitude === "number" && Number.isFinite(p.longitude) ? p.longitude : null;
+    const open = this.anchors.length && this.anchors[this.anchors.length - 1].liftTs == null ? this.anchors[this.anchors.length - 1] : null;
+    if (on && lat != null && lon != null) {
+      if (!open) {
+        this.anchors.push({ dropTs: now, lat, lon, liftTs: null });
+        this.buffer.push(JSON.stringify({ type: "anchor", action: "drop", ts: now, lat, lon }));
+      } else if (_haversineMeters(open.lat, open.lon, lat, lon) > 30) {
+        open.lat = lat; open.lon = lon;
+        this.buffer.push(JSON.stringify({ type: "anchor", action: "move", ts: now, lat, lon }));
+      }
+    } else if (open && state === "off") {   // a path that vanishes (restart) is not a lift
+      open.liftTs = now;
+      this.buffer.push(JSON.stringify({ type: "anchor", action: "lift", ts: now }));
+    }
+  }
 
   /** Rev648: pause the trip in progress. */
   pause(now = Date.now()): boolean {
@@ -417,6 +448,7 @@ export class TripRecorder {
       tacks: this.man.counts().tacks,
       gybes: this.man.counts().gybes,
       manoeuvres: this.man.events.slice(),
+      ...(this.anchors.length ? { anchors: this.anchors.map((a) => ({ ...a })) } : {}),
       manoeuvresRev: MANOEUVRES_REV,
 
       voltAvgV: this.voltN > 0 ? this.voltSum / this.voltN : null,
@@ -492,6 +524,7 @@ export class TripRecorder {
     this.energyAhSum = 0; this.lastAmpTs = null;
     this.engagedTicks = 0; this.allTicks = 0;
     this.anchoredMs = 0; this.lastSampleTs = null;
+    this.anchors = [];
     this.modeShareTicks = {};
     this.helmTicks = {};
     this.lastLat = null; this.lastLon = null; this.lastPosTs = 0;

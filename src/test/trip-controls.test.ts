@@ -72,3 +72,26 @@ describe("trip recorder - anchored inside a trip (Rev872)", () => {
     r.discardCurrent();
   });
 });
+
+// Rev873 (Carlos 2026-12-08): the anchor position in the logbook.
+describe("trip recorder - anchorings from AnchorWatch (Rev873)", () => {
+  it("keeps when and where the anchor went down, a re-set, and the lift", () => {
+    const r = newRec();
+    r.start({ navStateAtStart: "sailing", gainsAtStart: null, revision: "test" });
+    const id = r.currentTripId()!;
+    const t0 = Date.now();
+    for (let i = 0; i < 60; i++) r.sample(sample(t0 + i * 1000, 42.27 + i * 0.0001));
+    const pos = { latitude: 42.2761, longitude: -8.7347 };
+    r.anchorSeen("on", pos, t0 + 61_000);
+    r.anchorSeen("on", pos, t0 + 62_000);                                  // same: nothing new
+    r.anchorSeen(null, null, t0 + 63_000);                                 // path gone (restart): not a lift
+    r.anchorSeen("on", { latitude: 42.2766, longitude: -8.7347 }, t0 + 64_000);   // ~55 m: re-set
+    r.anchorSeen("off", null, t0 + 3_600_000);
+    const sum = r.summary(id) as any;
+    assert.equal(sum.anchors.length, 1);
+    assert.equal(sum.anchors[0].dropTs, t0 + 61_000);
+    assert.equal(sum.anchors[0].lat, 42.2766);
+    assert.equal(sum.anchors[0].liftTs, t0 + 3_600_000);
+    r.discardCurrent();
+  });
+});

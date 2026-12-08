@@ -106,7 +106,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev872";
+const PLUGIN_REVISION = "Rev873";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -6930,6 +6930,12 @@ module.exports = function (app: any) {
         helm: s.engaged ? (_helmBy?.label ?? null) : null,
       };
       tripRecorder.sample(sample);
+      // Rev873: anchorings, from AnchorWatch (navigation.anchor.*)
+      try {
+        const st = app.getSelfPath ? app.getSelfPath("navigation.anchor.state") : null;
+        const ps = app.getSelfPath ? app.getSelfPath("navigation.anchor.position") : null;
+        tripRecorder.anchorSeen(st && typeof st === "object" ? st.value : st, ps && typeof ps === "object" && "value" in ps ? ps.value : ps, sample.ts);
+      } catch { /* silent */ }
     }
   }
 
