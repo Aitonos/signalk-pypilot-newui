@@ -221,6 +221,11 @@ export class AutopilotProvider {
   /** Rev545: "next waypoint" (SK autopilot API courseNextPoint), wired by
    *  index.ts to the route follower. */
   onCourseNextPoint?: () => Promise<void>;
+  /** Rev870 (sail of 2026-12-08): the close-hauled tack exit. A virtual tack
+   *  runs in compass mode and settles on its final angle before it ends, so
+   *  the exit has to be that final angle (signed, radians), or null. Given
+   *  the measured start angle, the mode and the commanded angle. */
+  vtExitAngleRad?: (startAngleRad: number, mode: WindMode, targetRad: number | null) => number | null;
   /** Rev508: any engage / disengage order through this provider. */
   onAppEngageOrder?: () => void;
 
@@ -1060,11 +1065,13 @@ export class AutopilotProvider {
     // through to the FSM. computeTackGeometry inside _runVirtualTack
     // discards invalid values (non-finite, |rad|>π) so the fallback is
     // always the AWA mirror.
-    const finalAngleOverride =
-      typeof opts.finalAngleRadOverride === "number"
-      && Number.isFinite(opts.finalAngleRadOverride)
-      && Math.abs(opts.finalAngleRadOverride) <= Math.PI
-        ? opts.finalAngleRadOverride : null;
+    const validAngle = (v: unknown): number | null =>
+      typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= Math.PI ? v : null;
+    // The sailor's own final angle wins; otherwise the tack exit's, if on.
+    const finalAngleOverride = validAngle(opts.finalAngleRadOverride) ?? (() => {
+      try { return validAngle(this.vtExitAngleRad?.(awaRad as number, windMode, this.data.target)); }
+      catch { return null; }
+    })();
     // Rev511: same geometry the FSM will compute; refuse a long-way gybe
     // unless the sailor confirmed it. Rev515 (Carlos 2026-10-19: 7 asks
     // in a sail of deliberate gybes): only right after a cancel, which is

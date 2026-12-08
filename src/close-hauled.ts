@@ -78,6 +78,10 @@ export const GAP_FULL_RESET_MS = 3_000;     // gap 1-3 s: keep the filtered valu
 export const FAST_HOLD_MS = 5_000;          // a tack that barely slowed...
 export const FAST_MIN_ELAPSED_MS = 8_000;   // ...closes after these
 export const CRITICAL_CMD_MARGIN_DEG = 3;   // critical never above command - 3
+// Sail of 2026-12-08 14:32: during the head-to-wind manoeuvre (commanded 0)
+// for the sails, a kick of 20 deg. A command this close is deliberate: the
+// protection stays out of it.
+export const MIN_CMD_DEG = 17;              // EMERGENCY_DEG (14) + 3
 export const POST_TACK_GRACE_MS = 4_000;
 // GPT review: pypilot can call a tack done with the bow still in the wind
 // (tack.threshold). After the 4 s the protection waits for the AWA to settle
@@ -138,10 +142,10 @@ export type CloseHauledEvent =
   | { kind: "exit-start"; outDeg: number; inDeg: number; byLog: boolean }
   | { kind: "exit-done"; deg: number }
   | { kind: "exit-hold"; deg: number }
-  | { kind: "exit-cancel"; why: string }
+  | { kind: "exit-cancel"; why: string; cmdDeg?: number; ownDeg?: number | null }
   | { kind: "kick"; shadow: boolean; level: KickLevel; kickDeg: number; awaDeg: number; rateDegS: number; fromDeg: number; toDeg: number }
   | { kind: "kick-done"; deg: number }
-  | { kind: "kick-cancel"; why: string }
+  | { kind: "kick-cancel"; why: string; cmdDeg?: number; ownDeg?: number | null }
   | { kind: "backed"; shadow: boolean; awaDeg: number; stwKn: number | null }
   | { kind: "vane-frozen" };
 
@@ -270,6 +274,15 @@ export class CloseHauled {
 
     const mode = String(i.mode || "").toLowerCase();
     const windMode = mode === "wind" || mode === "true wind";
+    // Sail of 2026-12-08: a virtual tack steers in compass mode for a while.
+    // Leaving wind mode then must not forget the tack in progress (the exit
+    // never started after a virtual tack).
+    if (i.engaged && !windMode && (i.tackBusy || this.wasTackBusy) && this.tackStart) {
+      this.wasTackBusy = i.tackBusy;
+      if (!i.tackBusy) this.tackStart = null;   // ended outside wind mode
+      this._resetSignal(true);
+      return out;
+    }
     if (!i.engaged || !windMode) {
       if (this.wasEngagedWind) this.reset();
       this.wasEngagedWind = false;
@@ -376,8 +389,11 @@ export class CloseHauled {
 
     // ---- the sailor took over? (a command that is none of ours) ----
     if ((this.phase === "exit" || this.phase === "kick") && this.lastWriteN != null && !this._isOwn(cmdN, now)) {
-      if (this.phase === "exit") out.events.push({ kind: "exit-cancel", why: "sailor" });
-      if (this.phase === "kick") out.events.push({ kind: "kick-cancel", why: "sailor" });
+      // what was seen and what we had written, to tell a real order from a
+      // false one in the logs
+      const diag = { cmdDeg: Math.round(cmd * 10) / 10, ownDeg: this.lastWriteN };
+      if (this.phase === "exit") out.events.push({ kind: "exit-cancel", why: "sailor", ...diag });
+      if (this.phase === "kick") out.events.push({ kind: "kick-cancel", why: "sailor", ...diag });
       this.ramp = null; this.kick = null;
       this._toIdle();
       this._setSign(cmd >= 0 ? 1 : -1);
@@ -387,7 +403,7 @@ export class CloseHauled {
     const sig = this._signal(i, now, dt, out);
     // Only close-hauled / close reach commands are ours to watch: downwind
     // the vane swinging across the stern must never look like a header.
-    const upwindCmd = cmdN >= 0 && cmdN < (mode === "wind" ? CLOSE_HAULED_MAX_ENTRY_DEG : TRUE_WIND_MAX_CMD_DEG);
+    const upwindCmd = cmdN >= MIN_CMD_DEG && cmdN < (mode === "wind" ? CLOSE_HAULED_MAX_ENTRY_DEG : TRUE_WIND_MAX_CMD_DEG);
     if (!upwindCmd && this.phase === "idle") { this.inZone = false; this.backedSince = null; }
     const windOk = i.awsKn == null || i.awsKn >= MIN_AWS_KN;
     const c = this._critical(cmdN, mode);
@@ -638,7 +654,9 @@ export class CloseHauled {
     const turned = Math.abs(this.motionHist.reduce((a, s) => a + s.yaw * s.dt, 0));
     const rollRms = Math.sqrt(this.motionHist.reduce((a, s) => a + s.roll * s.roll, 0) / Math.max(1, this.motionHist.length));
     const moved = turned > FROZEN_MIN_TURN_DEG || rollRms > FROZEN_MIN_ROLL_RMS;
-    if (!this.frozen && sameVal && moved && this.inZone) {
+    // with almost no wind a vane may just sit still
+    const someWind = i.awsKn == null || i.awsKn >= MIN_AWS_KN;
+    if (!this.frozen && sameVal && moved && this.inZone && someWind) {
       this.frozen = true;
       out.events.push({ kind: "vane-frozen" });
     } else if (this.frozen && covered && !sameVal) {

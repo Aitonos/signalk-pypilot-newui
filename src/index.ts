@@ -105,7 +105,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev869";
+const PLUGIN_REVISION = "Rev870";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -1700,6 +1700,18 @@ module.exports = function (app: any) {
           // Rev545: SK autopilot API "courseNextPoint" -> route follower.
           // Rev865: close-hauled helpers (5 Hz tick; idle outside wind modes).
           try { _closeHauledStart(); } catch { /* silent */ }
+          // Rev870 (sail of 2026-12-08): a virtual tack ends at the tack exit
+          // angle (it steers in compass and settles before it hands back).
+          apProvider.vtExitAngleRad = (startRad, mode, targetRad) => {
+            if (!props.tackExitEnabled) return null;
+            const D = 180 / Math.PI;
+            const inDeg = Math.abs((typeof targetRad === "number" ? targetRad : startRad) * D);
+            if (!(inDeg >= 17 && inDeg < 60)) return null;   // not close-hauled
+            const outDeg = mode === "wind" ? (props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg) : inDeg + 4;
+            if (outDeg <= inDeg + 0.5) return null;
+            const newSign = startRad >= 0 ? -1 : 1;
+            return newSign * outDeg / D;
+          };
           apProvider.onCourseNextPoint = async () => {
             const ok = await _routeAdvance(await app.getCourse(), "manual");
             if (!ok) throw new Error("no next waypoint");
@@ -7357,6 +7369,8 @@ module.exports = function (app: any) {
     } catch { /* silent */ }
   }
   function _closeHauledEvent(ev: CloseHauledEvent): void {
+    // the 60 s report says whether the exit really ran on this tack
+    if (ev.kind === "exit-start" && _tackRep) { _tackRep.exitOn = true; _tackRep.exitDeg = Math.round(ev.outDeg); }
     // eslint-disable-next-line no-console
     console.log(`[close-hauled] ${JSON.stringify(ev)}`);
     _closeHauledPublish(ev);
@@ -7375,14 +7389,14 @@ module.exports = function (app: any) {
   // lowest speed - so 33 / 41 / 45 deg exits can be compared on the water.
   let _tackRepWasBusy = false;
   let _tackRepEntry: { absDeg: number; exitOn: boolean } | null = null;
-  let _tackRep: { t0: number; last: number; m: number; vMin: number; covered: number; entryDeg: number; exitOn: boolean } | null = null;
+  let _tackRep: { t0: number; last: number; m: number; vMin: number; covered: number; entryDeg: number; exitOn: boolean; exitDeg: number | null } | null = null;
   function _tackReportTick(now: number, busy: boolean, windMode: boolean, cmd: number | null, stwKn: number | null): void {
     if (busy && !_tackRepWasBusy) {
       _tackRep = null;
-      _tackRepEntry = windMode && cmd != null ? { absDeg: Math.abs(((cmd % 360) + 540) % 360 - 180), exitOn: !!props.tackExitEnabled } : null;
+      _tackRepEntry = windMode && cmd != null ? { absDeg: Math.abs(((cmd % 360) + 540) % 360 - 180), exitOn: false } : null;
     }
     if (!busy && _tackRepWasBusy && _tackRepEntry && _tackRepEntry.absDeg < 60) {
-      _tackRep = { t0: now, last: now, m: 0, vMin: Infinity, covered: 0, entryDeg: _tackRepEntry.absDeg, exitOn: _tackRepEntry.exitOn };
+      _tackRep = { t0: now, last: now, m: 0, vMin: Infinity, covered: 0, entryDeg: _tackRepEntry.absDeg, exitOn: false, exitDeg: null };
     }
     _tackRepWasBusy = busy;
     if (!_tackRep || busy) return;
@@ -7399,7 +7413,7 @@ module.exports = function (app: any) {
     if (now - r.t0 >= 60_000) {
       _tackRep = null;
       if (r.covered < 45) return;   // not enough data for a fair number
-      const rep = { kind: "tack-report", windwardM: Math.round(r.m), minKn: Math.round(r.vMin * 10) / 10, entryDeg: Math.round(r.entryDeg), exitDeg: r.exitOn ? (props.tackExitAwaDeg ?? 41) : null };
+      const rep = { kind: "tack-report", windwardM: Math.round(r.m), minKn: Math.round(r.vMin * 10) / 10, entryDeg: Math.round(r.entryDeg), exitDeg: r.exitOn ? r.exitDeg : null };
       // eslint-disable-next-line no-console
       console.log(`[close-hauled] ${JSON.stringify(rep)}`);
       _closeHauledPublish(rep as any);
@@ -7429,11 +7443,13 @@ module.exports = function (app: any) {
       stwKn: _closeHauledStwKn(),
       tackBusy,
     });
-    for (const ev of out.events) _closeHauledEvent(ev);
+    // the report first: an exit that starts on the tick the tack ends
+    // must find its report already open
     try {
       const m = String(mode || "").toLowerCase();
       _tackReportTick(now, tackBusy, engaged && (m === "wind" || m === "true wind"), typeof cmdRaw === "number" ? cmdRaw : null, _closeHauledStwKn());
     } catch { /* silent */ }
+    for (const ev of out.events) _closeHauledEvent(ev);
     if (out.writeDeg != null && props.allowWrites) {
       _closeHauledSend(out.writeDeg);
     }

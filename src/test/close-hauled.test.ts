@@ -552,3 +552,46 @@ describe("code review Rev868", () => {
     assert.ok(!events(outs).some((e) => e.kind === "exit-done" || e.kind === "exit-hold"));
   });
 });
+
+// Sail of 2026-12-08 (Rev870).
+describe("sail of 2026-12-08", () => {
+  it("virtual tack (compass in the middle, ends at the exit angle): the exit ramp runs", () => {
+    const s = sim({ tackExitEnabled: true }, -39);
+    run(s, 31_000, { awaDeg: -39 });
+    run(s, 1000, { tackBusy: true, awaDeg: -39 });                     // preparing, wind
+    run(s, 10_000, { tackBusy: true, mode: "compass", awaDeg: -10 }); // turning in compass
+    s.cmd = 41;                                                        // the VT's final angle = exit
+    run(s, 14_000, { tackBusy: true, awaDeg: 41, stwKn: 3 });          // settling, wind
+    const outs = run(s, 1000, { awaDeg: 41, stwKn: 3 });               // VT done
+    assert.ok(events(outs).some((e) => e.kind === "exit-start"), "exit started after a virtual tack");
+    run(s, 60_000, (e) => ({ stwKn: Math.min(6.5, 3 + e / 20_000 * 3.5), awaDeg: s.cmd }));
+    assert.equal(s.cmd, 39);
+  });
+
+  it("head to wind on purpose (commanded 0, sails up or down): no kicks, no reports", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 20 }, 0, { awaDeg: 5 });
+    const outs = run(s, 60_000, (e) => ({ awaDeg: 6 * Math.sin(e / 900) }));
+    assert.equal(writes(outs).length, 0);
+    assert.ok(!events(outs).some((e) => e.kind === "kick" || e.kind === "backed"));
+  });
+
+  it("a vane sitting still with almost no wind is not 'frozen'", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33, { awsKn: 1.5 });
+    run(s, 5000, (e) => ({ awaDeg: 33 + Math.sin(e / 300) }));
+    const outs = run(s, 7000, (e) => ({ awaDeg: 33, rollRateDegS: 2.5 * Math.sin(e / 400) }));
+    assert.ok(!events(outs).some((e) => e.kind === "vane-frozen"));
+  });
+
+  it("a cancel for the sailor tells what it saw and what we had written", () => {
+    const s = sim({ antiHeaderMode: "active", antiHeaderCriticalDeg: 25 }, 33);
+    run(s, 5000);
+    header(s, 6, 3000);
+    const ours = s.cmd;
+    s.cmd = 30;
+    const outs = run(s, 400, { awaDeg: 30 });
+    const c = events(outs).find((e) => e.kind === "kick-cancel") as any;
+    assert.equal(c.why, "sailor");
+    assert.equal(c.cmdDeg, 30);
+    assert.equal(c.ownDeg, ours);
+  });
+});
