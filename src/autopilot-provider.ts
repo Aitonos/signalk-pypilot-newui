@@ -226,6 +226,13 @@ export class AutopilotProvider {
    *  the exit has to be that final angle (signed, radians), or null. Given
    *  the measured start angle, the mode and the commanded angle. */
   vtExitAngleRad?: (startAngleRad: number, mode: WindMode, targetRad: number | null) => number | null;
+  /** Rev874 (Carlos 2026-12-08, "se lo tomaba con mucha tranquilidad al
+   *  pasar por proa"): on the last leg of a TACK the compass target runs this
+   *  many degrees ahead of the bow, even past the final heading, so pypilot
+   *  keeps the rudder on through the wind (with the final heading as target
+   *  its rate damping eased the rudder right at head to wind). Past the final
+   *  on the new tack means bearing away. 0 = off (pending validation). */
+  vtLeadDeg = 0;
   /** Rev508: any engage / disengage order through this provider. */
   onAppEngageOrder?: () => void;
 
@@ -1443,6 +1450,10 @@ export class AutopilotProvider {
         const stepTargetRad = remainingIntermediates[0];
         await this.setTarget(stepTargetRad, true);
         checkCancelled();
+        // Rev874: lead target on the last leg of a tack (see vtLeadDeg).
+        const leadOn = this.vtLeadDeg > 0 && geometry.maneuverKind === "tack" && remainingIntermediates.length === 1;
+        const turnSign = Math.sign(geometry.deltaHRad) || 1;
+        let leadWrittenRad: number | null = null;
 
         // Poll heading until we reach the intermediate within tolerance,
         // OR pypilot has not moved the hull in PYPILOT_STUCK_MS → abort.
@@ -1477,6 +1488,19 @@ export class AutopilotProvider {
             ) {
               break;
             }
+            // only once the final is closer than the lead: before that the
+            // final itself is the bigger error (more rudder)
+            const remDeg = Math.abs(shortestArcRad(stepTargetRad, hNow)) * RAD_TO_DEG;
+            if (leadOn && remDeg < this.vtLeadDeg) {
+              // the target stays vtLeadDeg ahead of the bow in the turn's
+              // direction; rewritten when it has moved 3 deg
+              const leadRad = normalizeTwoPi(hNow + turnSign * this.vtLeadDeg * DEG_TO_RAD);
+              if (leadWrittenRad === null || Math.abs(shortestArcRad(leadRad, leadWrittenRad)) * RAD_TO_DEG >= 3) {
+                leadWrittenRad = leadRad;
+                await this.setTarget(leadRad, true);
+                checkCancelled();
+              }
+            }
             if (lastHeadingRad === null) {
               lastHeadingRad = hNow;
               lastHeadingChangeTs = Date.now();
@@ -1493,6 +1517,12 @@ export class AutopilotProvider {
                 );
               }
             }
+          }
+          if (hNow === null && leadOn && leadWrittenRad !== null) {
+            // no heading: back to the plain final target, never a lead blind
+            leadWrittenRad = null;
+            await this.setTarget(stepTargetRad, true);
+            checkCancelled();
           }
           await sleep(500);
           checkCancelled();

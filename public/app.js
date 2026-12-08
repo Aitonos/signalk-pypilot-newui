@@ -677,6 +677,10 @@
       "smart.ch.exit.awa": "Angle (the minimum in automatic)",
       "smart.ch.exit.pct": "Back to your angle at",
       "smart.ch.exit.pctOpt": "{n} % of the speed before the tack",
+      "smart.ch.lead": "Virtual tack through the bow",
+      "smart.ch.leadOff": "Off",
+      "smart.ch.leadOpt": "Target {n}° ahead of the bow",
+      "smart.ch.leadHint": "The pilot used to ease the rudder right at head to wind and the turn slowed there. With this on, near the end of the turn the target runs ahead of the bow, so the rudder stays on through the wind; past the final heading is bearing away on the new tack.",
       "smart.ch.ah.mode": "Anti-header",
       "smart.ch.ah.hint": "Below 40 deg apparent, a header that would back the genoa makes the pilot bear away at once, then it comes back. Test mode only reports what it would have done (voice and history) without touching the helm: try it like that first. If the bow does cross and the boat stops, an alarm sounds; the pilot makes no manoeuvre and stays in its mode: take the helm.",
       "smart.ch.ah.off": "Off",
@@ -2500,6 +2504,10 @@
       "smart.ch.exit.awa": "Ángulo (el mínimo en automático)",
       "smart.ch.exit.pct": "Vuelve a tu ángulo al",
       "smart.ch.exit.pctOpt": "{n} % de la velocidad de antes",
+      "smart.ch.lead": "Virada virtual al pasar por proa",
+      "smart.ch.leadOff": "Apagado",
+      "smart.ch.leadOpt": "Rumbo {n}° por delante de la proa",
+      "smart.ch.leadHint": "El piloto aflojaba el timón justo con la proa al viento y el giro se frenaba ahí. Con esto, al final del giro el rumbo mandado va por delante de la proa y el timón no se suelta al pasar por proa; pasarse del rumbo final es arribar en la amura nueva.",
       "smart.ch.ah.mode": "Anti-rolada",
       "smart.ch.ah.hint": "Por debajo de 40° de aparente, si una rolada va a acuartelar el génova, el piloto arriba de golpe y luego vuelve. En modo prueba solo avisa de lo que habría hecho (voz e historial) sin tocar el timón: pruébalo así primero. Si la proa llega a cruzar y el barco se para, suena una alarma; el piloto no hace ninguna maniobra ni cambia de modo: toma el timón.",
       "smart.ch.ah.off": "Apagado",
@@ -4431,6 +4439,10 @@
       "smart.ch.exit.awa": "Winkel (Minimum in Automatik)",
       "smart.ch.exit.pct": "Zurück auf Ihren Winkel bei",
       "smart.ch.exit.pctOpt": "{n} % der Fahrt vor der Wende",
+      "smart.ch.lead": "Virtuelle Wende durch den Wind",
+      "smart.ch.leadOff": "Aus",
+      "smart.ch.leadOpt": "Ziel {n}° vor dem Bug",
+      "smart.ch.leadHint": "Der Pilot nahm genau im Wind Ruder weg und die Drehung wurde dort langsam. Damit läuft gegen Ende der Drehung das Ziel dem Bug voraus und das Ruder bleibt durch den Wind; über den Endkurs hinaus heißt auf dem neuen Bug abfallen.",
       "smart.ch.ah.mode": "Anti-Dreher",
       "smart.ch.ah.hint": "Unter 40 Grad scheinbar fällt der Pilot sofort ab, wenn ein Dreher die Genua backschlagen würde, und kehrt dann zurück. Der Testmodus meldet nur, was er getan hätte (Sprache und Verlauf), ohne zu steuern: zuerst so ausprobieren. Geht der Bug doch durch den Wind und das Boot steht, ertönt ein Alarm; der Pilot macht kein Manöver und bleibt im Modus: Ruder übernehmen.",
       "smart.ch.ah.off": "Aus",
@@ -6228,6 +6240,10 @@
       "smart.ch.exit.awa": "Angle (le minimum en automatique)",
       "smart.ch.exit.pct": "Retour à votre angle à",
       "smart.ch.exit.pctOpt": "{n} % de la vitesse d'avant",
+      "smart.ch.lead": "Virement virtuel dans le lit du vent",
+      "smart.ch.leadOff": "Arrêt",
+      "smart.ch.leadOpt": "Cap {n}° devant l'étrave",
+      "smart.ch.leadHint": "Le pilote relâchait la barre pile face au vent et la rotation ralentissait là. Avec ceci, en fin de rotation le cap visé précède l'étrave et la barre reste mise dans le lit du vent ; dépasser le cap final, c'est abattre sur la nouvelle amure.",
       "smart.ch.ah.mode": "Anti-refusante",
       "smart.ch.ah.hint": "Sous 40 degrés d'apparent, si une refusante va faire masquer le génois, le pilote abat aussitôt puis revient. Le mode essai signale seulement ce qu'il aurait fait (voix et historique) sans toucher la barre : essayez-le d'abord ainsi. Si l'étrave passe quand même et que le bateau s'arrête, une alarme sonne ; le pilote ne fait aucune manœuvre et garde son mode : prenez la barre.",
       "smart.ch.ah.off": "Arrêt",
@@ -21747,6 +21763,7 @@
     const em = document.getElementById("smart-ch-exit-mode");
     if (em) em.value = j.tackExitMode === "manual" ? "manual" : "auto";
     fill("smart-ch-exit-pct", range(75, 95, 5), (v) => t("smart.ch.exit.pctOpt").replace("{n}", v), j.tackExitRecoverPct ?? 85);
+    fill("smart-ch-lead", [0, 30, 45, 60], (v) => (v === 0 ? t("smart.ch.leadOff") : t("smart.ch.leadOpt").replace("{n}", v)), j.tackLeadDeg ?? 0);   // Rev874
     const m = document.getElementById("smart-ch-ah-mode");
     if (m) m.value = j.antiHeaderMode || "shadow";
     fill("smart-ch-ah-crit", range(15, 30, 1), (v) => `${v}°`, j.antiHeaderCriticalDeg ?? 20);
@@ -21875,6 +21892,7 @@
       tackExitAwaDeg:     Number(document.getElementById("smart-ch-exit-awa")?.value) || 45,
       tackExitRecoverPct: Number(document.getElementById("smart-ch-exit-pct")?.value) || 85,
       antiHeaderMode:     document.getElementById("smart-ch-ah-mode")?.value || "shadow",
+      tackLeadDeg:        Number(document.getElementById("smart-ch-lead")?.value) || 0,   // Rev874
       antiHeaderCriticalDeg: Number(document.getElementById("smart-ch-ah-crit")?.value) || 20,
       antiHeaderKickDeg:  Number(document.getElementById("smart-ch-ah-kick")?.value) || 20,
       autoDisengageOnLostAuthority: !!document.getElementById("smart-auto-disengage-enabled")?.checked,
@@ -21911,7 +21929,7 @@
       // Rev865: close-hauled helpers; and the stuck-pilot switch, which was
       // never wired (changing it did not save).
       "smart-ch-exit-enabled", "smart-ch-exit-mode", "smart-ch-exit-awa", "smart-ch-exit-pct",
-      "smart-ch-ah-mode", "smart-ch-ah-crit", "smart-ch-ah-kick",
+      "smart-ch-ah-mode", "smart-ch-ah-crit", "smart-ch-ah-kick", "smart-ch-lead",
       "smart-steer-recovery-enabled",
       "smart-auto-profile-enabled",
       "smart-auto-profile-light",

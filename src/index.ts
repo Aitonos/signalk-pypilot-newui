@@ -106,7 +106,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev873";
+const PLUGIN_REVISION = "Rev874";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -319,6 +319,8 @@ interface PluginProps {
   // Rev865 (Carlos 2026-12-07): close-hauled helpers (src/close-hauled.ts).
   tackExitEnabled?: boolean;
   tackExitMode?: "auto" | "manual";
+  /** Rev874: virtual tack lead through the bow, degrees (0 = off). */
+  tackLeadDeg?: number;
   tackExitAwaDeg?: number;
   tackExitRecoverPct?: number;
   antiHeaderMode?: "off" | "shadow" | "active";
@@ -1713,6 +1715,7 @@ module.exports = function (app: any) {
           try { _closeHauledStart(); } catch { /* silent */ }
           // Rev870 (sail of 2026-12-08): a virtual tack ends at the tack exit
           // angle (it steers in compass and settles before it hands back).
+          apProvider.vtLeadDeg = props.tackLeadDeg ?? 0;   // Rev874
           apProvider.vtExitAngleRad = (startRad, mode, targetRad) => {
             if (!props.tackExitEnabled) return null;
             const D = 180 / Math.PI;
@@ -5203,6 +5206,7 @@ module.exports = function (app: any) {
           navAdvanceOn: props.navAdvanceOn ?? "circle-or-perpendicular",
           tackExitEnabled: !!props.tackExitEnabled,
           tackExitMode: props.tackExitMode ?? CLOSE_HAULED_DEFAULTS.tackExitMode,
+          tackLeadDeg: props.tackLeadDeg ?? 0,
           tackExitAwaDeg: props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg,
           tackExitRecoverPct: props.tackExitRecoverPct ?? CLOSE_HAULED_DEFAULTS.tackExitRecoverPct,
           antiHeaderMode: props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode,
@@ -5318,6 +5322,7 @@ module.exports = function (app: any) {
         // Rev865: close-hauled helpers.
         if (typeof b.tackExitEnabled === "boolean") patch.tackExitEnabled = b.tackExitEnabled;
         if (b.tackExitMode === "auto" || b.tackExitMode === "manual") patch.tackExitMode = b.tackExitMode;
+        if ([0, 30, 45, 60].includes(Number(b.tackLeadDeg))) patch.tackLeadDeg = Number(b.tackLeadDeg);
         // Carlos 2026-12-08: any value the sailor wants
         if (typeof b.tackExitAwaDeg === "number") patch.tackExitAwaDeg = clampNumber(b.tackExitAwaDeg, 30, 70, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg);
         if (typeof b.tackExitRecoverPct === "number") patch.tackExitRecoverPct = clampNumber(b.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct);
@@ -5328,6 +5333,7 @@ module.exports = function (app: any) {
         if (closeHauled) {
           try { closeHauled.update(_closeHauledOpts()); } catch { /* silent */ }
         }
+        if (apProvider) apProvider.vtLeadDeg = props.tackLeadDeg ?? 0;   // Rev874
         // Rev292 (bug A): hot-apply the pypilot-disconnect sustain
         // window so the sailor sees the change without a plugin restart.
         if (typeof patch.alarmPypilotDiscSec === "number" && alarms) {
@@ -6628,6 +6634,7 @@ module.exports = function (app: any) {
       // Rev865: close-hauled helpers.
       tackExitEnabled: options.tackExitEnabled === true,
       tackExitMode: options.tackExitMode === "manual" ? "manual" : "auto",
+      tackLeadDeg: [0, 30, 45, 60].includes(Number(options.tackLeadDeg)) ? Number(options.tackLeadDeg) : 0,
       tackExitAwaDeg: clampNumber(options.tackExitAwaDeg, 30, 70, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg),
       tackExitRecoverPct: clampNumber(options.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct),
       antiHeaderMode: (["off", "shadow", "active"] as const).includes(options.antiHeaderMode as any)
