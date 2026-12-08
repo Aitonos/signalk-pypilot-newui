@@ -21,6 +21,8 @@ import { BlackBox, BlackBoxSample } from "./black-box";
 import { pruneLogDir } from "./log-retention";
 import { NavRemoteNudge } from "./nav-remote-nudge";
 import { TackLog, TackLogEntry } from "./tack-log";
+import { TuningLog, TackConfig, snapshot as tackSnapshot, configId as tackConfigId, diffSettings, compareConfigs, TACK_TUNING_FIELDS } from "./tack-tuning";
+import { buildXlsx } from "./xlsx-lite";
 import { CloseHauled, CLOSE_HAULED_DEFAULTS, AntiHeaderMode, CloseHauledEvent, TackExitMode, autoExitAwaDeg } from "./close-hauled";
 import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route-nav";
 import { adjustedFinalWindRad, vtStartRefusal } from "./virtual-tack";
@@ -106,7 +108,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev875";
+const PLUGIN_REVISION = "Rev876";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -446,6 +448,15 @@ module.exports = function (app: any) {
     return visorPrefs;
   };
   // Rev522: named rose display presets (lazy, same data dir).
+  // Rev876: the change log of the tack settings (src/tack-tuning.ts).
+  let tuningLogStore: TuningLog | null = null;
+  function _tuningLog(): TuningLog {
+    if (!tuningLogStore) {
+      const p = require("path");
+      tuningLogStore = new TuningLog(p.join(app.getDataDirPath ? app.getDataDirPath() : ".", "tack-tuning-changes.jsonl"));
+    }
+    return tuningLogStore;
+  }
   // Rev872: the tack history, kept by the plugin (src/tack-log.ts).
   let tackLogStore: TackLog | null = null;
   function _tackLog(): TackLog {
@@ -1719,9 +1730,9 @@ module.exports = function (app: any) {
           try { _closeHauledStart(); } catch { /* silent */ }
           // Rev870 (sail of 2026-12-08): a virtual tack ends at the tack exit
           // angle (it steers in compass and settles before it hands back).
-          apProvider.vtLeadDeg = props.tackLeadDeg ?? 0;   // Rev874
+          apProvider.vtLeadDeg = props.autowindEnabled ? (props.tackLeadDeg ?? 0) : 0;   // Rev874/876
           apProvider.vtExitAngleRad = (startRad, mode, targetRad) => {
-            if (!props.tackExitEnabled) return null;
+            if (!props.autowindEnabled || !props.tackExitEnabled) return null;   // Rev876: AUTOWIND only
             const D = 180 / Math.PI;
             const inDeg = Math.abs((typeof targetRad === "number" ? targetRad : startRad) * D);
             if (!(inDeg >= 17 && inDeg < 60)) return null;   // not close-hauled
@@ -5155,6 +5166,59 @@ module.exports = function (app: any) {
         _autowindPublish();
         res.json(_autowindState());
       });
+      // Rev876: compare the configurations the tacks were sailed with, the
+      // change log, roll back to one, and everything as an .xlsx.
+      router.get("/tack-tuning", (_req: any, res: any) => {
+        try { res.json({ configs: compareConfigs(_tackLog().list()), changes: _tuningLog().list() }); }
+        catch (e: any) { res.status(500).json({ error: String(e?.message || e) }); }
+      });
+      router.post("/tack-tuning/restore", (req: any, res: any) => {
+        if (!requireAdmin(req, res)) return;
+        const id = String(req.body?.cfgId || "");
+        const hit = _tackLog().list().slice().reverse().find((e: any) => e.cfgId === id && e.cfg);
+        if (!hit) return res.status(404).json({ error: "configuration not found" });
+        const cfg = (hit as any).cfg as TackConfig;
+        const before: Record<string, unknown> = {};
+        for (const f of TACK_TUNING_FIELDS) before[f] = (props as any)[f];
+        for (const f of TACK_TUNING_FIELDS) if (f in cfg.settings) (props as any)[f] = (cfg.settings as any)[f];
+        try { app.savePluginOptions?.(props, () => { /* noop */ }); } catch { /* silent */ }
+        try { if (closeHauled) closeHauled.update(_closeHauledOpts()); } catch { /* silent */ }
+        if (apProvider) apProvider.vtLeadDeg = props.autowindEnabled ? (props.tackLeadDeg ?? 0) : 0;
+        const sx = _boatPinOf().session(req);
+        const who = `${sx.valid ? (sx.alias ?? "?") : "?"} · rollback ${id}`;
+        for (const c of diffSettings(before, props as any)) _tuningLog().add({ ts: Date.now(), field: c.field, from: c.from ?? null, to: c.to ?? null, who });
+        res.json({ ok: true, cfgId: id, settings: cfg.settings, note: cfg.rev !== PLUGIN_REVISION ? `sailed with ${cfg.rev}; the plugin code now is ${PLUGIN_REVISION}` : null });
+      });
+      router.get("/tack-log/export.xlsx", (_req: any, res: any) => {
+        try {
+          const entries = _tackLog().list();
+          const iso = (ms: number | null | undefined) => (typeof ms === "number" ? new Date(ms).toISOString().replace("T", " ").slice(0, 19) : null);
+          const head = ["Date (UTC)", "Kind", "Cancelled", "Wind before (kn)", "AWA before", "Speed before (kn)", "AWA after", "Speed after (kn)",
+            "Lowest speed (kn)", "Retention %", "Recovery (s)", "Turn (s)", "Windward 60 s (m)", "Entry angle", "Exit angle",
+            "Speed from", "Config id", "Plugin", "Profile", ...TACK_TUNING_FIELDS];
+          const rows = entries.map((e: any) => [
+            iso(e.ts), e.kind, e.cancelled ? "yes" : "", e.pre?.tws, e.pre?.awa, e.pre?.sog, e.post?.awa, e.post?.sog,
+            e.minKn, e.retention, e.recoverySec, typeof e.executionMs === "number" ? Math.round(e.executionMs / 100) / 10 : null,
+            e.windwardM, e.entryDeg, e.exitDeg, e.speedSource, e.cfgId, e.cfg?.rev, e.cfg?.profile,
+            ...TACK_TUNING_FIELDS.map((f) => { const v = e.cfg?.settings?.[f]; return v === undefined ? null : typeof v === "object" ? JSON.stringify(v) : v; }),
+          ]);
+          const ch = _tuningLog().list().map((c) => [iso(c.ts), c.field, c.from == null ? null : String(c.from), c.to == null ? null : String(c.to), c.who]);
+          const cmp: unknown[][] = [["Config id", "Plugin", "Profile", "Wind band (kn)", "Tacks", "Windward 60 s (m)", "Lowest speed (kn)", "Recovery (s)", "Retention %", "First", "Last", "Settings"]];
+          for (const c of compareConfigs(entries)) {
+            for (const [band, st] of Object.entries(c.bands)) {
+              cmp.push([c.cfgId, c.config?.rev ?? null, c.config?.profile ?? null, band, st.n, st.windwardM, st.minKn, st.recoverySec, st.retention, iso(c.firstTs), iso(c.lastTs), JSON.stringify(c.config?.settings ?? {})]);
+            }
+          }
+          const buf = buildXlsx([
+            { name: "Tacks", rows: [head, ...rows] },
+            { name: "Compare", rows: cmp as any },
+            { name: "Changes", rows: [["Date (UTC)", "Setting", "From", "To", "Who"], ...ch] },
+          ]);
+          res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+          res.setHeader("Content-Disposition", `attachment; filename="tack-history-${new Date().toISOString().slice(0, 10)}.xlsx"`);
+          res.send(buf);
+        } catch (e: any) { res.status(500).json({ error: String(e?.message || e) }); }
+      });
       // Rev872: the tack history, kept by the plugin for every screen.
       router.get("/tack-log", (req: any, res: any) => {
         const days = Number(req.query?.days);
@@ -5220,6 +5284,8 @@ module.exports = function (app: any) {
         });
       });
       router.post("/supervisor/config", (req: any, res: any) => {
+        const _tuneBefore: Record<string, unknown> = {};
+        for (const f of TACK_TUNING_FIELDS) _tuneBefore[f] = (props as any)[f];
         if (!props.allowWrites) return res.status(403).json({ error: "allowWrites disabled" });
         const b = req.body || {};
         // Rev853 (Carlos): the Smart pilot settings (and the sensor helpers,
@@ -5334,10 +5400,19 @@ module.exports = function (app: any) {
         if (typeof b.antiHeaderCriticalDeg === "number") patch.antiHeaderCriticalDeg = clampNumber(b.antiHeaderCriticalDeg, 15, 30, CLOSE_HAULED_DEFAULTS.antiHeaderCriticalDeg);
         if (typeof b.antiHeaderKickDeg === "number") patch.antiHeaderKickDeg = clampNumber(b.antiHeaderKickDeg, 10, 30, CLOSE_HAULED_DEFAULTS.antiHeaderKickDeg);
         Object.assign(props, patch);
+        // Rev876: what changed in the tack settings, and who changed it
+        try {
+          const changes = diffSettings(_tuneBefore, props as any);
+          if (changes.length) {
+            const sx = _boatPinOf().session(req);
+            const who = `${sx.valid ? (sx.alias ?? "?") : "?"} · ${_deviceName(_deviceTouch(req, res, false), req) ?? "?"}`;
+            for (const c of changes) _tuningLog().add({ ts: Date.now(), field: c.field, from: c.from ?? null, to: c.to ?? null, who });
+          }
+        } catch { /* not critical */ }
         if (closeHauled) {
           try { closeHauled.update(_closeHauledOpts()); } catch { /* silent */ }
         }
-        if (apProvider) apProvider.vtLeadDeg = props.tackLeadDeg ?? 0;   // Rev874
+        if (apProvider) apProvider.vtLeadDeg = props.autowindEnabled ? (props.tackLeadDeg ?? 0) : 0;   // Rev874/876
         // Rev292 (bug A): hot-apply the pypilot-disconnect sustain
         // window so the sailor sees the change without a plugin restart.
         if (typeof patch.alarmPypilotDiscSec === "number" && alarms) {
@@ -7395,20 +7470,25 @@ module.exports = function (app: any) {
   let _closeHauledSeq = 0;
   let _closeHauledInFlight = false;
   let _closeHauledQueued: number | null = null;   // latest write waiting for the one in flight
+  // Rev876 (Carlos 2026-12-09): the close-hauled helpers only in AUTOWIND;
+  // plain wind and true wind stay pypilot as it ships ("así siempre se puede
+  // usar el modelo standard").
+  const _smartWind = (): boolean => !!props.autowindEnabled;
   function _closeHauledOpts() {
     return {
-      tackExitEnabled: !!props.tackExitEnabled,
+      tackExitEnabled: _smartWind() && !!props.tackExitEnabled,
       tackExitMode: (props.tackExitMode ?? CLOSE_HAULED_DEFAULTS.tackExitMode) as TackExitMode,
       tackExitAwaDeg: props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg,
       tackExitRecoverPct: props.tackExitRecoverPct ?? CLOSE_HAULED_DEFAULTS.tackExitRecoverPct,
-      antiHeaderMode: (props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode) as AntiHeaderMode,
+      antiHeaderMode: (_smartWind() ? (props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode) : "off") as AntiHeaderMode,
       antiHeaderCriticalDeg: props.antiHeaderCriticalDeg ?? CLOSE_HAULED_DEFAULTS.antiHeaderCriticalDeg,
       antiHeaderKickDeg: props.antiHeaderKickDeg ?? CLOSE_HAULED_DEFAULTS.antiHeaderKickDeg,
     };
   }
   function _closeHauledWanted(): boolean {
-    return !!props.tackExitEnabled || (props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode) !== "off";
+    return _smartWind() && (!!props.tackExitEnabled || (props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode) !== "off");
   }
+  let _smartWindSeen: boolean | null = null;
   function _closeHauledWatchOn(): boolean {
     if (!_closeHauledWanted() || !apProvider || !apProvider.data.engaged) return false;
     const m = String(apProvider.data.mode || "").toLowerCase();
@@ -7466,11 +7546,12 @@ module.exports = function (app: any) {
   let _tackSamples: { ts: number; tws: number | null; awa: number | null; spd: number | null }[] = [];
   let _tackSampleLast = 0;
   let _tackRepWasBusy = false;
-  let _tackRepEntry: { startTs: number; absDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null } } | null = null;
+  let _tackRepEntry: { startTs: number; absDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null }; cfg: TackConfig } | null = null;
   let _tackRep: {
     t0: number; last: number; startTs: number; m: number; vMin: number; covered: number;
     entryDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null };
     exitOn: boolean; exitDeg: number | null; recoverySec: number | null; source: "log" | "gps" | null;
+    cfg: TackConfig;
   } | null = null;
   function _tackAvg(from: number, to: number) {
     let tws = 0, twsN = 0, awa = 0, awaN = 0, awaS = 0, spd = 0, spdN = 0;
@@ -7508,6 +7589,8 @@ module.exports = function (app: any) {
         absDeg: windMode ? cmdAbs : null,
         sign: pre.side,
         pre: { tws: _r1(pre.tws), awa: _r1(pre.awa), sog: _r1(pre.sog) },
+        // Rev876: the settings this tack is sailed with
+        cfg: tackSnapshot(props as any, PLUGIN_REVISION, (() => { try { const v = client?.getValues()["profile"]; return typeof v === "string" ? v : null; } catch { return null; } })()),
       };
     }
     if (!busy && _tackRepWasBusy && _tackRepEntry) {
@@ -7516,6 +7599,7 @@ module.exports = function (app: any) {
         t0: now, last: now, startTs: e.startTs, m: 0, vMin: Infinity, covered: 0,
         entryDeg: e.absDeg, sign: e.sign, pre: e.pre,
         exitOn: false, exitDeg: null, recoverySec: null, source: _closeHauledSpeed().source,
+        cfg: e.cfg,
       };
       _tackRepEntry = null;
     }
@@ -7558,6 +7642,8 @@ module.exports = function (app: any) {
       entryDeg: r.entryDeg != null ? Math.round(r.entryDeg) : null,
       exitDeg: r.exitOn ? r.exitDeg : null,
       from: "plugin",
+      cfg: r.cfg,
+      cfgId: tackConfigId(r.cfg),
     };
     try { _tackLog().add(entry); } catch (e: any) { app.debug?.(`[tack-log] ${e?.message || e}`); }
     // the visor's 60 s report: upwind tacks that went through, with enough data
@@ -7574,6 +7660,13 @@ module.exports = function (app: any) {
   function _closeHauledTick(): void {
     if (!closeHauled || !client || !apProvider) return;
     const now = Date.now();
+    // Rev876: AUTOWIND switched on or off: the helpers follow at once
+    const smart = _smartWind();
+    if (smart !== _smartWindSeen) {
+      _smartWindSeen = smart;
+      try { closeHauled.update(_closeHauledOpts()); } catch { /* silent */ }
+      apProvider.vtLeadDeg = smart ? (props.tackLeadDeg ?? 0) : 0;
+    }
     const engaged = !!apProvider.data.engaged;
     const mode = apProvider.data.mode ? String(apProvider.data.mode) : null;
     const cmdRaw = (client as any).getState ? (client as any).getState("ap.heading_command") : client.getValues()["ap.heading_command"];
@@ -7664,6 +7757,17 @@ module.exports = function (app: any) {
   }
   function _closeHauledStart(): void {
     if (_closeHauledTimer) return;
+    // Rev876: a new plugin version is a change of algorithm: log it once
+    try {
+      const fsx = require("fs"); const px = require("path");
+      const f = px.join(app.getDataDirPath ? app.getDataDirPath() : ".", "tack-tuning-rev.txt");
+      let last: string | null = null;
+      try { last = String(fsx.readFileSync(f, "utf8")).trim() || null; } catch { last = null; }
+      if (last !== PLUGIN_REVISION) {
+        _tuningLog().add({ ts: Date.now(), field: "revision", from: last, to: PLUGIN_REVISION, who: "plugin update" });
+        fsx.writeFileSync(f, PLUGIN_REVISION);
+      }
+    } catch { /* not critical */ }
     closeHauled = new CloseHauled(_closeHauledOpts());
     _closeHauledTimer = setInterval(() => { try { _closeHauledTick(); } catch (e: any) { app.debug?.(`[close-hauled] ${e?.message || e}`); } }, 200);
   }

@@ -37,6 +37,9 @@ export interface TackLogEntry {
   exitDeg?: number | null;
   /** "plugin" (recorded here) or "visor" (imported from a screen's old log). */
   from?: "plugin" | "visor";
+  /** Rev876: the settings the tack was sailed with (src/tack-tuning.ts). */
+  cfg?: { rev: string; profile: string | null; settings: Record<string, unknown> };
+  cfgId?: string;
 }
 
 function num(v: unknown): number | null {

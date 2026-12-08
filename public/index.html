@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev875" />
+  <link rel="stylesheet" href="style.css?v=Rev876" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -2947,11 +2947,21 @@
             <span data-lang="es">Todos</span>
           </button>
           <span style="flex:1"></span>
+          <!-- Rev876: compare the settings tacks were sailed with; spreadsheet -->
+          <button class="ghost" id="tack-log-compare-btn">
+            <span data-lang="en">Compare settings</span>
+            <span data-lang="es">Comparar ajustes</span>
+          </button>
+          <button class="ghost" id="tack-log-xlsx">
+            <span data-lang="en">Excel</span>
+            <span data-lang="es">Excel</span>
+          </button>
           <button class="ghost" id="tack-log-clear" style="color:var(--danger,#ff5d5d)">
             <span data-lang="en">Clear</span>
             <span data-lang="es">Vaciar</span>
           </button>
         </div>
+        <div id="tack-log-compare" style="display:none;margin-bottom:12px"></div>
         <div id="tack-log-stats" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
         <div id="tack-log-list" style="display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto"></div>
       </div>
@@ -3158,6 +3168,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev875"></script>
+  <script src="app.js?v=Rev876"></script>
 </body>
 </html>

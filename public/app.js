@@ -668,7 +668,7 @@
       "smart.nav.opt.circle": "In the arrival circle or abeam, first of the two",
       "smart.nav.opt.perp": "Only abeam of the waypoint (no corner cut)",
       "smart.ch.title": "Close-hauled",
-      "smart.ch.hint": "Two helpers for sailing upwind in wind or true wind mode. They set the commanded angle themselves; any order of yours (+-1, +-10, mode) cancels them.",
+      "smart.ch.hint": "Two helpers for sailing upwind in wind or true wind mode. They set the commanded angle themselves; any order of yours (+-1, +-10, mode) cancels them. Only in AUTOWIND: in wind and true wind the pilot steers as pypilot ships.",
       "smart.ch.exit.enable": "Tack exit by speed",
       "smart.ch.exit.hint": "After a tack the boat is slow and cannot point. The tack ends at a wider apparent angle and closes back to the angle you had as the boat speed comes back (log, or GPS if there is none). Automatic works the angle out from the wind: wider in light air, never under the angle you set.",
       "smart.ch.exit.mode": "Exit angle",
@@ -2495,7 +2495,7 @@
       "smart.nav.opt.circle": "Al entrar en el círculo o al pasar a su altura, lo primero",
       "smart.nav.opt.perp": "Solo al pasar a la altura del waypoint (sin recortar)",
       "smart.ch.title": "Ceñida",
-      "smart.ch.hint": "Dos ayudas para ceñir en modo viento o viento real. Mueven ellas el ángulo mandado; cualquier orden tuya (±1, ±10, modo) las cancela.",
+      "smart.ch.hint": "Dos ayudas para ceñir en modo viento o viento real. Mueven ellas el ángulo mandado; cualquier orden tuya (±1, ±10, modo) las cancela. Solo en AUTOWIND: en viento y viento real el piloto va como pypilot de serie.",
       "smart.ch.exit.enable": "Salida de virada por velocidad",
       "smart.ch.exit.hint": "Después de virar el barco va lento y no puede ceñir tanto. La virada termina en un aparente más abierto y vuelve a tu ángulo a medida que recupera velocidad (corredera, o GPS si no hay). En automático el ángulo sale del viento: más abierto con poco viento, nunca por debajo del que pongas.",
       "smart.ch.exit.mode": "Ángulo de salida",
@@ -4430,7 +4430,7 @@
       "smart.nav.opt.circle": "Im Ankunftskreis oder querab, was zuerst kommt",
       "smart.nav.opt.perp": "Nur querab des Wegpunkts (ohne Abkürzen)",
       "smart.ch.title": "Am Wind",
-      "smart.ch.hint": "Zwei Hilfen für Am-Wind-Kurse im Wind- oder Wahrer-Wind-Modus. Sie stellen den Sollwinkel selbst; jeder eigene Befehl (+-1, +-10, Modus) bricht sie ab.",
+      "smart.ch.hint": "Zwei Hilfen für Am-Wind-Kurse im Wind- oder Wahrer-Wind-Modus. Sie stellen den Sollwinkel selbst; jeder eigene Befehl (+-1, +-10, Modus) bricht sie ab. Nur in AUTOWIND: in Wind und Wahrer Wind steuert der Pilot wie pypilot ab Werk.",
       "smart.ch.exit.enable": "Wende-Ausgang nach Fahrt",
       "smart.ch.exit.hint": "Nach der Wende ist das Boot langsam und kann nicht so hoch laufen. Die Wende endet bei einem offeneren scheinbaren Winkel und geht auf Ihren Winkel zurück, sobald die Fahrt zurückkommt (Logge, sonst GPS). Automatisch ergibt sich der Winkel aus dem Wind: bei wenig Wind offener, nie unter dem eingestellten.",
       "smart.ch.exit.mode": "Ausgangswinkel",
@@ -6231,7 +6231,7 @@
       "smart.nav.opt.circle": "Dans le cercle d'arrivée ou par le travers, le premier des deux",
       "smart.nav.opt.perp": "Seulement par le travers du waypoint (sans couper)",
       "smart.ch.title": "Près",
-      "smart.ch.hint": "Deux aides pour le près en mode vent ou vent réel. Elles règlent elles-mêmes l'angle de consigne ; tout ordre de votre part (+-1, +-10, mode) les annule.",
+      "smart.ch.hint": "Deux aides pour le près en mode vent ou vent réel. Elles règlent elles-mêmes l'angle de consigne ; tout ordre de votre part (+-1, +-10, mode) les annule. Seulement en AUTOWIND : en vent et vent réel le pilote barre comme pypilot d'origine.",
       "smart.ch.exit.enable": "Sortie de virement selon la vitesse",
       "smart.ch.exit.hint": "Après un virement le bateau est lent et ne peut pas serrer autant. Le virement se termine à un angle apparent plus ouvert et revient à votre angle à mesure que la vitesse revient (loch, ou GPS s'il n'y en a pas). En automatique l'angle vient du vent : plus ouvert par petit temps, jamais sous l'angle réglé.",
       "smart.ch.exit.mode": "Angle de sortie",
@@ -14705,6 +14705,65 @@
       list.appendChild(row);
     });
   }
+  // Rev876: one card per configuration (the settings a group of tacks was
+  // sailed with): results by wind band and a button to go back to it.
+  async function _tackTuningRender() {
+    const box = document.getElementById("tack-log-compare");
+    if (!box) return;
+    const es = currentLang() === "es";
+    box.textContent = es ? "Cargando…" : "Loading…";
+    let j = null;
+    try { const r = await skFetch(`/plugins/${PLUGIN_ID}/tack-tuning`); if (r.ok) j = await r.json(); } catch { /* below */ }
+    box.textContent = "";
+    if (!j || !Array.isArray(j.configs) || j.configs.length === 0) {
+      box.innerHTML = `<div style="opacity:0.6;font-size:13px;padding:8px 0">${es ? "Aún no hay viradas con los ajustes guardados." : "No tacks with their settings yet."}</div>`;
+      return;
+    }
+    const n1 = (v) => (v == null ? "–" : String(v).replace(".", es ? "," : "."));
+    const describe = (c) => {
+      const st = (c && c.settings) || {};
+      if (!st.autowindEnabled) return es ? "pypilot de serie (sin AUTOWIND)" : "pypilot as it ships (no AUTOWIND)";
+      const parts = ["AUTOWIND"];
+      if (st.tackExitEnabled) parts.push((es ? "salida " : "exit ") + (st.tackExitMode === "manual" ? `${st.tackExitAwaDeg}°` : `auto ≥${st.tackExitAwaDeg}°`));
+      else parts.push(es ? "sin salida" : "no exit");
+      if (st.tackLeadDeg) parts.push((es ? "proa " : "bow ") + st.tackLeadDeg + "°");
+      parts.push((es ? "anti-rolada " : "anti-header ") + (st.antiHeaderMode || "off"));
+      return parts.join(" · ");
+    };
+    for (const c of j.configs) {
+      const card = document.createElement("div");
+      card.style.cssText = "border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12px";
+      const bands = Object.entries(c.bands || {}).map(([b, st]) =>
+        `<div>${b} kn · <b>${st.n}</b> ${es ? "viradas" : "tacks"} · <b>${n1(st.windwardM)} m</b> · ${es ? "mín" : "min"} ${n1(st.minKn)} kn · ${es ? "recup." : "rec."} ${n1(st.recoverySec)} s</div>`).join("");
+      card.innerHTML = `<div style="font-weight:700">${describe(c.config)}</div>
+        <div style="opacity:0.6">${c.config ? c.config.rev : "?"}${c.config && c.config.profile ? " · " + c.config.profile : ""} · ${new Date(c.firstTs).toLocaleDateString()} – ${new Date(c.lastTs).toLocaleDateString()}</div>
+        <div style="margin:4px 0">${bands}</div>`;
+      const btn = document.createElement("button");
+      btn.className = "ghost";
+      btn.textContent = es ? "Volver a estos ajustes" : "Go back to these settings";
+      btn.addEventListener("click", async () => {
+        if (!confirm(es ? "¿Volver a los ajustes de estas viradas?" : "Go back to the settings of these tacks?")) return;
+        try {
+          const r = await skFetch(`/plugins/${PLUGIN_ID}/tack-tuning/restore`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cfgId: c.cfgId }),
+          });
+          const k = await r.json().catch(() => ({}));
+          alert(r.ok ? ((es ? "Ajustes restaurados." : "Settings restored.") + (k.note ? " " + k.note : "")) : (k.error || r.status));
+          if (r.ok) { try { _smartLoadConfig(); } catch { /* silent */ } _tackTuningRender(); }
+        } catch (e) { alert(String(e)); }
+      });
+      card.appendChild(btn);
+      box.appendChild(card);
+    }
+    const changes = (j.changes || []).slice(-15).reverse();
+    if (changes.length) {
+      const ch = document.createElement("div");
+      ch.style.cssText = "font-size:11px;opacity:0.8;margin-top:4px";
+      ch.innerHTML = `<div style="font-weight:700;margin-bottom:2px">${es ? "Últimos cambios" : "Latest changes"}</div>` +
+        changes.map((c) => `<div>${new Date(c.ts).toLocaleString()} · ${c.field}: ${c.from ?? "–"} → ${c.to ?? "–"} · ${c.who || ""}</div>`).join("");
+      box.appendChild(ch);
+    }
+  }
   function _wireTackLogButtons() {
     document.querySelectorAll(".tack-log-filter").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -14713,6 +14772,21 @@
         btn.classList.add("active");
         _tackLogRender();
       });
+    });
+    // Rev876 (Carlos 2026-12-09): the whole history as a spreadsheet, and the
+    // settings each tack was sailed with, compared, with a way back.
+    document.getElementById("tack-log-xlsx")?.addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = `/plugins/${PLUGIN_ID}/tack-log/export.xlsx`;
+      a.download = "";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    document.getElementById("tack-log-compare-btn")?.addEventListener("click", () => {
+      const box = document.getElementById("tack-log-compare");
+      if (!box) return;
+      const show = box.style.display === "none";
+      box.style.display = show ? "" : "none";
+      if (show) _tackTuningRender();
     });
     const clear = document.getElementById("tack-log-clear");
     if (clear) clear.addEventListener("click", () => {
