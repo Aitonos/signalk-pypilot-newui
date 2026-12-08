@@ -20,7 +20,8 @@ import { DisplayPresets } from "./display-presets";
 import { BlackBox, BlackBoxSample } from "./black-box";
 import { pruneLogDir } from "./log-retention";
 import { NavRemoteNudge } from "./nav-remote-nudge";
-import { CloseHauled, CLOSE_HAULED_DEFAULTS, AntiHeaderMode, CloseHauledEvent } from "./close-hauled";
+import { TackLog, TackLogEntry } from "./tack-log";
+import { CloseHauled, CLOSE_HAULED_DEFAULTS, AntiHeaderMode, CloseHauledEvent, TackExitMode, autoExitAwaDeg } from "./close-hauled";
 import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route-nav";
 import { adjustedFinalWindRad, vtStartRefusal } from "./virtual-tack";
 import { applyFirefoxFix, firefoxFixStatus } from "./firefox-fix";
@@ -105,7 +106,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev871";
+const PLUGIN_REVISION = "Rev872";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -317,6 +318,7 @@ interface PluginProps {
   navAdvanceOn?: "circle-or-perpendicular" | "perpendicular";
   // Rev865 (Carlos 2026-12-07): close-hauled helpers (src/close-hauled.ts).
   tackExitEnabled?: boolean;
+  tackExitMode?: "auto" | "manual";
   tackExitAwaDeg?: number;
   tackExitRecoverPct?: number;
   antiHeaderMode?: "off" | "shadow" | "active";
@@ -438,6 +440,15 @@ module.exports = function (app: any) {
     return visorPrefs;
   };
   // Rev522: named rose display presets (lazy, same data dir).
+  // Rev872: the tack history, kept by the plugin (src/tack-log.ts).
+  let tackLogStore: TackLog | null = null;
+  function _tackLog(): TackLog {
+    if (!tackLogStore) {
+      const p = require("path");
+      tackLogStore = new TackLog(p.join(app.getDataDirPath ? app.getDataDirPath() : ".", "tack-log.jsonl"));
+    }
+    return tackLogStore;
+  }
   let displayPresets: DisplayPresets | null = null;
   const getDisplayPresets = (): DisplayPresets => {
     if (!displayPresets) {
@@ -1707,7 +1718,18 @@ module.exports = function (app: any) {
             const D = 180 / Math.PI;
             const inDeg = Math.abs((typeof targetRad === "number" ? targetRad : startRad) * D);
             if (!(inDeg >= 17 && inDeg < 60)) return null;   // not close-hauled
-            const outDeg = mode === "wind" ? (props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg) : inDeg + 4;
+            const setDeg = props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg;
+            let outDeg = inDeg + 4;   // true wind
+            if (mode === "wind") {
+              outDeg = setDeg;
+              if ((props.tackExitMode ?? CLOSE_HAULED_DEFAULTS.tackExitMode) === "auto") {
+                // Carlos 2026-12-08: the triangle decides, never under the set value
+                let aws: number | null = null;
+                try { const v = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.speedApparent") : null, Date.now(), 3000); aws = v == null ? null : v * 1.943844; } catch { aws = null; }
+                const auto = autoExitAwaDeg(inDeg, aws, _closeHauledSpeed().kn, setDeg);
+                if (auto != null) outDeg = auto;
+              }
+            }
             if (outDeg <= inDeg + 0.5) return null;
             const newSign = startRad >= 0 ? -1 : 1;
             return newSign * outDeg / D;
@@ -5126,6 +5148,23 @@ module.exports = function (app: any) {
         _autowindPublish();
         res.json(_autowindState());
       });
+      // Rev872: the tack history, kept by the plugin for every screen.
+      router.get("/tack-log", (req: any, res: any) => {
+        const days = Number(req.query?.days);
+        const since = Number.isFinite(days) && days > 0 ? Date.now() - days * 86_400_000 : 0;
+        try { res.json({ entries: _tackLog().list(since) }); }
+        catch (e: any) { res.status(500).json({ error: String(e?.message || e) }); }
+      });
+      // A screen's old local log, sent once; duplicates are skipped.
+      router.post("/tack-log/import", (req: any, res: any) => {
+        const list = Array.isArray(req.body?.entries) ? req.body.entries.slice(0, 1000) : [];
+        try { res.json({ added: _tackLog().import(list) }); }
+        catch (e: any) { res.status(500).json({ error: String(e?.message || e) }); }
+      });
+      router.delete("/tack-log", (_req: any, res: any) => {
+        try { _tackLog().clear(); res.json({ ok: true }); }
+        catch (e: any) { res.status(500).json({ error: String(e?.message || e) }); }
+      });
       router.get("/supervisor/config", (_req: any, res: any) => {
         res.json({
           autoProfileEnabled: !!props.autoProfileEnabled,
@@ -5163,6 +5202,7 @@ module.exports = function (app: any) {
           apbSource: props.apbSource ?? "auto",
           navAdvanceOn: props.navAdvanceOn ?? "circle-or-perpendicular",
           tackExitEnabled: !!props.tackExitEnabled,
+          tackExitMode: props.tackExitMode ?? CLOSE_HAULED_DEFAULTS.tackExitMode,
           tackExitAwaDeg: props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg,
           tackExitRecoverPct: props.tackExitRecoverPct ?? CLOSE_HAULED_DEFAULTS.tackExitRecoverPct,
           antiHeaderMode: props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode,
@@ -5277,7 +5317,9 @@ module.exports = function (app: any) {
         }
         // Rev865: close-hauled helpers.
         if (typeof b.tackExitEnabled === "boolean") patch.tackExitEnabled = b.tackExitEnabled;
-        if (typeof b.tackExitAwaDeg === "number") patch.tackExitAwaDeg = clampNumber(b.tackExitAwaDeg, 35, 55, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg);
+        if (b.tackExitMode === "auto" || b.tackExitMode === "manual") patch.tackExitMode = b.tackExitMode;
+        // Carlos 2026-12-08: any value the sailor wants
+        if (typeof b.tackExitAwaDeg === "number") patch.tackExitAwaDeg = clampNumber(b.tackExitAwaDeg, 30, 70, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg);
         if (typeof b.tackExitRecoverPct === "number") patch.tackExitRecoverPct = clampNumber(b.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct);
         if (b.antiHeaderMode === "off" || b.antiHeaderMode === "shadow" || b.antiHeaderMode === "active") patch.antiHeaderMode = b.antiHeaderMode;
         if (typeof b.antiHeaderCriticalDeg === "number") patch.antiHeaderCriticalDeg = clampNumber(b.antiHeaderCriticalDeg, 15, 30, CLOSE_HAULED_DEFAULTS.antiHeaderCriticalDeg);
@@ -6585,7 +6627,8 @@ module.exports = function (app: any) {
       navAdvanceOn: options.navAdvanceOn === "perpendicular" ? "perpendicular" : "circle-or-perpendicular",
       // Rev865: close-hauled helpers.
       tackExitEnabled: options.tackExitEnabled === true,
-      tackExitAwaDeg: clampNumber(options.tackExitAwaDeg, 35, 55, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg),
+      tackExitMode: options.tackExitMode === "manual" ? "manual" : "auto",
+      tackExitAwaDeg: clampNumber(options.tackExitAwaDeg, 30, 70, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg),
       tackExitRecoverPct: clampNumber(options.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct),
       antiHeaderMode: (["off", "shadow", "active"] as const).includes(options.antiHeaderMode as any)
         ? options.antiHeaderMode : CLOSE_HAULED_DEFAULTS.antiHeaderMode,
@@ -7338,6 +7381,7 @@ module.exports = function (app: any) {
   function _closeHauledOpts() {
     return {
       tackExitEnabled: !!props.tackExitEnabled,
+      tackExitMode: (props.tackExitMode ?? CLOSE_HAULED_DEFAULTS.tackExitMode) as TackExitMode,
       tackExitAwaDeg: props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg,
       tackExitRecoverPct: props.tackExitRecoverPct ?? CLOSE_HAULED_DEFAULTS.tackExitRecoverPct,
       antiHeaderMode: (props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode) as AntiHeaderMode,
@@ -7353,11 +7397,19 @@ module.exports = function (app: any) {
     const m = String(apProvider.data.mode || "").toLowerCase();
     return m === "wind" || m === "true wind";
   }
-  function _closeHauledStwKn(): number | null {
+  /** Boat speed for the close-hauled helpers and the tack log (Carlos
+   *  2026-12-08): the log if there is one, else GPS. On Tunatunes the "log"
+   *  is signalk-path-mapper copying the GPS SOG, which is the same thing. */
+  function _closeHauledSpeed(): { kn: number | null; source: "log" | "gps" | null } {
+    const now = Date.now();
     try {
-      const v = freshNumber(app.getSelfPath ? app.getSelfPath("navigation.speedThroughWater") : null, Date.now(), 3000);
-      return v == null ? null : v * 1.943844;
-    } catch { return null; }
+      const stw = freshNumber(app.getSelfPath ? app.getSelfPath("navigation.speedThroughWater") : null, now, 3000);
+      const sog = freshNumber(app.getSelfPath ? app.getSelfPath("navigation.speedOverGround") : null, now, 3000);
+      // a "log" that is the GPS speed copied (path-mapper) is GPS
+      if (stw != null) return { kn: stw * 1.943844, source: sog != null && Math.abs(stw - sog) < 0.03 ? "gps" : "log" };
+      if (sog != null) return { kn: sog * 1.943844, source: "gps" };
+    } catch { /* below */ }
+    return { kn: null, source: null };
   }
   function _closeHauledPublish(ev: CloseHauledEvent): void {
     try {
@@ -7384,19 +7436,71 @@ module.exports = function (app: any) {
         : "Wind on the other side. Take the helm.");
     }
   }
-  // Rev865 (GPT review): every upwind tack, with or without the exit ramp,
-  // gets a 60 s report - metres made to windward (STW x cos TWA) and the
-  // lowest speed - so 33 / 41 / 45 deg exits can be compared on the water.
+  // Rev865 (GPT review) / Rev872 (Carlos 2026-12-08, "todo en el BACKEND"):
+  // every tack and gybe is recorded here, with or without a screen open:
+  // averages before and after, speed retention and recovery, metres made to
+  // windward and the lowest speed in the 60 s after it, and whether the tack
+  // exit ran. It goes to the tack history (src/tack-log.ts); upwind tacks
+  // also get the 60 s report on the visor. Speeds: log, else GPS.
+  const TACK_PRE_MS = 10_000;
+  const TACK_POST_FROM_MS = 5_000;
+  const TACK_POST_TO_MS = 15_000;
+  const TACK_REPORT_MS = 60_000;
+  let _tackSamples: { ts: number; tws: number | null; awa: number | null; spd: number | null }[] = [];
+  let _tackSampleLast = 0;
   let _tackRepWasBusy = false;
-  let _tackRepEntry: { absDeg: number; exitOn: boolean } | null = null;
-  let _tackRep: { t0: number; last: number; m: number; vMin: number; covered: number; entryDeg: number; exitOn: boolean; exitDeg: number | null } | null = null;
+  let _tackRepEntry: { startTs: number; absDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null } } | null = null;
+  let _tackRep: {
+    t0: number; last: number; startTs: number; m: number; vMin: number; covered: number;
+    entryDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null };
+    exitOn: boolean; exitDeg: number | null; recoverySec: number | null; source: "log" | "gps" | null;
+  } | null = null;
+  function _tackAvg(from: number, to: number) {
+    let tws = 0, twsN = 0, awa = 0, awaN = 0, awaS = 0, spd = 0, spdN = 0;
+    for (const s of _tackSamples) {
+      if (s.ts < from || s.ts > to) continue;
+      if (s.tws != null) { tws += s.tws; twsN++; }
+      if (s.awa != null) { awa += Math.abs(s.awa); awaS += s.awa; awaN++; }
+      if (s.spd != null) { spd += s.spd; spdN++; }
+    }
+    return {
+      tws: twsN ? tws / twsN : null,
+      awa: awaN ? awa / awaN : null,
+      side: awaN ? (awaS >= 0 ? 1 : -1) : null,
+      sog: spdN ? spd / spdN : null,
+    };
+  }
+  const _r1 = (v: number | null) => (v == null ? null : Math.round(v * 10) / 10);
   function _tackReportTick(now: number, busy: boolean, windMode: boolean, cmd: number | null, stwKn: number | null): void {
+    // 1 Hz samples of the last 2 minutes
+    if (now - _tackSampleLast >= 1000) {
+      _tackSampleLast = now;
+      const D = 180 / Math.PI;
+      let tws: number | null = null, awa: number | null = null;
+      try { const v = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.speedTrue") : null, now, 3000); tws = v == null ? null : v * 1.943844; } catch { tws = null; }
+      try { const v = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.angleApparent") : null, now, 3000); awa = v == null ? null : v * D; } catch { awa = null; }
+      _tackSamples.push({ ts: now, tws, awa, spd: stwKn });
+      _tackSamples = _tackSamples.filter((s) => now - s.ts <= 130_000);
+    }
     if (busy && !_tackRepWasBusy) {
       _tackRep = null;
-      _tackRepEntry = windMode && cmd != null ? { absDeg: Math.abs(((cmd % 360) + 540) % 360 - 180), exitOn: false } : null;
+      const pre = _tackAvg(now - TACK_PRE_MS, now);
+      const cmdAbs = cmd != null ? Math.abs(((cmd % 360) + 540) % 360 - 180) : null;
+      _tackRepEntry = {
+        startTs: now,
+        absDeg: windMode ? cmdAbs : null,
+        sign: pre.side,
+        pre: { tws: _r1(pre.tws), awa: _r1(pre.awa), sog: _r1(pre.sog) },
+      };
     }
-    if (!busy && _tackRepWasBusy && _tackRepEntry && _tackRepEntry.absDeg < 60) {
-      _tackRep = { t0: now, last: now, m: 0, vMin: Infinity, covered: 0, entryDeg: _tackRepEntry.absDeg, exitOn: false, exitDeg: null };
+    if (!busy && _tackRepWasBusy && _tackRepEntry) {
+      const e = _tackRepEntry;
+      _tackRep = {
+        t0: now, last: now, startTs: e.startTs, m: 0, vMin: Infinity, covered: 0,
+        entryDeg: e.absDeg, sign: e.sign, pre: e.pre,
+        exitOn: false, exitDeg: null, recoverySec: null, source: _closeHauledSpeed().source,
+      };
+      _tackRepEntry = null;
     }
     _tackRepWasBusy = busy;
     if (!_tackRep || busy) return;
@@ -7407,18 +7511,48 @@ module.exports = function (app: any) {
     try { twa = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.angleTrueWater") : null, now, 3000); } catch { twa = null; }
     if (stwKn != null && twa != null) {
       r.m += (stwKn / 1.943844) * Math.cos(Math.abs(twa)) * dt;
-      r.vMin = Math.min(r.vMin, stwKn);
       r.covered += dt;
     }
-    if (now - r.t0 >= 60_000) {
-      _tackRep = null;
-      if (r.covered < 45) return;   // not enough data for a fair number
-      const rep = { kind: "tack-report", windwardM: Math.round(r.m), minKn: Math.round(r.vMin * 10) / 10, entryDeg: Math.round(r.entryDeg), exitDeg: r.exitOn ? r.exitDeg : null };
-      // eslint-disable-next-line no-console
-      console.log(`[close-hauled] ${JSON.stringify(rep)}`);
-      _closeHauledPublish(rep as any);
-      try { _userLogWrite({ user: "Smart Pilot", level: null, deviceId: null, device: "close-hauled", ip: null }, "close-hauled:tack-report", { value: rep.windwardM }, 200); } catch { /* silent */ }
+    if (stwKn != null) {
+      r.vMin = Math.min(r.vMin, stwKn);
+      if (r.recoverySec == null && r.pre.sog != null && r.pre.sog >= 0.5 && stwKn >= 0.95 * r.pre.sog && now - r.t0 >= 2000) {
+        r.recoverySec = Math.round((now - r.t0) / 100) / 10;
+      }
     }
+    if (now - r.t0 < TACK_REPORT_MS) return;
+    _tackRep = null;
+    const post = _tackAvg(r.t0 + TACK_POST_FROM_MS, r.t0 + TACK_POST_TO_MS);
+    const endAvg = _tackAvg(now - 5000, now);
+    // the AWA still on the side it started = the boat did not go through
+    const cancelled = r.sign != null && post.side != null && post.side === r.sign;
+    const upwind = r.pre.awa != null && r.pre.awa < 90;
+    const entry: TackLogEntry = {
+      ts: r.t0,
+      kind: upwind ? "tack" : "jibe",
+      pre: r.pre,
+      post: { tws: _r1(post.tws), awa: _r1(post.awa), sog: _r1(post.sog) },
+      retention: r.pre.sog != null && r.pre.sog > 0 && post.sog != null ? Math.round(post.sog / r.pre.sog * 1000) / 10 : null,
+      recoverySec: r.recoverySec,
+      executionMs: r.t0 - r.startTs,
+      ...(cancelled ? { cancelled: true } : {}),
+      speedSource: r.source,
+      windwardM: r.covered >= 45 ? Math.round(r.m) : null,
+      minKn: Number.isFinite(r.vMin) ? _r1(r.vMin) : null,
+      entryDeg: r.entryDeg != null ? Math.round(r.entryDeg) : null,
+      exitDeg: r.exitOn ? r.exitDeg : null,
+      from: "plugin",
+    };
+    try { _tackLog().add(entry); } catch (e: any) { app.debug?.(`[tack-log] ${e?.message || e}`); }
+    // the visor's 60 s report: upwind tacks that went through, with enough data
+    if (!upwind || cancelled || entry.windwardM == null || r.entryDeg == null || r.entryDeg >= 60) return;
+    const rep = {
+      kind: "tack-report", windwardM: entry.windwardM, minKn: entry.minKn, endKn: _r1(endAvg.sog),
+      source: r.source, entryDeg: entry.entryDeg, exitDeg: entry.exitDeg,
+    };
+    // eslint-disable-next-line no-console
+    console.log(`[close-hauled] ${JSON.stringify(rep)}`);
+    _closeHauledPublish(rep as any);
+    try { _userLogWrite({ user: "Smart Pilot", level: null, deviceId: null, device: "close-hauled", ip: null }, "close-hauled:tack-report", { value: rep.windwardM }, 200); } catch { /* silent */ }
   }
   function _closeHauledTick(): void {
     if (!closeHauled || !client || !apProvider) return;
@@ -7440,14 +7574,14 @@ module.exports = function (app: any) {
       awsKn: sensor("wind.speed", 1000),
       yawRateDegS: sensor("imu.headingrate", 1000),
       rollRateDegS: sensor("imu.rollrate", 1000),
-      stwKn: _closeHauledStwKn(),
+      stwKn: _closeHauledSpeed().kn,
       tackBusy,
     });
     // the report first: an exit that starts on the tick the tack ends
     // must find its report already open
     try {
       const m = String(mode || "").toLowerCase();
-      _tackReportTick(now, tackBusy, engaged && (m === "wind" || m === "true wind"), typeof cmdRaw === "number" ? cmdRaw : null, _closeHauledStwKn());
+      _tackReportTick(now, tackBusy, engaged && (m === "wind" || m === "true wind"), typeof cmdRaw === "number" ? cmdRaw : null, _closeHauledSpeed().kn);
     } catch { /* silent */ }
     for (const ev of out.events) _closeHauledEvent(ev);
     if (out.writeDeg != null && props.allowWrites) {

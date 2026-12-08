@@ -670,8 +670,11 @@
       "smart.ch.title": "Close-hauled",
       "smart.ch.hint": "Two helpers for sailing upwind in wind or true wind mode. They set the commanded angle themselves; any order of yours (+-1, +-10, mode) cancels them.",
       "smart.ch.exit.enable": "Tack exit by speed",
-      "smart.ch.exit.hint": "After a tack the boat is slow and cannot point. The tack ends at a wider apparent angle and closes back to the angle you had as the log shows the speed coming back. Needs a working log; without it, it closes in 40 s.",
-      "smart.ch.exit.awa": "Exit angle (apparent)",
+      "smart.ch.exit.hint": "After a tack the boat is slow and cannot point. The tack ends at a wider apparent angle and closes back to the angle you had as the boat speed comes back (log, or GPS if there is none). Automatic works the angle out from the wind: wider in light air, never under the angle you set.",
+      "smart.ch.exit.mode": "Exit angle",
+      "smart.ch.exit.modeAuto": "Automatic (from the wind, never under the angle below)",
+      "smart.ch.exit.modeManual": "Manual (the angle below)",
+      "smart.ch.exit.awa": "Angle (the minimum in automatic)",
       "smart.ch.exit.pct": "Back to your angle at",
       "smart.ch.exit.pctOpt": "{n} % of the speed before the tack",
       "smart.ch.ah.mode": "Anti-header",
@@ -688,7 +691,9 @@
       "ch.say.kick": "Header: bearing away {deg} degrees.",
       "ch.say.kickShadow": "Anti-header test: would have borne away {deg} degrees.",
       "ch.say.backed": "Wind on the other side. Take the helm.",
-      "ch.tackReport": "Tack: {m} m to windward in 60 s, lowest {kn} kn{exit}.",
+      "ch.tackReport": "Tack: {m} m to windward in 60 s; down to {min} kn, back to {end} kn{src}{exit}.",
+      "ch.srcGps": " (GPS)",
+      "ch.srcLog": " (log)",
       "ch.tackReportExit": " (exit {deg}°)",
       "ch.say.vaneFrozen": "The vane is not moving: anti-header paused.",
       "smart.gust.title":          "Gust strategy",
@@ -1743,7 +1748,8 @@
       "trips.detail.loading":   "Loading...",
       "trips.detail.noSummary": "No summary",
       "trips.kpi.distance":     "Distance",
-      "trips.kpi.duration":     "Duration",
+      "trips.kpi.duration": "Underway",
+      "trips.kpi.anchored": "Anchored",
       "trips.kpi.sogAvg":       "SOG avg",
       "trips.kpi.sogMax":       "SOG max",
       "trips.kpi.twsAvg":       "TWS avg",
@@ -2486,8 +2492,11 @@
       "smart.ch.title": "Ceñida",
       "smart.ch.hint": "Dos ayudas para ceñir en modo viento o viento real. Mueven ellas el ángulo mandado; cualquier orden tuya (±1, ±10, modo) las cancela.",
       "smart.ch.exit.enable": "Salida de virada por velocidad",
-      "smart.ch.exit.hint": "Después de virar el barco va lento y no puede ceñir tanto. La virada termina en un aparente más abierto y vuelve a tu ángulo a medida que la corredera marca que recupera velocidad. Necesita corredera; sin ella, vuelve en 40 s.",
-      "smart.ch.exit.awa": "Ángulo de salida (aparente)",
+      "smart.ch.exit.hint": "Después de virar el barco va lento y no puede ceñir tanto. La virada termina en un aparente más abierto y vuelve a tu ángulo a medida que recupera velocidad (corredera, o GPS si no hay). En automático el ángulo sale del viento: más abierto con poco viento, nunca por debajo del que pongas.",
+      "smart.ch.exit.mode": "Ángulo de salida",
+      "smart.ch.exit.modeAuto": "Automático (según el viento, nunca por debajo del ángulo de abajo)",
+      "smart.ch.exit.modeManual": "Manual (el ángulo de abajo)",
+      "smart.ch.exit.awa": "Ángulo (el mínimo en automático)",
       "smart.ch.exit.pct": "Vuelve a tu ángulo al",
       "smart.ch.exit.pctOpt": "{n} % de la velocidad de antes",
       "smart.ch.ah.mode": "Anti-rolada",
@@ -2504,7 +2513,9 @@
       "ch.say.kick": "Rolada: arribando {deg} grados.",
       "ch.say.kickShadow": "Prueba anti-rolada: habría arribado {deg} grados.",
       "ch.say.backed": "Viento por la otra amura. Toma el timón.",
-      "ch.tackReport": "Virada: {m} m a barlovento en 60 s, mínima {kn} nudos{exit}.",
+      "ch.tackReport": "Virada: {m} m a barlovento en 60 s; bajó a {min} nudos y recuperó {end}{src}{exit}.",
+      "ch.srcGps": " (GPS)",
+      "ch.srcLog": " (corredera)",
       "ch.tackReportExit": " (salida {deg}°)",
       "ch.say.vaneFrozen": "La veleta no se mueve: anti-rolada en pausa.",
       "smart.gust.title":          "Estrategia frente a rachas",
@@ -3565,7 +3576,8 @@
       "trips.detail.loading":   "Cargando...",
       "trips.detail.noSummary": "Sin resumen",
       "trips.kpi.distance":     "Distancia",
-      "trips.kpi.duration":     "Duración",
+      "trips.kpi.duration": "Navegando",
+      "trips.kpi.anchored": "Fondeado",
       "trips.kpi.sogAvg":       "SOG med",
       "trips.kpi.sogMax":       "SOG max",
       "trips.kpi.twsAvg":       "TWS med",
@@ -4410,8 +4422,11 @@
       "smart.ch.title": "Am Wind",
       "smart.ch.hint": "Zwei Hilfen für Am-Wind-Kurse im Wind- oder Wahrer-Wind-Modus. Sie stellen den Sollwinkel selbst; jeder eigene Befehl (+-1, +-10, Modus) bricht sie ab.",
       "smart.ch.exit.enable": "Wende-Ausgang nach Fahrt",
-      "smart.ch.exit.hint": "Nach der Wende ist das Boot langsam und kann nicht so hoch laufen. Die Wende endet bei einem offeneren scheinbaren Winkel und geht auf Ihren Winkel zurück, sobald die Logge wieder Fahrt zeigt. Braucht eine Logge; ohne sie dauert es 40 s.",
-      "smart.ch.exit.awa": "Ausgangswinkel (scheinbar)",
+      "smart.ch.exit.hint": "Nach der Wende ist das Boot langsam und kann nicht so hoch laufen. Die Wende endet bei einem offeneren scheinbaren Winkel und geht auf Ihren Winkel zurück, sobald die Fahrt zurückkommt (Logge, sonst GPS). Automatisch ergibt sich der Winkel aus dem Wind: bei wenig Wind offener, nie unter dem eingestellten.",
+      "smart.ch.exit.mode": "Ausgangswinkel",
+      "smart.ch.exit.modeAuto": "Automatisch (aus dem Wind, nie unter dem Winkel darunter)",
+      "smart.ch.exit.modeManual": "Manuell (der Winkel darunter)",
+      "smart.ch.exit.awa": "Winkel (Minimum in Automatik)",
       "smart.ch.exit.pct": "Zurück auf Ihren Winkel bei",
       "smart.ch.exit.pctOpt": "{n} % der Fahrt vor der Wende",
       "smart.ch.ah.mode": "Anti-Dreher",
@@ -4428,7 +4443,9 @@
       "ch.say.kick": "Dreher: falle {deg} Grad ab.",
       "ch.say.kickShadow": "Anti-Dreher-Test: wäre {deg} Grad abgefallen.",
       "ch.say.backed": "Wind auf dem anderen Bug. Übernehmen Sie das Ruder.",
-      "ch.tackReport": "Wende: {m} m Höhe in 60 s, Minimum {kn} kn{exit}.",
+      "ch.tackReport": "Wende: {m} m Höhe in 60 s; runter auf {min} kn, wieder {end} kn{src}{exit}.",
+      "ch.srcGps": " (GPS)",
+      "ch.srcLog": " (Logge)",
       "ch.tackReportExit": " (Ausgang {deg}°)",
       "ch.say.vaneFrozen": "Windfahne bewegt sich nicht: Anti-Dreher pausiert.",
       "smart.gust.title": "Böen-Strategie",
@@ -5369,7 +5386,8 @@
       "trips.detail.loading": "Lade...",
       "trips.detail.noSummary": "Keine Zusammenfassung",
       "trips.kpi.distance": "Strecke",
-      "trips.kpi.duration": "Dauer",
+      "trips.kpi.duration": "Unterwegs",
+      "trips.kpi.anchored": "Vor Anker",
       "trips.kpi.sogAvg": "SOG Ø",
       "trips.kpi.sogMax": "SOG max",
       "trips.kpi.twsAvg": "TWS Ø",
@@ -6200,8 +6218,11 @@
       "smart.ch.title": "Près",
       "smart.ch.hint": "Deux aides pour le près en mode vent ou vent réel. Elles règlent elles-mêmes l'angle de consigne ; tout ordre de votre part (+-1, +-10, mode) les annule.",
       "smart.ch.exit.enable": "Sortie de virement selon la vitesse",
-      "smart.ch.exit.hint": "Après un virement le bateau est lent et ne peut pas serrer autant. Le virement se termine à un angle apparent plus ouvert et revient à votre angle à mesure que le loch montre la vitesse revenir. Il faut un loch ; sans loch, retour en 40 s.",
-      "smart.ch.exit.awa": "Angle de sortie (apparent)",
+      "smart.ch.exit.hint": "Après un virement le bateau est lent et ne peut pas serrer autant. Le virement se termine à un angle apparent plus ouvert et revient à votre angle à mesure que la vitesse revient (loch, ou GPS s'il n'y en a pas). En automatique l'angle vient du vent : plus ouvert par petit temps, jamais sous l'angle réglé.",
+      "smart.ch.exit.mode": "Angle de sortie",
+      "smart.ch.exit.modeAuto": "Automatique (selon le vent, jamais sous l'angle ci-dessous)",
+      "smart.ch.exit.modeManual": "Manuel (l'angle ci-dessous)",
+      "smart.ch.exit.awa": "Angle (le minimum en automatique)",
       "smart.ch.exit.pct": "Retour à votre angle à",
       "smart.ch.exit.pctOpt": "{n} % de la vitesse d'avant",
       "smart.ch.ah.mode": "Anti-refusante",
@@ -6218,7 +6239,9 @@
       "ch.say.kick": "Refusante : j'abats de {deg} degrés.",
       "ch.say.kickShadow": "Essai anti-refusante : aurait abattu de {deg} degrés.",
       "ch.say.backed": "Vent sur l'autre amure. Prenez la barre.",
-      "ch.tackReport": "Virement : {m} m au vent en 60 s, minimum {kn} nd{exit}.",
+      "ch.tackReport": "Virement : {m} m au vent en 60 s ; tombé à {min} nd, revenu à {end} nd{src}{exit}.",
+      "ch.srcGps": " (GPS)",
+      "ch.srcLog": " (loch)",
       "ch.tackReportExit": " (sortie {deg}°)",
       "ch.say.vaneFrozen": "La girouette ne bouge pas : anti-refusante en pause.",
       "smart.gust.title": "Stratégie rafales",
@@ -7159,7 +7182,8 @@
       "trips.detail.loading": "Chargement...",
       "trips.detail.noSummary": "Pas de résumé",
       "trips.kpi.distance": "Distance",
-      "trips.kpi.duration": "Durée",
+      "trips.kpi.duration": "En route",
+      "trips.kpi.anchored": "Au mouillage",
       "trips.kpi.sogAvg": "SOG moy.",
       "trips.kpi.sogMax": "SOG max",
       "trips.kpi.twsAvg": "TWS moy.",
@@ -14267,23 +14291,36 @@
   // recover 95 % of pre SOG. Long-press on the boat opens a modal that
   // ranks tacks by day, best by retention, best by recovery. Ring-
   // limited so it never fills the browser storage.
+  // Rev872 (Carlos 2026-12-08, "todo en el BACKEND"): the history lives in
+  // the plugin now, which records every tack itself. This screen only shows
+  // it. An old local log (TACK_LOG_KEY) is sent to the plugin once and then
+  // removed from this browser.
   const TACK_LOG_KEY = "pypilotnewui.tackLog";
-  const TACK_LOG_MAX = 200;
-  function _tackLogLoad() {
+  let _tackLogCache = [];
+  function _tackLogLoad() { return _tackLogCache; }
+  async function _tackLogFetch() {
     try {
-      const raw = localStorage.getItem(TACK_LOG_KEY);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch { return []; }
+      const r = await skFetch(`/plugins/${PLUGIN_ID}/tack-log`);
+      if (r.ok) {
+        const j = await r.json();
+        if (j && Array.isArray(j.entries)) _tackLogCache = j.entries;
+      }
+    } catch { /* keep what we had */ }
   }
-  function _tackLogSave(entry) {
+  async function _tackLogMigrateLocal() {
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem(TACK_LOG_KEY) || "[]"); } catch { local = []; }
+    if (!Array.isArray(local) || local.length === 0) return;
     try {
-      const arr = _tackLogLoad();
-      arr.push(entry);
-      while (arr.length > TACK_LOG_MAX) arr.shift();
-      localStorage.setItem(TACK_LOG_KEY, JSON.stringify(arr));
-    } catch { /* localStorage disabled: silent */ }
+      const r = await skFetch(`/plugins/${PLUGIN_ID}/tack-log/import`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entries: local }),
+      });
+      if (r.ok) { try { localStorage.removeItem(TACK_LOG_KEY); } catch { /* silent */ } }
+    } catch { /* try again next time */ }
   }
+  setTimeout(() => { _tackLogMigrateLocal(); }, 8000);
+  // The plugin records the tack; nothing to save here any more.
+  function _tackLogSave(_entry) {}
   function _tackLogRecoverySec(fromTs, preSog) {
     if (!fromTs || !preSog || preSog < 0.5) return null;
     const target = preSog * 0.95;
@@ -14576,6 +14613,7 @@
   function _tackLogOpen() {
     _tackLogRender();
     document.getElementById("tack-log-pop")?.classList.add("open");
+    _tackLogFetch().then(() => _tackLogRender());
   }
   function _tackLogRender() {
     const list = document.getElementById("tack-log-list");
@@ -14659,8 +14697,9 @@
     const clear = document.getElementById("tack-log-clear");
     if (clear) clear.addEventListener("click", () => {
       if (!confirm(t("tackLog.clearConfirm"))) return;
-      try { localStorage.removeItem(TACK_LOG_KEY); } catch { /* silent */ }
-      _tackLogRender();
+      skFetch(`/plugins/${PLUGIN_ID}/tack-log`, { method: "DELETE" })
+        .then(() => { _tackLogCache = []; _tackLogRender(); })
+        .catch(() => {});
     });
   }
   function _tackStatsShow(pre, post) {
@@ -16054,7 +16093,9 @@
     else if (ev.kind === "vane-frozen") { msg = t("ch.say.vaneFrozen"); warn = true; }
     else if (ev.kind === "tack-report") {
       // Rev865: toast only - to compare exit angles on the water.
-      msg = t("ch.tackReport").replace("{m}", String(ev.windwardM)).replace("{kn}", String(ev.minKn).replace(".", t("route.decimal") || "."))
+      const kn = (v) => (v == null ? "?" : String(v).replace(".", t("route.decimal") || "."));
+      msg = t("ch.tackReport").replace("{m}", String(ev.windwardM)).replace("{min}", kn(ev.minKn)).replace("{end}", kn(ev.endKn))
+        .replace("{src}", ev.source === "gps" ? t("ch.srcGps") : ev.source === "log" ? t("ch.srcLog") : "")
         .replace("{exit}", ev.exitDeg != null ? t("ch.tackReportExit").replace("{deg}", String(ev.exitDeg)) : "");
       speak = false;
     }
@@ -21698,7 +21739,9 @@
     const range = (a, b, step) => { const r = []; for (let v = a; v <= b; v += step) r.push(v); return r; };
     const cb = document.getElementById("smart-ch-exit-enabled");
     if (cb) cb.checked = !!j.tackExitEnabled;
-    fill("smart-ch-exit-awa", range(35, 55, 1), (v) => `${v}°`, j.tackExitAwaDeg ?? 41);
+    fill("smart-ch-exit-awa", range(30, 70, 1), (v) => `${v}°`, j.tackExitAwaDeg ?? 45);
+    const em = document.getElementById("smart-ch-exit-mode");
+    if (em) em.value = j.tackExitMode === "manual" ? "manual" : "auto";
     fill("smart-ch-exit-pct", range(75, 95, 5), (v) => t("smart.ch.exit.pctOpt").replace("{n}", v), j.tackExitRecoverPct ?? 85);
     const m = document.getElementById("smart-ch-ah-mode");
     if (m) m.value = j.antiHeaderMode || "shadow";
@@ -21824,7 +21867,8 @@
       navAdvanceOn:       document.getElementById("smart-nav-advance")?.value || "circle-or-perpendicular",   // Rev669
       // Rev865: close-hauled helpers.
       tackExitEnabled:    !!document.getElementById("smart-ch-exit-enabled")?.checked,
-      tackExitAwaDeg:     Number(document.getElementById("smart-ch-exit-awa")?.value) || 41,
+      tackExitMode:       document.getElementById("smart-ch-exit-mode")?.value === "manual" ? "manual" : "auto",
+      tackExitAwaDeg:     Number(document.getElementById("smart-ch-exit-awa")?.value) || 45,
       tackExitRecoverPct: Number(document.getElementById("smart-ch-exit-pct")?.value) || 85,
       antiHeaderMode:     document.getElementById("smart-ch-ah-mode")?.value || "shadow",
       antiHeaderCriticalDeg: Number(document.getElementById("smart-ch-ah-crit")?.value) || 20,
@@ -21862,7 +21906,7 @@
       "smart-nav-advance",   // Rev669
       // Rev865: close-hauled helpers; and the stuck-pilot switch, which was
       // never wired (changing it did not save).
-      "smart-ch-exit-enabled", "smart-ch-exit-awa", "smart-ch-exit-pct",
+      "smart-ch-exit-enabled", "smart-ch-exit-mode", "smart-ch-exit-awa", "smart-ch-exit-pct",
       "smart-ch-ah-mode", "smart-ch-ah-crit", "smart-ch-ah-kick",
       "smart-steer-recovery-enabled",
       "smart-auto-profile-enabled",
@@ -22390,6 +22434,8 @@
     const cards = [
       [t("trips.kpi.distance"),   `${summary.distanceNm.toFixed(1)} nm`, "#4dd982"],
       [t("trips.kpi.duration"),   `${Math.round(summary.durationMs/60000)} min`, "#e8ecf1"],
+      // Rev872: time anchored inside the trip, apart from the time underway
+      ...(summary.anchoredMs > 0 ? [[t("trips.kpi.anchored"), `${Math.round(summary.anchoredMs/60000)} min`, "#9aa0a6"]] : []),
       [t("trips.kpi.sogAvg"),     `${summary.sogAvgKn?.toFixed(1) ?? "?"} kn`, "#e8ecf1"],
       [t("trips.kpi.sogMax"),     `${summary.sogMaxKn?.toFixed(1) ?? "?"} kn`, "#5ce8c0"],
       [t("trips.kpi.twsAvg"),     `${summary.twsAvgKn?.toFixed(1) ?? "?"} kn`, "#5ce8c0"],
@@ -23128,6 +23174,7 @@
     let cards = "";
     cards += mkCard(t("trips.kpi.distance"),  fmt(s.distanceNm, " nm", 1));
     cards += mkCard(t("trips.kpi.duration"),  `${Math.round(s.durationMs / 60000)} min`);
+    if (s.anchoredMs > 0) cards += mkCard(t("trips.kpi.anchored"), `${Math.round(s.anchoredMs / 60000)} min`);   // Rev872
     cards += mkCard(t("trips.kpi.sogAvg"),    fmt(s.sogAvgKn, " kn", 1));
     cards += mkCard(t("trips.kpi.sogMax"),    fmt(s.sogMaxKn, " kn", 1));
     cards += mkCard(t("trips.kpi.twsAvg"),    fmt(s.twsAvgKn, " kn", 1));

@@ -28,10 +28,14 @@
 // Pure logic: fed every tick (~5 Hz) with fresh-or-null readings, no I/O.
 
 export type AntiHeaderMode = "off" | "shadow" | "active";
+export type TackExitMode = "auto" | "manual";
 
 export interface CloseHauledOptions {
   tackExitEnabled: boolean;
-  /** Apparent wind angle the tack ends at (wind mode). */
+  /** Carlos 2026-12-08: "auto" = the wind triangle decides, never under
+   *  tackExitAwaDeg; "manual" = exactly tackExitAwaDeg. */
+  tackExitMode: TackExitMode;
+  /** Apparent wind angle the tack ends at in manual; the minimum in auto. */
   tackExitAwaDeg: number;
   /** The ramp ends when the log is back at this % of the pre-tack speed. */
   tackExitRecoverPct: number;
@@ -44,7 +48,11 @@ export interface CloseHauledOptions {
 
 export const CLOSE_HAULED_DEFAULTS: CloseHauledOptions = {
   tackExitEnabled: false,
-  tackExitAwaDeg: 41,
+  tackExitMode: "auto",
+  // Carlos 2026-12-08: under 45 the boat stops after a tack ("37 ni de
+  // coña"); 30 AWA close-hauled comes from momentum, not from what a slow
+  // boat can point.
+  tackExitAwaDeg: 45,
   tackExitRecoverPct: 85,
   antiHeaderMode: "shadow",
   antiHeaderCriticalDeg: 20,
@@ -62,7 +70,13 @@ export const V_DENOM_MIN_KN = 0.8;
 export const RAMP_CLOSE_DEG_S = 1.0;
 export const RAMP_REOPEN_DEG_S = 0.3;
 export const RAMP_REOPEN_DROP_KN = 0.8;
-export const RAMP_TIME_MS = 40_000;        // no log: close linearly in 40 s
+// (Carlos 2026-12-08: never by time - "el tiempo no significa nada". Log,
+// else GPS; with no speed at all the ramp holds.)
+// Auto exit: keep the true wind angle this much wider than before the tack
+// at half the speed (wind triangle); light air gives a wider exit.
+export const AUTO_EXIT_TWA_PLUS_DEG = 5;
+export const AUTO_EXIT_SPEED_FRACTION = 0.5;
+export const AUTO_EXIT_MAX_DEG = 70;
 export const RAMP_MAX_MS = 120_000;
 export const WRITE_STEP_DEG = 0.5;
 // Gemini code review: a time window after our writes hid the sailor's +-1
@@ -159,6 +173,24 @@ export interface CloseHauledOutput {
 
 type Phase = "idle" | "exit" | "kick" | "backed";
 
+/**
+ * Auto tack-exit angle (apparent, deg): from the apparent wind before the
+ * tack (angle, speed) and the boat speed, the true wind; then the apparent
+ * angle that gives a true wind angle AUTO_EXIT_TWA_PLUS_DEG wider at half the
+ * speed. Never under floorDeg. Null without the data.
+ */
+export function autoExitAwaDeg(awaInDeg: number, awsKn: number | null, vKn: number | null, floorDeg: number): number | null {
+  if (awsKn == null || vKn == null || !(awsKn > 0) || !(vKn >= 0)) return null;
+  const a = Math.abs(awaInDeg) * Math.PI / 180;
+  const x = awsKn * Math.cos(a) - vKn, y = awsKn * Math.sin(a);
+  const tws = Math.hypot(x, y);
+  if (!(tws > 0.5)) return null;
+  const twa = Math.atan2(y, x) + AUTO_EXIT_TWA_PLUS_DEG * Math.PI / 180;
+  const v2 = vKn * AUTO_EXIT_SPEED_FRACTION;
+  const out = Math.atan2(tws * Math.sin(twa), tws * Math.cos(twa) + v2) * 180 / Math.PI;
+  return clamp(Math.max(floorDeg, out), floorDeg, AUTO_EXIT_MAX_DEG);
+}
+
 function norm180(d: number): number {
   return ((d % 360) + 540) % 360 - 180;
 }
@@ -178,9 +210,9 @@ export class CloseHauled {
 
   // tack tracking
   private wasTackBusy = false;
-  private tackStart: { inN: number; vRef: number | null; mode: string; oldSign: number; restoreN: number | null } | null = null;
+  private tackStart: { inN: number; vRef: number | null; mode: string; oldSign: number; restoreN: number | null; autoOut: number | null } | null = null;
   /** Tack finished: waiting (max 3 s) for the command to show the new side. */
-  private pending: { inN: number; vRef: number | null; mode: string; newSign: number; until: number; restoreN: number | null } | null = null;
+  private pending: { inN: number; vRef: number | null; mode: string; newSign: number; until: number; restoreN: number | null; autoOut: number | null } | null = null;
   private graceUntil = 0;
   private graceMaxUntil = 0;
   private stwHist: { ts: number; v: number }[] = [];
@@ -311,7 +343,9 @@ export class CloseHauled {
       const oldSign = i.cmdDeg != null ? (norm180(i.cmdDeg) >= 0 ? 1 : -1) : this.sign;
       const mean = this._mean(this.stwHist, now, V_REF_WINDOW_MS);
       const vRef = this.ramp && this.ramp.vRef != null ? Math.max(this.ramp.vRef, mean ?? 0) : mean;
-      this.tackStart = entry != null ? { inN: entry, vRef, mode, oldSign, restoreN: busy ? entry : null } : null;
+      const vNowStart = this._mean(this.stwHist, now, V_AVG_WINDOW_MS);
+      const autoOut = entry != null ? autoExitAwaDeg(entry, i.awsKn, vNowStart, this.o.tackExitAwaDeg) : null;
+      this.tackStart = entry != null ? { inN: entry, vRef, mode, oldSign, restoreN: busy ? entry : null, autoOut } : null;
       this.pending = null;
       if (this.phase === "exit") out.events.push({ kind: "exit-cancel", why: "new tack" });
       if (this.phase === "kick") out.events.push({ kind: "kick-cancel", why: "tack" });
@@ -340,7 +374,7 @@ export class CloseHauled {
       // before the mirrored command). A command that never changes side =
       // the tack was aborted.
       if (ts && ts.mode === mode) {
-        this.pending = { inN: ts.inN, vRef: ts.vRef, mode, newSign: -ts.oldSign, until: now + 3000, restoreN: ts.restoreN };
+        this.pending = { inN: ts.inN, vRef: ts.vRef, mode, newSign: -ts.oldSign, until: now + 3000, restoreN: ts.restoreN, autoOut: ts.autoOut };
       }
     }
     if (this.pending) {
@@ -355,7 +389,9 @@ export class CloseHauled {
         // the 4 s count from the command on the new side (Gemini 2nd review)
         this.graceUntil = Math.max(this.graceUntil, now + POST_TACK_GRACE_MS);
         const inN = pe.inN;
-        const outN = mode === "wind" ? this.o.tackExitAwaDeg : inN + TRUE_WIND_EXIT_PLUS_DEG;
+        const outN = mode !== "wind" ? inN + TRUE_WIND_EXIT_PLUS_DEG
+          : this.o.tackExitMode === "manual" ? this.o.tackExitAwaDeg
+          : Math.max(this.o.tackExitAwaDeg, pe.autoOut ?? this.o.tackExitAwaDeg);
         if (this.o.tackExitEnabled && inN < CLOSE_HAULED_MAX_ENTRY_DEG && outN > inN + 0.5) {
           const vNow = i.stwKn;   // the latest reading: the 5 s mean still holds pre-tack speed
           const byLog = pe.vRef != null && vNow != null;
@@ -521,9 +557,8 @@ export class CloseHauled {
     if (this.phase === "exit" && this.ramp) {
       const r = this.ramp;
       const v = this._mean(this.stwHist, now, V_AVG_WINDOW_MS);
-      if (r.byLog && v == null) { r.byLog = false; r.timeFromN = r.curN; r.timeStartTs = now; }
       let target: number;
-      if (r.byLog && v != null && r.vRef != null) {
+      if (v != null && r.vRef != null) {
         r.vMin = Math.min(r.vMin, v);
         r.vPeak = Math.max(r.vPeak, v);
         const goal = (this.o.tackExitRecoverPct / 100) * r.vRef;
@@ -535,11 +570,8 @@ export class CloseHauled {
         target = r.outN - (r.outN - r.inN) * frac;
         if (target < r.curN) r.curN = Math.max(target, r.curN - RAMP_CLOSE_DEG_S * dt);
         else if (target > r.curN && r.vPeak - v > RAMP_REOPEN_DROP_KN) r.curN = Math.min(target, r.curN + RAMP_REOPEN_DEG_S * dt);
-      } else {
-        const frac = clamp((now - r.timeStartTs) / RAMP_TIME_MS, 0, 1);
-        target = r.timeFromN - (r.timeFromN - r.inN) * frac;
-        if (target < r.curN) r.curN = Math.max(target, r.curN - RAMP_CLOSE_DEG_S * dt);
       }
+      // no speed at all: hold where we are (never by time)
       if (r.curN <= r.inN + 0.05) {
         this._write(out, r.inN, now, true);
         out.events.push({ kind: "exit-done", deg: r.inN });

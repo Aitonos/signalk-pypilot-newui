@@ -1,0 +1,143 @@
+// Rev872 (Carlos 2026-12-08: "FALLO GRAVE DE ESTRUCTURA; todo en el
+// BACKEND"): the tack history lived in each screen's localStorage, so it was
+// missing on any other screen, and empty when no visor was in front at the
+// end of the tack. The plugin now records every tack and gybe itself.
+//
+// One JSON line per manoeuvre in <dataDir>/tack-log.jsonl, kept 365 days and
+// at most TACK_LOG_MAX entries. Same entry shape the visor's modal used, plus
+// what the backend knows (windward metres, lowest speed, the exit).
+
+import * as fs from "fs";
+
+export const TACK_LOG_MAX = 2000;
+export const TACK_LOG_KEEP_DAYS = 365;
+
+export interface TackSnapshot { tws: number | null; awa: number | null; sog: number | null }
+
+export interface TackLogEntry {
+  /** End of the manoeuvre (ms). */
+  ts: number;
+  kind: "tack" | "jibe";
+  /** Averages before it started and 5-15 s after it ended (kn, deg). */
+  pre: TackSnapshot;
+  post: TackSnapshot | null;
+  /** post speed / pre speed, %. */
+  retention: number | null;
+  /** Seconds after the end until the speed was back at 95 % of pre. */
+  recoverySec: number | null;
+  executionMs: number | null;
+  cancelled?: boolean;
+  /** Where the speeds come from: the log, or GPS when there is none. */
+  speedSource?: "log" | "gps" | null;
+  /** Metres made to windward in the 60 s after it ended, and the lowest speed. */
+  windwardM?: number | null;
+  minKn?: number | null;
+  /** Commanded angle before it, and the tack exit angle if the exit ran. */
+  entryDeg?: number | null;
+  exitDeg?: number | null;
+  /** "plugin" (recorded here) or "visor" (imported from a screen's old log). */
+  from?: "plugin" | "visor";
+}
+
+function num(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+function snap(v: unknown): TackSnapshot | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  return { tws: num(o.tws), awa: num(o.awa), sog: num(o.sog) };
+}
+
+/** A safe copy of an entry from outside (the visor's import), or null. */
+export function cleanEntry(raw: unknown): TackLogEntry | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  const ts = num(o.ts);
+  if (ts == null || ts < Date.UTC(2020, 0, 1) || ts > Date.now() + 86_400_000) return null;
+  const pre = snap(o.pre);
+  if (!pre) return null;
+  return {
+    ts,
+    kind: o.kind === "jibe" ? "jibe" : "tack",
+    pre,
+    post: snap(o.post),
+    retention: num(o.retention),
+    recoverySec: num(o.recoverySec),
+    executionMs: num(o.executionMs),
+    ...(o.cancelled === true ? { cancelled: true } : {}),
+    from: "visor",
+  };
+}
+
+export class TackLog {
+  private entries: TackLogEntry[] = [];
+  private loaded = false;
+
+  constructor(private file: string) {}
+
+  private load(): void {
+    if (this.loaded) return;
+    this.loaded = true;
+    try {
+      const txt = fs.readFileSync(this.file, "utf8");
+      for (const line of txt.split("\n")) {
+        if (!line.trim()) continue;
+        try { const e = JSON.parse(line); if (e && typeof e.ts === "number") this.entries.push(e); } catch { /* skip a bad line */ }
+      }
+      this.entries.sort((a, b) => a.ts - b.ts);
+    } catch { /* no file yet */ }
+  }
+
+  private prune(now: number): boolean {
+    const before = this.entries.length;
+    const cutoff = now - TACK_LOG_KEEP_DAYS * 86_400_000;
+    this.entries = this.entries.filter((e) => e.ts >= cutoff);
+    if (this.entries.length > TACK_LOG_MAX) this.entries = this.entries.slice(-TACK_LOG_MAX);
+    return this.entries.length !== before;
+  }
+
+  private rewrite(): void {
+    const tmp = this.file + ".tmp";
+    fs.writeFileSync(tmp, this.entries.map((e) => JSON.stringify(e)).join("\n") + (this.entries.length ? "\n" : ""));
+    fs.renameSync(tmp, this.file);
+  }
+
+  add(e: TackLogEntry, now = Date.now()): void {
+    this.load();
+    this.entries.push(e);
+    if (this.prune(now)) this.rewrite();
+    else fs.appendFileSync(this.file, JSON.stringify(e) + "\n");
+  }
+
+  /** Entries since `sinceMs` (0 = all), newest last. */
+  list(sinceMs = 0): TackLogEntry[] {
+    this.load();
+    return this.entries.filter((e) => e.ts >= sinceMs);
+  }
+
+  /** The visor's old local log, sent once: entries within 3 s of one we
+   *  already have are the same manoeuvre. Returns how many were added. */
+  import(raw: unknown[], now = Date.now()): number {
+    this.load();
+    let added = 0;
+    for (const r of raw) {
+      const e = cleanEntry(r);
+      if (!e) continue;
+      if (this.entries.some((x) => Math.abs(x.ts - e.ts) <= 3000)) continue;
+      this.entries.push(e);
+      added++;
+    }
+    if (added) {
+      this.entries.sort((a, b) => a.ts - b.ts);
+      this.prune(now);
+      this.rewrite();
+    }
+    return added;
+  }
+
+  clear(): void {
+    this.load();
+    this.entries = [];
+    this.rewrite();
+  }
+}

@@ -2,7 +2,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { CloseHauled, CloseHauledInput, CloseHauledOutput, CloseHauledOptions } from "../close-hauled";
+import { CloseHauled, CloseHauledInput, CloseHauledOutput, CloseHauledOptions, autoExitAwaDeg } from "../close-hauled";
 
 const DT = 200;
 
@@ -15,7 +15,8 @@ interface Sim {
 }
 
 function sim(opts: Partial<CloseHauledOptions>, cmd: number, base: Partial<CloseHauledInput> = {}): Sim {
-  return { ch: new CloseHauled(opts), t: 1_000_000, cmd, base: { engaged: true, mode: "wind", awaDeg: cmd, awsKn: 20, yawRateDegS: 0, rollRateDegS: 0, stwKn: 7, tackBusy: false, ...base }, log: [] };
+  // the older tests were written for a fixed 41 deg exit
+  return { ch: new CloseHauled({ tackExitMode: "manual", tackExitAwaDeg: 41, ...opts }), t: 1_000_000, cmd, base: { engaged: true, mode: "wind", awaDeg: cmd, awsKn: 20, yawRateDegS: 0, rollRateDegS: 0, stwKn: 7, tackBusy: false, ...base }, log: [] };
 }
 
 /** Run `ms` of ticks with input overrides (a function of elapsed ms allowed). */
@@ -89,16 +90,12 @@ describe("tack exit", () => {
     assert.ok(!events(outs).some((e) => e.kind === "exit-start"));
   });
 
-  it("no log before the tack: closes by time (40 s), never by SOG", () => {
+  it("no speed at all: the exit holds, never closes by time", () => {
     const s = sim({ tackExitEnabled: true }, 33, { stwKn: null });
     run(s, 31_000);
-    const t = tack(s, null as any);
-    const st = events(t).find((e) => e.kind === "exit-start") as any;
-    assert.equal(st.byLog, false);
-    run(s, 20_000, () => ({ stwKn: null, awaDeg: s.cmd }));
-    assert.ok(s.cmd < -36 && s.cmd > -38.5, `half way by time, got ${s.cmd}`);
-    run(s, 25_000, () => ({ stwKn: null, awaDeg: s.cmd }));
-    assert.equal(s.cmd, -33);
+    tack(s, null as any);
+    run(s, 60_000, () => ({ stwKn: null, awaDeg: s.cmd }));
+    assert.equal(s.cmd, -41, "still at the exit angle");
   });
 
   it("a wave spike of the log then a slow-down reopens a little (leaky ratchet)", () => {
@@ -593,5 +590,27 @@ describe("sail of 2026-12-08", () => {
     assert.equal(c.why, "sailor");
     assert.equal(c.cmdDeg, 30);
     assert.equal(c.ownDeg, ours);
+  });
+});
+
+// Carlos 2026-12-08: auto exit never under his 45; light air opens more.
+describe("auto exit angle", () => {
+  it("wind triangle: 45 floor in medium and strong wind, wider in light air", () => {
+    assert.equal(Math.round(autoExitAwaDeg(30, 25.4, 6.5, 45)!), 45);   // 20 kn
+    assert.equal(Math.round(autoExitAwaDeg(33, 18.3, 5.5, 45)!), 45);   // 14 kn
+    assert.equal(Math.round(autoExitAwaDeg(36, 10.9, 4.0, 45)!), 47);   // 8 kn
+    assert.ok(Math.abs(autoExitAwaDeg(40, 8.2, 3.5, 45)! - 53.5) <= 1);  // 6 kn
+    assert.equal(autoExitAwaDeg(33, null, 5, 45), null);
+  });
+
+  it("auto mode uses it at the tack, manual uses the set value", () => {
+    const a = sim({ tackExitEnabled: true, tackExitMode: "auto", tackExitAwaDeg: 45 }, 40, { awsKn: 8.2, stwKn: 3.5, awaDeg: 40 });
+    run(a, 31_000);
+    tack(a, 1.8);
+    assert.ok(a.cmd < -50 && a.cmd > -56, `auto exit ${a.cmd}`);
+    const m = sim({ tackExitEnabled: true, tackExitMode: "manual", tackExitAwaDeg: 45 }, 40, { awsKn: 8.2, stwKn: 3.5, awaDeg: 40 });
+    run(m, 31_000);
+    tack(m, 1.8);
+    assert.equal(m.cmd, -45);
   });
 });

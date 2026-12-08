@@ -119,6 +119,8 @@ export interface TripSummary {
   sampleCount: number;
   /** Rev648: time the trip spent paused (not in durationMs). */
   pausedMs?: number;
+  /** Rev872: time anchored or moored inside the trip (not in durationMs). */
+  anchoredMs?: number;
 }
 
 interface Options {
@@ -160,6 +162,9 @@ export class TripRecorder {
   // Rev330: integración de Ah desde servoCurrent (Amps) × dt (h).
   private energyAhSum = 0; private lastAmpTs: number | null = null;
   private engagedTicks = 0; private allTicks = 0;
+  /** Rev872: time anchored or moored inside the trip, and the last sample. */
+  private anchoredMs = 0;
+  private lastSampleTs: number | null = null;
   private modeShareTicks: Record<string, number> = {};
   private helmTicks: Record<string, number> = {};
   private lastLat: number | null = null; private lastLon: number | null = null;
@@ -260,6 +265,23 @@ export class TripRecorder {
     if (!this.currentFile || this.pausedSince != null) return;
     this.buffer.push(JSON.stringify({ type: "sample", ...s }));
     this.sampleCount += 1;
+    // Rev872 (Carlos 2026-12-08: "el cuaderno no entiende cuando estamos
+    // fondeados"): while autostate says anchored or moored the sample stays
+    // in the file, but the time goes to anchoredMs and nothing else counts -
+    // no averages, no distance (swinging), no tacks (the swing looks like
+    // them). The position still moves on so the next leg starts from here.
+    const stopped = s.state === "anchored" || s.state === "moored";
+    if (this.lastSampleTs != null) {
+      const dt = s.ts - this.lastSampleTs;
+      if (stopped && dt > 0 && dt < 10_000) this.anchoredMs += dt;
+    }
+    this.lastSampleTs = s.ts;
+    if (stopped) {
+      if (typeof s.lat === "number" && typeof s.lon === "number") { this.lastLat = s.lat; this.lastLon = s.lon; this.lastPosTs = s.ts; }
+      this.lastAmpTs = null;
+      if (this.buffer.length > 2000) this.buffer = this.buffer.slice(-2000);
+      return;
+    }
     this.allTicks += 1;
     // Live-accumulate KPIs so stop() is O(1).
     if (typeof s.tws === "number") {
@@ -367,12 +389,14 @@ export class TripRecorder {
 
   // Rev516: shared by stop() and liveSummary().
   private _buildSummary(endTs: number): TripSummary {
-    const durMs = endTs - (this.startTs as number) - this._pausedTotal(endTs);
+    // Rev872: durationMs is the time underway; anchoredMs the rest.
+    const durMs = Math.max(0, endTs - (this.startTs as number) - this._pausedTotal(endTs) - this.anchoredMs);
     return {
       id: this.currentId!,
       startTs: this.startTs as number,
       endTs,
       durationMs: durMs,
+      ...(this.anchoredMs > 0 ? { anchoredMs: this.anchoredMs } : {}),
       distanceNm: this.distanceMeters / 1852,
 
       twsAvgKn: this.twsN > 0 ? this.twsSum / this.twsN : null,
@@ -467,6 +491,7 @@ export class TripRecorder {
     this.voltInSag = false; this.voltSags = 0;
     this.energyAhSum = 0; this.lastAmpTs = null;
     this.engagedTicks = 0; this.allTicks = 0;
+    this.anchoredMs = 0; this.lastSampleTs = null;
     this.modeShareTicks = {};
     this.helmTicks = {};
     this.lastLat = null; this.lastLon = null; this.lastPosTs = 0;

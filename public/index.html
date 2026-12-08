@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev871" />
+  <link rel="stylesheet" href="style.css?v=Rev872" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -1767,7 +1767,14 @@
           </label>
           <div class="hint" data-i18n="smart.ch.exit.hint"></div>
           <div class="row">
-            <label data-i18n="smart.ch.exit.awa">Exit angle (apparent)</label>
+            <label data-i18n="smart.ch.exit.mode">Exit angle</label>
+            <select id="smart-ch-exit-mode">
+              <option value="auto" data-i18n="smart.ch.exit.modeAuto">Automatic</option>
+              <option value="manual" data-i18n="smart.ch.exit.modeManual">Manual</option>
+            </select>
+          </div>
+          <div class="row">
+            <label data-i18n="smart.ch.exit.awa">Angle (the minimum in automatic)</label>
             <select id="smart-ch-exit-awa"></select>
           </div>
           <div class="row">
@@ -3146,6 +3153,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev871"></script>
+  <script src="app.js?v=Rev872"></script>
 </body>
 </html>
