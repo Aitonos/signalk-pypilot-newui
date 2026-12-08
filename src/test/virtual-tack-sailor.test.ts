@@ -45,6 +45,8 @@ function makeSim(opts: { twdDeg: number; headingDeg: number; turnDegPerTick?: nu
     // Rev809: like PypilotClient - ms since a value last arrived. Keys in
     // staleKeys arrived two hours ago (frozen cache, sea trial 2026-11-28).
     getValueAgeMs: (k: string) => (k in values ? ((opts.staleKeys || []).includes(k) ? 7_200_000 : 0) : null),
+    // Rev875: like PypilotClient.getSensor (fresh number or null).
+    getSensor: (k: string) => (typeof values[k] === "number" && !(opts.staleKeys || []).includes(k) ? values[k] as number : null),
   };
   const app = {
     getSelfPath(path: string) {
@@ -721,4 +723,41 @@ describe("virtual tack - only a fresh heading (Rev809, sea trial 2026-11-28 16:5
       assert.equal(sim.writes.filter((w) => w.name === "ap.heading_command" || w.name === "ap.mode").length, 0, "nothing written to pypilot");
     } finally { sim.stop(); }
   });
+});
+
+// Rev875 (GPT + Gemini review of Rev874): the lead target through the bow.
+describe("virtual tack - lead target through the bow (Rev875)", () => {
+  const compassTargets = (sim: ReturnType<typeof makeSim>) =>
+    sim.writes.filter((w) => w.name === "ap.heading_command" && typeof w.value === "number" && Math.abs(Number(w.value)) > 0)
+      .map((w) => Number(w.value));
+
+  it("never writes a compass target more than 12 deg past the final heading, and the tack completes", async () => {
+    // starboard tack, wind from 0, heading 315 (AWA +45): turn to starboard, final heading 45
+    const sim = makeSim({ twdDeg: 0, headingDeg: 315, turnDegPerTick: 1, pypilotHeadings: true });
+    sim.values["imu.heading"] = 315;
+    const p = new AutopilotProvider(sim.client as any, sim.app);
+    p.vtLeadDeg = 45;
+    sim.attach(p);
+    try {
+      await p.startVirtualTack({ direction: "starboard" });
+      assert.ok(await waitFor(() => !p.isVirtualTackActive(), 20_000), "tack ends");
+      assert.equal(p.getVirtualTackState()?.phase, "completed");
+      const pastFinal = compassTargets(sim).map((v) => signedDeg(v - 45));
+      for (const d of pastFinal) assert.ok(d <= 12.5, `compass target ${d.toFixed(1)} deg past the final`);
+      assert.ok(pastFinal.some((d) => d > 0), "the lead did go past the final (it was on)");
+    } finally { sim.stop(); }
+  });
+
+  it("off (0): never a compass target past the final", async () => {
+    const sim = makeSim({ twdDeg: 0, headingDeg: 315, turnDegPerTick: 1, pypilotHeadings: true });
+    sim.values["imu.heading"] = 315;
+    const p = new AutopilotProvider(sim.client as any, sim.app);
+    sim.attach(p);
+    try {
+      await p.startVirtualTack({ direction: "starboard" });
+      assert.ok(await waitFor(() => !p.isVirtualTackActive(), 20_000));
+      for (const v of compassTargets(sim)) assert.ok(signedDeg(v - 45) <= 0.5, `target ${v}`);
+    } finally { sim.stop(); }
+  });
+
 });

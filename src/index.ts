@@ -106,7 +106,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev874";
+const PLUGIN_REVISION = "Rev875";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -144,6 +144,10 @@ const DIRECT_SERVO_RE = /^servo\.(command|position|raw|rawcommand|raw_command|ve
 const WATCH_MED: number = 1;      // 1 Hz - core telemetry watched permanently (voltage, current, engaged)
 const CLOSE_HAULED_WATCH_S: number = 0.2;   // Rev865: 5 Hz, wind modes only
 const CLOSE_HAULED_KEYS = ["wind.direction", "wind.speed", "imu.headingrate", "imu.rollrate"];
+// Rev875 (GPT + Gemini review of Rev874): what pypilot does through a
+// virtual tack, to tell its own rate damping from the boat stalling.
+const VT_TRACE_KEYS = ["imu.heading", "imu.headingrate", "ap.heading_command", "ap.heading_error", "servo.command", "servo.current", "wind.direction", "wind.speed"];
+const VT_TRACE_GAIN_RE = /^ap\.pilot\.[^.]+\.(P|PR|D|DD|FF)gain$/;
 const WATCH_LOW: number = 10;     // 0.1 Hz - resting rate for RangeSettings the user opted-in but is not looking at
 // Rev579 (GPT audit B05): most SSH output kept per command.
 const SSH_OUT_MAX = 256 * 1024;
@@ -7600,8 +7604,9 @@ module.exports = function (app: any) {
     if (out.writeDeg != null && props.allowWrites) {
       _closeHauledSend(out.writeDeg);
     }
+    try { _vtTraceTick(now); } catch { /* silent */ }
     // the 5 Hz watches follow the mode (the 5 s sweep would be late)
-    const want = _closeHauledWatchOn();
+    const want = _closeHauledWatchOn() || _vtTraceOn();
     if (want !== _closeHauledWatching) {
       _closeHauledWatching = want;
       try { _applyWatches(client, lastCatalog); } catch { /* silent */ }
@@ -7622,6 +7627,40 @@ module.exports = function (app: any) {
         _closeHauledQueued = null;
         if (q != null && closeHauled) _closeHauledSend(q);
       });
+  }
+  // Rev875: virtual tack turn trace (5 Hz, one file per tack, last 50 kept).
+  let _vtTrace: { t0: number; rows: Record<string, unknown>[] } | null = null;
+  function _vtTraceOn(): boolean {
+    try { return !!apProvider && apProvider.isVirtualTackActive(); } catch { return false; }
+  }
+  function _vtTraceTick(now: number): void {
+    const on = _vtTraceOn();
+    if (on && !_vtTrace) _vtTrace = { t0: now, rows: [] };
+    if (on && _vtTrace && client) {
+      const v = client.getValues() as Record<string, unknown>;
+      const row: Record<string, unknown> = { t: now - _vtTrace.t0 };
+      for (const k of VT_TRACE_KEYS) row[k] = v[k] ?? null;
+      for (const k of Object.keys(v)) if (VT_TRACE_GAIN_RE.test(k)) row[k] = v[k];
+      row.mode = apProvider?.data.mode ?? null;
+      row.phase = (apProvider as any)?._virtualTack?.phase ?? null;
+      row.speedKn = _closeHauledSpeed().kn;
+      if (_vtTrace.rows.length < 1500) _vtTrace.rows.push(row);
+    }
+    if (!on && _vtTrace) {
+      const tr = _vtTrace;
+      _vtTrace = null;
+      try {
+        const fsx = require("fs"); const px = require("path");
+        const dir = px.join(app.getDataDirPath ? app.getDataDirPath() : ".", "vt-trace");
+        fsx.mkdirSync(dir, { recursive: true });
+        const name = `vt-${new Date(tr.t0).toISOString().replace(/[:.]/g, "-")}.jsonl`;
+        fsx.writeFileSync(px.join(dir, name), tr.rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
+        const files = fsx.readdirSync(dir).filter((f: string) => f.startsWith("vt-")).sort();
+        for (const f of files.slice(0, Math.max(0, files.length - 50))) { try { fsx.unlinkSync(px.join(dir, f)); } catch { /* silent */ } }
+        // eslint-disable-next-line no-console
+        console.log(`[vt-trace] ${name} ${tr.rows.length} rows`);
+      } catch (e: any) { app.debug?.(`[vt-trace] ${e?.message || e}`); }
+    }
   }
   function _closeHauledStart(): void {
     if (_closeHauledTimer) return;
@@ -9132,6 +9171,8 @@ module.exports = function (app: any) {
     // Rev865: close-hauled helpers need the vane and the IMU rates at 5 Hz,
     // but only while engaged in a wind mode (else the usual rates).
     if (_closeHauledWatchOn() && CLOSE_HAULED_KEYS.includes(name)) return CLOSE_HAULED_WATCH_S;
+    // Rev875: during a virtual tack, the turn trace at 5 Hz.
+    if (_vtTraceOn() && (VT_TRACE_KEYS.includes(name) || VT_TRACE_GAIN_RE.test(name))) return CLOSE_HAULED_WATCH_S;
     if (name === "imu.headingrate") return WATCH_MED;
     // Rev573 (audit 3.8.0 #A): the gains themselves, always. They were
     // only watched while the visor's Tune tab was on screen, so the

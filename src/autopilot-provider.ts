@@ -1450,10 +1450,30 @@ export class AutopilotProvider {
         const stepTargetRad = remainingIntermediates[0];
         await this.setTarget(stepTargetRad, true);
         checkCancelled();
-        // Rev874: lead target on the last leg of a tack (see vtLeadDeg).
-        const leadOn = this.vtLeadDeg > 0 && geometry.maneuverKind === "tack" && remainingIntermediates.length === 1;
-        const turnSign = Math.sign(geometry.deltaHRad) || 1;
+        // Rev874/Rev875: lead target on the last leg of a tack (see
+        // vtLeadDeg), reworked after the GPT + Gemini review:
+        //  - remaining turn WITH SIGN in the turn's direction; reached or
+        //    passed = out to the handover (with abs() a boat that swung past
+        //    the window during a Wi-Fi gap was pushed on: final + 70, a spiral);
+        //  - the target never more than VT_LEAD_MAX_OVER_DEG past the final
+        //    (5 when the tack exit already opened it), whatever happens;
+        //  - ratchet: it only moves on in the turn's direction (a wave that
+        //    pushed the bow back no longer took rudder off);
+        //  - only with a heading under 0.5 s old (30 deg stale at 10 deg/s);
+        //  - no net 10 deg of progress in 12 s (in irons) = back to the final;
+        //  - only for a tack from close-hauled (|start angle| <= 60).
+        const VT_LEAD_MAX_OVER_DEG = finalAngleRadOverride != null ? 5 : 12;
+        const leadOn = this.vtLeadDeg > 0 && geometry.maneuverKind === "tack"
+          && remainingIntermediates.length === 1 && Math.abs(originalAngleRadParam) <= 60 * DEG_TO_RAD;
+        const hStep = this._readHeadingRad();
+        const turnSign = (hStep !== null ? Math.sign(shortestArcRad(stepTargetRad, hStep)) : 0) || Math.sign(geometry.deltaHRad) || 1;
         let leadWrittenRad: number | null = null;
+        let leadDisabled = false;
+        let leadSince: { ts: number; rem: number } | null = null;
+        const freshHeadingRad = (): number | null => {
+          const v = (this.client as any).getSensor ? (this.client as any).getSensor("imu.heading", 500) : null;
+          return typeof v === "number" ? v * DEG_TO_RAD : null;
+        };
 
         // Poll heading until we reach the intermediate within tolerance,
         // OR pypilot has not moved the hull in PYPILOT_STUCK_MS → abort.
@@ -1479,26 +1499,39 @@ export class AutopilotProvider {
             break;
           }
           if (hNow !== null) {
+            // remaining turn, signed: > 0 still to go, <= 0 reached or passed
+            const signedRemDeg = turnSign * shortestArcRad(stepTargetRad, hNow) * RAD_TO_DEG;
             if (
               isAtTarget({
                 hNowRad: hNow,
                 hTargetRad: stepTargetRad,
                 toleranceDeg: DEFAULT_PHASE_TOLERANCE_DEG,
               })
+              || (leadOn && signedRemDeg <= DEFAULT_PHASE_TOLERANCE_DEG)
             ) {
               break;
             }
-            // only once the final is closer than the lead: before that the
-            // final itself is the bigger error (more rudder)
-            const remDeg = Math.abs(shortestArcRad(stepTargetRad, hNow)) * RAD_TO_DEG;
-            if (leadOn && remDeg < this.vtLeadDeg) {
-              // the target stays vtLeadDeg ahead of the bow in the turn's
-              // direction; rewritten when it has moved 3 deg
-              const leadRad = normalizeTwoPi(hNow + turnSign * this.vtLeadDeg * DEG_TO_RAD);
-              if (leadWrittenRad === null || Math.abs(shortestArcRad(leadRad, leadWrittenRad)) * RAD_TO_DEG >= 3) {
-                leadWrittenRad = leadRad;
-                await this.setTarget(leadRad, true);
+            if (leadOn && !leadDisabled && signedRemDeg < this.vtLeadDeg) {
+              const hFresh = freshHeadingRad();
+              if (leadSince === null) leadSince = { ts: Date.now(), rem: signedRemDeg };
+              if (Date.now() - leadSince.ts > 12_000 && leadSince.rem - signedRemDeg < 10) {
+                // in irons: more rudder will not turn a stopped boat
+                leadDisabled = true;
+                leadWrittenRad = null;
+                try { await this.setTarget(stepTargetRad, true); } catch { /* the loop goes on */ }
                 checkCancelled();
+                // eslint-disable-next-line no-console
+                console.log(`[virtual-tack ${vtId}] lead off: no progress through the bow`);
+              } else if (hFresh !== null) {
+                const remFresh = turnSign * shortestArcRad(stepTargetRad, hFresh) * RAD_TO_DEG;
+                const aheadDeg = Math.min(this.vtLeadDeg, remFresh + VT_LEAD_MAX_OVER_DEG);
+                const leadRad = normalizeTwoPi(hFresh + turnSign * aheadDeg * DEG_TO_RAD);
+                const advance = leadWrittenRad === null ? Infinity : turnSign * shortestArcRad(leadRad, leadWrittenRad) * RAD_TO_DEG;
+                if (aheadDeg > 0 && advance >= 3) {
+                  leadWrittenRad = leadRad;
+                  try { await this.setTarget(leadRad, true); } catch { /* the loop goes on */ }
+                  checkCancelled();
+                }
               }
             }
             if (lastHeadingRad === null) {
@@ -1521,7 +1554,7 @@ export class AutopilotProvider {
           if (hNow === null && leadOn && leadWrittenRad !== null) {
             // no heading: back to the plain final target, never a lead blind
             leadWrittenRad = null;
-            await this.setTarget(stepTargetRad, true);
+            try { await this.setTarget(stepTargetRad, true); } catch { /* the loop goes on */ }
             checkCancelled();
           }
           await sleep(500);
