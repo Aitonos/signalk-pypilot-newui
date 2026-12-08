@@ -27648,9 +27648,14 @@
     s = s.replace(/(\d+(?:[.,]\d+)?)\s*(V|A|kn|nd)\b/g, (_, n, u) => `${n} ${w[u === "nd" ? "kn" : u]}`);
     s = s.replace(/(\d+)[.,](\d+)/g, (_, a, b) => `${a}${w.dec}${b}`);
     if (lang === "es") s = s.replace(/\bAIS\b/g, "ais");
-    // Rev864 (Carlos): the Spanish voice read "Pypilot" as "pipiloto".
-    // Only what is spoken changes; the screen still says Pypilot.
-    if (lang === "es") s = s.replace(/\bpypilot\b/gi, "Paipailot");
+    // Rev864/Rev871 (Carlos): the Spanish voice read "Pypilot" as
+    // "pipiloto" / "paipiloto" and "TinyPilot" as "tainipiloto" (it maps
+    // "pilot" to "piloto" even inside a made-up word). Spelled by syllables
+    // it says them as they are said. Only what is spoken changes.
+    if (lang === "es") {
+      s = s.replace(/\btiny\s*pilot\b/gi, "Tai ni pai lot");
+      s = s.replace(/\bpy\s*pilot\b/gi, "Pai pai lot");
+    }
     return s;
   }
   function _alSpeak(text) {
