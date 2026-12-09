@@ -92,7 +92,7 @@ export interface ConfigStats {
   config: TackConfig | null;
   firstTs: number;
   lastTs: number;
-  bands: Record<string, { n: number; windwardM: number | null; minKn: number | null; recoverySec: number | null; retention: number | null }>;
+  bands: Record<string, { n: number; vmgKn: number | null; windwardM: number | null; minKn: number | null; recoverySec: number | null; retention: number | null }>;
 }
 
 const mean = (xs: number[]): number | null => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 10) / 10 : null);
@@ -120,6 +120,7 @@ export function compareConfigs(entries: TackLogEntry[]): ConfigStats[] {
       const nums = (k: keyof TackLogEntry) => rows.map((e) => e[k]).filter((v): v is number => typeof v === "number");
       bands[b.id] = {
         n: rows.length,
+        vmgKn: mean(nums("vmgKn")),
         windwardM: mean(nums("windwardM")),
         minKn: mean(nums("minKn")),
         recoverySec: mean(nums("recoverySec")),

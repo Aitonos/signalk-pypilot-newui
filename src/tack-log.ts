@@ -31,6 +31,9 @@ export interface TackLogEntry {
   speedSource?: "log" | "gps" | null;
   /** Metres made to windward in the 60 s after it ended, and the lowest speed. */
   windwardM?: number | null;
+  /** Rev877: VMG (kn) in the 60 s after it, and before it. */
+  vmgKn?: number | null;
+  vmgPreKn?: number | null;
   minKn?: number | null;
   /** Commanded angle before it, and the tack exit angle if the exit ran. */
   entryDeg?: number | null;

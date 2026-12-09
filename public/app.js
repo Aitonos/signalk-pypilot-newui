@@ -695,7 +695,7 @@
       "ch.say.kick": "Header: bearing away {deg} degrees.",
       "ch.say.kickShadow": "Anti-header test: would have borne away {deg} degrees.",
       "ch.say.backed": "Wind on the other side. Take the helm.",
-      "ch.tackReport": "Tack: speed dropped to {min} knots; a minute later, {end}. Made {m} m towards the wind.{exit}",
+      "ch.tackReport": "Tack: speed dropped to {min} knots; a minute later, {end}. VMG over that minute {vmg} knots (before {pre}).{exit}",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (log)",
       "ch.tackReportExit": " Tack exit at {deg}°.",
@@ -2522,7 +2522,7 @@
       "ch.say.kick": "Rolada: arribando {deg} grados.",
       "ch.say.kickShadow": "Prueba anti-rolada: habría arribado {deg} grados.",
       "ch.say.backed": "Viento por la otra amura. Toma el timón.",
-      "ch.tackReport": "Virada: la velocidad bajó a {min} nudos y al minuto ibas a {end}. Ganaste {m} m hacia el viento.{exit}",
+      "ch.tackReport": "Virada: la velocidad bajó a {min} nudos y al minuto ibas a {end}. VMG de ese minuto {vmg} nudos (antes {pre}).{exit}",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (corredera)",
       "ch.tackReportExit": " Salida de virada a {deg}°.",
@@ -4457,7 +4457,7 @@
       "ch.say.kick": "Dreher: falle {deg} Grad ab.",
       "ch.say.kickShadow": "Anti-Dreher-Test: wäre {deg} Grad abgefallen.",
       "ch.say.backed": "Wind auf dem anderen Bug. Übernehmen Sie das Ruder.",
-      "ch.tackReport": "Wende: Fahrt fiel auf {min} Knoten, eine Minute später {end}. {m} m Höhe gewonnen.{exit}",
+      "ch.tackReport": "Wende: Fahrt fiel auf {min} Knoten, eine Minute später {end}. VMG in dieser Minute {vmg} Knoten (vorher {pre}).{exit}",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (Logge)",
       "ch.tackReportExit": " Wende-Ausgang bei {deg}°.",
@@ -6258,7 +6258,7 @@
       "ch.say.kick": "Refusante : j'abats de {deg} degrés.",
       "ch.say.kickShadow": "Essai anti-refusante : aurait abattu de {deg} degrés.",
       "ch.say.backed": "Vent sur l'autre amure. Prenez la barre.",
-      "ch.tackReport": "Virement : la vitesse est tombée à {min} nœuds, une minute après {end}. {m} m gagnés au vent.{exit}",
+      "ch.tackReport": "Virement : vitesse tombée à {min} nœuds, une minute après {end}. VMG sur cette minute {vmg} nœuds (avant {pre}).{exit}",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (loch)",
       "ch.tackReportExit": " Sortie de virement à {deg}°.",
@@ -14249,8 +14249,10 @@
     // "45deg B" or "45deg E" instead of the bare absolute value.
     let awaSignedSum = 0, awaSignedN = 0;
     let hx = 0, hy = 0, hN = 0;
+    let vmg = 0, vmgN = 0;   // Rev877: speed towards the wind, sog x cos(TWA)
     for (const s of _tackStats.samples) {
       if (s.ts < fromTs || s.ts > toTs) continue;
+      if (typeof s.sog === "number" && typeof s.twaSigned === "number") { vmg += s.sog * Math.cos(Math.abs(s.twaSigned)); vmgN += 1; }
       if (typeof s.hdg === "number") { hx += Math.cos(s.hdg); hy += Math.sin(s.hdg); hN += 1; }
       if (typeof s.tws === "number")     { tws += s.tws;     twsN += 1; }
       if (typeof s.awaAbs === "number")  { awa += s.awaAbs;  awaN += 1; }
@@ -14265,6 +14267,7 @@
       awa: awaN > 0 ? awa / awaN : null,
       awaSide: awaSignedN > 0 ? (awaSignedSum >= 0 ? "E" : "B") : null,
       sog: sogN > 0 ? sog / sogN : null,
+      vmg: vmgN > 0 ? vmg / vmgN : null,
       hdg: hN > 0 ? ((Math.atan2(hy, hx) * RAD2DEG) + 360) % 360 : null,
     };
   }
@@ -14734,7 +14737,7 @@
       const card = document.createElement("div");
       card.style.cssText = "border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12px";
       const bands = Object.entries(c.bands || {}).map(([b, st]) =>
-        `<div>${b} kn · <b>${st.n}</b> ${es ? "viradas" : "tacks"} · <b>${n1(st.windwardM)} m</b> · ${es ? "mín" : "min"} ${n1(st.minKn)} kn · ${es ? "recup." : "rec."} ${n1(st.recoverySec)} s</div>`).join("");
+        `<div>${b} kn · <b>${st.n}</b> ${es ? "viradas" : "tacks"} · VMG <b>${n1(st.vmgKn)} kn</b> · ${es ? "mín" : "min"} ${n1(st.minKn)} kn · ${es ? "recup." : "rec."} ${n1(st.recoverySec)} s</div>`).join("");
       card.innerHTML = `<div style="font-weight:700">${describe(c.config)}</div>
         <div style="opacity:0.6">${c.config ? c.config.rev : "?"}${c.config && c.config.profile ? " · " + c.config.profile : ""} · ${new Date(c.firstTs).toLocaleDateString()} – ${new Date(c.lastTs).toLocaleDateString()}</div>
         <div style="margin:4px 0">${bands}</div>`;
@@ -14837,6 +14840,8 @@
     set("tack-stats-awa-after",  compassStats ? hdgFmt(post, true) : awaFmt(post, true));
     set("tack-stats-sog-before", (pre?.sog == null ? "--" : pre.sog.toFixed(1) + " kn"));
     set("tack-stats-sog-after",  fmt(post?.sog, " kn", 1));
+    set("tack-stats-vmg-before", (pre?.vmg == null ? "--" : pre.vmg.toFixed(1) + " kn"));   // Rev877
+    set("tack-stats-vmg-after",  fmt(post?.vmg, " kn", 1));
     // Rev224: execution time (from arming-to-executing switch to
     // completion). Shown as "X.Y s" when available.
     set("tack-stats-time", _tackStats.executionMs != null
@@ -16189,6 +16194,7 @@
       // Rev865: toast only - to compare exit angles on the water.
       const kn = (v) => (v == null ? "?" : String(v).replace(".", t("route.decimal") || "."));
       msg = t("ch.tackReport").replace("{m}", String(ev.windwardM)).replace("{min}", kn(ev.minKn)).replace("{end}", kn(ev.endKn))
+        .replace("{vmg}", kn(ev.vmgKn)).replace("{pre}", kn(ev.vmgPreKn))
         .replace("{src}", "")
         .replace("{exit}", ev.exitDeg != null ? t("ch.tackReportExit").replace("{deg}", String(ev.exitDeg)) : "");
       speak = false;

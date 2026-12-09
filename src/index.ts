@@ -108,7 +108,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev876";
+const PLUGIN_REVISION = "Rev877";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -5194,19 +5194,19 @@ module.exports = function (app: any) {
           const entries = _tackLog().list();
           const iso = (ms: number | null | undefined) => (typeof ms === "number" ? new Date(ms).toISOString().replace("T", " ").slice(0, 19) : null);
           const head = ["Date (UTC)", "Kind", "Cancelled", "Wind before (kn)", "AWA before", "Speed before (kn)", "AWA after", "Speed after (kn)",
-            "Lowest speed (kn)", "Retention %", "Recovery (s)", "Turn (s)", "Windward 60 s (m)", "Entry angle", "Exit angle",
+            "Lowest speed (kn)", "Retention %", "Recovery (s)", "Turn (s)", "VMG before (kn)", "VMG 60 s after (kn)", "Entry angle", "Exit angle",
             "Speed from", "Config id", "Plugin", "Profile", ...TACK_TUNING_FIELDS];
           const rows = entries.map((e: any) => [
             iso(e.ts), e.kind, e.cancelled ? "yes" : "", e.pre?.tws, e.pre?.awa, e.pre?.sog, e.post?.awa, e.post?.sog,
             e.minKn, e.retention, e.recoverySec, typeof e.executionMs === "number" ? Math.round(e.executionMs / 100) / 10 : null,
-            e.windwardM, e.entryDeg, e.exitDeg, e.speedSource, e.cfgId, e.cfg?.rev, e.cfg?.profile,
+            e.vmgPreKn, e.vmgKn, e.entryDeg, e.exitDeg, e.speedSource, e.cfgId, e.cfg?.rev, e.cfg?.profile,
             ...TACK_TUNING_FIELDS.map((f) => { const v = e.cfg?.settings?.[f]; return v === undefined ? null : typeof v === "object" ? JSON.stringify(v) : v; }),
           ]);
           const ch = _tuningLog().list().map((c) => [iso(c.ts), c.field, c.from == null ? null : String(c.from), c.to == null ? null : String(c.to), c.who]);
-          const cmp: unknown[][] = [["Config id", "Plugin", "Profile", "Wind band (kn)", "Tacks", "Windward 60 s (m)", "Lowest speed (kn)", "Recovery (s)", "Retention %", "First", "Last", "Settings"]];
+          const cmp: unknown[][] = [["Config id", "Plugin", "Profile", "Wind band (kn)", "Tacks", "VMG 60 s after (kn)", "Lowest speed (kn)", "Recovery (s)", "Retention %", "First", "Last", "Settings"]];
           for (const c of compareConfigs(entries)) {
             for (const [band, st] of Object.entries(c.bands)) {
-              cmp.push([c.cfgId, c.config?.rev ?? null, c.config?.profile ?? null, band, st.n, st.windwardM, st.minKn, st.recoverySec, st.retention, iso(c.firstTs), iso(c.lastTs), JSON.stringify(c.config?.settings ?? {})]);
+              cmp.push([c.cfgId, c.config?.rev ?? null, c.config?.profile ?? null, band, st.n, st.vmgKn, st.minKn, st.recoverySec, st.retention, iso(c.firstTs), iso(c.lastTs), JSON.stringify(c.config?.settings ?? {})]);
             }
           }
           const buf = buildXlsx([
@@ -7543,20 +7543,22 @@ module.exports = function (app: any) {
   const TACK_POST_FROM_MS = 5_000;
   const TACK_POST_TO_MS = 15_000;
   const TACK_REPORT_MS = 60_000;
-  let _tackSamples: { ts: number; tws: number | null; awa: number | null; spd: number | null }[] = [];
+  let _tackSamples: { ts: number; tws: number | null; awa: number | null; spd: number | null; vmg: number | null }[] = [];
   let _tackSampleLast = 0;
   let _tackRepWasBusy = false;
-  let _tackRepEntry: { startTs: number; absDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null }; cfg: TackConfig } | null = null;
+  let _tackRepEntry: { startTs: number; absDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null }; preVmg: number | null; cfg: TackConfig } | null = null;
   let _tackRep: {
     t0: number; last: number; startTs: number; m: number; vMin: number; covered: number;
     entryDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null };
+    preVmg: number | null;
     exitOn: boolean; exitDeg: number | null; recoverySec: number | null; source: "log" | "gps" | null;
     cfg: TackConfig;
   } | null = null;
   function _tackAvg(from: number, to: number) {
-    let tws = 0, twsN = 0, awa = 0, awaN = 0, awaS = 0, spd = 0, spdN = 0;
+    let tws = 0, twsN = 0, awa = 0, awaN = 0, awaS = 0, spd = 0, spdN = 0, vmg = 0, vmgN = 0;
     for (const s of _tackSamples) {
       if (s.ts < from || s.ts > to) continue;
+      if (s.vmg != null) { vmg += s.vmg; vmgN++; }
       if (s.tws != null) { tws += s.tws; twsN++; }
       if (s.awa != null) { awa += Math.abs(s.awa); awaS += s.awa; awaN++; }
       if (s.spd != null) { spd += s.spd; spdN++; }
@@ -7566,6 +7568,7 @@ module.exports = function (app: any) {
       awa: awaN ? awa / awaN : null,
       side: awaN ? (awaS >= 0 ? 1 : -1) : null,
       sog: spdN ? spd / spdN : null,
+      vmg: vmgN ? vmg / vmgN : null,
     };
   }
   const _r1 = (v: number | null) => (v == null ? null : Math.round(v * 10) / 10);
@@ -7577,7 +7580,12 @@ module.exports = function (app: any) {
       let tws: number | null = null, awa: number | null = null;
       try { const v = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.speedTrue") : null, now, 3000); tws = v == null ? null : v * 1.943844; } catch { tws = null; }
       try { const v = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.angleApparent") : null, now, 3000); awa = v == null ? null : v * D; } catch { awa = null; }
-      _tackSamples.push({ ts: now, tws, awa, spd: stwKn });
+      // Rev877 (Carlos: "hablar directamente de VMG, que es lo que entendemos
+      // los navegantes"): speed towards the wind, speed x cos(true wind angle)
+      let twaS: number | null = null;
+      try { twaS = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.angleTrueWater") : null, now, 3000); } catch { twaS = null; }
+      const vmgS = stwKn != null && twaS != null ? stwKn * Math.cos(Math.abs(twaS)) : null;
+      _tackSamples.push({ ts: now, tws, awa, spd: stwKn, vmg: vmgS });
       _tackSamples = _tackSamples.filter((s) => now - s.ts <= 130_000);
     }
     if (busy && !_tackRepWasBusy) {
@@ -7589,6 +7597,7 @@ module.exports = function (app: any) {
         absDeg: windMode ? cmdAbs : null,
         sign: pre.side,
         pre: { tws: _r1(pre.tws), awa: _r1(pre.awa), sog: _r1(pre.sog) },
+        preVmg: _r1(pre.vmg),
         // Rev876: the settings this tack is sailed with
         cfg: tackSnapshot(props as any, PLUGIN_REVISION, (() => { try { const v = client?.getValues()["profile"]; return typeof v === "string" ? v : null; } catch { return null; } })()),
       };
@@ -7597,7 +7606,7 @@ module.exports = function (app: any) {
       const e = _tackRepEntry;
       _tackRep = {
         t0: now, last: now, startTs: e.startTs, m: 0, vMin: Infinity, covered: 0,
-        entryDeg: e.absDeg, sign: e.sign, pre: e.pre,
+        entryDeg: e.absDeg, sign: e.sign, pre: e.pre, preVmg: e.preVmg,
         exitOn: false, exitDeg: null, recoverySec: null, source: _closeHauledSpeed().source,
         cfg: e.cfg,
       };
@@ -7638,6 +7647,9 @@ module.exports = function (app: any) {
       ...(cancelled ? { cancelled: true } : {}),
       speedSource: r.source,
       windwardM: r.covered >= 45 ? Math.round(r.m) : null,
+      // Rev877: VMG in the minute after (= windward metres / 60 s) and before
+      vmgKn: r.covered >= 45 ? _r1((r.m / r.covered) * 1.943844) : null,
+      vmgPreKn: r.preVmg,
       minKn: Number.isFinite(r.vMin) ? _r1(r.vMin) : null,
       entryDeg: r.entryDeg != null ? Math.round(r.entryDeg) : null,
       exitDeg: r.exitOn ? r.exitDeg : null,
@@ -7649,7 +7661,7 @@ module.exports = function (app: any) {
     // the visor's 60 s report: upwind tacks that went through, with enough data
     if (!upwind || cancelled || entry.windwardM == null || r.entryDeg == null || r.entryDeg >= 60) return;
     const rep = {
-      kind: "tack-report", windwardM: entry.windwardM, minKn: entry.minKn, endKn: _r1(endAvg.sog),
+      kind: "tack-report", windwardM: entry.windwardM, vmgKn: entry.vmgKn, vmgPreKn: entry.vmgPreKn, minKn: entry.minKn, endKn: _r1(endAvg.sog),
       source: r.source, entryDeg: entry.entryDeg, exitDeg: entry.exitDeg,
     };
     // eslint-disable-next-line no-console

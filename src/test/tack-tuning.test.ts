@@ -15,7 +15,7 @@ const tack = (ts: number, tws: number, m: number, cfgProps: Record<string, unkno
   const cfg = snapshot(cfgProps, "Rev876", "ceñida");
   return {
     ts, kind: "tack", pre: { tws, awa: 33, sog: 5 }, post: { tws, awa: 41, sog: 4 },
-    retention: 80, recoverySec: 20, executionMs: 9000, windwardM: m, minKn: 2.5,
+    retention: 80, recoverySec: 20, executionMs: 9000, windwardM: m, vmgKn: Math.round(m / 60 * 1.943844 * 10) / 10, minKn: 2.5,
     cfg: cfg as any, cfgId: configId(cfg), ...over,
   };
 };
@@ -49,6 +49,7 @@ describe("tack tuning", () => {
     assert.equal(a.bands[">16"].n, 1);
     assert.equal(b.bands["8-12"].n, 2, "cancelled and gybe left out");
     assert.equal(b.bands["8-12"].windwardM, 72);
+    assert.ok(b.bands["8-12"].vmgKn! > a.bands["8-12"].vmgKn!, "VMG compares the same way");
   });
 
   it("the change log keeps what was written", () => {
