@@ -695,7 +695,11 @@
       "ch.say.kick": "Header: bearing away {deg} degrees.",
       "ch.say.kickShadow": "Anti-header test: would have borne away {deg} degrees.",
       "ch.say.backed": "Wind on the other side. Take the helm.",
-      "ch.tackReport": "Tack: speed dropped to {min} knots; a minute later, {end}. VMG over that minute {vmg} knots (before {pre}).{exit}",
+      "ch.tackReport": "{rating}: down to {min} knots, and {end} a minute later. Kept {pct} % of the VMG ({vmg} of {pre}).{exit}",
+      "ch.tackReportPlain": "Tack: down to {min} knots, and {end} a minute later. VMG {vmg} knots.{exit}",
+      "ch.rateGood": "Very good tack",
+      "ch.rateNormal": "Normal tack",
+      "ch.rateLow": "Low performance",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (log)",
       "ch.tackReportExit": " Tack exit at {deg}°.",
@@ -1676,7 +1680,7 @@
       "maneuver.jibe.cancelled": "JIBE CANCELLED",
       "maneuver.verdict.good":   "good tack",
       "maneuver.verdict.normal": "normal tack",
-      "maneuver.verdict.lost":   "poor tack",
+      "maneuver.verdict.lost":   "low performance",
       "maneuver.verdict.cancelled": "CANCELLED",
       "maneuver.verdict.measuring": "measuring post-tack…",
       // Trips (Setup card + list + detail + share card)
@@ -2522,7 +2526,11 @@
       "ch.say.kick": "Rolada: arribando {deg} grados.",
       "ch.say.kickShadow": "Prueba anti-rolada: habría arribado {deg} grados.",
       "ch.say.backed": "Viento por la otra amura. Toma el timón.",
-      "ch.tackReport": "Virada: la velocidad bajó a {min} nudos y al minuto ibas a {end}. VMG de ese minuto {vmg} nudos (antes {pre}).{exit}",
+      "ch.tackReport": "{rating}: bajaste a {min} nudos y en un minuto ya ibas a {end}. Mantuviste el {pct} % del VMG ({vmg} de {pre}).{exit}",
+      "ch.tackReportPlain": "Virada: bajaste a {min} nudos y en un minuto ya ibas a {end}. VMG {vmg} nudos.{exit}",
+      "ch.rateGood": "Muy buena virada",
+      "ch.rateNormal": "Virada normal",
+      "ch.rateLow": "Bajo rendimiento",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (corredera)",
       "ch.tackReportExit": " Salida de virada a {deg}°.",
@@ -3509,7 +3517,7 @@
       "maneuver.jibe.cancelled": "TRASLUCHADA CANCELADA",
       "maneuver.verdict.good":   "buena virada",
       "maneuver.verdict.normal": "virada normal",
-      "maneuver.verdict.lost":   "virada pérdida",
+      "maneuver.verdict.lost":   "bajo rendimiento",
       "maneuver.verdict.cancelled": "CANCELADA",
       "maneuver.verdict.measuring": "midiendo post-virada…",
       // Viajes (Setup card + lista + detalle + share card)
@@ -4457,7 +4465,11 @@
       "ch.say.kick": "Dreher: falle {deg} Grad ab.",
       "ch.say.kickShadow": "Anti-Dreher-Test: wäre {deg} Grad abgefallen.",
       "ch.say.backed": "Wind auf dem anderen Bug. Übernehmen Sie das Ruder.",
-      "ch.tackReport": "Wende: Fahrt fiel auf {min} Knoten, eine Minute später {end}. VMG in dieser Minute {vmg} Knoten (vorher {pre}).{exit}",
+      "ch.tackReport": "{rating}: runter auf {min} Knoten, eine Minute später {end}. {pct} % der VMG gehalten ({vmg} von {pre}).{exit}",
+      "ch.tackReportPlain": "Wende: runter auf {min} Knoten, eine Minute später {end}. VMG {vmg} Knoten.{exit}",
+      "ch.rateGood": "Sehr gute Wende",
+      "ch.rateNormal": "Normale Wende",
+      "ch.rateLow": "Schwache Leistung",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (Logge)",
       "ch.tackReportExit": " Wende-Ausgang bei {deg}°.",
@@ -5335,7 +5347,7 @@
       "maneuver.jibe.cancelled": "HALSE ABGEBROCHEN",
       "maneuver.verdict.good": "gute Wende",
       "maneuver.verdict.normal": "normale Wende",
-      "maneuver.verdict.lost": "schwache Wende",
+      "maneuver.verdict.lost": "schwache Leistung",
       "maneuver.verdict.cancelled": "ABGEBROCHEN",
       "maneuver.verdict.measuring": "messe nach der Wende…",
       "trips.delConfirm": "Diesen Törn löschen?",
@@ -6258,7 +6270,11 @@
       "ch.say.kick": "Refusante : j'abats de {deg} degrés.",
       "ch.say.kickShadow": "Essai anti-refusante : aurait abattu de {deg} degrés.",
       "ch.say.backed": "Vent sur l'autre amure. Prenez la barre.",
-      "ch.tackReport": "Virement : vitesse tombée à {min} nœuds, une minute après {end}. VMG sur cette minute {vmg} nœuds (avant {pre}).{exit}",
+      "ch.tackReport": "{rating} : tombé à {min} nœuds, et {end} une minute après. {pct} % du VMG conservé ({vmg} sur {pre}).{exit}",
+      "ch.tackReportPlain": "Virement : tombé à {min} nœuds, et {end} une minute après. VMG {vmg} nœuds.{exit}",
+      "ch.rateGood": "Très bon virement",
+      "ch.rateNormal": "Virement normal",
+      "ch.rateLow": "Faible rendement",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (loch)",
       "ch.tackReportExit": " Sortie de virement à {deg}°.",
@@ -7136,7 +7152,7 @@
       "maneuver.jibe.cancelled": "EMPANNAGE ANNULÉ",
       "maneuver.verdict.good": "bon virement",
       "maneuver.verdict.normal": "virement normal",
-      "maneuver.verdict.lost": "virement faible",
+      "maneuver.verdict.lost": "faible rendement",
       "maneuver.verdict.cancelled": "ANNULÉ",
       "maneuver.verdict.measuring": "mesure après le virement…",
       "trips.delConfirm": "Supprimer cette sortie ?",
@@ -16193,9 +16209,15 @@
     else if (ev.kind === "tack-report") {
       // Rev865: toast only - to compare exit angles on the water.
       const kn = (v) => (v == null ? "?" : String(v).replace(".", t("route.decimal") || "."));
-      msg = t("ch.tackReport").replace("{m}", String(ev.windwardM)).replace("{min}", kn(ev.minKn)).replace("{end}", kn(ev.endKn))
+      // Rev878 (Carlos 2026-12-09): a rating and the share of the VMG kept
+      // (80 % or more very good, under 60 % low performance)
+      const pct = (typeof ev.vmgKn === "number" && typeof ev.vmgPreKn === "number" && ev.vmgPreKn > 0.3)
+        ? Math.round(ev.vmgKn / ev.vmgPreKn * 100) : null;
+      const rating = pct == null ? "" : pct >= 80 ? t("ch.rateGood") : pct >= 60 ? t("ch.rateNormal") : t("ch.rateLow");
+      msg = t(pct == null ? "ch.tackReportPlain" : "ch.tackReport")
+        .replace("{rating}", rating).replace("{pct}", String(pct))
+        .replace("{min}", kn(ev.minKn)).replace("{end}", kn(ev.endKn))
         .replace("{vmg}", kn(ev.vmgKn)).replace("{pre}", kn(ev.vmgPreKn))
-        .replace("{src}", "")
         .replace("{exit}", ev.exitDeg != null ? t("ch.tackReportExit").replace("{deg}", String(ev.exitDeg)) : "");
       speak = false;
     }
