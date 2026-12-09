@@ -20,8 +20,9 @@ import { DisplayPresets } from "./display-presets";
 import { BlackBox, BlackBoxSample } from "./black-box";
 import { pruneLogDir } from "./log-retention";
 import { NavRemoteNudge } from "./nav-remote-nudge";
-import { TackLog, TackLogEntry } from "./tack-log";
-import { TuningLog, TackConfig, snapshot as tackSnapshot, configId as tackConfigId, diffSettings, compareConfigs, TACK_TUNING_FIELDS } from "./tack-tuning";
+import { TackLog, TackLogEntry, withoutCurve } from "./tack-log";
+import { analyzeTack, tackRating, TackSample, POST2_TO_S as TACK_CLOSE_S, PRE_FROM_S as TACK_PRE_FROM_S } from "./tack-analysis";
+import { TuningLog, TackConfig, snapshot as tackSnapshot, configId as tackConfigId, diffSettings, compareConfigs, TACK_TUNING_FIELDS, TACK_ALGO_VERSION } from "./tack-tuning";
 import { buildXlsx } from "./xlsx-lite";
 import { CloseHauled, CLOSE_HAULED_DEFAULTS, AntiHeaderMode, CloseHauledEvent, TackExitMode, autoExitAwaDeg } from "./close-hauled";
 import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route-nav";
@@ -108,7 +109,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev878";
+const PLUGIN_REVISION = "Rev879";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -5187,26 +5188,40 @@ module.exports = function (app: any) {
         const sx = _boatPinOf().session(req);
         const who = `${sx.valid ? (sx.alias ?? "?") : "?"} · rollback ${id}`;
         for (const c of diffSettings(before, props as any)) _tuningLog().add({ ts: Date.now(), field: c.field, from: c.from ?? null, to: c.to ?? null, who });
-        res.json({ ok: true, cfgId: id, settings: cfg.settings, note: cfg.rev !== PLUGIN_REVISION ? `sailed with ${cfg.rev}; the plugin code now is ${PLUGIN_REVISION}` : null });
+        const algo = cfg.algo ?? null;
+        res.json({ ok: true, cfgId: id, settings: cfg.settings, note: algo !== TACK_ALGO_VERSION ? `sailed with tack algorithm ${algo ?? "(before Rev879, " + cfg.rev + ")"}; the plugin's is ${TACK_ALGO_VERSION}` : null });
       });
       router.get("/tack-log/export.xlsx", (_req: any, res: any) => {
         try {
           const entries = _tackLog().list();
           const iso = (ms: number | null | undefined) => (typeof ms === "number" ? new Date(ms).toISOString().replace("T", " ").slice(0, 19) : null);
-          const head = ["Date (UTC)", "Kind", "Cancelled", "Wind before (kn)", "AWA before", "Speed before (kn)", "AWA after", "Speed after (kn)",
-            "Lowest speed (kn)", "Retention %", "Recovery (s)", "Turn (s)", "VMG before (kn)", "VMG 60 s after (kn)", "Entry angle", "Exit angle",
-            "Speed from", "Config id", "Plugin", "Profile", ...TACK_TUNING_FIELDS];
-          const rows = entries.map((e: any) => [
-            iso(e.ts), e.kind, e.cancelled ? "yes" : "", e.pre?.tws, e.pre?.awa, e.pre?.sog, e.post?.awa, e.post?.sog,
-            e.minKn, e.retention, e.recoverySec, typeof e.executionMs === "number" ? Math.round(e.executionMs / 100) / 10 : null,
-            e.vmgPreKn, e.vmgKn, e.entryDeg, e.exitDeg, e.speedSource, e.cfgId, e.cfg?.rev, e.cfg?.profile,
-            ...TACK_TUNING_FIELDS.map((f) => { const v = e.cfg?.settings?.[f]; return v === undefined ? null : typeof v === "object" ? JSON.stringify(v) : v; }),
-          ]);
+          // Rev879: the analysis columns (empty for tacks recorded before it)
+          const head = ["Date (UTC)", "Kind", "Cancelled", "Rating", "Lost (s)", "Lost (m)", "Reference VMG (kn)", "From",
+            "Wind before (kn)", "AWA before", "Speed before (kn)", "AWA after", "Speed after (kn)",
+            "Lowest speed (kn)", "Lowest at (s)", "Back at 90 % (s)", "Bow in the wind (s)", "Turn (s)", "Heading change", "Overshoot",
+            "VMG before (kn)", "VMG after (kn)", "VMG through it (kn)", "Wind shift", "Side before", "Polar before %", "Polar after %", "Flags",
+            "Retention %", "Recovery 95 % from end (s)", "Entry angle", "Exit angle",
+            "Speed from", "Config id", "Tack algorithm", "Plugin", "Profile", ...TACK_TUNING_FIELDS];
+          const rows = entries.map((e: any) => {
+            const a = e.analysis || {};
+            return [
+              iso(e.ts), e.kind, e.cancelled ? "yes" : "", e.rating ?? null, a.lostSec ?? null, a.lostM ?? null, a.refKn ?? null, a.refFrom ?? null,
+              e.pre?.tws, e.pre?.awa, e.pre?.sog, e.post?.awa, e.post?.sog,
+              a.minKn ?? e.minKn ?? null, a.minAtS ?? null, a.recoverS ?? null, a.eyeS ?? null,
+              typeof e.executionMs === "number" ? Math.round(e.executionMs / 100) / 10 : null, a.headingTurnDeg ?? null, a.overshootDeg ?? null,
+              a.vmgPreKn ?? null, a.vmgPostKn ?? null, a.vmgKn ?? null, a.shiftDeg ?? null, a.preSide ?? null, a.polarPrePct ?? null, a.polarPostPct ?? null,
+              Array.isArray(a.flags) ? a.flags.join(" ") : null,
+              e.retention, e.recoverySec, e.entryDeg, e.exitDeg, e.speedSource, e.cfgId, e.cfg?.algo ?? null, e.cfg?.rev, e.cfg?.profile,
+              ...TACK_TUNING_FIELDS.map((f) => { const v = e.cfg?.settings?.[f]; return v === undefined ? null : typeof v === "object" ? JSON.stringify(v) : v; }),
+            ];
+          });
           const ch = _tuningLog().list().map((c) => [iso(c.ts), c.field, c.from == null ? null : String(c.from), c.to == null ? null : String(c.to), c.who]);
-          const cmp: unknown[][] = [["Config id", "Plugin", "Profile", "Wind band (kn)", "Tacks", "VMG 60 s after (kn)", "Lowest speed (kn)", "Recovery (s)", "Retention %", "First", "Last", "Settings"]];
+          const cmp: unknown[][] = [["Config id", "Tack algorithm", "Profile", "Wind band (kn)", "Tacks", "Few data", "Lost (s), median", "Lost 25 %", "Lost 75 %",
+            "Lowest speed (kn)", "Back at 90 % (s)", "Overshoot", "First", "Last", "Settings"]];
           for (const c of compareConfigs(entries)) {
             for (const [band, st] of Object.entries(c.bands)) {
-              cmp.push([c.cfgId, c.config?.rev ?? null, c.config?.profile ?? null, band, st.n, st.vmgKn, st.minKn, st.recoverySec, st.retention, iso(c.firstTs), iso(c.lastTs), JSON.stringify(c.config?.settings ?? {})]);
+              cmp.push([c.cfgId, c.config?.algo ?? null, c.config?.profile ?? null, band, st.n, st.few ? "yes" : "", st.lostSec, st.lostP25, st.lostP75,
+                st.minKn, st.recoverS, st.overshootDeg, iso(c.firstTs), iso(c.lastTs), JSON.stringify(c.config?.settings ?? {})]);
             }
           }
           const buf = buildXlsx([
@@ -5223,8 +5238,18 @@ module.exports = function (app: any) {
       router.get("/tack-log", (req: any, res: any) => {
         const days = Number(req.query?.days);
         const since = Number.isFinite(days) && days > 0 ? Date.now() - days * 86_400_000 : 0;
-        try { res.json({ entries: _tackLog().list(since) }); }
+        try { res.json({ entries: _tackLog().list(since).map(withoutCurve) }); }
         catch (e: any) { res.status(500).json({ error: String(e?.message || e) }); }
+      });
+      // Rev879: one tack in full (with its curve), for its report on the visor.
+      router.get("/tack-log/entry", (req: any, res: any) => {
+        const ts = Number(req.query?.ts);
+        if (!Number.isFinite(ts)) return res.status(400).json({ error: "ts" });
+        try {
+          const e = _tackLog().get(ts);
+          if (!e) return res.status(404).json({ error: "not found" });
+          res.json({ entry: e });
+        } catch (e: any) { res.status(500).json({ error: String(e?.message || e) }); }
       });
       // A screen's old local log, sent once; duplicates are skipped.
       router.post("/tack-log/import", (req: any, res: any) => {
@@ -7534,33 +7559,35 @@ module.exports = function (app: any) {
     }
   }
   // Rev865 (GPT review) / Rev872 (Carlos 2026-12-08, "todo en el BACKEND"):
-  // every tack and gybe is recorded here, with or without a screen open:
-  // averages before and after, speed retention and recovery, metres made to
-  // windward and the lowest speed in the 60 s after it, and whether the tack
-  // exit ran. It goes to the tack history (src/tack-log.ts); upwind tacks
-  // also get the 60 s report on the visor. Speeds: log, else GPS.
+  // every tack and gybe is recorded here, with or without a screen open.
+  // Rev879 (Carlos 2026-12-09, the Gandul race report): what the tack cost
+  // is measured from the START of the manoeuvre on the GPS track, against
+  // the VMG before and after it (src/tack-analysis.ts). The entry is closed
+  // 120 s after the end (the steady VMG after it may only come at 90-120 s),
+  // or when the next tack starts. It goes to the tack
+  // history (src/tack-log.ts); upwind tacks also get the report on the visor.
   const TACK_PRE_MS = 10_000;
   const TACK_POST_FROM_MS = 5_000;
   const TACK_POST_TO_MS = 15_000;
-  const TACK_REPORT_MS = 60_000;
-  let _tackSamples: { ts: number; tws: number | null; awa: number | null; spd: number | null; vmg: number | null }[] = [];
+  const TACK_SAMPLES_KEEP_MS = 300_000;
+  type _TackSampleRow = TackSample & { spd: number | null };
+  let _tackSamples: _TackSampleRow[] = [];
   let _tackSampleLast = 0;
   let _tackRepWasBusy = false;
-  let _tackRepEntry: { startTs: number; absDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null }; preVmg: number | null; cfg: TackConfig } | null = null;
+  let _tackRepEntry: { startTs: number; absDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null }; preSamples: _TackSampleRow[]; cfg: TackConfig } | null = null;
   let _tackRep: {
-    t0: number; last: number; startTs: number; m: number; vMin: number; covered: number;
+    t0: number; startTs: number;
     entryDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null };
-    preVmg: number | null;
-    exitOn: boolean; exitDeg: number | null; recoverySec: number | null; source: "log" | "gps" | null;
+    preSamples: _TackSampleRow[];
+    exitOn: boolean; exitDeg: number | null; source: "log" | "gps" | null;
     cfg: TackConfig;
   } | null = null;
   function _tackAvg(from: number, to: number) {
-    let tws = 0, twsN = 0, awa = 0, awaN = 0, awaS = 0, spd = 0, spdN = 0, vmg = 0, vmgN = 0;
+    let tws = 0, twsN = 0, awa = 0, awaN = 0, awaS = 0, spd = 0, spdN = 0;
     for (const s of _tackSamples) {
       if (s.ts < from || s.ts > to) continue;
-      if (s.vmg != null) { vmg += s.vmg; vmgN++; }
-      if (s.tws != null) { tws += s.tws; twsN++; }
-      if (s.awa != null) { awa += Math.abs(s.awa); awaS += s.awa; awaN++; }
+      if (s.twsKn != null) { tws += s.twsKn; twsN++; }
+      if (s.awaDeg != null) { awa += Math.abs(s.awaDeg); awaS += s.awaDeg; awaN++; }
       if (s.spd != null) { spd += s.spd; spdN++; }
     }
     return {
@@ -7568,28 +7595,126 @@ module.exports = function (app: any) {
       awa: awaN ? awa / awaN : null,
       side: awaN ? (awaS >= 0 ? 1 : -1) : null,
       sog: spdN ? spd / spdN : null,
-      vmg: vmgN ? vmg / vmgN : null,
     };
   }
   const _r1 = (v: number | null) => (v == null ? null : Math.round(v * 10) / 10);
+  /** One sample for the tack analysis: every value 3 s old at most. */
+  function _tackSampleNow(now: number, stwKn: number | null): _TackSampleRow {
+    const D = 180 / Math.PI;
+    const KN = 1.943844;
+    const fresh = (path: string, maxMs = 3000): number | null => {
+      try { return freshNumber(app.getSelfPath ? app.getSelfPath(path) : null, now, maxMs); } catch { return null; }
+    };
+    let lat: number | null = null, lon: number | null = null;
+    try {
+      const p = app.getSelfPath ? app.getSelfPath("navigation.position") : null;
+      const ts = Date.parse(String(p?.timestamp ?? ""));
+      if (isLatLon(p?.value) && Number.isFinite(ts) && Math.abs(now - ts) <= 3000) { lat = p.value.latitude; lon = p.value.longitude; }
+    } catch { /* none */ }
+    // true heading: like the COG; else the compass plus the variation
+    let hdg = fresh("navigation.headingTrue");
+    if (hdg == null) {
+      const mag = fresh("navigation.headingMagnetic");
+      if (mag != null) {
+        let vari = 0;
+        try { const v = app.getSelfPath ? app.getSelfPath("navigation.magneticVariation") : null; if (typeof v?.value === "number" && Number.isFinite(v.value)) vari = v.value; } catch { /* 0 */ }
+        hdg = mag + vari;
+      }
+    }
+    let heel: number | null = null;
+    try {
+      const n: any = app.getSelfPath ? app.getSelfPath("navigation.attitude") : null;
+      const ts = Date.parse(String(n?.timestamp ?? ""));
+      if (Number.isFinite(ts) && Math.abs(now - ts) <= 3000 && typeof n?.value?.roll === "number" && Number.isFinite(n.value.roll)) heel = n.value.roll * D;
+    } catch { /* none */ }
+    const sog = fresh("navigation.speedOverGround");
+    const cog = fresh("navigation.courseOverGroundTrue");
+    const awa = fresh("environment.wind.angleApparent");
+    const aws = fresh("environment.wind.speedApparent");
+    const tws = fresh("environment.wind.speedTrue");
+    const polar = fresh("performance.polarSpeed", 5000);
+    const deg = (r: number | null) => (r == null ? null : ((r * D) % 360 + 360) % 360);
+    return {
+      ts: now, lat, lon,
+      sogKn: sog == null ? null : sog * KN,
+      cogDeg: deg(cog),
+      hdgDeg: deg(hdg),
+      awaDeg: awa == null ? null : awa * D,
+      awsKn: aws == null ? null : aws * KN,
+      heelDeg: heel,
+      twsKn: tws == null ? null : tws * KN,
+      polarKn: polar == null ? null : polar * KN,
+      spd: stwKn,
+    };
+  }
+  /** Close the tack: analyse it, keep it, and send the report. `nextStartTs`
+   *  = the next tack started before the 120 s were up. */
+  function _tackFinalize(r: NonNullable<typeof _tackRep>, now: number, nextStartTs: number | null): void {
+    _tackRep = null;
+    const oldest = _tackSamples.length ? _tackSamples[0].ts : Infinity;
+    const all = [...r.preSamples.filter((s) => s.ts < oldest), ..._tackSamples];
+    const post = _tackAvg(r.t0 + TACK_POST_FROM_MS, r.t0 + TACK_POST_TO_MS);
+    const endAvg = _tackAvg(now - 5000, now);
+    // the AWA still on the side it started = the boat did not go through
+    const cancelled = r.sign != null && post.side != null && post.side === r.sign;
+    const upwind = r.pre.awa != null && r.pre.awa < 90;
+    // back at 95 % of the speed before, counted from the end (as before Rev879)
+    let recoverySec: number | null = null;
+    if (r.pre.sog != null && r.pre.sog >= 0.5) {
+      const hit = _tackSamples.find((s) => s.ts >= r.t0 + 2000 && s.ts <= r.t0 + 60_000 && (nextStartTs == null || s.ts < nextStartTs) && s.spd != null && s.spd >= 0.95 * (r.pre.sog as number));
+      if (hit) recoverySec = Math.round((hit.ts - r.t0) / 100) / 10;
+    }
+    let analysis: ReturnType<typeof analyzeTack> | null = null;
+    try { analysis = analyzeTack(all, r.startTs, r.t0, nextStartTs); } catch (e: any) { app.debug?.(`[tack-analysis] ${e?.message || e}`); }
+    const rated = upwind && !cancelled && analysis ? tackRating(analysis.lostSec, r.pre.tws) : null;
+    const entry: TackLogEntry = {
+      ts: r.t0,
+      kind: upwind ? "tack" : "jibe",
+      pre: r.pre,
+      post: { tws: _r1(post.tws), awa: _r1(post.awa), sog: _r1(post.sog) },
+      retention: r.pre.sog != null && r.pre.sog > 0 && post.sog != null ? Math.round(post.sog / r.pre.sog * 1000) / 10 : null,
+      recoverySec,
+      executionMs: r.t0 - r.startTs,
+      ...(cancelled ? { cancelled: true } : {}),
+      speedSource: r.source,
+      // Rev879: from the analysis (start of the manoeuvre to 60 s after it)
+      windwardM: analysis?.windwardM ?? null,
+      vmgKn: analysis?.vmgKn ?? null,
+      vmgPreKn: analysis?.vmgPreKn ?? null,
+      minKn: analysis?.minKn ?? null,
+      entryDeg: r.entryDeg != null ? Math.round(r.entryDeg) : null,
+      exitDeg: r.exitOn ? r.exitDeg : null,
+      from: "plugin",
+      cfg: r.cfg,
+      cfgId: tackConfigId(r.cfg),
+      ...(analysis ? { analysis } : {}),
+      rating: rated,
+    };
+    try { _tackLog().add(entry); } catch (e: any) { app.debug?.(`[tack-log] ${e?.message || e}`); }
+    // the visor's report: upwind tacks that went through and were measured
+    if (!upwind || cancelled || !analysis || analysis.lostSec == null) return;
+    const rep = {
+      kind: "tack-report", ts: entry.ts, lostSec: analysis.lostSec, lostM: analysis.lostM, rating: rated,
+      refKn: analysis.refKn, vmgPreKn: analysis.vmgPreKn, vmgPostKn: analysis.vmgPostKn, minKn: analysis.minKn,
+      recoverS: analysis.recoverS, flags: analysis.flags,
+      // what visors from before Rev879 read
+      windwardM: entry.windwardM, vmgKn: entry.vmgKn, endKn: _r1(endAvg.sog), source: r.source, entryDeg: entry.entryDeg, exitDeg: entry.exitDeg,
+    };
+    // eslint-disable-next-line no-console
+    console.log(`[close-hauled] ${JSON.stringify(rep)}`);
+    _closeHauledPublish(rep as any);
+    try { _userLogWrite({ user: "Smart Pilot", level: null, deviceId: null, device: "close-hauled", ip: null }, "close-hauled:tack-report", { value: analysis.lostSec }, 200); } catch { /* silent */ }
+  }
   function _tackReportTick(now: number, busy: boolean, windMode: boolean, cmd: number | null, stwKn: number | null): void {
-    // 1 Hz samples of the last 2 minutes
+    // 1 Hz samples of the last 5 minutes
     if (now - _tackSampleLast >= 1000) {
       _tackSampleLast = now;
-      const D = 180 / Math.PI;
-      let tws: number | null = null, awa: number | null = null;
-      try { const v = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.speedTrue") : null, now, 3000); tws = v == null ? null : v * 1.943844; } catch { tws = null; }
-      try { const v = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.angleApparent") : null, now, 3000); awa = v == null ? null : v * D; } catch { awa = null; }
-      // Rev877 (Carlos: "hablar directamente de VMG, que es lo que entendemos
-      // los navegantes"): speed towards the wind, speed x cos(true wind angle)
-      let twaS: number | null = null;
-      try { twaS = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.angleTrueWater") : null, now, 3000); } catch { twaS = null; }
-      const vmgS = stwKn != null && twaS != null ? stwKn * Math.cos(Math.abs(twaS)) : null;
-      _tackSamples.push({ ts: now, tws, awa, spd: stwKn, vmg: vmgS });
-      _tackSamples = _tackSamples.filter((s) => now - s.ts <= 130_000);
+      _tackSamples.push(_tackSampleNow(now, stwKn));
+      while (_tackSamples.length && now - _tackSamples[0].ts > TACK_SAMPLES_KEEP_MS) _tackSamples.shift();
     }
     if (busy && !_tackRepWasBusy) {
-      _tackRep = null;
+      // the tack before is closed here: cut short by this one
+      if (_tackRep) _tackFinalize(_tackRep, now, now);
       const pre = _tackAvg(now - TACK_PRE_MS, now);
       const cmdAbs = cmd != null ? Math.abs(((cmd % 360) + 540) % 360 - 180) : null;
       _tackRepEntry = {
@@ -7597,7 +7722,8 @@ module.exports = function (app: any) {
         absDeg: windMode ? cmdAbs : null,
         sign: pre.side,
         pre: { tws: _r1(pre.tws), awa: _r1(pre.awa), sog: _r1(pre.sog) },
-        preVmg: _r1(pre.vmg),
+        // what the analysis needs from before the start, if the manoeuvre is long
+        preSamples: _tackSamples.filter((s) => s.ts >= now + TACK_PRE_FROM_S * 1000 - 5000),
         // Rev876: the settings this tack is sailed with
         cfg: tackSnapshot(props as any, PLUGIN_REVISION, (() => { try { const v = client?.getValues()["profile"]; return typeof v === "string" ? v : null; } catch { return null; } })()),
       };
@@ -7605,69 +7731,16 @@ module.exports = function (app: any) {
     if (!busy && _tackRepWasBusy && _tackRepEntry) {
       const e = _tackRepEntry;
       _tackRep = {
-        t0: now, last: now, startTs: e.startTs, m: 0, vMin: Infinity, covered: 0,
-        entryDeg: e.absDeg, sign: e.sign, pre: e.pre, preVmg: e.preVmg,
-        exitOn: false, exitDeg: null, recoverySec: null, source: _closeHauledSpeed().source,
+        t0: now, startTs: e.startTs,
+        entryDeg: e.absDeg, sign: e.sign, pre: e.pre, preSamples: e.preSamples,
+        exitOn: false, exitDeg: null, source: _closeHauledSpeed().source,
         cfg: e.cfg,
       };
       _tackRepEntry = null;
     }
     _tackRepWasBusy = busy;
     if (!_tackRep || busy) return;
-    const r = _tackRep;
-    const dt = Math.min(1, (now - r.last) / 1000);
-    r.last = now;
-    let twa: number | null = null;
-    try { twa = freshNumber(app.getSelfPath ? app.getSelfPath("environment.wind.angleTrueWater") : null, now, 3000); } catch { twa = null; }
-    if (stwKn != null && twa != null) {
-      r.m += (stwKn / 1.943844) * Math.cos(Math.abs(twa)) * dt;
-      r.covered += dt;
-    }
-    if (stwKn != null) {
-      r.vMin = Math.min(r.vMin, stwKn);
-      if (r.recoverySec == null && r.pre.sog != null && r.pre.sog >= 0.5 && stwKn >= 0.95 * r.pre.sog && now - r.t0 >= 2000) {
-        r.recoverySec = Math.round((now - r.t0) / 100) / 10;
-      }
-    }
-    if (now - r.t0 < TACK_REPORT_MS) return;
-    _tackRep = null;
-    const post = _tackAvg(r.t0 + TACK_POST_FROM_MS, r.t0 + TACK_POST_TO_MS);
-    const endAvg = _tackAvg(now - 5000, now);
-    // the AWA still on the side it started = the boat did not go through
-    const cancelled = r.sign != null && post.side != null && post.side === r.sign;
-    const upwind = r.pre.awa != null && r.pre.awa < 90;
-    const entry: TackLogEntry = {
-      ts: r.t0,
-      kind: upwind ? "tack" : "jibe",
-      pre: r.pre,
-      post: { tws: _r1(post.tws), awa: _r1(post.awa), sog: _r1(post.sog) },
-      retention: r.pre.sog != null && r.pre.sog > 0 && post.sog != null ? Math.round(post.sog / r.pre.sog * 1000) / 10 : null,
-      recoverySec: r.recoverySec,
-      executionMs: r.t0 - r.startTs,
-      ...(cancelled ? { cancelled: true } : {}),
-      speedSource: r.source,
-      windwardM: r.covered >= 45 ? Math.round(r.m) : null,
-      // Rev877: VMG in the minute after (= windward metres / 60 s) and before
-      vmgKn: r.covered >= 45 ? _r1((r.m / r.covered) * 1.943844) : null,
-      vmgPreKn: r.preVmg,
-      minKn: Number.isFinite(r.vMin) ? _r1(r.vMin) : null,
-      entryDeg: r.entryDeg != null ? Math.round(r.entryDeg) : null,
-      exitDeg: r.exitOn ? r.exitDeg : null,
-      from: "plugin",
-      cfg: r.cfg,
-      cfgId: tackConfigId(r.cfg),
-    };
-    try { _tackLog().add(entry); } catch (e: any) { app.debug?.(`[tack-log] ${e?.message || e}`); }
-    // the visor's 60 s report: upwind tacks that went through, with enough data
-    if (!upwind || cancelled || entry.windwardM == null || r.entryDeg == null || r.entryDeg >= 60) return;
-    const rep = {
-      kind: "tack-report", windwardM: entry.windwardM, vmgKn: entry.vmgKn, vmgPreKn: entry.vmgPreKn, minKn: entry.minKn, endKn: _r1(endAvg.sog),
-      source: r.source, entryDeg: entry.entryDeg, exitDeg: entry.exitDeg,
-    };
-    // eslint-disable-next-line no-console
-    console.log(`[close-hauled] ${JSON.stringify(rep)}`);
-    _closeHauledPublish(rep as any);
-    try { _userLogWrite({ user: "Smart Pilot", level: null, deviceId: null, device: "close-hauled", ip: null }, "close-hauled:tack-report", { value: rep.windwardM }, 200); } catch { /* silent */ }
+    if (now - _tackRep.t0 >= TACK_CLOSE_S * 1000) _tackFinalize(_tackRep, now, null);
   }
   function _closeHauledTick(): void {
     if (!closeHauled || !client || !apProvider) return;
@@ -7769,15 +7842,16 @@ module.exports = function (app: any) {
   }
   function _closeHauledStart(): void {
     if (_closeHauledTimer) return;
-    // Rev876: a new plugin version is a change of algorithm: log it once
+    // Rev876: a new version of the tack code is a change of algorithm: log
+    // it once. Rev879: TACK_ALGO_VERSION, not every plugin release.
     try {
       const fsx = require("fs"); const px = require("path");
-      const f = px.join(app.getDataDirPath ? app.getDataDirPath() : ".", "tack-tuning-rev.txt");
+      const f = px.join(app.getDataDirPath ? app.getDataDirPath() : ".", "tack-tuning-algo.txt");
       let last: string | null = null;
       try { last = String(fsx.readFileSync(f, "utf8")).trim() || null; } catch { last = null; }
-      if (last !== PLUGIN_REVISION) {
-        _tuningLog().add({ ts: Date.now(), field: "revision", from: last, to: PLUGIN_REVISION, who: "plugin update" });
-        fsx.writeFileSync(f, PLUGIN_REVISION);
+      if (last !== TACK_ALGO_VERSION) {
+        _tuningLog().add({ ts: Date.now(), field: "algorithm", from: last, to: TACK_ALGO_VERSION, who: `plugin update (${PLUGIN_REVISION})` });
+        fsx.writeFileSync(f, TACK_ALGO_VERSION);
       }
     } catch { /* not critical */ }
     closeHauled = new CloseHauled(_closeHauledOpts());

@@ -695,14 +695,57 @@
       "ch.say.kick": "Header: bearing away {deg} degrees.",
       "ch.say.kickShadow": "Anti-header test: would have borne away {deg} degrees.",
       "ch.say.backed": "Wind on the other side. Take the helm.",
-      "ch.tackReport": "{rating}: down to {min} knots, and {end} a minute later. Kept {pct} % of the VMG ({vmg} of {pre}).{exit}",
-      "ch.tackReportPlain": "Tack: down to {min} knots, and {end} a minute later. VMG {vmg} knots.{exit}",
       "ch.rateGood": "Very good tack",
       "ch.rateNormal": "Normal tack",
       "ch.rateLow": "Low performance",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (log)",
       "ch.tackReportExit": " Tack exit at {deg}°.",
+      "ch.tackLoss": "{rating}: {sec} s lost ({m} m to windward). Slowest {min} kn, back to 90 % speed after {rec} s.{exit}",
+      "ch.tackLossPlain": "{rating}: {sec} s lost ({m} m to windward). Slowest {min} kn.{exit}",
+      "tackRep.titleTack": "Tack · {time}",
+      "tackRep.titleGybe": "Gybe · {time}",
+      "tackRep.loading": "Loading…",
+      "tackRep.notFound": "No report for this tack: it was recorded before tack analysis existed.",
+      "tackRep.chartTitle": "Speed and VMG through the tack (seconds from the start)",
+      "tackRep.lgRef": "Reference VMG",
+      "tackRep.heel": "Heel",
+      "tackRep.mkStart": "start",
+      "tackRep.mkCross": "bow",
+      "tackRep.mkCrossGybe": "stern",
+      "tackRep.mkEnd": "end",
+      "tackRep.kLost": "Lost",
+      "tackRep.kRef": "Reference VMG",
+      "tackRep.refAfter": "after",
+      "tackRep.refBefore": "before",
+      "tackRep.kVmg": "VMG before → after",
+      "tackRep.kMin": "Slowest",
+      "tackRep.kRec": "Back to 90 % speed",
+      "tackRep.kEye": "Bow in the wind",
+      "tackRep.kTurn": "Manoeuvre",
+      "tackRep.kOver": "Overshoot",
+      "tackRep.kWind": "True wind",
+      "tackRep.shift": "shift",
+      "tackRep.kExit": "Exit angle",
+      "tackRep.kPolar": "% of polar before → after",
+      "tackRep.sideStbd": "starboard",
+      "tackRep.sidePort": "port",
+      "tackRep.hStart": "0 s · the manoeuvre starts, wind on {side}",
+      "tackRep.hCross": "{s} s · bow through the wind ({eye} s within 20°)",
+      "tackRep.hCrossGybe": "{s} s · stern through the wind",
+      "tackRep.hEnd": "{s} s · manoeuvre over",
+      "tackRep.hMin": "{s} s · slowest, {kn} kn",
+      "tackRep.hRec": "{s} s · back to 90 % of the speed before",
+      "tackRep.fWindShift": "The wind shifted {deg}° during the tack: treat these numbers with care.",
+      "tackRep.fBackToBack": "The next tack came within 90 s: measured up to it, against the VMG before.",
+      "tackRep.fNotSteady": "Not steady yet 60–90 s after (still speeding up or not back at its angle): measured against the VMG before.",
+      "tackRep.fNoPosition": "No GPS position: distance worked out from speed and course.",
+      "tackRep.fNotRecovered": "Never got back to 90 % of the speed before.",
+      "tackRep.fNoWind": "No wind data: the loss could not be measured.",
+      "tackRep.explain": "Lost = the distance to windward an instant tack would have made and this one did not, and the time it takes to sail it back.",
+      "tackLog.rowAnalysed": "Wind {tws} kn · slowest {min} kn · 90 % after {rec} s",
+      "tackLog.medianLost": "Median lost",
+      "tackLog.bestLost": "Best tack",
       "ch.say.vaneFrozen": "The vane is not moving: anti-header paused.",
       "smart.gust.title":          "Gust strategy",
       "smart.gust.hint":           "Detects when AWS jumps 5 kn+ in 5 s and applies the chosen action.",
@@ -2526,14 +2569,57 @@
       "ch.say.kick": "Rolada: arribando {deg} grados.",
       "ch.say.kickShadow": "Prueba anti-rolada: habría arribado {deg} grados.",
       "ch.say.backed": "Viento por la otra amura. Toma el timón.",
-      "ch.tackReport": "{rating}: bajaste a {min} nudos y en un minuto ya ibas a {end}. Mantuviste el {pct} % del VMG ({vmg} de {pre}).{exit}",
-      "ch.tackReportPlain": "Virada: bajaste a {min} nudos y en un minuto ya ibas a {end}. VMG {vmg} nudos.{exit}",
       "ch.rateGood": "Muy buena virada",
       "ch.rateNormal": "Virada normal",
       "ch.rateLow": "Bajo rendimiento",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (corredera)",
       "ch.tackReportExit": " Salida de virada a {deg}°.",
+      "ch.tackLoss": "{rating}: {sec} s perdidos ({m} m a barlovento). Mínima {min} kn; de nuevo al 90 % a los {rec} s.{exit}",
+      "ch.tackLossPlain": "{rating}: {sec} s perdidos ({m} m a barlovento). Mínima {min} kn.{exit}",
+      "tackRep.titleTack": "Virada · {time}",
+      "tackRep.titleGybe": "Trasluchada · {time}",
+      "tackRep.loading": "Cargando…",
+      "tackRep.notFound": "Esta virada no tiene informe: se grabó antes del análisis de viradas.",
+      "tackRep.chartTitle": "Velocidad y VMG en la virada (segundos desde el inicio)",
+      "tackRep.lgRef": "VMG de referencia",
+      "tackRep.heel": "Escora",
+      "tackRep.mkStart": "inicio",
+      "tackRep.mkCross": "proa",
+      "tackRep.mkCrossGybe": "popa",
+      "tackRep.mkEnd": "fin",
+      "tackRep.kLost": "Perdido",
+      "tackRep.kRef": "VMG de referencia",
+      "tackRep.refAfter": "después",
+      "tackRep.refBefore": "antes",
+      "tackRep.kVmg": "VMG antes → después",
+      "tackRep.kMin": "Velocidad mínima",
+      "tackRep.kRec": "De nuevo al 90 %",
+      "tackRep.kEye": "Proa al viento",
+      "tackRep.kTurn": "Maniobra",
+      "tackRep.kOver": "Sobrepaso",
+      "tackRep.kWind": "Viento real",
+      "tackRep.shift": "rolada",
+      "tackRep.kExit": "Ángulo de salida",
+      "tackRep.kPolar": "% de polar antes → después",
+      "tackRep.sideStbd": "estribor",
+      "tackRep.sidePort": "babor",
+      "tackRep.hStart": "0 s · empieza la maniobra, viento por {side}",
+      "tackRep.hCross": "{s} s · la proa cruza el viento ({eye} s a menos de 20°)",
+      "tackRep.hCrossGybe": "{s} s · la popa cruza el viento",
+      "tackRep.hEnd": "{s} s · termina la maniobra",
+      "tackRep.hMin": "{s} s · velocidad mínima, {kn} kn",
+      "tackRep.hRec": "{s} s · de nuevo al 90 % de la velocidad de antes",
+      "tackRep.fWindShift": "El viento roló {deg}° durante la virada: tómalo con cautela.",
+      "tackRep.fBackToBack": "La siguiente virada llegó antes de 90 s: medida hasta ella, contra la VMG de antes.",
+      "tackRep.fNotSteady": "A los 60–90 s aún no iba estable (acelerando o sin volver a su ángulo): medida contra la VMG de antes.",
+      "tackRep.fNoPosition": "Sin posición GPS: distancia calculada con la velocidad y el rumbo.",
+      "tackRep.fNotRecovered": "No volvió al 90 % de la velocidad de antes.",
+      "tackRep.fNoWind": "Sin datos de viento: no se pudo medir la pérdida.",
+      "tackRep.explain": "Perdido = lo que una virada instantánea habría ganado a barlovento y esta no, y el tiempo que cuesta recuperarlo.",
+      "tackLog.rowAnalysed": "Viento {tws} kn · mínima {min} kn · 90 % a los {rec} s",
+      "tackLog.medianLost": "Pérdida mediana",
+      "tackLog.bestLost": "Mejor virada",
       "ch.say.vaneFrozen": "La veleta no se mueve: anti-rolada en pausa.",
       "smart.gust.title":          "Estrategia frente a rachas",
       "smart.gust.hint":           "Detecta cuando el AWS sube 5 kn o más en 5 s y aplica la acción elegida.",
@@ -4465,14 +4551,57 @@
       "ch.say.kick": "Dreher: falle {deg} Grad ab.",
       "ch.say.kickShadow": "Anti-Dreher-Test: wäre {deg} Grad abgefallen.",
       "ch.say.backed": "Wind auf dem anderen Bug. Übernehmen Sie das Ruder.",
-      "ch.tackReport": "{rating}: runter auf {min} Knoten, eine Minute später {end}. {pct} % der VMG gehalten ({vmg} von {pre}).{exit}",
-      "ch.tackReportPlain": "Wende: runter auf {min} Knoten, eine Minute später {end}. VMG {vmg} Knoten.{exit}",
       "ch.rateGood": "Sehr gute Wende",
       "ch.rateNormal": "Normale Wende",
       "ch.rateLow": "Schwache Leistung",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (Logge)",
       "ch.tackReportExit": " Wende-Ausgang bei {deg}°.",
+      "ch.tackLoss": "{rating}: {sec} s verloren ({m} m nach Luv). Min. {min} kn, nach {rec} s wieder 90 % Fahrt.{exit}",
+      "ch.tackLossPlain": "{rating}: {sec} s verloren ({m} m nach Luv). Min. {min} kn.{exit}",
+      "tackRep.titleTack": "Wende · {time}",
+      "tackRep.titleGybe": "Halse · {time}",
+      "tackRep.loading": "Lädt…",
+      "tackRep.notFound": "Kein Bericht für diese Wende: sie wurde vor der Wendenanalyse aufgezeichnet.",
+      "tackRep.chartTitle": "Fahrt und VMG während der Wende (Sekunden ab Beginn)",
+      "tackRep.lgRef": "Referenz-VMG",
+      "tackRep.heel": "Krängung",
+      "tackRep.mkStart": "Start",
+      "tackRep.mkCross": "Bug",
+      "tackRep.mkCrossGybe": "Heck",
+      "tackRep.mkEnd": "Ende",
+      "tackRep.kLost": "Verlust",
+      "tackRep.kRef": "Referenz-VMG",
+      "tackRep.refAfter": "danach",
+      "tackRep.refBefore": "davor",
+      "tackRep.kVmg": "VMG davor → danach",
+      "tackRep.kMin": "Geringste Fahrt",
+      "tackRep.kRec": "Wieder 90 % Fahrt",
+      "tackRep.kEye": "Bug im Wind",
+      "tackRep.kTurn": "Manöver",
+      "tackRep.kOver": "Überschwingen",
+      "tackRep.kWind": "Wahrer Wind",
+      "tackRep.shift": "Drehung",
+      "tackRep.kExit": "Ausstiegswinkel",
+      "tackRep.kPolar": "% der Polare davor → danach",
+      "tackRep.sideStbd": "Steuerbord",
+      "tackRep.sidePort": "Backbord",
+      "tackRep.hStart": "0 s · das Manöver beginnt, Wind von {side}",
+      "tackRep.hCross": "{s} s · Bug durch den Wind ({eye} s unter 20°)",
+      "tackRep.hCrossGybe": "{s} s · Heck durch den Wind",
+      "tackRep.hEnd": "{s} s · Manöver beendet",
+      "tackRep.hMin": "{s} s · geringste Fahrt, {kn} kn",
+      "tackRep.hRec": "{s} s · wieder 90 % der Fahrt von vorher",
+      "tackRep.fWindShift": "Der Wind drehte während der Wende um {deg}°: Zahlen mit Vorsicht lesen.",
+      "tackRep.fBackToBack": "Die nächste Wende kam innerhalb von 90 s: bis dahin gemessen, gegen die VMG davor.",
+      "tackRep.fNotSteady": "60–90 s danach noch nicht stabil (beschleunigte noch oder noch nicht auf seinem Winkel): gegen die VMG davor gemessen.",
+      "tackRep.fNoPosition": "Keine GPS-Position: Strecke aus Fahrt und Kurs berechnet.",
+      "tackRep.fNotRecovered": "Nie wieder 90 % der Fahrt von vorher erreicht.",
+      "tackRep.fNoWind": "Keine Winddaten: der Verlust ließ sich nicht messen.",
+      "tackRep.explain": "Verlust = was eine sofortige Wende nach Luv gutgemacht hätte und diese nicht, und die Zeit, um das wieder aufzuholen.",
+      "tackLog.rowAnalysed": "Wind {tws} kn · min. {min} kn · 90 % nach {rec} s",
+      "tackLog.medianLost": "Median-Verlust",
+      "tackLog.bestLost": "Beste Wende",
       "ch.say.vaneFrozen": "Windfahne bewegt sich nicht: Anti-Dreher pausiert.",
       "smart.gust.title": "Böen-Strategie",
       "smart.gust.hint": "Erkennt, wenn AWS in 5 s um 5 kn+ springt, und führt die gewählte Aktion aus.",
@@ -6270,14 +6399,57 @@
       "ch.say.kick": "Refusante : j'abats de {deg} degrés.",
       "ch.say.kickShadow": "Essai anti-refusante : aurait abattu de {deg} degrés.",
       "ch.say.backed": "Vent sur l'autre amure. Prenez la barre.",
-      "ch.tackReport": "{rating} : tombé à {min} nœuds, et {end} une minute après. {pct} % du VMG conservé ({vmg} sur {pre}).{exit}",
-      "ch.tackReportPlain": "Virement : tombé à {min} nœuds, et {end} une minute après. VMG {vmg} nœuds.{exit}",
       "ch.rateGood": "Très bon virement",
       "ch.rateNormal": "Virement normal",
       "ch.rateLow": "Faible rendement",
       "ch.srcGps": " (GPS)",
       "ch.srcLog": " (loch)",
       "ch.tackReportExit": " Sortie de virement à {deg}°.",
+      "ch.tackLoss": "{rating} : {sec} s perdues ({m} m au vent). Min. {min} kn, de nouveau à 90 % après {rec} s.{exit}",
+      "ch.tackLossPlain": "{rating} : {sec} s perdues ({m} m au vent). Min. {min} kn.{exit}",
+      "tackRep.titleTack": "Virement · {time}",
+      "tackRep.titleGybe": "Empannage · {time}",
+      "tackRep.loading": "Chargement…",
+      "tackRep.notFound": "Pas de rapport pour ce virement : il a été enregistré avant l'analyse des virements.",
+      "tackRep.chartTitle": "Vitesse et VMG pendant le virement (secondes depuis le début)",
+      "tackRep.lgRef": "VMG de référence",
+      "tackRep.heel": "Gîte",
+      "tackRep.mkStart": "début",
+      "tackRep.mkCross": "étrave",
+      "tackRep.mkCrossGybe": "poupe",
+      "tackRep.mkEnd": "fin",
+      "tackRep.kLost": "Perte",
+      "tackRep.kRef": "VMG de référence",
+      "tackRep.refAfter": "après",
+      "tackRep.refBefore": "avant",
+      "tackRep.kVmg": "VMG avant → après",
+      "tackRep.kMin": "Vitesse minimale",
+      "tackRep.kRec": "De nouveau à 90 %",
+      "tackRep.kEye": "Étrave dans le vent",
+      "tackRep.kTurn": "Manœuvre",
+      "tackRep.kOver": "Dépassement",
+      "tackRep.kWind": "Vent réel",
+      "tackRep.shift": "bascule",
+      "tackRep.kExit": "Angle de sortie",
+      "tackRep.kPolar": "% de la polaire avant → après",
+      "tackRep.sideStbd": "tribord",
+      "tackRep.sidePort": "bâbord",
+      "tackRep.hStart": "0 s · début de la manœuvre, vent de {side}",
+      "tackRep.hCross": "{s} s · l'étrave passe le vent ({eye} s à moins de 20°)",
+      "tackRep.hCrossGybe": "{s} s · la poupe passe le vent",
+      "tackRep.hEnd": "{s} s · fin de la manœuvre",
+      "tackRep.hMin": "{s} s · vitesse minimale, {kn} kn",
+      "tackRep.hRec": "{s} s · de nouveau à 90 % de la vitesse d'avant",
+      "tackRep.fWindShift": "Le vent a tourné de {deg}° pendant le virement : chiffres à prendre avec prudence.",
+      "tackRep.fBackToBack": "Le virement suivant est venu avant 90 s : mesuré jusqu'à lui, par rapport à la VMG d'avant.",
+      "tackRep.fNotSteady": "Pas encore stable 60–90 s après (accélérait encore ou pas revenu à son angle) : mesuré par rapport à la VMG d'avant.",
+      "tackRep.fNoPosition": "Pas de position GPS : distance calculée avec la vitesse et la route.",
+      "tackRep.fNotRecovered": "N'est jamais revenu à 90 % de la vitesse d'avant.",
+      "tackRep.fNoWind": "Pas de données de vent : la perte n'a pas pu être mesurée.",
+      "tackRep.explain": "Perte = ce qu'un virement instantané aurait gagné au vent et que celui-ci n'a pas gagné, et le temps qu'il faut pour le rattraper.",
+      "tackLog.rowAnalysed": "Vent {tws} kn · min. {min} kn · 90 % après {rec} s",
+      "tackLog.medianLost": "Perte médiane",
+      "tackLog.bestLost": "Meilleur virement",
       "ch.say.vaneFrozen": "La girouette ne bouge pas : anti-refusante en pause.",
       "smart.gust.title": "Stratégie rafales",
       "smart.gust.hint": "Détecte quand l'AWS saute de 5 nd+ en 5 s et applique l'action choisie.",
@@ -14689,8 +14861,18 @@
       </div>`;
     let chips = "";
     chips += mkChip(t("tackLog.total"), `${rows.length} ${t("tackLog.totalUnit")}`, "#e8ecf1");
-    if (bestRetIdx >= 0) chips += mkChip(t("tackLog.bestRet"), `${bestRet.toFixed(0)}% SOG`, "#4dd982");
-    if (bestRecIdx >= 0) chips += mkChip(t("tackLog.bestRec"), `${bestRec.toFixed(1)} s`, "#5ce8c0");
+    // Rev879: tacks measured by the plugin's analysis: seconds lost
+    const lostOf = (e) => (e && e.analysis && typeof e.analysis.lostSec === "number" && e.kind === "tack" && !e.cancelled ? e.analysis.lostSec : null);
+    const losts = rows.map(lostOf).filter((v) => v != null).sort((x, y) => x - y);
+    if (losts.length) {
+      const mid = losts.length >> 1;
+      const med = losts.length % 2 ? losts[mid] : (losts[mid - 1] + losts[mid]) / 2;
+      chips += mkChip(t("tackLog.medianLost"), `${Math.round(med)} s`, "#e8ecf1");
+      chips += mkChip(t("tackLog.bestLost"), `${losts[0]} s`, "#e8ecf1");
+    } else {
+      if (bestRetIdx >= 0) chips += mkChip(t("tackLog.bestRet"), `${bestRet.toFixed(0)}% SOG`, "#4dd982");
+      if (bestRecIdx >= 0) chips += mkChip(t("tackLog.bestRec"), `${bestRec.toFixed(1)} s`, "#5ce8c0");
+    }
     stats.innerHTML = chips;
     // Row for each tack.
     rows.forEach((e, i) => {
@@ -14711,6 +14893,27 @@
       if (isBestRec) badges.push(`<span style="background:#5ce8c030;color:#5ce8c0;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700">${t("tackLog.badgeRec")}</span>`);
       const row = document.createElement("div");
       row.style.cssText = "display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:10px;border-radius:8px;background:var(--bg-3,#0a1220);border:1px solid var(--border,#4a5a6e);align-items:center";
+      // Rev879: a measured tack shows what it cost and opens its report
+      const an = e.analysis;
+      if (an && !e.cancelled) {
+        const lost = an.lostSec != null ? `${an.lostSec} s` : "--";
+        const line1 = t("tackLog.rowAnalysed").replace("{tws}", _tackNum(e.pre && e.pre.tws))
+          .replace("{min}", _tackNum(an.minKn)).replace("{rec}", an.recoverS != null ? String(an.recoverS) : "--");
+        row.style.cursor = "pointer";
+        row.innerHTML =
+          `<div style="font-size:12px;opacity:0.75;font-family:ui-monospace,monospace;min-width:78px">${fmtDate(e.ts)}</div>` +
+          `<div style="display:flex;flex-direction:column;gap:2px">
+             <div style="font-size:13px">${line1}</div>
+             <div style="font-size:11px;opacity:0.65">AWA ${preAwa} → ${postAwa}  •  SOG ${preSog} → ${postSog}</div>
+           </div>` +
+          `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+             <div style="font-size:14px;font-weight:800">${lost} ›</div>
+             <div style="font-size:11px;opacity:0.75">${e.kind === "jibe" ? t("tackRep.titleGybe").replace(" · {time}", "") : _tackRatingText(e.rating)}</div>
+           </div>`;
+        row.addEventListener("click", () => _tackDetailOpen(e.ts));
+        list.appendChild(row);
+        return;
+      }
       row.innerHTML =
         `<div style="font-size:12px;opacity:0.75;font-family:ui-monospace,monospace;min-width:78px">${fmtDate(e.ts)}</div>` +
         `<div style="display:flex;flex-direction:column;gap:2px">
@@ -14735,7 +14938,7 @@
     try { const r = await skFetch(`/plugins/${PLUGIN_ID}/tack-tuning`); if (r.ok) j = await r.json(); } catch { /* below */ }
     box.textContent = "";
     if (!j || !Array.isArray(j.configs) || j.configs.length === 0) {
-      box.innerHTML = `<div style="opacity:0.6;font-size:13px;padding:8px 0">${es ? "Aún no hay viradas con los ajustes guardados." : "No tacks with their settings yet."}</div>`;
+      box.innerHTML = `<div style="opacity:0.6;font-size:13px;padding:8px 0">${es ? "Aún no hay viradas medidas con el análisis nuevo." : "No tacks measured with the new analysis yet."}</div>`;
       return;
     }
     const n1 = (v) => (v == null ? "–" : String(v).replace(".", es ? "," : "."));
@@ -14752,10 +14955,13 @@
     for (const c of j.configs) {
       const card = document.createElement("div");
       card.style.cssText = "border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12px";
+      // Rev879: median of the seconds lost and its middle half (a difference
+      // inside it is noise); under 5 tacks it says so
       const bands = Object.entries(c.bands || {}).map(([b, st]) =>
-        `<div>${b} kn · <b>${st.n}</b> ${es ? "viradas" : "tacks"} · VMG <b>${n1(st.vmgKn)} kn</b> · ${es ? "mín" : "min"} ${n1(st.minKn)} kn · ${es ? "recup." : "rec."} ${n1(st.recoverySec)} s</div>`).join("");
+        `<div>${b} kn · <b>${st.n}</b> ${es ? "viradas" : "tacks"}${st.few ? ` <span style="opacity:0.7">(${es ? "pocos datos" : "few data"})</span>` : ""} · ${es ? "perdido" : "lost"} <b>${n1(st.lostSec)} s</b>${st.lostP25 != null && st.n >= 3 ? ` (${n1(st.lostP25)}–${n1(st.lostP75)})` : ""} · ${es ? "mín" : "min"} ${n1(st.minKn)} kn · 90 % ${n1(st.recoverS)} s</div>`).join("");
+      const algo = c.config && c.config.algo ? `${es ? "algoritmo" : "algorithm"} ${c.config.algo}` : (c.config ? c.config.rev : "?");
       card.innerHTML = `<div style="font-weight:700">${describe(c.config)}</div>
-        <div style="opacity:0.6">${c.config ? c.config.rev : "?"}${c.config && c.config.profile ? " · " + c.config.profile : ""} · ${new Date(c.firstTs).toLocaleDateString()} – ${new Date(c.lastTs).toLocaleDateString()}</div>
+        <div style="opacity:0.6">${algo}${c.config && c.config.profile ? " · " + c.config.profile : ""} · ${new Date(c.firstTs).toLocaleDateString()} – ${new Date(c.lastTs).toLocaleDateString()}</div>
         <div style="margin:4px 0">${bands}</div>`;
       const btn = document.createElement("button");
       btn.className = "ghost";
@@ -14782,6 +14988,206 @@
         changes.map((c) => `<div>${new Date(c.ts).toLocaleString()} · ${c.field}: ${c.from ?? "–"} → ${c.to ?? "–"} · ${c.who || ""}</div>`).join("");
       box.appendChild(ch);
     }
+  }
+  // Rev879 (Carlos 2026-12-09, the Gandul race report: "gráficas en la
+  // misma APP sin excel"): one tack's report, laid out like the logbook's
+  // trip detail - chart, cards, phases. The plugin measures the tack
+  // (src/tack-analysis.ts); the screen only draws it.
+  const _tackChart = { e: null, geom: null };
+  // written like the trip cards (route.decimal is the spoken one: " coma ")
+  const _tackNum = (v, d = 1) => (v == null || !isFinite(v) ? "--" : Number(v).toFixed(d));
+  function _tackRatingText(r) {
+    return r === "good" ? t("ch.rateGood") : r === "normal" ? t("ch.rateNormal") : r === "low" ? t("ch.rateLow") : "";
+  }
+  /** Rev332 card (neutral colour), shared with the trip detail. */
+  function _kpiCardHtml(label, value, tint) {
+    return `<div style="padding:10px 12px;border-radius:8px;background:var(--bg-2,#0f1620);border:1px solid var(--border,#4a5a6e)">
+        <div style="font-size:10px;opacity:0.65;letter-spacing:0.6px">${String(label).toUpperCase()}</div>
+        <div style="font-size:18px;font-weight:800;margin-top:2px;color:${tint || "var(--fg,#e8ecf1)"}">${value}</div>
+      </div>`;
+  }
+  async function _tackDetailOpen(ts) {
+    const pop = document.getElementById("tack-detail-pop");
+    if (!pop) return;
+    const title = document.getElementById("tack-detail-title");
+    const stats = document.getElementById("tack-detail-stats");
+    const hl = document.getElementById("tack-detail-highlights");
+    if (stats) stats.textContent = "";
+    if (hl) hl.textContent = "";
+    if (title) title.textContent = t("tackRep.loading");
+    _tackChart.e = null;
+    pop.classList.add("open");
+    let e = null;
+    try {
+      const r = await skFetch(`/plugins/${PLUGIN_ID}/tack-log/entry?ts=${encodeURIComponent(ts)}`);
+      if (r.ok) e = (await r.json()).entry || null;
+    } catch { /* below */ }
+    const a = e && e.analysis;
+    if (!a) { if (title) title.textContent = t("tackRep.notFound"); _tackChartRender(); return; }
+    const d = new Date(e.ts - (e.executionMs || 0));
+    const pad = (n) => String(n).padStart(2, "0");
+    const when = `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    if (title) {
+      title.textContent = t(e.kind === "jibe" ? "tackRep.titleGybe" : "tackRep.titleTack").replace("{time}", when);
+      const rt = _tackRatingText(e.rating);
+      if (rt) title.insertAdjacentHTML("beforeend", `<span style="margin-left:8px;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:700;border:1px solid var(--border,#4a5a6e)">${rt}</span>`);
+    }
+    _tackChart.e = e;
+    _tackChartRender();
+    // the cards (Rev332: one neutral colour)
+    const small = (s) => ` <span style="font-size:12px;font-weight:600;opacity:0.7">${s}</span>`;
+    let cards = "";
+    if (a.lostSec != null) cards += _kpiCardHtml(t("tackRep.kLost"), `${a.lostSec} s${small(`${a.lostM} m`)}`);
+    if (a.refKn != null) cards += _kpiCardHtml(t("tackRep.kRef"), `${_tackNum(a.refKn)} kn${small(t(a.refFrom === "post" ? "tackRep.refAfter" : "tackRep.refBefore"))}`);
+    cards += _kpiCardHtml(t("tackRep.kVmg"), `${_tackNum(a.vmgPreKn)} → ${_tackNum(a.vmgPostKn)} kn`);
+    if (a.minKn != null) {
+      const drop = a.preSogKn > 0 ? Math.round((1 - a.minKn / a.preSogKn) * 100) : null;
+      cards += _kpiCardHtml(t("tackRep.kMin"), `${_tackNum(a.minKn)} kn${drop != null ? small(`−${drop} %`) : ""}`);
+    }
+    cards += _kpiCardHtml(t("tackRep.kRec"), a.recoverS != null ? `${a.recoverS} s` : "--");
+    if (a.upwind) cards += _kpiCardHtml(t("tackRep.kEye"), a.eyeS != null ? `${a.eyeS} s` : "--");
+    cards += _kpiCardHtml(t("tackRep.kTurn"), `${_tackNum(a.turnS)} s${a.headingTurnDeg != null ? small(`${a.headingTurnDeg}°`) : ""}`);
+    if (a.overshootDeg != null) cards += _kpiCardHtml(t("tackRep.kOver"), `${a.overshootDeg}°`);
+    cards += _kpiCardHtml(t("tackRep.kWind"), `${_tackNum(e.pre && e.pre.tws)} kn${a.shiftDeg != null ? small(`${t("tackRep.shift")} ${a.shiftDeg > 0 ? "+" : ""}${Math.round(a.shiftDeg)}°`) : ""}`);
+    if (e.exitDeg != null) cards += _kpiCardHtml(t("tackRep.kExit"), `${e.exitDeg}°`);
+    if (a.polarPrePct != null || a.polarPostPct != null) cards += _kpiCardHtml(t("tackRep.kPolar"), `${a.polarPrePct ?? "--"} → ${a.polarPostPct ?? "--"} %`);
+    if (stats) stats.innerHTML = cards;
+    // the phases, in time order, then what to keep in mind
+    const ph = [];
+    const side = a.preSide === "stbd" ? t("tackRep.sideStbd") : a.preSide === "port" ? t("tackRep.sidePort") : "--";
+    ph.push([0, t("tackRep.hStart").replace("{side}", side)]);
+    if (a.crossS != null) ph.push([a.crossS, t(a.upwind ? "tackRep.hCross" : "tackRep.hCrossGybe").replace("{s}", String(a.crossS)).replace("{eye}", String(a.eyeS ?? "--"))]);
+    ph.push([a.turnS, t("tackRep.hEnd").replace("{s}", _tackNum(a.turnS))]);
+    if (a.minAtS != null) ph.push([a.minAtS, t("tackRep.hMin").replace("{s}", String(a.minAtS)).replace("{kn}", _tackNum(a.minKn))]);
+    if (a.recoverS != null) ph.push([a.recoverS, t("tackRep.hRec").replace("{s}", String(a.recoverS))]);
+    ph.sort((x, y) => x[0] - y[0]);
+    const flagKey = {
+      "wind-shift": "tackRep.fWindShift", "back-to-back": "tackRep.fBackToBack", "not-steady": "tackRep.fNotSteady",
+      "no-position": "tackRep.fNoPosition", "not-recovered": "tackRep.fNotRecovered", "no-wind": "tackRep.fNoWind",
+    };
+    const notes = (a.flags || []).filter((f) => flagKey[f]).map((f) => t(flagKey[f]).replace("{deg}", String(Math.abs(Math.round(a.shiftDeg || 0)))));
+    const box = (s) => `<div style="padding:8px 10px;border-radius:6px;background:var(--bg-3,#0a1220);border:1px solid var(--border,#4a5a6e);font-size:12px">${s}</div>`;
+    if (hl) hl.innerHTML = ph.map((x) => box(x[1])).join("") + notes.map((s) => box(`⚠ ${s}`)).join("") +
+      `<div style="font-size:11px;opacity:0.65;padding:2px 2px 0">${t("tackRep.explain")}</div>`;
+  }
+  /** The tack's curve: SOG and VMG every 2 s, the reference by legs (dashed),
+   *  the loss shaded under it, and marks at the start, the bow through the
+   *  wind, the end and back to 90 %. `hoverS` = seconds under the finger. */
+  function _tackChartRender(hoverS) {
+    const canvas = document.getElementById("tack-detail-chart");
+    const tip = document.getElementById("tack-detail-chart-tooltip");
+    if (!canvas) return;
+    const e = _tackChart.e, a = e && e.analysis, c = a && a.curve;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth || 400, h = 180;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#0a1220"; ctx.fillRect(0, 0, w, h);
+    _tackChart.geom = null;
+    if (!c || !Array.isArray(c.sog) || c.sog.length < 2) { if (tip) tip.style.display = "none"; return; }
+    const n = c.sog.length, x0 = c.from, x1 = c.from + (n - 1) * c.dt;
+    let yMax = 6;
+    for (const arr of [c.sog, c.vmg]) for (const v of arr) if (v != null && v > yMax) yMax = v;
+    yMax = Math.ceil(yMax * 1.1);
+    const padL = 34, padR = 12, padT = 14, padB = 22;
+    const plotW = w - padL - padR, plotH = h - padT - padB;
+    const X = (s) => padL + ((s - x0) / (x1 - x0)) * plotW;
+    const Y = (v) => padT + (1 - Math.max(0, Math.min(1, v / yMax))) * plotH;
+    ctx.strokeStyle = "#1f2733"; ctx.lineWidth = 1;
+    ctx.fillStyle = "#b8c4d0"; ctx.font = "10px ui-monospace,monospace"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + plotH * i / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+      ctx.fillText(String(Math.round(yMax * (1 - i / 4))), padL - 4, y);
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (let s = Math.ceil(x0 / 20) * 20; s <= x1; s += 20) ctx.fillText(`${s} s`, X(s), padT + plotH + 4);
+    // the reference by legs and the loss under it
+    const cross = a.crossS != null ? a.crossS : a.turnS / 2;
+    const lossEnd = a.windowS != null ? a.windowS : a.turnS + 60;
+    const refAt = (s) => (s < cross ? a.vmgPreKn : a.refKn);
+    if (a.vmgPreKn != null && a.refKn != null) {
+      ctx.fillStyle = "rgba(255,213,74,0.16)";
+      for (let i = 0; i < n - 1; i++) {
+        const s = x0 + i * c.dt, v = c.vmg[i], r = refAt(s);
+        if (s < 0 || s >= lossEnd || v == null || r == null || v >= r) continue;
+        ctx.fillRect(X(s), Y(r), X(Math.min(s + c.dt, lossEnd)) - X(s), Y(v) - Y(r));
+      }
+      ctx.strokeStyle = "#b8c4d0"; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(X(x0), Y(a.vmgPreKn)); ctx.lineTo(X(Math.max(x0, Math.min(cross, x1))), Y(a.vmgPreKn));
+      ctx.moveTo(X(Math.max(x0, Math.min(cross, x1))), Y(a.refKn)); ctx.lineTo(X(x1), Y(a.refKn));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    const series = (arr, color) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      let pen = false;
+      arr.forEach((v, i) => {
+        if (v == null || !isFinite(v)) { pen = false; return; }
+        const x = X(x0 + i * c.dt), y = Y(v);
+        if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    };
+    series(c.sog, "#5ce8c0");
+    series(c.vmg, "#ffd54a");
+    // marks: start, bow (stern) through the wind, end, back to 90 %
+    const marks = [[0, t("tackRep.mkStart")], [a.crossS, t(a.upwind ? "tackRep.mkCross" : "tackRep.mkCrossGybe")], [a.turnS, t("tackRep.mkEnd")], [a.recoverS, "90 %"]]
+      .filter((m) => m[0] != null && m[0] >= x0 && m[0] <= x1).sort((p, q) => p[0] - q[0]);
+    ctx.font = "9px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    marks.forEach((m, i) => {
+      const x = X(m[0]);
+      ctx.strokeStyle = "rgba(232,236,241,0.28)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+      ctx.fillStyle = "#b8c4d0"; ctx.fillText(m[1], x, i % 2 ? 11 : 1);
+    });
+    // legend, top right
+    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "11px system-ui,sans-serif";
+    const lx = padL + plotW - 118, ly = padT + 14;
+    ctx.fillStyle = "rgba(10,18,32,0.8)"; ctx.fillRect(lx - 6, ly - 9, 124, 46);
+    ctx.fillStyle = "#5ce8c0"; ctx.fillRect(lx, ly - 1, 14, 3);
+    ctx.fillStyle = "#e8ecf1"; ctx.fillText("SOG (kn)", lx + 18, ly);
+    ctx.fillStyle = "#ffd54a"; ctx.fillRect(lx, ly + 13, 14, 3);
+    ctx.fillStyle = "#e8ecf1"; ctx.fillText("VMG (kn)", lx + 18, ly + 14);
+    ctx.strokeStyle = "#b8c4d0"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(lx, ly + 28); ctx.lineTo(lx + 14, ly + 28); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillText(t("tackRep.lgRef"), lx + 18, ly + 28);
+    _tackChart.geom = { padL, plotW, x0, x1, n };
+    _tackChartWire(canvas);
+    // the finger: a rule and the values there
+    if (hoverS == null || !tip) { if (tip) tip.style.display = "none"; return; }
+    const i = Math.max(0, Math.min(n - 1, Math.round((hoverS - x0) / c.dt)));
+    const s = x0 + i * c.dt, x = X(s);
+    ctx.strokeStyle = "rgba(232,236,241,0.45)"; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    const kn = (v) => (v == null ? "--" : _tackNum(v) + " kn");
+    tip.innerHTML = `<div style="font-weight:600">${s} s</div>` +
+      `<div><span style="color:#5ce8c0">SOG</span> ${kn(c.sog[i])}</div>` +
+      `<div><span style="color:#ffd54a">VMG</span> ${kn(c.vmg[i])}</div>` +
+      `<div><span style="color:#b8c4d0">AWA</span> ${c.awa && c.awa[i] != null ? c.awa[i] + "°" : "--"}</div>` +
+      (c.heel && c.heel[i] != null ? `<div><span style="color:#b8c4d0">${t("tackRep.heel")}</span> ${c.heel[i]}°</div>` : "");
+    const tipW = 120;
+    tip.style.width = `${tipW}px`;
+    tip.style.left = `${x + 12 + tipW > w ? x - tipW - 12 : x + 12}px`;
+    tip.style.top = "26px";
+    tip.style.display = "block";
+  }
+  function _tackChartWire(canvas) {
+    if (canvas.__tackWired) return;
+    canvas.__tackWired = true;
+    const at = (clientX) => {
+      const g = _tackChart.geom;
+      if (!g) return null;
+      const rel = clientX - canvas.getBoundingClientRect().left;
+      if (rel < g.padL || rel > g.padL + g.plotW) return null;
+      return g.x0 + ((rel - g.padL) / g.plotW) * (g.x1 - g.x0);
+    };
+    canvas.addEventListener("mousemove", (ev) => _tackChartRender(at(ev.clientX)));
+    canvas.addEventListener("mouseleave", () => _tackChartRender());
+    canvas.addEventListener("touchstart", (ev) => { if (ev.touches[0]) _tackChartRender(at(ev.touches[0].clientX)); }, { passive: true });
+    canvas.addEventListener("touchmove", (ev) => { if (ev.touches[0]) _tackChartRender(at(ev.touches[0].clientX)); }, { passive: true });
+    canvas.addEventListener("touchend", () => _tackChartRender());
   }
   function _wireTackLogButtons() {
     document.querySelectorAll(".tack-log-filter").forEach((btn) => {
@@ -16208,17 +16614,16 @@
     else if (ev.kind === "vane-frozen") { msg = t("ch.say.vaneFrozen"); warn = true; }
     else if (ev.kind === "tack-report") {
       // Rev865: toast only - to compare exit angles on the water.
-      const kn = (v) => (v == null ? "?" : String(v).replace(".", t("route.decimal") || "."));
-      // Rev878 (Carlos 2026-12-09): a rating and the share of the VMG kept
-      // (80 % or more very good, under 60 % low performance)
-      const pct = (typeof ev.vmgKn === "number" && typeof ev.vmgPreKn === "number" && ev.vmgPreKn > 0.3)
-        ? Math.round(ev.vmgKn / ev.vmgPreKn * 100) : null;
-      const rating = pct == null ? "" : pct >= 80 ? t("ch.rateGood") : pct >= 60 ? t("ch.rateNormal") : t("ch.rateLow");
-      msg = t(pct == null ? "ch.tackReportPlain" : "ch.tackReport")
-        .replace("{rating}", rating).replace("{pct}", String(pct))
-        .replace("{min}", kn(ev.minKn)).replace("{end}", kn(ev.endKn))
-        .replace("{vmg}", kn(ev.vmgKn)).replace("{pre}", kn(ev.vmgPreKn))
-        .replace("{exit}", ev.exitDeg != null ? t("ch.tackReportExit").replace("{deg}", String(ev.exitDeg)) : "");
+      // Rev879 (Carlos 2026-12-09, the Gandul report): the seconds lost from
+      // the start of the manoeuvre, against the VMG before and after; the
+      // full report is in the tack history.
+      if (typeof ev.lostSec === "number") {
+        msg = t(ev.recoverS != null ? "ch.tackLoss" : "ch.tackLossPlain")
+          .replace("{rating}", _tackRatingText(ev.rating) || t("tackRep.titleTack").replace(" · {time}", ""))
+          .replace("{sec}", String(ev.lostSec)).replace("{m}", String(ev.lostM ?? "--"))
+          .replace("{min}", _tackNum(ev.minKn)).replace("{rec}", String(ev.recoverS))
+          .replace("{exit}", ev.exitDeg != null ? t("ch.tackReportExit").replace("{deg}", String(ev.exitDeg)) : "");
+      }
       speak = false;
     }
     if (!msg) return;
@@ -23302,11 +23707,7 @@
     // KPI cards con el mismo color neutro var(--fg). El tint arg se
     // conserva por si un día queremos volver a resaltar algo, pero por
     // defecto nadie lo pasa.
-    const mkCard = (label, value, tint) =>
-      `<div style="padding:10px 12px;border-radius:8px;background:var(--bg-2,#0f1620);border:1px solid var(--border,#4a5a6e)">
-        <div style="font-size:10px;opacity:0.65;letter-spacing:0.6px">${label.toUpperCase()}</div>
-        <div style="font-size:18px;font-weight:800;margin-top:2px;color:${tint || "var(--fg,#e8ecf1)"}">${value}</div>
-      </div>`;
+    const mkCard = (label, value, tint) => _kpiCardHtml(label, value, tint);   // Rev879: shared with the tack report
     const fmt = (v, u, d) => v == null ? "--" : v.toFixed(d) + (u || "");
     let cards = "";
     cards += mkCard(t("trips.kpi.distance"),  fmt(s.distanceNm, " nm", 1));

@@ -8,6 +8,7 @@
 // what the backend knows (windward metres, lowest speed, the exit).
 
 import * as fs from "fs";
+import type { TackAnalysis } from "./tack-analysis";
 
 export const TACK_LOG_MAX = 2000;
 export const TACK_LOG_KEEP_DAYS = 365;
@@ -41,8 +42,18 @@ export interface TackLogEntry {
   /** "plugin" (recorded here) or "visor" (imported from a screen's old log). */
   from?: "plugin" | "visor";
   /** Rev876: the settings the tack was sailed with (src/tack-tuning.ts). */
-  cfg?: { rev: string; profile: string | null; settings: Record<string, unknown> };
+  cfg?: { rev: string; algo?: string; profile: string | null; settings: Record<string, unknown> };
   cfgId?: string;
+  /** Rev879: what it cost, from the start of the manoeuvre, measured on the
+   *  GPS track (src/tack-analysis.ts), and its score. */
+  analysis?: TackAnalysis;
+  rating?: "good" | "normal" | "low" | null;
+}
+
+/** The entry without the per-second curve (lists stay small). */
+export function withoutCurve(e: TackLogEntry): TackLogEntry {
+  if (!e.analysis || !e.analysis.curve) return e;
+  return { ...e, analysis: { ...e.analysis, curve: null } };
 }
 
 function num(v: unknown): number | null {
@@ -119,6 +130,12 @@ export class TackLog {
   list(sinceMs = 0): TackLogEntry[] {
     this.load();
     return this.entries.filter((e) => e.ts >= sinceMs);
+  }
+
+  /** The entry recorded at `ts` (ms), or null. */
+  get(ts: number): TackLogEntry | null {
+    this.load();
+    return this.entries.find((e) => e.ts === ts) ?? null;
   }
 
   /** The visor's old local log, sent once: entries within 3 s of one we

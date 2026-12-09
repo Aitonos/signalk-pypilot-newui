@@ -7,16 +7,19 @@ import os from "os";
 import path from "path";
 import zlib from "zlib";
 
-import { snapshot, configId, diffSettings, compareConfigs, TuningLog } from "../tack-tuning";
+import { snapshot, configId, diffSettings, compareConfigs, comparable, TuningLog, TACK_ALGO_VERSION } from "../tack-tuning";
 import { buildXlsx, crc32 } from "../xlsx-lite";
 import type { TackLogEntry } from "../tack-log";
 
-const tack = (ts: number, tws: number, m: number, cfgProps: Record<string, unknown>, over: Partial<TackLogEntry> = {}): TackLogEntry => {
-  const cfg = snapshot(cfgProps, "Rev876", "ceñida");
+// Rev879: a tack measured with the analysis; `lost` = equivalent seconds lost
+const tack = (ts: number, tws: number, lost: number, cfgProps: Record<string, unknown>, over: Partial<TackLogEntry> = {}, flags: string[] = []): TackLogEntry => {
+  const cfg = snapshot(cfgProps, "Rev879", "ceñida");
   return {
     ts, kind: "tack", pre: { tws, awa: 33, sog: 5 }, post: { tws, awa: 41, sog: 4 },
-    retention: 80, recoverySec: 20, executionMs: 9000, windwardM: m, vmgKn: Math.round(m / 60 * 1.943844 * 10) / 10, minKn: 2.5,
-    cfg: cfg as any, cfgId: configId(cfg), ...over,
+    retention: 80, recoverySec: 20, executionMs: 9000, minKn: 2.5,
+    cfg: cfg as any, cfgId: configId(cfg),
+    analysis: { upwind: true, lostSec: lost, lostM: lost * 2, minKn: 2 + lost / 100, recoverS: 30 + lost, overshootDeg: 3, flags } as any,
+    ...over,
   };
 };
 
@@ -26,7 +29,10 @@ describe("tack tuning", () => {
     const b = snapshot({ tackExitMode: "auto", tackExitAwaDeg: 45 }, "Rev876", "x");
     assert.equal(configId(a), configId(b), "order and unrelated props do not matter");
     assert.notEqual(configId(a), configId(snapshot({ tackExitAwaDeg: 47, tackExitMode: "auto" }, "Rev876", "x")));
-    assert.notEqual(configId(a), configId(snapshot({ tackExitAwaDeg: 45, tackExitMode: "auto" }, "Rev877", "x")), "a new plugin version is a new config");
+    assert.equal(configId(a), configId(snapshot({ tackExitAwaDeg: 45, tackExitMode: "auto" }, "Rev999", "x")), "a plugin release alone is not a new config (Rev879)");
+    assert.notEqual(configId(a), configId({ ...a, algo: TACK_ALGO_VERSION + "x" }), "a new tack algorithm is");
+    const old = { rev: "Rev876", profile: "x", settings: { tackExitAwaDeg: 45 } };
+    assert.notEqual(configId(old), configId({ ...old, rev: "Rev877" }), "snapshots from before Rev879 keep their ids");
   });
 
   it("diff lists only the tack settings that changed", () => {
@@ -34,22 +40,37 @@ describe("tack tuning", () => {
     assert.deepEqual(d, [{ field: "tackExitAwaDeg", from: 45, to: 47 }]);
   });
 
-  it("compares configurations by wind band, leaving out gybes and cancelled tacks", () => {
+  it("compares configurations by wind band with medians, leaving out what is not comparable", () => {
     const t0 = Date.now() - 86_400_000;
     const A = { tackExitAwaDeg: 45 }, B = { tackExitAwaDeg: 47 };
     const entries = [
-      tack(t0, 10, 60, A), tack(t0 + 1, 11, 62, A), tack(t0 + 2, 10, 70, B), tack(t0 + 3, 10, 74, B),
-      tack(t0 + 4, 10, 999, B, { cancelled: true }), tack(t0 + 5, 10, 999, B, { kind: "jibe" }), tack(t0 + 6, 18, 40, A),
+      tack(t0, 10, 20, A), tack(t0 + 1, 11, 22, A), tack(t0 + 2, 10, 24, A), tack(t0 + 3, 10, 26, A), tack(t0 + 4, 10, 200, A),
+      tack(t0 + 10, 10, 14, B), tack(t0 + 11, 10, 18, B),
+      tack(t0 + 12, 10, 999, B, { cancelled: true }), tack(t0 + 13, 10, 999, B, { kind: "jibe" }),
+      tack(t0 + 14, 10, 999, B, {}, ["wind-shift"]), tack(t0 + 15, 10, 999, B, {}, ["back-to-back"]),
+      tack(t0 + 16, 10, 999, B, { analysis: undefined }),
+      tack(t0 + 6, 18, 40, A),
     ];
     const c = compareConfigs(entries);
     const a = c.find((x) => x.config?.settings.tackExitAwaDeg === 45)!;
     const b = c.find((x) => x.config?.settings.tackExitAwaDeg === 47)!;
-    assert.equal(a.bands["8-12"].n, 2);
-    assert.equal(a.bands["8-12"].windwardM, 61);
+    assert.equal(a.bands["8-12"].n, 5);
+    assert.equal(a.bands["8-12"].few, false);
+    assert.equal(a.bands["8-12"].lostSec, 24, "median: one very bad tack does not drag it");
+    assert.equal(a.bands["8-12"].lostP25, 22);
+    assert.equal(a.bands["8-12"].lostP75, 26);
     assert.equal(a.bands[">16"].n, 1);
-    assert.equal(b.bands["8-12"].n, 2, "cancelled and gybe left out");
-    assert.equal(b.bands["8-12"].windwardM, 72);
-    assert.ok(b.bands["8-12"].vmgKn! > a.bands["8-12"].vmgKn!, "VMG compares the same way");
+    assert.equal(b.bands["8-12"].n, 2, "cancelled, gybe, wind shift, back-to-back and unmeasured left out");
+    assert.equal(b.bands["8-12"].few, true);
+    assert.equal(b.bands["8-12"].lostSec, 16);
+  });
+
+  it("only tacks measured with the analysis are comparable", () => {
+    const e = tack(1, 10, 20, {});
+    assert.equal(comparable(e), true);
+    assert.equal(comparable({ ...e, analysis: { ...e.analysis!, lostSec: null } }), false);
+    assert.equal(comparable({ ...e, analysis: { ...e.analysis!, upwind: false } }), false);
+    assert.equal(comparable({ ...e, cfgId: undefined }), false);
   });
 
   it("the change log keeps what was written", () => {

@@ -13,6 +13,16 @@ import * as fs from "fs";
 import * as crypto from "crypto";
 import type { TackLogEntry } from "./tack-log";
 
+/**
+ * Rev879: version of the code that sails a tack (virtual tack, exit, anti-
+ * header). Raise it ONLY when that code changes. It used to be the plugin
+ * revision, so every release opened a new group and none ever had enough
+ * tacks to compare.
+ */
+export const TACK_ALGO_VERSION = "1";
+/** Under this many tacks a group says "few data". */
+export const FEW_TACKS = 5;
+
 /** The settings that change how a tack is sailed. */
 export const TACK_TUNING_FIELDS = [
   // AUTOWIND on = our helpers; off = pypilot as it ships (Rev876)
@@ -23,29 +33,33 @@ export const TACK_TUNING_FIELDS = [
 export type TackTuningField = typeof TACK_TUNING_FIELDS[number];
 
 export interface TackConfig {
-  /** Plugin revision (algorithm version). */
+  /** Plugin revision (for the record). */
   rev: string;
+  /** Rev879: TACK_ALGO_VERSION. Older snapshots have none. */
+  algo?: string;
   /** pypilot profile in use (gains). */
   profile: string | null;
   settings: Partial<Record<TackTuningField, unknown>>;
 }
 
-/** Short stable id of a configuration (same settings = same id). */
+/** Short stable id of a configuration (same settings = same id). The plugin
+ *  revision only counts in snapshots from before the algorithm version. */
 export function configId(c: TackConfig): string {
   const keys = Object.keys(c.settings).sort();
-  const canon = JSON.stringify({ rev: c.rev, profile: c.profile, s: keys.map((k) => [k, (c.settings as any)[k]]) });
+  const s = keys.map((k) => [k, (c.settings as any)[k]]);
+  const canon = JSON.stringify(c.algo != null ? { algo: c.algo, profile: c.profile, s } : { rev: c.rev, profile: c.profile, s });
   return crypto.createHash("sha1").update(canon).digest("hex").slice(0, 8);
 }
 
 export function snapshot(props: Record<string, unknown>, rev: string, profile: string | null): TackConfig {
   const settings: Partial<Record<TackTuningField, unknown>> = {};
   for (const f of TACK_TUNING_FIELDS) if (props[f] !== undefined) settings[f] = props[f];
-  return { rev, profile, settings };
+  return { rev, algo: TACK_ALGO_VERSION, profile, settings };
 }
 
 export interface TuningChange {
   ts: number;
-  field: string;      // a TACK_TUNING_FIELDS entry, "revision" or "profile"
+  field: string;      // a TACK_TUNING_FIELDS entry, "algorithm", "revision" (before Rev879) or "profile"
   from: unknown;
   to: unknown;
   who: string | null;
@@ -87,27 +101,52 @@ export const WIND_BANDS = [
   { id: ">16", lo: 16, hi: Infinity },
 ] as const;
 
+export interface BandStats {
+  n: number;
+  /** Under FEW_TACKS: not enough to draw a conclusion. */
+  few: boolean;
+  /** Equivalent seconds lost: median and the middle half (25-75 %). A
+   *  difference between two groups inside that range is noise. */
+  lostSec: number | null;
+  lostP25: number | null;
+  lostP75: number | null;
+  minKn: number | null;
+  recoverS: number | null;
+  overshootDeg: number | null;
+}
+
 export interface ConfigStats {
   cfgId: string;
   config: TackConfig | null;
   firstTs: number;
   lastTs: number;
-  bands: Record<string, { n: number; vmgKn: number | null; windwardM: number | null; minKn: number | null; recoverySec: number | null; retention: number | null }>;
+  bands: Record<string, BandStats>;
 }
 
-const mean = (xs: number[]): number | null => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 10) / 10 : null);
+/** Linear-interpolated quantile of sorted numbers. */
+function quantile(sorted: number[], q: number): number | null {
+  if (!sorted.length) return null;
+  const i = (sorted.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
+const r1 = (v: number | null): number | null => (v == null ? null : Math.round(v * 10) / 10);
 
-/**
- * Upwind tacks that went through, grouped by configuration and wind band.
- * Gybes and cancelled tacks are left out (not comparable).
- */
+/** A tack the comparison can use: upwind, gone through, measured with the
+ *  Rev879 analysis, no big wind shift and not cut short by the next one. */
+export function comparable(e: TackLogEntry): boolean {
+  if (e.kind !== "tack" || e.cancelled || !e.cfgId) return false;
+  const a = e.analysis;
+  if (!a || a.lostSec == null || !a.upwind) return false;
+  return !a.flags.some((f) => f === "wind-shift" || f === "back-to-back" || f === "no-wind");
+}
+
+/** Upwind tacks grouped by configuration and wind band, medians. */
 export function compareConfigs(entries: TackLogEntry[]): ConfigStats[] {
   const by = new Map<string, { config: TackConfig | null; rows: TackLogEntry[] }>();
   for (const e of entries) {
-    if (e.kind !== "tack" || e.cancelled) continue;
-    const id = (e as any).cfgId as string | undefined;
-    if (!id) continue;
-    const g = by.get(id) ?? { config: ((e as any).cfg as TackConfig) ?? null, rows: [] };
+    if (!comparable(e)) continue;
+    const id = e.cfgId as string;
+    const g = by.get(id) ?? { config: (e.cfg as TackConfig) ?? null, rows: [] };
     g.rows.push(e);
     by.set(id, g);
   }
@@ -117,14 +156,19 @@ export function compareConfigs(entries: TackLogEntry[]): ConfigStats[] {
     for (const b of WIND_BANDS) {
       const rows = g.rows.filter((e) => typeof e.pre?.tws === "number" && e.pre.tws >= b.lo && e.pre.tws < b.hi);
       if (!rows.length) continue;
-      const nums = (k: keyof TackLogEntry) => rows.map((e) => e[k]).filter((v): v is number => typeof v === "number");
+      const vals = (pick: (e: TackLogEntry) => number | null | undefined) =>
+        rows.map(pick).filter((v): v is number => typeof v === "number" && Number.isFinite(v)).sort((x, y) => x - y);
+      const lost = vals((e) => e.analysis?.lostSec);
+      const med = (pick: (e: TackLogEntry) => number | null | undefined) => r1(quantile(vals(pick), 0.5));
       bands[b.id] = {
         n: rows.length,
-        vmgKn: mean(nums("vmgKn")),
-        windwardM: mean(nums("windwardM")),
-        minKn: mean(nums("minKn")),
-        recoverySec: mean(nums("recoverySec")),
-        retention: mean(nums("retention")),
+        few: rows.length < FEW_TACKS,
+        lostSec: r1(quantile(lost, 0.5)),
+        lostP25: r1(quantile(lost, 0.25)),
+        lostP75: r1(quantile(lost, 0.75)),
+        minKn: med((e) => e.analysis?.minKn),
+        recoverS: med((e) => e.analysis?.recoverS),
+        overshootDeg: med((e) => e.analysis?.overshootDeg),
       };
     }
     out.push({ cfgId, config: g.config, firstTs: Math.min(...g.rows.map((e) => e.ts)), lastTs: Math.max(...g.rows.map((e) => e.ts)), bands });
