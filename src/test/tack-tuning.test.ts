@@ -122,3 +122,25 @@ describe("xlsx export", () => {
     assert.equal(crc32(Buffer.from("123456789")), 0xcbf43926);
   });
 });
+
+describe("tack-tuning / turn by the true wind (Rev880)", () => {
+  const base = { autowindEnabled: true, tackExitEnabled: true, tackLeadDeg: 0 };
+  it("the apparent turn keeps the id of before; the true one is a new configuration", () => {
+    const before = configId(snapshot(base, "Rev879", "p"));
+    assert.equal(configId(snapshot({ ...base, tackTurnWind: "apparent" }, "Rev880", "p")), before);
+    assert.notEqual(configId(snapshot({ ...base, tackTurnWind: "true" }, "Rev880", "p")), before);
+  });
+
+  it("set to the true wind but sailed by the apparent one: out of the comparison", () => {
+    const fell = tack(Date.UTC(2026, 11, 10, 12), 9, 15, { ...base, tackTurnWind: "true" }, { vt: { mode: "apparent", fallback: "no-data" } as any });
+    const sailed = tack(Date.UTC(2026, 11, 10, 12, 5), 9, 15, { ...base, tackTurnWind: "true" }, { vt: { mode: "true" } as any });
+    const noVt = tack(Date.UTC(2026, 11, 10, 12, 10), 9, 15, { ...base, tackTurnWind: "true" });
+    assert.equal(comparable(fell), false);
+    assert.equal(comparable(sailed), true);
+    assert.equal(comparable(noVt), false);
+    // the apparent configuration does not need the record
+    assert.equal(comparable(tack(Date.UTC(2026, 11, 10, 12, 15), 9, 15, base)), true);
+    // AUTOWIND off: pypilot as it ships, the switch does nothing
+    assert.equal(comparable(tack(Date.UTC(2026, 11, 10, 12, 20), 9, 15, { ...base, autowindEnabled: false, tackTurnWind: "true" })), true);
+  });
+});

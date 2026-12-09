@@ -9,6 +9,7 @@
 
 import * as fs from "fs";
 import type { TackAnalysis } from "./tack-analysis";
+import type { VtTurnRecord } from "./vt-true-turn";
 
 export const TACK_LOG_MAX = 2000;
 export const TACK_LOG_KEEP_DAYS = 365;
@@ -48,6 +49,10 @@ export interface TackLogEntry {
    *  GPS track (src/tack-analysis.ts), and its score. */
   analysis?: TackAnalysis;
   rating?: "good" | "normal" | "low" | null;
+  /** Rev880 (P1): virtual tack in apparent wind mode - the compass turn by
+   *  the apparent and by the true wind, the one sailed, and the wind at the
+   *  return to wind mode (src/vt-true-turn.ts). */
+  vt?: VtTurnRecord;
 }
 
 /** The entry without the per-second curve (lists stay small). */

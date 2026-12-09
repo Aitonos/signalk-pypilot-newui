@@ -677,6 +677,10 @@
       "smart.ch.exit.awa": "Angle (the minimum in automatic)",
       "smart.ch.exit.pct": "Back to your angle at",
       "smart.ch.exit.pctOpt": "{n} % of the speed before the tack",
+      "smart.ch.turn": "Virtual tack turn",
+      "smart.ch.turnApp": "Apparent wind (as before)",
+      "smart.ch.turnTrue": "True wind (new)",
+      "smart.ch.turnHint": "How far a virtual tack turns in compass mode before it hands back to wind mode. Apparent wind: twice the apparent angle, which falls short upwind because the apparent wind is further forward. True wind: worked out from the 10 seconds before the tack, never less than before and at most 40° more. Works with AUTOWIND on; gybes do not change.",
       "smart.ch.lead": "Virtual tack through the bow",
       "smart.ch.leadOff": "Off",
       "smart.ch.leadOpt": "Target {n}° ahead of the bow",
@@ -728,6 +732,12 @@
       "tackRep.shift": "shift",
       "tackRep.kExit": "Exit angle",
       "tackRep.kPolar": "% of polar before → after",
+      "tackRep.kCmd": "Commanded turn",
+      "tackRep.byTrue": "true wind",
+      "tackRep.byApp": "apparent wind",
+      "tackRep.otherTrue": "true {n}°",
+      "tackRep.otherApp": "apparent {n}°",
+      "tackRep.noTrue": "no fresh true wind",
       "tackRep.sideStbd": "starboard",
       "tackRep.sidePort": "port",
       "tackRep.hStart": "0 s · the manoeuvre starts, wind on {side}",
@@ -2551,6 +2561,10 @@
       "smart.ch.exit.awa": "Ángulo (el mínimo en automático)",
       "smart.ch.exit.pct": "Vuelve a tu ángulo al",
       "smart.ch.exit.pctOpt": "{n} % de la velocidad de antes",
+      "smart.ch.turn": "Giro de la virada virtual",
+      "smart.ch.turnApp": "Viento aparente (como hasta ahora)",
+      "smart.ch.turnTrue": "Viento real (nuevo)",
+      "smart.ch.turnHint": "Cuánto gira la virada virtual en compás antes de volver a modo viento. Viento aparente: el doble del aparente, que en ceñida se queda corto porque el aparente entra más a proa. Viento real: sale de los 10 segundos antes de virar; nunca menos que antes y como mucho 40° más. Funciona con AUTOWIND; las trasluchadas no cambian.",
       "smart.ch.lead": "Virada virtual al pasar por proa",
       "smart.ch.leadOff": "Apagado",
       "smart.ch.leadOpt": "Rumbo {n}° por delante de la proa",
@@ -2602,6 +2616,12 @@
       "tackRep.shift": "rolada",
       "tackRep.kExit": "Ángulo de salida",
       "tackRep.kPolar": "% de polar antes → después",
+      "tackRep.kCmd": "Giro mandado",
+      "tackRep.byTrue": "viento real",
+      "tackRep.byApp": "viento aparente",
+      "tackRep.otherTrue": "real {n}°",
+      "tackRep.otherApp": "aparente {n}°",
+      "tackRep.noTrue": "sin viento real fresco",
       "tackRep.sideStbd": "estribor",
       "tackRep.sidePort": "babor",
       "tackRep.hStart": "0 s · empieza la maniobra, viento por {side}",
@@ -4533,6 +4553,10 @@
       "smart.ch.exit.awa": "Winkel (Minimum in Automatik)",
       "smart.ch.exit.pct": "Zurück auf Ihren Winkel bei",
       "smart.ch.exit.pctOpt": "{n} % der Fahrt vor der Wende",
+      "smart.ch.turn": "Drehung der virtuellen Wende",
+      "smart.ch.turnApp": "Scheinbarer Wind (wie bisher)",
+      "smart.ch.turnTrue": "Wahrer Wind (neu)",
+      "smart.ch.turnHint": "Wie weit die virtuelle Wende im Kompassmodus dreht, bevor sie an den Windmodus zurückgibt. Scheinbarer Wind: der doppelte scheinbare Windwinkel; am Wind reicht das nicht, weil der scheinbare Wind weiter von vorn einfällt. Wahrer Wind: aus den 10 Sekunden vor der Wende berechnet, nie weniger als bisher und höchstens 40° mehr. Nur mit AUTOWIND; Halsen ändern sich nicht.",
       "smart.ch.lead": "Virtuelle Wende durch den Wind",
       "smart.ch.leadOff": "Aus",
       "smart.ch.leadOpt": "Ziel {n}° vor dem Bug",
@@ -4584,6 +4608,12 @@
       "tackRep.shift": "Drehung",
       "tackRep.kExit": "Ausstiegswinkel",
       "tackRep.kPolar": "% der Polare davor → danach",
+      "tackRep.kCmd": "Befohlene Drehung",
+      "tackRep.byTrue": "wahrer Wind",
+      "tackRep.byApp": "scheinbarer Wind",
+      "tackRep.otherTrue": "wahr {n}°",
+      "tackRep.otherApp": "scheinbar {n}°",
+      "tackRep.noTrue": "kein aktueller wahrer Wind",
       "tackRep.sideStbd": "Steuerbord",
       "tackRep.sidePort": "Backbord",
       "tackRep.hStart": "0 s · das Manöver beginnt, Wind von {side}",
@@ -6381,6 +6411,10 @@
       "smart.ch.exit.awa": "Angle (le minimum en automatique)",
       "smart.ch.exit.pct": "Retour à votre angle à",
       "smart.ch.exit.pctOpt": "{n} % de la vitesse d'avant",
+      "smart.ch.turn": "Rotation du virement virtuel",
+      "smart.ch.turnApp": "Vent apparent (comme avant)",
+      "smart.ch.turnTrue": "Vent réel (nouveau)",
+      "smart.ch.turnHint": "De combien le virement virtuel tourne en mode compas avant de repasser en mode vent. Vent apparent : deux fois l'angle apparent, trop court au près car le vent apparent vient plus de l'avant. Vent réel : calculé sur les 10 secondes avant le virement, jamais moins qu'avant et au plus 40° de plus. Avec AUTOWIND uniquement ; les empannages ne changent pas.",
       "smart.ch.lead": "Virement virtuel dans le lit du vent",
       "smart.ch.leadOff": "Arrêt",
       "smart.ch.leadOpt": "Cap {n}° devant l'étrave",
@@ -6432,6 +6466,12 @@
       "tackRep.shift": "bascule",
       "tackRep.kExit": "Angle de sortie",
       "tackRep.kPolar": "% de la polaire avant → après",
+      "tackRep.kCmd": "Rotation commandée",
+      "tackRep.byTrue": "vent réel",
+      "tackRep.byApp": "vent apparent",
+      "tackRep.otherTrue": "réel {n}°",
+      "tackRep.otherApp": "apparent {n}°",
+      "tackRep.noTrue": "pas de vent réel récent",
       "tackRep.sideStbd": "tribord",
       "tackRep.sidePort": "bâbord",
       "tackRep.hStart": "0 s · début de la manœuvre, vent de {side}",
@@ -14949,6 +14989,7 @@
       if (st.tackExitEnabled) parts.push((es ? "salida " : "exit ") + (st.tackExitMode === "manual" ? `${st.tackExitAwaDeg}°` : `auto ≥${st.tackExitAwaDeg}°`));
       else parts.push(es ? "sin salida" : "no exit");
       if (st.tackLeadDeg) parts.push((es ? "proa " : "bow ") + st.tackLeadDeg + "°");
+      if (st.tackTurnWind === "true") parts.push(es ? "giro por viento real" : "true-wind turn");   // Rev880
       parts.push((es ? "anti-rolada " : "anti-header ") + (st.antiHeaderMode || "off"));
       return parts.join(" · ");
     };
@@ -15047,6 +15088,15 @@
     cards += _kpiCardHtml(t("tackRep.kRec"), a.recoverS != null ? `${a.recoverS} s` : "--");
     if (a.upwind) cards += _kpiCardHtml(t("tackRep.kEye"), a.eyeS != null ? `${a.eyeS} s` : "--");
     cards += _kpiCardHtml(t("tackRep.kTurn"), `${_tackNum(a.turnS)} s${a.headingTurnDeg != null ? small(`${a.headingTurnDeg}°`) : ""}`);
+    // Rev880 (P1): the compass turn commanded, by which wind, and the other one
+    const vt = e.vt;
+    if (vt && typeof vt.cmdDeg === "number") {
+      const deg = (v) => Math.round(Math.abs(v));
+      const note = vt.mode === "true"
+        ? `${t("tackRep.byTrue")} · ${t("tackRep.otherApp").replace("{n}", deg(vt.appDeg))}`
+        : `${t("tackRep.byApp")}${typeof vt.trueDeg === "number" ? ` · ${t("tackRep.otherTrue").replace("{n}", deg(vt.trueDeg))}` : ""}${vt.fallback === "no-data" ? ` · ${t("tackRep.noTrue")}` : ""}`;
+      cards += _kpiCardHtml(t("tackRep.kCmd"), `${deg(vt.cmdDeg)}°${small(note)}`);
+    }
     if (a.overshootDeg != null) cards += _kpiCardHtml(t("tackRep.kOver"), `${a.overshootDeg}°`);
     cards += _kpiCardHtml(t("tackRep.kWind"), `${_tackNum(e.pre && e.pre.tws)} kn${a.shiftDeg != null ? small(`${t("tackRep.shift")} ${a.shiftDeg > 0 ? "+" : ""}${Math.round(a.shiftDeg)}°`) : ""}`);
     if (e.exitDeg != null) cards += _kpiCardHtml(t("tackRep.kExit"), `${e.exitDeg}°`);
@@ -22271,6 +22321,8 @@
     if (em) em.value = j.tackExitMode === "manual" ? "manual" : "auto";
     fill("smart-ch-exit-pct", range(75, 95, 5), (v) => t("smart.ch.exit.pctOpt").replace("{n}", v), j.tackExitRecoverPct ?? 85);
     fill("smart-ch-lead", [0, 30, 45, 60], (v) => (v === 0 ? t("smart.ch.leadOff") : t("smart.ch.leadOpt").replace("{n}", v)), j.tackLeadDeg ?? 0);   // Rev874
+    const tw = document.getElementById("smart-ch-turn");   // Rev880
+    if (tw) tw.value = j.tackTurnWind === "true" ? "true" : "apparent";
     const m = document.getElementById("smart-ch-ah-mode");
     if (m) m.value = j.antiHeaderMode || "shadow";
     fill("smart-ch-ah-crit", range(15, 30, 1), (v) => `${v}°`, j.antiHeaderCriticalDeg ?? 20);
@@ -22400,6 +22452,7 @@
       tackExitRecoverPct: Number(document.getElementById("smart-ch-exit-pct")?.value) || 85,
       antiHeaderMode:     document.getElementById("smart-ch-ah-mode")?.value || "shadow",
       tackLeadDeg:        Number(document.getElementById("smart-ch-lead")?.value) || 0,   // Rev874
+      tackTurnWind:       document.getElementById("smart-ch-turn")?.value === "true" ? "true" : "apparent",   // Rev880
       antiHeaderCriticalDeg: Number(document.getElementById("smart-ch-ah-crit")?.value) || 20,
       antiHeaderKickDeg:  Number(document.getElementById("smart-ch-ah-kick")?.value) || 20,
       autoDisengageOnLostAuthority: !!document.getElementById("smart-auto-disengage-enabled")?.checked,
@@ -22436,7 +22489,7 @@
       // Rev865: close-hauled helpers; and the stuck-pilot switch, which was
       // never wired (changing it did not save).
       "smart-ch-exit-enabled", "smart-ch-exit-mode", "smart-ch-exit-awa", "smart-ch-exit-pct",
-      "smart-ch-ah-mode", "smart-ch-ah-crit", "smart-ch-ah-kick", "smart-ch-lead",
+      "smart-ch-ah-mode", "smart-ch-ah-crit", "smart-ch-ah-kick", "smart-ch-lead", "smart-ch-turn",
       "smart-steer-recovery-enabled",
       "smart-auto-profile-enabled",
       "smart-auto-profile-light",

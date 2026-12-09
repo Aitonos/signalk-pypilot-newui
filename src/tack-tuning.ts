@@ -29,8 +29,17 @@ export const TACK_TUNING_FIELDS = [
   "autowindEnabled",
   "tackExitEnabled", "tackExitMode", "tackExitAwaDeg", "tackExitRecoverPct",
   "tackLeadDeg", "antiHeaderMode", "antiHeaderCriticalDeg", "antiHeaderKickDeg",
+  // Rev880 (P1): turn by the apparent or by the true wind
+  "tackTurnWind",
 ] as const;
 export type TackTuningField = typeof TACK_TUNING_FIELDS[number];
+
+/** Fields added after the first snapshots, with the value that sails a tack
+ *  as before they existed. A snapshot leaves them out at that value, so the
+ *  configuration id does not change; a restore puts that value back. */
+export const TACK_FIELD_BASELINE: Partial<Record<TackTuningField, unknown>> = {
+  tackTurnWind: "apparent",
+};
 
 export interface TackConfig {
   /** Plugin revision (for the record). */
@@ -53,7 +62,11 @@ export function configId(c: TackConfig): string {
 
 export function snapshot(props: Record<string, unknown>, rev: string, profile: string | null): TackConfig {
   const settings: Partial<Record<TackTuningField, unknown>> = {};
-  for (const f of TACK_TUNING_FIELDS) if (props[f] !== undefined) settings[f] = props[f];
+  for (const f of TACK_TUNING_FIELDS) {
+    if (props[f] === undefined) continue;
+    if (f in TACK_FIELD_BASELINE && props[f] === TACK_FIELD_BASELINE[f]) continue;
+    settings[f] = props[f];
+  }
   return { rev, algo: TACK_ALGO_VERSION, profile, settings };
 }
 
@@ -132,11 +145,16 @@ function quantile(sorted: number[], q: number): number | null {
 const r1 = (v: number | null): number | null => (v == null ? null : Math.round(v * 10) / 10);
 
 /** A tack the comparison can use: upwind, gone through, measured with the
- *  Rev879 analysis, no big wind shift and not cut short by the next one. */
+ *  Rev879 analysis, no big wind shift and not cut short by the next one.
+ *  Rev880: set to turn by the true wind (with AUTOWIND) but sailed by the
+ *  apparent wind (no fresh data, or not a virtual tack) = not that
+ *  configuration. */
 export function comparable(e: TackLogEntry): boolean {
   if (e.kind !== "tack" || e.cancelled || !e.cfgId) return false;
   const a = e.analysis;
   if (!a || a.lostSec == null || !a.upwind) return false;
+  const st = e.cfg?.settings;
+  if (st?.autowindEnabled && st?.tackTurnWind === "true" && e.vt?.mode !== "true") return false;
   return !a.flags.some((f) => f === "wind-shift" || f === "back-to-back" || f === "no-wind");
 }
 

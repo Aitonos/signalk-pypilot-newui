@@ -22,6 +22,8 @@
  * Wiring into apTackPort/apTackStar comes in Rev378.
  */
 
+import type { VtTurnRecord } from "./vt-true-turn";
+
 export type WindMode = "wind" | "true wind";
 
 export type TackDirection = "port" | "starboard";
@@ -95,6 +97,10 @@ export interface VirtualTackState {
    *  driver can re-aim. */
   adjustRad: number;
   adjustVersion: number;
+  /** Rev880 (P1): the turn by the apparent and by the true wind, the one
+   *  sailed, and the wind at the return to wind mode. Apparent wind mode
+   *  only; null otherwise. */
+  turn: VtTurnRecord | null;
 }
 
 export const TWO_PI = Math.PI * 2;
@@ -170,6 +176,11 @@ export function computeTackGeometry(opts: {
    *  compass delta is derived from the override, so maneuverKind
    *  classification stays consistent. */
   angleNewRadOverride?: number;
+  /** Rev880 (P1): the compass turn by the true wind (src/vt-true-turn.ts)
+   *  instead of the one from the wind angles. Used only when it turns the
+   *  same way and is under a full circle; the final wind angle (handed to
+   *  wind mode at the end) does not change. */
+  deltaHRadOverride?: number;
 }): TackGeometry {
   const maxStepRad = (opts.maxStepDeg ?? DEFAULT_MAX_STEP_DEG) * DEG;
   const dirSign = opts.direction === "starboard" ? +1 : -1;
@@ -220,6 +231,11 @@ export function computeTackGeometry(opts: {
   // Defensive cap: anything beyond a full circle is a degenerate input.
   if (deltaHRad > TWO_PI) deltaHRad -= TWO_PI;
   if (deltaHRad < -TWO_PI) deltaHRad += TWO_PI;
+  const ov = opts.deltaHRadOverride;
+  if (typeof ov === "number" && Number.isFinite(ov) && ov !== 0 && Math.abs(ov) < TWO_PI
+      && Math.sign(ov) === Math.sign(deltaHRad)) {
+    deltaHRad = ov;
+  }
 
   const hStartRad = normalizeTwoPi(opts.hStartRad);
   const hTargetRad = normalizeTwoPi(hStartRad + deltaHRad);
@@ -334,6 +350,7 @@ export function makeInitialState(): VirtualTackState {
     remainingDeg: null,
     adjustRad: 0,
     adjustVersion: 0,
+    turn: null,
   };
 }
 

@@ -30,6 +30,7 @@ import {
   adjustedFinalWindRad,
   accumulateTackAdjust,
 } from "./virtual-tack";
+import { TrueWindMean, TrueTurnPlan, WindSample, VtTurnRecord, planTrueTurn, chooseTurn, turnRecord, trueFromApparent } from "./vt-true-turn";
 
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
@@ -233,6 +234,12 @@ export class AutopilotProvider {
    *  its rate damping eased the rudder right at head to wind). Past the final
    *  on the new tack means bearing away. 0 = off (pending validation). */
   vtLeadDeg = 0;
+  /** Rev880 (P1, src/vt-true-turn.ts): the switch "tack turn by the true
+   *  wind" (with AUTOWIND); the true wind of the 10 s before (pypilot's
+   *  compass frame); one fresh wind sample now. Wired by index.ts. */
+  vtTurnTrue?: () => boolean;
+  vtTrueWind?: () => TrueWindMean | null;
+  vtWindSample?: () => WindSample | null;
   /** Rev508: any engage / disengage order through this provider. */
   onAppEngageOrder?: () => void;
 
@@ -1099,7 +1106,15 @@ export class AutopilotProvider {
         throw err;
       }
     }
-    this._runVirtualTack(opts.direction, windMode, headingRad, awaRad, finalAngleOverride).catch((e: any) => {
+    // Rev880 (P1): the true wind of the 10 s before, for the turn by the true
+    // wind (sailed only with the switch on; otherwise kept as a shadow).
+    let trueWind: TrueWindMean | null = null;
+    if (windMode === "wind") {
+      try { trueWind = this.vtTrueWind?.() ?? null; } catch { trueWind = null; }
+    }
+    let wantTrue = false;
+    try { wantTrue = !!this.vtTurnTrue?.(); } catch { wantTrue = false; }
+    this._runVirtualTack(opts.direction, windMode, headingRad, awaRad, finalAngleOverride, { trueWind, wantTrue }).catch((e: any) => {
       // eslint-disable-next-line no-console
       console.log(`[startVirtualTack] driver threw: ${e?.message || e}`);
     });
@@ -1294,12 +1309,13 @@ export class AutopilotProvider {
     headingRadParam: number,
     originalAngleRadParam: number,
     finalAngleRadOverride: number | null = null,
+    turnOpts: { trueWind: TrueWindMean | null; wantTrue: boolean } | null = null,
   ): Promise<void> {
     const headingRad = headingRadParam;
     const originalAngleRad = originalAngleRadParam;
     const hStartRad = headingRad;
 
-    const geometry = computeTackGeometry({
+    const appGeometry = computeTackGeometry({
       angleStartRad: originalAngleRad,
       hStartRad,
       direction,
@@ -1307,6 +1323,47 @@ export class AutopilotProvider {
       // Validated at the endpoint boundary (startVirtualTack).
       angleNewRadOverride: finalAngleRadOverride ?? undefined,
     });
+    // Rev880 (P1, src/vt-true-turn.ts): in apparent wind mode the turn by the
+    // true wind is always worked out and kept; it is SAILED only for a tack
+    // from close-hauled with the switch on and fresh data. Only the compass
+    // turn changes: the final wind angle handed to wind mode stays the same.
+    let turn: VtTurnRecord | null = null;
+    let geometry = appGeometry;
+    if (windMode === "wind") {
+      const appDeg = appGeometry.deltaHRad * RAD_TO_DEG;
+      const awaStartDeg = originalAngleRad * RAD_TO_DEG;
+      let plan: TrueTurnPlan | null = null;
+      try {
+        plan = turnOpts?.trueWind ? planTrueTurn({
+          kind: appGeometry.maneuverKind,
+          appDeg,
+          hStartDeg: hStartRad * RAD_TO_DEG,
+          awaStartDeg,
+          outAwaDeg: finalAngleRadOverride != null ? Math.abs(finalAngleRadOverride) * RAD_TO_DEG : null,
+          mean: turnOpts.trueWind,
+        }) : null;
+      } catch { plan = null; }
+      const pick = chooseTurn({ wantTrue: !!turnOpts?.wantTrue, kind: appGeometry.maneuverKind, awaStartDeg, plan });
+      let sailedTrue = false;
+      if (pick.useTrue && plan) {
+        const g = computeTackGeometry({
+          angleStartRad: originalAngleRad,
+          hStartRad,
+          direction,
+          angleNewRadOverride: finalAngleRadOverride ?? undefined,
+          deltaHRadOverride: plan.trueDeg * DEG_TO_RAD,
+        });
+        sailedTrue = Math.abs(g.deltaHRad - plan.trueDeg * DEG_TO_RAD) < 1e-9 && g.maneuverKind === appGeometry.maneuverKind;
+        if (sailedTrue) geometry = g;
+      }
+      turn = turnRecord({
+        useTrue: sailedTrue,
+        fallback: pick.useTrue && !sailedTrue ? "no-data" : pick.fallback,
+        cmdDeg: geometry.deltaHRad * RAD_TO_DEG,
+        appDeg,
+        plan,
+      });
+    }
 
     const now = Date.now();
     const vtId = `vt-${now}-${Math.random().toString(36).slice(2, 8)}`;
@@ -1320,6 +1377,7 @@ export class AutopilotProvider {
       startedAtMs: now,
       originalMode: windMode,
       originalAngleRad,
+      turn,
     };
     this.notifyChanged("all");
 
@@ -1392,7 +1450,9 @@ export class AutopilotProvider {
         `[virtual-tack ${vtId}] turning dir=${direction} fromMode=${windMode} ` +
           `angle=${(originalAngleRad * RAD_TO_DEG).toFixed(1)}deg ` +
           `delta=${(geometry.deltaHRad * RAD_TO_DEG).toFixed(1)}deg ` +
-          `steps=${geometry.intermediatesRad.length}`,
+          `steps=${geometry.intermediatesRad.length}` +
+          (turn ? ` turn=${turn.mode} app=${turn.appDeg} true=${turn.trueDeg ?? "-"}` +
+            `${turn.capped ? ` capped=${turn.capped}` : ""}${turn.fallback ? ` fallback=${turn.fallback}` : ""}` : ""),
       );
       // Rev812 (Gemini #1/#2, SAFETY): a compass step written while pypilot
       // is still in wind mode is read as a WIND ANGLE (compass 45 = AWA 45).
@@ -1619,6 +1679,25 @@ export class AutopilotProvider {
       // pypilot loops, write, check, rewrite once.
       await sleep(400);
       checkCancelled();
+      // Rev880 (P1): the wind at the effective return to wind mode (echo +
+      // 400 ms), and how much of the compass turn was left: shows how much
+      // the vane lags and where wind mode really takes over.
+      if (this._virtualTack && this._virtualTack.id === vtId && this._virtualTack.turn) {
+        try {
+          const s = this.vtWindSample?.() ?? null;
+          const tw = s ? trueFromApparent(s.awaDeg, s.awsKn, s.vKn) : null;
+          const h = this._readHeadingRad();
+          const r1 = (v: number) => Math.round(v * 10) / 10;
+          this._virtualTack.turn.entry = {
+            atS: r1((Date.now() - now) / 1000),
+            awaDeg: s ? r1(s.awaDeg) : null,
+            twaDeg: tw ? r1(tw.twaDeg) : null,
+            vKn: s ? r1(s.vKn) : null,
+            // + = still to turn, - = already past the final compass heading
+            remDeg: h !== null ? r1((Math.sign(geometry.deltaHRad) || 1) * shortestArcRad(finalCompass(), h) * RAD_TO_DEG) : null,
+          };
+        } catch { /* the record only */ }
+      }
       for (let attempt = 0; attempt < 2; attempt++) {
         await this.setTarget(finalWind(), true);
         checkCancelled();

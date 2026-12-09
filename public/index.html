@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev879" />
+  <link rel="stylesheet" href="style.css?v=Rev880" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -1794,6 +1794,15 @@
             <label data-i18n="smart.ch.exit.pct">Back to your angle at</label>
             <select id="smart-ch-exit-pct"></select>
           </div>
+          <!-- Rev880 (P1): turn by the apparent wind (as before) or the true wind -->
+          <div class="row">
+            <label data-i18n="smart.ch.turn">Virtual tack turn</label>
+            <select id="smart-ch-turn">
+              <option value="apparent" data-i18n="smart.ch.turnApp">Apparent wind (as before)</option>
+              <option value="true" data-i18n="smart.ch.turnTrue">True wind (new)</option>
+            </select>
+          </div>
+          <div class="hint" data-i18n="smart.ch.turnHint"></div>
           <div class="row">
             <label data-i18n="smart.ch.lead">Virtual tack through the bow</label>
             <select id="smart-ch-lead"></select>
@@ -3201,6 +3210,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev879"></script>
+  <script src="app.js?v=Rev880"></script>
 </body>
 </html>

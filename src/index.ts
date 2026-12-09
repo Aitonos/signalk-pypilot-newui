@@ -22,11 +22,12 @@ import { pruneLogDir } from "./log-retention";
 import { NavRemoteNudge } from "./nav-remote-nudge";
 import { TackLog, TackLogEntry, withoutCurve } from "./tack-log";
 import { analyzeTack, tackRating, TackSample, POST2_TO_S as TACK_CLOSE_S, PRE_FROM_S as TACK_PRE_FROM_S } from "./tack-analysis";
-import { TuningLog, TackConfig, snapshot as tackSnapshot, configId as tackConfigId, diffSettings, compareConfigs, TACK_TUNING_FIELDS, TACK_ALGO_VERSION } from "./tack-tuning";
+import { TuningLog, TackConfig, snapshot as tackSnapshot, configId as tackConfigId, diffSettings, compareConfigs, TACK_TUNING_FIELDS, TACK_FIELD_BASELINE, TACK_ALGO_VERSION } from "./tack-tuning";
 import { buildXlsx } from "./xlsx-lite";
 import { CloseHauled, CLOSE_HAULED_DEFAULTS, AntiHeaderMode, CloseHauledEvent, TackExitMode, autoExitAwaDeg } from "./close-hauled";
 import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route-nav";
 import { adjustedFinalWindRad, vtStartRefusal } from "./virtual-tack";
+import { meanTrueWind, WindSample, VtTurnRecord } from "./vt-true-turn";
 import { applyFirefoxFix, firefoxFixStatus } from "./firefox-fix";
 import { ServoHealthMonitor, ServoHealthSnapshot } from "./servo-health";
 import { AlarmEngine, resolveEnabled, CourseChangeWatch, LIGHT_WIND_DEFAULT_KN, GENERIC_RULES } from "./alarms";
@@ -109,7 +110,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev879";
+const PLUGIN_REVISION = "Rev880";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -328,6 +329,10 @@ interface PluginProps {
   tackExitMode?: "auto" | "manual";
   /** Rev874: virtual tack lead through the bow, degrees (0 = off). */
   tackLeadDeg?: number;
+  /** Rev880 (P1): how far a virtual tack turns in compass mode - by the
+   *  apparent wind (as before) or by the true wind (src/vt-true-turn.ts).
+   *  With AUTOWIND only. */
+  tackTurnWind?: "apparent" | "true";
   tackExitAwaDeg?: number;
   tackExitRecoverPct?: number;
   antiHeaderMode?: "off" | "shadow" | "active";
@@ -1732,6 +1737,10 @@ module.exports = function (app: any) {
           // Rev870 (sail of 2026-12-08): a virtual tack ends at the tack exit
           // angle (it steers in compass and settles before it hands back).
           apProvider.vtLeadDeg = props.autowindEnabled ? (props.tackLeadDeg ?? 0) : 0;   // Rev874/876
+          // Rev880 (P1): the turn by the true wind (AUTOWIND only, read live)
+          apProvider.vtTurnTrue = () => !!props.autowindEnabled && props.tackTurnWind === "true";
+          apProvider.vtTrueWind = () => meanTrueWind(_vtWind, Date.now());
+          apProvider.vtWindSample = () => _vtWindSampleNow(Date.now());
           apProvider.vtExitAngleRad = (startRad, mode, targetRad) => {
             if (!props.autowindEnabled || !props.tackExitEnabled) return null;   // Rev876: AUTOWIND only
             const D = 180 / Math.PI;
@@ -5181,7 +5190,10 @@ module.exports = function (app: any) {
         const cfg = (hit as any).cfg as TackConfig;
         const before: Record<string, unknown> = {};
         for (const f of TACK_TUNING_FIELDS) before[f] = (props as any)[f];
-        for (const f of TACK_TUNING_FIELDS) if (f in cfg.settings) (props as any)[f] = (cfg.settings as any)[f];
+        for (const f of TACK_TUNING_FIELDS) {
+          if (f in cfg.settings) (props as any)[f] = (cfg.settings as any)[f];
+          else if (f in TACK_FIELD_BASELINE) (props as any)[f] = (TACK_FIELD_BASELINE as any)[f];   // Rev880: left out = as before it existed
+        }
         try { app.savePluginOptions?.(props, () => { /* noop */ }); } catch { /* silent */ }
         try { if (closeHauled) closeHauled.update(_closeHauledOpts()); } catch { /* silent */ }
         if (apProvider) apProvider.vtLeadDeg = props.autowindEnabled ? (props.tackLeadDeg ?? 0) : 0;
@@ -5200,10 +5212,15 @@ module.exports = function (app: any) {
             "Wind before (kn)", "AWA before", "Speed before (kn)", "AWA after", "Speed after (kn)",
             "Lowest speed (kn)", "Lowest at (s)", "Back at 90 % (s)", "Bow in the wind (s)", "Turn (s)", "Heading change", "Overshoot",
             "VMG before (kn)", "VMG after (kn)", "VMG through it (kn)", "Wind shift", "Side before", "Polar before %", "Polar after %", "Flags",
+            // Rev880 (P1): the virtual tack's compass turn
+            "Turn by", "Turn commanded", "Turn by apparent", "Turn by true", "True turn before limits", "Limit hit", "TWA before", "TWA wanted", "Turn note",
+            "Back in wind mode at (s)", "AWA then", "TWA then", "Turn left then",
             "Retention %", "Recovery 95 % from end (s)", "Entry angle", "Exit angle",
             "Speed from", "Config id", "Tack algorithm", "Plugin", "Profile", ...TACK_TUNING_FIELDS];
           const rows = entries.map((e: any) => {
             const a = e.analysis || {};
+            const vt = e.vt || {};
+            const ve = vt.entry || {};
             return [
               iso(e.ts), e.kind, e.cancelled ? "yes" : "", e.rating ?? null, a.lostSec ?? null, a.lostM ?? null, a.refKn ?? null, a.refFrom ?? null,
               e.pre?.tws, e.pre?.awa, e.pre?.sog, e.post?.awa, e.post?.sog,
@@ -5211,6 +5228,8 @@ module.exports = function (app: any) {
               typeof e.executionMs === "number" ? Math.round(e.executionMs / 100) / 10 : null, a.headingTurnDeg ?? null, a.overshootDeg ?? null,
               a.vmgPreKn ?? null, a.vmgPostKn ?? null, a.vmgKn ?? null, a.shiftDeg ?? null, a.preSide ?? null, a.polarPrePct ?? null, a.polarPostPct ?? null,
               Array.isArray(a.flags) ? a.flags.join(" ") : null,
+              vt.mode ?? null, vt.cmdDeg ?? null, vt.appDeg ?? null, vt.trueDeg ?? null, vt.rawDeg ?? null, vt.capped ?? null, vt.twaInDeg ?? null, vt.twaOutDeg ?? null, vt.fallback ?? null,
+              ve.atS ?? null, ve.awaDeg ?? null, ve.twaDeg ?? null, ve.remDeg ?? null,
               e.retention, e.recoverySec, e.entryDeg, e.exitDeg, e.speedSource, e.cfgId, e.cfg?.algo ?? null, e.cfg?.rev, e.cfg?.profile,
               ...TACK_TUNING_FIELDS.map((f) => { const v = e.cfg?.settings?.[f]; return v === undefined ? null : typeof v === "object" ? JSON.stringify(v) : v; }),
             ];
@@ -5300,6 +5319,7 @@ module.exports = function (app: any) {
           tackExitEnabled: !!props.tackExitEnabled,
           tackExitMode: props.tackExitMode ?? CLOSE_HAULED_DEFAULTS.tackExitMode,
           tackLeadDeg: props.tackLeadDeg ?? 0,
+          tackTurnWind: props.tackTurnWind === "true" ? "true" : "apparent",   // Rev880
           tackExitAwaDeg: props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg,
           tackExitRecoverPct: props.tackExitRecoverPct ?? CLOSE_HAULED_DEFAULTS.tackExitRecoverPct,
           antiHeaderMode: props.antiHeaderMode ?? CLOSE_HAULED_DEFAULTS.antiHeaderMode,
@@ -5418,6 +5438,7 @@ module.exports = function (app: any) {
         if (typeof b.tackExitEnabled === "boolean") patch.tackExitEnabled = b.tackExitEnabled;
         if (b.tackExitMode === "auto" || b.tackExitMode === "manual") patch.tackExitMode = b.tackExitMode;
         if ([0, 30, 45, 60].includes(Number(b.tackLeadDeg))) patch.tackLeadDeg = Number(b.tackLeadDeg);
+        if (b.tackTurnWind === "apparent" || b.tackTurnWind === "true") patch.tackTurnWind = b.tackTurnWind;   // Rev880
         // Carlos 2026-12-08: any value the sailor wants
         if (typeof b.tackExitAwaDeg === "number") patch.tackExitAwaDeg = clampNumber(b.tackExitAwaDeg, 30, 70, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg);
         if (typeof b.tackExitRecoverPct === "number") patch.tackExitRecoverPct = clampNumber(b.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct);
@@ -6739,6 +6760,7 @@ module.exports = function (app: any) {
       tackExitEnabled: options.tackExitEnabled === true,
       tackExitMode: options.tackExitMode === "manual" ? "manual" : "auto",
       tackLeadDeg: [0, 30, 45, 60].includes(Number(options.tackLeadDeg)) ? Number(options.tackLeadDeg) : 0,
+      tackTurnWind: options.tackTurnWind === "true" ? "true" : "apparent",   // Rev880
       tackExitAwaDeg: clampNumber(options.tackExitAwaDeg, 30, 70, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg),
       tackExitRecoverPct: clampNumber(options.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct),
       antiHeaderMode: (["off", "shadow", "active"] as const).includes(options.antiHeaderMode as any)
@@ -7574,14 +7596,43 @@ module.exports = function (app: any) {
   let _tackSamples: _TackSampleRow[] = [];
   let _tackSampleLast = 0;
   let _tackRepWasBusy = false;
-  let _tackRepEntry: { startTs: number; absDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null }; preSamples: _TackSampleRow[]; cfg: TackConfig } | null = null;
+  let _tackRepEntry: { startTs: number; absDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null }; preSamples: _TackSampleRow[]; cfg: TackConfig; vtId: string | null } | null = null;
   let _tackRep: {
     t0: number; startTs: number;
     entryDeg: number | null; sign: number | null; pre: { tws: number | null; awa: number | null; sog: number | null };
     preSamples: _TackSampleRow[];
     exitOn: boolean; exitDeg: number | null; source: "log" | "gps" | null;
     cfg: TackConfig;
+    vt: VtTurnRecord | null;
   } | null = null;
+  // Rev880 (P1): 2 Hz wind samples in pypilot's compass frame, for the
+  // virtual tack's turn by the true wind (src/vt-true-turn.ts).
+  const VT_WIND_KEEP_MS = 15_000;
+  const _vtWind: WindSample[] = [];
+  let _vtWindLast = 0;
+  /** One wind sample: every value 3 s old at most, the heading the one the
+   *  virtual tack steers by. Null if anything is missing. */
+  function _vtWindSampleNow(now: number): WindSample | null {
+    if (!apProvider) return null;
+    const h = apProvider.readHeadingRad();
+    if (h == null) return null;
+    const fresh = (path: string): number | null => {
+      try { return freshNumber(app.getSelfPath ? app.getSelfPath(path) : null, now, 3000); } catch { return null; }
+    };
+    const awa = fresh("environment.wind.angleApparent");
+    const aws = fresh("environment.wind.speedApparent");
+    const v = _closeHauledSpeed().kn;
+    if (awa == null || aws == null || v == null) return null;
+    const D = 180 / Math.PI;
+    return { ts: now, hdgDeg: ((h * D) % 360 + 360) % 360, awaDeg: awa * D, awsKn: aws * 1.943844, vKn: v };
+  }
+  function _vtWindTick(now: number): void {
+    if (now - _vtWindLast < 450) return;
+    _vtWindLast = now;
+    const s = _vtWindSampleNow(now);
+    if (s) _vtWind.push(s);
+    while (_vtWind.length && now - _vtWind[0].ts > VT_WIND_KEEP_MS) _vtWind.shift();
+  }
   function _tackAvg(from: number, to: number) {
     let tws = 0, twsN = 0, awa = 0, awaN = 0, awaS = 0, spd = 0, spdN = 0;
     for (const s of _tackSamples) {
@@ -7689,6 +7740,7 @@ module.exports = function (app: any) {
       cfgId: tackConfigId(r.cfg),
       ...(analysis ? { analysis } : {}),
       rating: rated,
+      ...(r.vt ? { vt: r.vt } : {}),   // Rev880 (P1)
     };
     try { _tackLog().add(entry); } catch (e: any) { app.debug?.(`[tack-log] ${e?.message || e}`); }
     // the visor's report: upwind tacks that went through and were measured
@@ -7726,15 +7778,23 @@ module.exports = function (app: any) {
         preSamples: _tackSamples.filter((s) => s.ts >= now + TACK_PRE_FROM_S * 1000 - 5000),
         // Rev876: the settings this tack is sailed with
         cfg: tackSnapshot(props as any, PLUGIN_REVISION, (() => { try { const v = client?.getValues()["profile"]; return typeof v === "string" ? v : null; } catch { return null; } })()),
+        // Rev880: the virtual tack this is, to pick up its turn at the end
+        vtId: (() => { try { return apProvider?.getVirtualTackState()?.id || null; } catch { return null; } })(),
       };
     }
     if (!busy && _tackRepWasBusy && _tackRepEntry) {
       const e = _tackRepEntry;
+      let vt: VtTurnRecord | null = null;
+      try {
+        const vs = apProvider?.getVirtualTackState();
+        if (vs && e.vtId && vs.id === e.vtId && vs.turn) vt = { ...vs.turn, entry: vs.turn.entry ? { ...vs.turn.entry } : null };
+      } catch { vt = null; }
       _tackRep = {
         t0: now, startTs: e.startTs,
         entryDeg: e.absDeg, sign: e.sign, pre: e.pre, preSamples: e.preSamples,
         exitOn: false, exitDeg: null, source: _closeHauledSpeed().source,
         cfg: e.cfg,
+        vt,
       };
       _tackRepEntry = null;
     }
@@ -7778,6 +7838,7 @@ module.exports = function (app: any) {
       const m = String(mode || "").toLowerCase();
       _tackReportTick(now, tackBusy, engaged && (m === "wind" || m === "true wind"), typeof cmdRaw === "number" ? cmdRaw : null, _closeHauledSpeed().kn);
     } catch { /* silent */ }
+    try { _vtWindTick(now); } catch { /* silent */ }
     for (const ev of out.events) _closeHauledEvent(ev);
     if (out.writeDeg != null && props.allowWrites) {
       _closeHauledSend(out.writeDeg);
