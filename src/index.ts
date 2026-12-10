@@ -111,7 +111,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev888";
+const PLUGIN_REVISION = "Rev890";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -330,9 +330,9 @@ interface PluginProps {
   tackExitMode?: "auto" | "manual";
   /** Rev874: virtual tack lead through the bow, degrees (0 = off). */
   tackLeadDeg?: number;
-  /** Rev880 (P1): how far a virtual tack turns in compass mode - by the
-   *  apparent wind (as before) or by the true wind (src/vt-true-turn.ts).
-   *  With AUTOWIND only. */
+  /** Rev880 (P1): how far a virtual tack turns in compass mode. Since
+   *  Rev890 always by the true wind (src/vt-true-turn.ts), with the apparent
+   *  wind only as the automatic fallback; kept so tack configs stay comparable. */
   tackTurnWind?: "apparent" | "true";
   tackExitAwaDeg?: number;
   tackExitRecoverPct?: number;
@@ -1738,8 +1738,8 @@ module.exports = function (app: any) {
           // Rev870 (sail of 2026-12-08): a virtual tack ends at the tack exit
           // angle (it steers in compass and settles before it hands back).
           apProvider.vtLeadDeg = props.autowindEnabled ? (props.tackLeadDeg ?? 0) : 0;   // Rev874/876
-          // Rev880 (P1): the turn by the true wind (AUTOWIND only, read live)
-          apProvider.vtTurnTrue = () => !!props.autowindEnabled && props.tackTurnWind === "true";
+          // Rev880 (P1) / Rev890: the turn is always by the true wind (AUTOWIND only)
+          apProvider.vtTurnTrue = () => !!props.autowindEnabled;
           apProvider.vtTrueWind = () => meanTrueWind(_vtWind, Date.now());
           apProvider.vtWindSample = () => _vtWindSampleNow(Date.now());
           apProvider.vtExitAngleRad = (startRad, mode, targetRad) => {
@@ -5195,6 +5195,7 @@ module.exports = function (app: any) {
           if (f in cfg.settings) (props as any)[f] = (cfg.settings as any)[f];
           else if (f in TACK_FIELD_BASELINE) (props as any)[f] = (TACK_FIELD_BASELINE as any)[f];   // Rev880: left out = as before it existed
         }
+        props.tackTurnWind = "true";   // Rev890: a rollback never brings the apparent-wind turn back
         try { app.savePluginOptions?.(props, () => { /* noop */ }); } catch { /* silent */ }
         try { if (closeHauled) closeHauled.update(_closeHauledOpts()); } catch { /* silent */ }
         if (apProvider) apProvider.vtLeadDeg = props.autowindEnabled ? (props.tackLeadDeg ?? 0) : 0;
@@ -5439,7 +5440,6 @@ module.exports = function (app: any) {
         if (typeof b.tackExitEnabled === "boolean") patch.tackExitEnabled = b.tackExitEnabled;
         if (b.tackExitMode === "auto" || b.tackExitMode === "manual") patch.tackExitMode = b.tackExitMode;
         if ([0, 30, 45, 60].includes(Number(b.tackLeadDeg))) patch.tackLeadDeg = Number(b.tackLeadDeg);
-        if (b.tackTurnWind === "apparent" || b.tackTurnWind === "true") patch.tackTurnWind = b.tackTurnWind;   // Rev880
         // Carlos 2026-12-08: any value the sailor wants
         if (typeof b.tackExitAwaDeg === "number") patch.tackExitAwaDeg = clampNumber(b.tackExitAwaDeg, 30, 70, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg);
         if (typeof b.tackExitRecoverPct === "number") patch.tackExitRecoverPct = clampNumber(b.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct);
@@ -6761,7 +6761,7 @@ module.exports = function (app: any) {
       tackExitEnabled: options.tackExitEnabled === true,
       tackExitMode: options.tackExitMode === "manual" ? "manual" : "auto",
       tackLeadDeg: [0, 30, 45, 60].includes(Number(options.tackLeadDeg)) ? Number(options.tackLeadDeg) : 0,
-      tackTurnWind: options.tackTurnWind === "true" ? "true" : "apparent",   // Rev880
+      tackTurnWind: "true",   // Rev890: no longer a setting, always the true wind
       tackExitAwaDeg: clampNumber(options.tackExitAwaDeg, 30, 70, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg),
       tackExitRecoverPct: clampNumber(options.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct),
       antiHeaderMode: (["off", "shadow", "active"] as const).includes(options.antiHeaderMode as any)

@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev888" />
+  <link rel="stylesheet" href="style.css?v=Rev890" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -1782,7 +1782,7 @@
                 <option value="off"        data-i18n="sp.gust.off">Do nothing</option>
                 <option value="warn"       data-i18n="sp.gust.warn">Warn only</option>
                 <option value="boost-D"    data-i18n="sp.gust.boost">Steer firmer for 20 s</option>
-                <option value="temp-heavy" data-i18n="sp.gust.heavy">Heavy profile for 30 s</option>
+                <option value="temp-heavy" data-i18n="sp.gust.heavy">Over-16-knot profile for 30 s</option>
               </select>
             </div>
             <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.gust.more"></div></details>
@@ -1827,24 +1827,12 @@
             </div>
             <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.lead.more"></div></details>
           </div>
-          <div class="smart-fn">
-            <div class="smart-fn-name" data-i18n="sp.turn.name">How far the virtual tack turns</div>
-            <div class="hint" data-i18n="sp.turn.hint"></div>
-            <div class="row smart-opts-inline">
-              <select id="smart-ch-turn">
-                <option value="apparent" data-i18n="sp.turn.app">2 × apparent wind angle (as before)</option>
-                <option value="true" data-i18n="sp.turn.true">2 × true wind angle (new)</option>
-              </select>
-            </div>
-            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.turn.more"></div></details>
-          </div>
         </div>
 
-        <!-- 3. Sailing close-hauled -->
+        <!-- 3. Anti-header when close-hauled -->
         <div class="conn-sub">
-          <div class="conn-sub-title" data-i18n="sp.c3">Sailing close-hauled</div>
+          <div class="conn-sub-title" data-i18n="sp.c3">Anti-header when close-hauled</div>
           <div class="smart-fn">
-            <div class="smart-fn-name" data-i18n="sp.ah.name">Anti-header</div>
             <div class="hint" data-i18n="sp.ah.hint"></div>
             <div class="row smart-opts-inline">
               <select id="smart-ch-ah-mode">
@@ -1855,7 +1843,7 @@
             </div>
             <div class="smart-opts" data-show-when="smart-ch-ah-mode">
               <div class="row">
-                <label data-i18n="sp.ah.crit">Angle at which your genoa backs (apparent)</label>
+                <label data-i18n="sp.ah.crit">Apparent angle at which your genoa backs</label>
                 <select id="smart-ch-ah-crit"></select>
               </div>
               <div class="row">
@@ -1867,16 +1855,15 @@
           </div>
         </div>
 
-        <!-- 4. Routes (NAV) -->
+        <!-- 4. Next waypoint on a route (NAV) -->
         <div class="conn-sub">
-          <div class="conn-sub-title" data-i18n="sp.c4">Routes (NAV)</div>
+          <div class="conn-sub-title" data-i18n="sp.c4">Next waypoint on a route (NAV)</div>
           <div class="smart-fn">
-            <div class="smart-fn-name" data-i18n="sp.nav.name">Next waypoint</div>
             <div class="hint" data-i18n="sp.nav.hint"></div>
             <div class="row smart-opts-inline">
               <select id="smart-nav-advance">
-                <option value="circle-or-perpendicular" data-i18n="smart.nav.opt.circle">In the arrival circle or abeam, first of the two</option>
-                <option value="perpendicular" data-i18n="smart.nav.opt.perp">Only abeam of the waypoint (no corner cut)</option>
+                <option value="circle-or-perpendicular" data-i18n="smart.nav.opt.circle">On entering the arrival circle or passing abeam, whichever comes first</option>
+                <option value="perpendicular" data-i18n="smart.nav.opt.perp">Only on passing abeam of the waypoint (no corner cutting)</option>
               </select>
             </div>
             <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.nav.more"></div></details>
@@ -3253,6 +3240,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev888"></script>
+  <script src="app.js?v=Rev890"></script>
 </body>
 </html>
