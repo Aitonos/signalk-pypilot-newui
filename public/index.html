@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev884" />
+  <link rel="stylesheet" href="style.css?v=Rev885" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -2222,6 +2222,12 @@
         <div class="section-title" data-i18n="setup.alarms.title">Alarms</div>
         <div class="hint" data-i18n="setup.alarms.hint">Turn each rule on or off and mute it temporarily. Active alarms appear in the banner at the top and publish canonical SK notifications for downstream SK clients.</div>
         <div class="hint" data-i18n="alarmscfg.legend">🔴 alarm = immediate action needed (sound + banner) · 🟡 warn = watch closely (banner only) · 🔵 info = advisory (visor only)</div>
+        <!-- Rev885 (Carlos 2026-12-10): the alarm voice here too - the same
+             switch as in the screen settings (visor-prefs), so both agree. -->
+        <label class="smart-toggle-row">
+          <input type="checkbox" id="alarms-voice" checked />
+          <span data-i18n="alarmscfg.voice">Say alarms and failures out loud (on every screen; with it off they still beep)</span>
+        </label>
         <div id="alarms-cfg-legacy-banner" class="hint" hidden>
           <b data-i18n="alarmscfg.legacyTitle">Legacy mode:</b>
           <span data-i18n="alarmscfg.legacyBody">every alarm rule is currently active. Uncheck the ones you don't want and the selection is saved automatically.</span>
@@ -3028,6 +3034,10 @@
         </div>
         <div id="tack-detail-stats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px"></div>
         <div id="tack-detail-highlights" style="margin-top:14px;display:flex;flex-direction:column;gap:6px"></div>
+        <!-- Rev885 (Carlos 2026-12-10): shared like a logbook trip, same picker. -->
+        <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap">
+          <button id="tack-detail-share" class="primary" style="background:#25D366;border-color:#128C7E;color:#fff;display:none" data-i18n="share.whatsapp">Share via WhatsApp</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3068,10 +3078,7 @@
                PNG card with stats + trace and hands it to
                navigator.share. Fallback to wa.me?text with the raw
                summary when the browser has no Share API. -->
-          <button id="trip-detail-share" class="primary" style="background:#25D366;border-color:#128C7E;color:#fff">
-            <span data-lang="en">Share via WhatsApp</span>
-            <span data-lang="es">Compartir por WhatsApp</span>
-          </button>
+          <button id="trip-detail-share" class="primary" style="background:#25D366;border-color:#128C7E;color:#fff" data-i18n="share.whatsapp">Share via WhatsApp</button>
           <button id="trip-detail-download" class="ghost">
             <span data-lang="en">Download JSONL</span>
             <span data-lang="es">Descargar JSONL</span>
@@ -3092,29 +3099,22 @@
   <div class="popup-overlay" id="trip-share-pop"
        onclick="if(event.target.id==='trip-share-pop')this.classList.remove('open')">
     <div class="popup-box" onclick="event.stopPropagation()" style="max-width:400px">
-      <h4 style="margin:0 0 6px 0">
-        <span data-lang="en">Share trip</span>
-        <span data-lang="es">Compartir viaje</span>
-      </h4>
+      <!-- Rev885: one picker for a trip and for a tack; the title and the card's
+           texts are set when it opens (app.js _sharePickerOpen). -->
+      <h4 id="share-pop-title" style="margin:0 0 6px 0" data-i18n="share.titleTrip">Share trip</h4>
       <button class="popup-close" onclick="document.getElementById('trip-share-pop').classList.remove('open')">&#10006;</button>
       <div class="popup-body" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
         <button class="primary" id="trip-share-card" style="padding:14px;font-size:14px;text-align:left;background:#25D366;border-color:#128C7E;color:#fff">
-          <span data-lang="en">Trip photo</span>
-          <span data-lang="es">Foto del viaje</span>
-          <span data-lang="en" style="display:block;font-size:11px;opacity:0.9;font-weight:400;margin-top:2px">Pretty card with stats + track. Downloads and opens WhatsApp.</span>
-          <span data-lang="es" style="display:block;font-size:11px;opacity:0.9;font-weight:400;margin-top:2px">Tarjeta con datos + trazado. Se descarga y se abre WhatsApp.</span>
+          <span id="share-card-label" data-i18n="share.cardTrip">Trip photo</span>
+          <span id="share-card-hint" data-i18n="share.cardHintTrip" style="display:block;font-size:11px;opacity:0.9;font-weight:400;margin-top:2px">A card with the figures and the track. It downloads and WhatsApp opens.</span>
         </button>
         <button class="primary" id="trip-share-screenshot" style="padding:14px;font-size:14px;text-align:left">
-          <span data-lang="en">Screenshot of this window</span>
-          <span data-lang="es">Captura de esta ventana</span>
-          <span data-lang="en" style="display:block;font-size:11px;opacity:0.7;font-weight:400;margin-top:2px">Full modal screenshot with map. Downloads and opens WhatsApp.</span>
-          <span data-lang="es" style="display:block;font-size:11px;opacity:0.7;font-weight:400;margin-top:2px">Screenshot del modal completo con mapa. Se descarga y se abre WhatsApp.</span>
+          <span data-i18n="share.shot">Screenshot of this window</span>
+          <span data-i18n="share.shotHint" style="display:block;font-size:11px;opacity:0.7;font-weight:400;margin-top:2px">The whole window as you see it. It downloads and WhatsApp opens.</span>
         </button>
         <button class="primary" id="trip-share-text" style="padding:14px;font-size:14px;text-align:left">
-          <span data-lang="en">Text only</span>
-          <span data-lang="es">Solo texto</span>
-          <span data-lang="en" style="display:block;font-size:11px;opacity:0.7;font-weight:400;margin-top:2px">Opens WhatsApp with the written summary.</span>
-          <span data-lang="es" style="display:block;font-size:11px;opacity:0.7;font-weight:400;margin-top:2px">Abre WhatsApp con el resumen escrito.</span>
+          <span data-i18n="share.text">Text only</span>
+          <span data-i18n="share.textHint" style="display:block;font-size:11px;opacity:0.7;font-weight:400;margin-top:2px">Opens WhatsApp with the written summary.</span>
         </button>
       </div>
     </div>
@@ -3232,6 +3232,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev884"></script>
+  <script src="app.js?v=Rev885"></script>
 </body>
 </html>

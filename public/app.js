@@ -754,6 +754,18 @@
       "tackRep.fNoPosition": "No GPS position: distance worked out from speed and course.",
       "tackRep.fNotRecovered": "Never got back to 90 % of the speed before.",
       "tackRep.fNoWind": "No wind data: the loss could not be measured.",
+      "share.whatsapp": "Share via WhatsApp",
+      "share.titleTrip": "Share trip",
+      "share.titleTack": "Share tack",
+      "share.titleGybe": "Share gybe",
+      "share.cardTack": "Tack photo",
+      "share.cardTrip": "Trip photo",
+      "share.cardHintTrip": "A card with the figures and the track. It downloads and WhatsApp opens.",
+      "share.cardHintTack": "A card with the figures and the speed chart. It downloads and WhatsApp opens.",
+      "share.shot": "Screenshot of this window",
+      "share.shotHint": "The whole window as you see it. It downloads and WhatsApp opens.",
+      "share.text": "Text only",
+      "share.textHint": "Opens WhatsApp with the written summary.",
       "tackRep.explain": "Lost = the distance to windward an instant tack would have made and this one did not, and the time it takes to sail it back.",
       "tackLog.rowAnalysed": "Wind {tws} kn · slowest {min} kn · 90 % after {rec} s",
       "tackLog.medianLost": "Median lost",
@@ -794,6 +806,7 @@
       // Rev300: alarms selection card.
       "alarmscfg.title":           "Alarms",
       "alarmscfg.hint":            "Each row is one alarm rule. Unchecked = never fires. Existing installs run in legacy mode (every rule active) until you save a selection for the first time.",
+      "alarmscfg.voice": "Say alarms and failures out loud (on every screen; with it off they still beep)",
       "alarmscfg.legend":          "🔴 alarm = immediate action needed (sound + banner) · 🟡 warn = watch closely (banner only) · 🔵 info = advisory (visor only)",
       "alarmscfg.legacyTitle":     "Legacy mode:",
       "alarmscfg.legacyBody":      "every alarm rule is currently active. Pick the ones you want and press save.",
@@ -2211,7 +2224,7 @@
       "mt.err":                    "Fallo en traza de maniobras",
       // Alarms (Rev101)
       "setup.alarms.title":        "Alarmas",
-      "setup.alarms.hint":         "Activa o desactiva cada regla y silencia temporalmente. Las alarmás activas salen en el banner de arriba y publican notificaciones SK canónicas para clientes SK externos.",
+      "setup.alarms.hint":         "Activa o desactiva cada regla y silencia temporalmente. Las alarmas activas salen en el banner de arriba y publican notificaciones SK canónicas para clientes SK externos.",
       "alarm.ack":                 "ACK",
       "alarm.mute15":              "Silenciar 15m",
       "alarm.unmute":              "Reactivar",
@@ -2646,6 +2659,18 @@
       "tackRep.fNoPosition": "Sin posición GPS: distancia calculada con la velocidad y el rumbo.",
       "tackRep.fNotRecovered": "No volvió al 90 % de la velocidad de antes.",
       "tackRep.fNoWind": "Sin datos de viento: no se pudo medir la pérdida.",
+      "share.whatsapp": "Compartir por WhatsApp",
+      "share.titleTrip": "Compartir viaje",
+      "share.titleTack": "Compartir virada",
+      "share.titleGybe": "Compartir trasluchada",
+      "share.cardTack": "Foto de la virada",
+      "share.cardTrip": "Foto del viaje",
+      "share.cardHintTrip": "Tarjeta con los datos y el trazado. Se descarga y se abre WhatsApp.",
+      "share.cardHintTack": "Tarjeta con los datos y la gráfica de velocidad. Se descarga y se abre WhatsApp.",
+      "share.shot": "Captura de esta ventana",
+      "share.shotHint": "La ventana entera, tal como la ves. Se descarga y se abre WhatsApp.",
+      "share.text": "Solo texto",
+      "share.textHint": "Abre WhatsApp con el resumen escrito.",
       "tackRep.explain": "Perdido = lo que una virada instantánea habría ganado a barlovento y esta no, y el tiempo que cuesta recuperarlo.",
       "tackLog.rowAnalysed": "Viento {tws} kn · mínima {min} kn · 90 % a los {rec} s",
       "tackLog.medianLost": "Pérdida mediana",
@@ -2686,6 +2711,7 @@
       // Rev300: seleccion de alarmas.
       "alarmscfg.title":           "Alarmas",
       "alarmscfg.hint":            "Cada fila es una regla de alarma. Sin marcar = nunca dispara. Instalaciones existentes van en modo legacy (todas activas) hasta que guardes una selección por primera vez.",
+      "alarmscfg.voice": "Decir en voz alta las alarmas y los fallos (en todas las pantallas; apagado, siguen pitando)",
       "alarmscfg.legend":          "🔴 alarma = acción inmediata (sonido + banner) · 🟡 aviso = vigilar (solo banner) · 🔵 info = advertencia suave (solo visor)",
       "alarmscfg.legacyTitle":     "Modo legacy:",
       "alarmscfg.legacyBody":      "todas las reglas están activas. Marca las que quieras y pulsa guardar.",
@@ -4646,6 +4672,18 @@
       "tackRep.fNoPosition": "Keine GPS-Position: Strecke aus Fahrt und Kurs berechnet.",
       "tackRep.fNotRecovered": "Nie wieder 90 % der Fahrt von vorher erreicht.",
       "tackRep.fNoWind": "Keine Winddaten: der Verlust ließ sich nicht messen.",
+      "share.whatsapp": "Über WhatsApp teilen",
+      "share.titleTrip": "Törn teilen",
+      "share.titleTack": "Wende teilen",
+      "share.titleGybe": "Halse teilen",
+      "share.cardTack": "Wendefoto",
+      "share.cardTrip": "Törnfoto",
+      "share.cardHintTrip": "Eine Karte mit den Werten und dem Track. Sie wird heruntergeladen und WhatsApp öffnet sich.",
+      "share.cardHintTack": "Eine Karte mit den Werten und dem Geschwindigkeitsdiagramm. Sie wird heruntergeladen und WhatsApp öffnet sich.",
+      "share.shot": "Screenshot dieses Fensters",
+      "share.shotHint": "Das ganze Fenster, so wie du es siehst. Es wird heruntergeladen und WhatsApp öffnet sich.",
+      "share.text": "Nur Text",
+      "share.textHint": "Öffnet WhatsApp mit der schriftlichen Zusammenfassung.",
       "tackRep.explain": "Verlust = was eine sofortige Wende nach Luv gutgemacht hätte und diese nicht, und die Zeit, um das wieder aufzuholen.",
       "tackLog.rowAnalysed": "Wind {tws} kn · min. {min} kn · 90 % nach {rec} s",
       "tackLog.medianLost": "Median-Verlust",
@@ -4684,6 +4722,7 @@
       "smart.helpers.src.none": "nicht verfügbar",
       "alarmscfg.title": "Alarme",
       "alarmscfg.hint": "Jede Zeile ist eine Alarmregel. Ohne Häkchen = löst nie aus. Bestehende Installationen laufen im Altmodus (alle Regeln aktiv), bis du zum ersten Mal eine Auswahl speicherst.",
+      "alarmscfg.voice": "Alarme und Störungen ansagen (auf jedem Bildschirm; ausgeschaltet piepen sie trotzdem)",
       "alarmscfg.legend": "🔴 Alarm = sofort handeln (Ton + Banner) · 🟡 Warnung = genau beobachten (nur Banner) · 🔵 Info = Hinweis (nur Visor)",
       "alarmscfg.legacyTitle": "Altmodus:",
       "alarmscfg.legacyBody": "alle Alarmregeln sind gerade aktiv. Wähle die gewünschten und speichere.",
@@ -6512,6 +6551,18 @@
       "tackRep.fNoPosition": "Pas de position GPS : distance calculée avec la vitesse et la route.",
       "tackRep.fNotRecovered": "N'est jamais revenu à 90 % de la vitesse d'avant.",
       "tackRep.fNoWind": "Pas de données de vent : la perte n'a pas pu être mesurée.",
+      "share.whatsapp": "Partager via WhatsApp",
+      "share.titleTrip": "Partager la sortie",
+      "share.titleTack": "Partager le virement",
+      "share.titleGybe": "Partager l'empannage",
+      "share.cardTack": "Photo du virement",
+      "share.cardTrip": "Photo de sortie",
+      "share.cardHintTrip": "Une carte avec les chiffres et la trace. Elle se télécharge et WhatsApp s'ouvre.",
+      "share.cardHintTack": "Une carte avec les chiffres et la courbe de vitesse. Elle se télécharge et WhatsApp s'ouvre.",
+      "share.shot": "Capture de cette fenêtre",
+      "share.shotHint": "Toute la fenêtre, telle que vous la voyez. Elle se télécharge et WhatsApp s'ouvre.",
+      "share.text": "Texte seul",
+      "share.textHint": "Ouvre WhatsApp avec le résumé écrit.",
       "tackRep.explain": "Perte = ce qu'un virement instantané aurait gagné au vent et que celui-ci n'a pas gagné, et le temps qu'il faut pour le rattraper.",
       "tackLog.rowAnalysed": "Vent {tws} kn · min. {min} kn · 90 % après {rec} s",
       "tackLog.medianLost": "Perte médiane",
@@ -6550,6 +6601,7 @@
       "smart.helpers.src.none": "indisponible",
       "alarmscfg.title": "Alarmes",
       "alarmscfg.hint": "Chaque ligne est une règle d'alarme. Décochée = ne se déclenche jamais. Les installations existantes tournent en mode hérité (toutes les règles actives) jusqu'au premier enregistrement d'une sélection.",
+      "alarmscfg.voice": "Annoncer à voix haute les alarmes et les pannes (sur tous les écrans ; désactivé, elles bipent quand même)",
       "alarmscfg.legend": "🔴 alarme = action immédiate (son + bandeau) · 🟡 avertissement = surveiller (bandeau seulement) · 🔵 info = indicatif (visor seulement)",
       "alarmscfg.legacyTitle": "Mode hérité :",
       "alarmscfg.legacyBody": "toutes les règles d'alarme sont actuellement actives. Choisissez celles que vous voulez et enregistrez.",
@@ -10139,6 +10191,7 @@
     sync("dash-tap-sound", _vp.tapSound);
     sync("dash-voice-info", _vp.voiceInfo);
     sync("dash-voice-alarms", _vp.voiceAlarms);
+    sync("alarms-voice", _vp.voiceAlarms);   // Rev885: the same switch in Alarms
     if (curMode !== prevMode) { try { state.aisAlarms.clear(); } catch { /* silent */ } }
     try { renderAisAlarms(); } catch { /* silent */ }
   }
@@ -15112,6 +15165,12 @@
     if (hl) hl.textContent = "";
     if (title) title.textContent = t("tackRep.loading");
     _tackChart.e = null;
+    _tackShare.rep = null;
+    const shareBtn = document.getElementById("tack-detail-share");
+    if (shareBtn) {
+      shareBtn.style.display = "none";
+      if (!shareBtn.__wired) { shareBtn.__wired = true; shareBtn.addEventListener("click", _tackShareOpen); }
+    }
     pop.classList.add("open");
     let e = null;
     try {
@@ -15134,19 +15193,21 @@
     }
     _tackChart.e = e;
     _tackChartRender();
-    // the cards (Rev332: one neutral colour)
+    // the cards (Rev332: one neutral colour). Rev885: kept as [label, value,
+    // note] so the shared photo and text say exactly what the screen says.
     const small = (s) => ` <span style="font-size:12px;font-weight:600;opacity:0.7">${s}</span>`;
-    let cards = "";
-    if (a.lostSec != null) cards += _kpiCardHtml(t("tackRep.kLost"), `${a.lostSec} s${small(`${a.lostM} m`)}`);
-    if (a.refKn != null) cards += _kpiCardHtml(t("tackRep.kRef"), `${_tackNum(a.refKn)} kn${small(t(a.refFrom === "post" ? "tackRep.refAfter" : "tackRep.refBefore"))}`);
-    cards += _kpiCardHtml(t("tackRep.kVmg"), `${_tackNum(a.vmgPreKn)} → ${_tackNum(a.vmgPostKn)} kn`);
+    const kpis = [];
+    const kpi = (label, value, note) => kpis.push([label, value, note || ""]);
+    if (a.lostSec != null) kpi(t("tackRep.kLost"), `${a.lostSec} s`, `${a.lostM} m`);
+    if (a.refKn != null) kpi(t("tackRep.kRef"), `${_tackNum(a.refKn)} kn`, t(a.refFrom === "post" ? "tackRep.refAfter" : "tackRep.refBefore"));
+    kpi(t("tackRep.kVmg"), `${_tackNum(a.vmgPreKn)} → ${_tackNum(a.vmgPostKn)} kn`);
     if (a.minKn != null) {
       const drop = a.preSogKn > 0 ? Math.round((1 - a.minKn / a.preSogKn) * 100) : null;
-      cards += _kpiCardHtml(t("tackRep.kMin"), `${_tackNum(a.minKn)} kn${drop != null ? small(`−${drop} %`) : ""}`);
+      kpi(t("tackRep.kMin"), `${_tackNum(a.minKn)} kn`, drop != null ? `−${drop} %` : "");
     }
-    cards += _kpiCardHtml(t("tackRep.kRec"), a.recoverS != null ? `${a.recoverS} s` : "--");
-    if (a.upwind) cards += _kpiCardHtml(t("tackRep.kEye"), a.eyeS != null ? `${a.eyeS} s` : "--");
-    cards += _kpiCardHtml(t("tackRep.kTurn"), `${_tackNum(a.turnS)} s${a.headingTurnDeg != null ? small(`${a.headingTurnDeg}°`) : ""}`);
+    kpi(t("tackRep.kRec"), a.recoverS != null ? `${a.recoverS} s` : "--");
+    if (a.upwind) kpi(t("tackRep.kEye"), a.eyeS != null ? `${a.eyeS} s` : "--");
+    kpi(t("tackRep.kTurn"), `${_tackNum(a.turnS)} s`, a.headingTurnDeg != null ? `${a.headingTurnDeg}°` : "");
     // Rev880 (P1): the compass turn commanded, by which wind, and the other one
     const vt = e.vt;
     if (vt && typeof vt.cmdDeg === "number") {
@@ -15154,13 +15215,13 @@
       const note = vt.mode === "true"
         ? `${t("tackRep.byTrue")} · ${t("tackRep.otherApp").replace("{n}", deg(vt.appDeg))}`
         : `${t("tackRep.byApp")}${typeof vt.trueDeg === "number" ? ` · ${t("tackRep.otherTrue").replace("{n}", deg(vt.trueDeg))}` : ""}${vt.fallback === "no-data" ? ` · ${t("tackRep.noTrue")}` : ""}`;
-      cards += _kpiCardHtml(t("tackRep.kCmd"), `${deg(vt.cmdDeg)}°${small(note)}`);
+      kpi(t("tackRep.kCmd"), `${deg(vt.cmdDeg)}°`, note);
     }
-    if (a.overshootDeg != null) cards += _kpiCardHtml(t("tackRep.kOver"), `${a.overshootDeg}°`);
-    cards += _kpiCardHtml(t("tackRep.kWind"), `${_tackNum(e.pre && e.pre.tws)} kn${a.shiftDeg != null ? small(`${t("tackRep.shift")} ${a.shiftDeg > 0 ? "+" : ""}${Math.round(a.shiftDeg)}°`) : ""}`);
-    if (e.exitDeg != null) cards += _kpiCardHtml(t("tackRep.kExit"), `${e.exitDeg}°`);
-    if (a.polarPrePct != null || a.polarPostPct != null) cards += _kpiCardHtml(t("tackRep.kPolar"), `${a.polarPrePct ?? "--"} → ${a.polarPostPct ?? "--"} %`);
-    if (stats) stats.innerHTML = cards;
+    if (a.overshootDeg != null) kpi(t("tackRep.kOver"), `${a.overshootDeg}°`);
+    kpi(t("tackRep.kWind"), `${_tackNum(e.pre && e.pre.tws)} kn`, a.shiftDeg != null ? `${t("tackRep.shift")} ${a.shiftDeg > 0 ? "+" : ""}${Math.round(a.shiftDeg)}°` : "");
+    if (e.exitDeg != null) kpi(t("tackRep.kExit"), `${e.exitDeg}°`);
+    if (a.polarPrePct != null || a.polarPostPct != null) kpi(t("tackRep.kPolar"), `${a.polarPrePct ?? "--"} → ${a.polarPostPct ?? "--"} %`);
+    if (stats) stats.innerHTML = kpis.map(([l, v, n]) => _kpiCardHtml(l, `${v}${n ? small(n) : ""}`)).join("");
     // the phases, in time order, then what to keep in mind
     const ph = [];
     const side = a.preSide === "stbd" ? t("tackRep.sideStbd") : a.preSide === "port" ? t("tackRep.sidePort") : "--";
@@ -15179,6 +15240,112 @@
     const foot = (s) => `<div style="font-size:11px;opacity:0.65;padding:2px 2px 0">${s}</div>`;
     if (hl) hl.innerHTML = ph.map((x) => box(x[1])).join("") + notes.map((s) => box(`⚠ ${s}`)).join("") +
       foot(t("tackRep.explain")) + (e.measuredFrom === "trip" ? foot(t("tackRep.fromTrip")) : "");
+    _tackShare.rep = { e, title: title ? title.firstChild?.textContent || "" : "", rating: _tackRatingText(e.rating),
+      kpis, phases: ph.map((x) => x[1]), notes };
+    if (shareBtn) shareBtn.style.display = "";
+  }
+  // Rev885 (Carlos 2026-12-10): a tack is shared like a logbook trip - the
+  // same picker, a photo card, a screenshot of the window or the text.
+  const _tackShare = { rep: null };
+  function _tackShareStamp(e) {
+    return new Date(e.ts - (e.executionMs || 0)).toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
+  }
+  function _tackShareCaption(r) {
+    const lines = [`*${r.title}*${r.rating ? ` — ${r.rating}` : ""}`];
+    for (const [l, v, n] of r.kpis) lines.push(`${l}: ${v}${n ? ` (${n})` : ""}`);
+    return lines.join("\n") + `\n\n— ${t("trips.credit")}`;
+  }
+  function _tackShareOpen() {
+    const r = _tackShare.rep;
+    if (!r) return;
+    const caption = _tackShareCaption(r);
+    const stamp = _tackShareStamp(r.e);
+    _sharePickerOpen({
+      titleKey: r.e.kind === "jibe" ? "share.titleGybe" : "share.titleTack",
+      cardKey: "share.cardTack", cardHintKey: "share.cardHintTack",
+      card: async () => _tripsDeliverBlob(await _tackBuildShareCard(r), `tack-${stamp}.png`, caption, r.title),
+      shot: () => _shareScreenshot(document.querySelector("#tack-detail-pop .popup-box"), `tack-${stamp}-screenshot.png`, caption, r.title),
+      text: () => _shareText(caption, r.title),
+    });
+  }
+  /** The tack's photo card: the trip card's look, the chart as on screen. */
+  async function _tackBuildShareCard(r) {
+    const W = 900, M = 40;
+    const chart = document.getElementById("tack-detail-chart");
+    try { _tackChartRender(); } catch { /* the finger's rule off the picture */ }
+    const chartH = chart && chart.width > 0 ? Math.round((W - 2 * M) * chart.height / chart.width) : 0;
+    const cw = (W - M * 2 - 20) / 2, ch = 90;
+    const rows = Math.ceil(r.kpis.length / 2);
+    const c = document.createElement("canvas");
+    let ctx = c.getContext("2d");
+    // the phases and the warnings, wrapped to the card's width
+    ctx.font = "20px system-ui";
+    const lines = [];
+    for (const s of r.phases.concat(r.notes.map((n) => `⚠ ${n}`))) {
+      let cur = "";
+      for (const w of String(s).split(" ")) {
+        const next = cur ? `${cur} ${w}` : w;
+        if (cur && ctx.measureText(next).width > W - 2 * M) { lines.push(cur); cur = `   ${w}`; } else cur = next;
+      }
+      if (cur) lines.push(cur);
+    }
+    const headH = 130, cardsY = headH + 30 + (chartH ? chartH + 24 : 0);
+    const textY = cardsY + rows * (ch + 12) + 16;
+    const H = textY + lines.length * 30 + 80;
+    c.width = W; c.height = H;   // resizing resets the context's state
+    ctx = c.getContext("2d");
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#0a1220");
+    bg.addColorStop(1, "#040810");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#0f1a2e";
+    ctx.fillRect(0, 0, W, headH);
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "#4dd982";
+    ctx.font = "bold 42px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(`⛵ ${r.title}`, M, 30);
+    if (r.rating) {
+      ctx.fillStyle = "#e8ecf1";
+      ctx.font = "24px system-ui";
+      ctx.fillText(r.rating, M, 82);
+    }
+    if (chartH) {
+      ctx.drawImage(chart, M, headH + 30, W - 2 * M, chartH);
+      ctx.strokeStyle = "#4a5a6e";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(M, headH + 30, W - 2 * M, chartH);
+    }
+    r.kpis.forEach(([label, value, note], i) => {
+      const x = M + (i % 2) * (cw + 20), y = cardsY + Math.floor(i / 2) * (ch + 12);
+      ctx.fillStyle = "#0f1a2e";
+      ctx.strokeStyle = "#4a5a6e";
+      ctx.lineWidth = 1;
+      _roundRect(ctx, x, y, cw, ch, 12);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#b8c4d0";
+      ctx.font = "14px system-ui";
+      ctx.fillText(String(label).toUpperCase(), x + 16, y + 14);
+      ctx.fillStyle = "#e8ecf1";
+      ctx.font = "bold 34px system-ui";
+      ctx.fillText(value, x + 16, y + 38);
+      if (note) {
+        const vw = ctx.measureText(value).width;
+        ctx.font = "600 16px system-ui";
+        ctx.fillStyle = "#b8c4d0";
+        let n = note;
+        while (n.length > 4 && x + 16 + vw + 10 + ctx.measureText(n).width > x + cw - 12) n = n.slice(0, -2);
+        if (n !== note) n = n.slice(0, -1) + "…";
+        ctx.fillText(n, x + 16 + vw + 10, y + 52);
+      }
+    });
+    ctx.fillStyle = "#e8ecf1";
+    ctx.font = "20px system-ui";
+    lines.forEach((s, i) => ctx.fillText(s, M, textY + i * 30));
+    ctx.fillStyle = "#b8c4d0";
+    ctx.font = "14px system-ui";
+    ctx.fillText("PyPilot New-UI — signalk-pypilot-newui", M, H - 40);
+    return await new Promise((resolve) => c.toBlob((b) => resolve(b), "image/png", 0.95));
   }
   /** The tack's curve: SOG and VMG every 2 s, the reference by legs (dashed),
    *  the loss shaded under it, and marks at the start, the bow through the
@@ -22834,22 +23001,82 @@
   // ship files via the Share API), so the sailor was left with no image
   // in the WhatsApp chat. Rev181 opens a picker instead: three explicit
   // paths, each with its own artifact.
-  async function _tripsShare(id) {
-    // Wire the three picker buttons the first time we open, then just
-    // reveal the popup with the current trip id.
+  // Rev885 (Carlos 2026-12-10, "que los tacks se puedan compartir como la
+  // bitácora, exactamente el mismo sistema"): one picker for both. Each
+  // opening says what it shares and what its three buttons do.
+  function _sharePickerOpen(o) {
     const pop = document.getElementById("trip-share-pop");
     if (!pop) return;
-    pop.dataset.tripId = id;
+    pop.__share = o;
+    const set = (id, key) => { const el = document.getElementById(id); if (el) { el.dataset.i18n = key; el.textContent = t(key); } };
+    set("share-pop-title", o.titleKey);
+    set("share-card-label", o.cardKey);
+    set("share-card-hint", o.cardHintKey);
     if (!pop.__wired) {
       pop.__wired = true;
-      const cardBtn = document.getElementById("trip-share-card");
-      const shotBtn = document.getElementById("trip-share-screenshot");
-      const textBtn = document.getElementById("trip-share-text");
-      if (cardBtn) cardBtn.addEventListener("click", async () => { pop.classList.remove("open"); await _tripsShareCard(pop.dataset.tripId); });
-      if (shotBtn) shotBtn.addEventListener("click", async () => { pop.classList.remove("open"); await _tripsShareScreenshot(pop.dataset.tripId); });
-      if (textBtn) textBtn.addEventListener("click", async () => { pop.classList.remove("open"); await _tripsShareText(pop.dataset.tripId); });
+      const wire = (id, fn) => {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener("click", async () => { pop.classList.remove("open"); const s = pop.__share; if (s) await s[fn](); });
+      };
+      wire("trip-share-card", "card");
+      wire("trip-share-screenshot", "shot");
+      wire("trip-share-text", "text");
     }
     pop.classList.add("open");
+  }
+  async function _tripsShare(id) {
+    _sharePickerOpen({
+      titleKey: "share.titleTrip", cardKey: "share.cardTrip", cardHintKey: "share.cardHintTrip",
+      card: () => _tripsShareCard(id),
+      shot: () => _tripsShareScreenshot(id),
+      text: () => _tripsShareText(id),
+    });
+  }
+  /** Text through the Share API, or WhatsApp's link when there is none. */
+  async function _shareText(caption, title) {
+    try {
+      if (navigator.share) {
+        await navigator.share({ text: caption, title });
+        return;
+      }
+    } catch { /* user cancelled */ }
+    window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, "_blank");
+  }
+  /** A whole popup box as a PNG, scrolled part included. */
+  async function _shareScreenshot(node, filename, caption, title) {
+    let h2c;
+    try { h2c = await _html2canvasLoad(); }
+    catch { alert(t("trips.captureLibFail")); return; }
+    if (!node) return;
+    const prevMaxH    = node.style.maxHeight;
+    const prevHeight  = node.style.height;
+    const prevOverflow = node.style.overflow;
+    const prevScroll  = node.scrollTop;
+    node.style.maxHeight = "none";
+    node.style.height    = "auto";
+    node.style.overflow  = "visible";
+    node.scrollTop       = 0;
+    let canvas;
+    try {
+      canvas = await h2c(node, {
+        backgroundColor: "#0a1220",
+        useCORS: true,
+        scale: 1.5,
+        logging: false,
+        height: node.scrollHeight,
+        windowHeight: node.scrollHeight,
+      });
+    } catch (e) {
+      alert(t("trips.captureFail") + " " + (e?.message || e));
+      return;
+    } finally {
+      node.style.maxHeight = prevMaxH;
+      node.style.height    = prevHeight;
+      node.style.overflow  = prevOverflow;
+      node.scrollTop       = prevScroll;
+    }
+    const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png", 0.95));
+    await _tripsDeliverBlob(blob, filename, caption, title);
   }
 
   async function _tripsFetchSummaryAndSamples(id) {
@@ -22924,64 +23151,19 @@
     const { summary } = await _tripsFetchSummaryAndSamples(id);
     if (!summary) { alert(t("trips.summaryFail")); return; }
     const caption = _tripsBuildCaption(summary);
-    let h2c;
-    try { h2c = await _html2canvasLoad(); }
-    catch { alert(t("trips.captureLibFail")); return; }
-    const node = document.querySelector("#trip-detail-pop .popup-box");
-    if (!node) return;
-    // Rev331 (Carlos, 2026-09-28): capturar TODA la ventana de resumen,
-    // no solo lo visible. El .popup-box tiene overflow-y:auto y un
-    // max-height del viewport; html2canvas por defecto solo captura lo
-    // que está en el rectángulo visible. Temporalmente quitamos el cap
-    // + overflow para forzar el layout completo, guardamos scroll,
-    // capturamos con scrollHeight explícito, restauramos todo.
-    const prevMaxH    = node.style.maxHeight;
-    const prevHeight  = node.style.height;
-    const prevOverflow = node.style.overflow;
-    const prevScroll  = node.scrollTop;
-    node.style.maxHeight = "none";
-    node.style.height    = "auto";
-    node.style.overflow  = "visible";
-    node.scrollTop       = 0;
-    let canvas;
-    try {
-      canvas = await h2c(node, {
-        backgroundColor: "#0a1220",
-        useCORS: true,
-        scale: 1.5,
-        logging: false,
-        height: node.scrollHeight,
-        windowHeight: node.scrollHeight,
-      });
-    } catch (e) {
-      alert(t("trips.captureFail") + " " + (e?.message || e));
-      return;
-    } finally {
-      node.style.maxHeight = prevMaxH;
-      node.style.height    = prevHeight;
-      node.style.overflow  = prevOverflow;
-      node.scrollTop       = prevScroll;
-    }
-    const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png", 0.95));
-    await _tripsDeliverBlob(blob, `trip-${id}-screenshot.png`, caption, t("trips.shareScreenshot"));
+    // Rev331 (Carlos, 2026-09-28): the WHOLE summary window, not only the
+    // part on screen (_shareScreenshot lifts the height cap meanwhile).
+    await _shareScreenshot(document.querySelector("#trip-detail-pop .popup-box"),
+      `trip-${id}-screenshot.png`, caption, t("trips.shareScreenshot"));
   }
 
   // Path C: text only via wa.me. No download, no canvas.
   async function _tripsShareText(id) {
     const { summary } = await _tripsFetchSummaryAndSamples(id);
     if (!summary) { alert(t("trips.summaryFail")); return; }
-    const caption = _tripsBuildCaption(summary);
-    // Try navigator.share for text (works on more platforms than the
-    // files path). Fall back to wa.me URL. encodeURIComponent handles
-    // multi-byte characters correctly - the "?" replacement Carlos saw
-    // was coming from the emoji stripping mid-transit, not from us.
-    try {
-      if (navigator.share) {
-        await navigator.share({ text: caption, title: t("trips.shareTitle") });
-        return;
-      }
-    } catch { /* user cancelled */ }
-    window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, "_blank");
+    // encodeURIComponent handles multi-byte characters; the "?" Carlos saw
+    // came from emoji stripping mid-transit, not from us.
+    await _shareText(_tripsBuildCaption(summary), t("trips.shareTitle"));
   }
 
   // Common blob delivery: try navigator.share({files}) first, fall
@@ -23991,7 +24173,7 @@
       });
     }
     // Rev882 (issue #9): the two voice switches (shared visor prefs).
-    for (const [id, key] of [["dash-voice-info", "voiceInfo"], ["dash-voice-alarms", "voiceAlarms"]]) {
+    for (const [id, key] of [["dash-voice-info", "voiceInfo"], ["dash-voice-alarms", "voiceAlarms"], ["alarms-voice", "voiceAlarms"]]) {
       const el = document.getElementById(id);
       if (!el) continue;
       el.checked = _vp[key] !== false;
