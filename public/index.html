@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev887" />
+  <link rel="stylesheet" href="style.css?v=Rev888" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -1735,156 +1735,176 @@
         </div>
       </div>
 
-      <!-- Rev167 (Carlos): Smart Pilot card. Wraps the supervisor
-           layer that commands pypilot from above: auto-profile by
-           wind band (Rev164), gust strategy (Rev167), authority-lost
-           auto-disengage (Rev166). All configuration lives here, NOT
-           in the SK Admin plugin schema. -->
-      <!-- Rev167 → Rev304: Smart Pilot card.
-           Rev304 refactor: swapped the ad-hoc `.smart-section` +
-           inline `style="font-size:13px;margin-top:14px;..."` sub-
-           sections for the shared `.conn-sub` / `.conn-sub-title`
-           idiom that the "Conexión pypilot" card uses, so every
-           card in Setup speaks the same visual language (dashed
-           separator, uppercase small-caps subtitle, standard hint
-           typography). See docs/UI_STYLE_GUIDE.md. -->
+      <!-- Rev888 (Carlos 2026-12-10/11: "no hay capítulos claros, las
+           explicaciones no se entienden y no sabes si lo que se explica es a
+           continuación o antes"). Five chapters by situation; every function
+           the same way: name (with its switch, or its selector under it), one
+           sentence, its settings indented under it (only while it is on),
+           "How it works" folded, and what it is doing now. The ids did not
+           change: _smartLoadConfig / _smartSave / _smartWire as before.
+           Proposal: docs/_propuesta_piloto_inteligente_2026-12-10.md. -->
       <div class="setup-block" data-setup-order="40" data-block-key="smartpilot">
         <div class="section-title" data-i18n="smart.title">Smart Pilot</div>
         <div class="setup-block-status" id="setup-status-smart"></div>
-        <div class="hint" data-i18n="smart.hint">Higher-level control on top of pypilot: auto-selects the pilot profile by wind band, reacts to gusts (freeze / boost D / heavy profile), auto-disengages if the pilot loses authority.</div>
+        <div class="hint" data-i18n="sp.hint">What the plugin does on top of pypilot, in five chapters.</div>
 
-        <!-- Subsection 1: auto profile by wind band -->
+        <!-- 1. Auto profile by wind strength -->
         <div class="conn-sub">
-          <div class="conn-sub-title" data-i18n="smart.autoProfile.title">Auto pilot profile by wind</div>
-          <label class="smart-toggle-row">
-            <input type="checkbox" id="smart-auto-profile-enabled" />
-            <span data-i18n="smart.autoProfile.enable">Enable</span>
-          </label>
-          <div class="hint" data-i18n="smart.autoProfile.hint">The plugin averages TWS over 60 s while engaged; when the wind band is stable for 90 s it switches pypilot to the matching profile. Leave a field blank to skip that band.</div>
-          <div class="row">
-            <label data-i18n="smart.autoProfile.light">Profile for TWS &lt; 8 kn</label>
-            <select id="smart-auto-profile-light"></select>
+          <div class="conn-sub-title" data-i18n="sp.c1">Auto profile by wind strength</div>
+          <div class="smart-fn">
+            <label class="smart-toggle-row">
+              <input type="checkbox" id="smart-auto-profile-enabled" />
+              <span class="smart-fn-name" data-i18n="sp.ap.name">Change the pilot profile with the wind</span>
+            </label>
+            <div class="hint" data-i18n="sp.ap.hint"></div>
+            <div class="smart-opts" data-show-when="smart-auto-profile-enabled">
+              <div class="row">
+                <label data-i18n="sp.ap.light">Under 8 knots</label>
+                <select id="smart-auto-profile-light"></select>
+              </div>
+              <div class="row">
+                <label data-i18n="sp.ap.medium">8 to 16 knots</label>
+                <select id="smart-auto-profile-medium"></select>
+              </div>
+              <div class="row">
+                <label data-i18n="sp.ap.heavy">Over 16 knots</label>
+                <select id="smart-auto-profile-heavy"></select>
+              </div>
+            </div>
+            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.ap.more"></div></details>
+            <div id="smart-auto-profile-status" class="hint smart-now"></div>
           </div>
-          <div class="row">
-            <label data-i18n="smart.autoProfile.medium">Profile for 8 – 16 kn</label>
-            <select id="smart-auto-profile-medium"></select>
-          </div>
-          <div class="row">
-            <label data-i18n="smart.autoProfile.heavy">Profile for TWS &gt; 16 kn</label>
-            <select id="smart-auto-profile-heavy"></select>
-          </div>
-          <div id="smart-auto-profile-status" class="hint" style="font-family:ui-monospace,monospace"></div>
-        </div>
-
-        <!-- Subsection 2: gust strategy -->
-        <div class="conn-sub">
-          <div class="conn-sub-title" data-i18n="smart.gust.title">Gust strategy</div>
-          <div class="hint" data-i18n="smart.gust.hint">Detects when AWS jumps ≥ 5 kn in 5 s and applies the chosen action.</div>
-          <div class="row">
-            <label data-i18n="smart.gust.strategy">Strategy on gust</label>
-            <select id="smart-gust-strategy">
-              <option value="off"           data-i18n="smart.gust.opt.off">OFF - do nothing</option>
-              <option value="warn"          data-i18n="smart.gust.opt.warn">Warn only (advisory)</option>
-              <option value="boost-D"       data-i18n="smart.gust.opt.boostD">Boost D +20% for 20 s</option>
-              <option value="temp-heavy"    data-i18n="smart.gust.opt.heavy">Switch to Heavy profile 30 s</option>
-            </select>
-          </div>
-          <div id="smart-gust-status" class="hint" style="font-family:ui-monospace,monospace"></div>
-        </div>
-
-        <!-- Rev865 (Carlos 2026-12-07): close-hauled helpers. -->
-        <div class="conn-sub">
-          <div class="conn-sub-title" data-i18n="smart.ch.title">Close-hauled</div>
-          <div class="hint" data-i18n="smart.ch.hint">Two helpers for sailing upwind in wind or true wind mode.</div>
-          <label class="smart-toggle-row">
-            <input type="checkbox" id="smart-ch-exit-enabled" />
-            <span data-i18n="smart.ch.exit.enable">Tack exit by speed</span>
-          </label>
-          <div class="hint" data-i18n="smart.ch.exit.hint"></div>
-          <div class="row">
-            <label data-i18n="smart.ch.exit.mode">Exit angle</label>
-            <select id="smart-ch-exit-mode">
-              <option value="auto" data-i18n="smart.ch.exit.modeAuto">Automatic</option>
-              <option value="manual" data-i18n="smart.ch.exit.modeManual">Manual</option>
-            </select>
-          </div>
-          <div class="row">
-            <label data-i18n="smart.ch.exit.awa">Angle (the minimum in automatic)</label>
-            <select id="smart-ch-exit-awa"></select>
-          </div>
-          <div class="row">
-            <label data-i18n="smart.ch.exit.pct">Back to your angle at</label>
-            <select id="smart-ch-exit-pct"></select>
-          </div>
-          <!-- Rev880 (P1): turn by the apparent wind (as before) or the true wind -->
-          <div class="row">
-            <label data-i18n="smart.ch.turn">Virtual tack turn</label>
-            <select id="smart-ch-turn">
-              <option value="apparent" data-i18n="smart.ch.turnApp">Apparent wind (as before)</option>
-              <option value="true" data-i18n="smart.ch.turnTrue">True wind (new)</option>
-            </select>
-          </div>
-          <div class="hint" data-i18n="smart.ch.turnHint"></div>
-          <div class="row">
-            <label data-i18n="smart.ch.lead">Virtual tack through the bow</label>
-            <select id="smart-ch-lead"></select>
-          </div>
-          <div class="hint" data-i18n="smart.ch.leadHint"></div>
-          <div class="row">
-            <label data-i18n="smart.ch.ah.mode">Anti-header</label>
-            <select id="smart-ch-ah-mode">
-              <option value="off" data-i18n="smart.ch.ah.off">Off</option>
-              <option value="shadow" data-i18n="smart.ch.ah.shadow">Test (report only)</option>
-              <option value="active" data-i18n="smart.ch.ah.active">On</option>
-            </select>
-          </div>
-          <div class="hint" data-i18n="smart.ch.ah.hint"></div>
-          <div class="row">
-            <label data-i18n="smart.ch.ah.crit">Critical angle (apparent)</label>
-            <select id="smart-ch-ah-crit"></select>
-          </div>
-          <div class="hint" data-i18n="smart.ch.ah.critHint"></div>
-          <div class="row">
-            <label data-i18n="smart.ch.ah.kick">Biggest kick</label>
-            <select id="smart-ch-ah-kick"></select>
+          <div class="smart-fn">
+            <div class="smart-fn-name" data-i18n="sp.gust.name">Gusts</div>
+            <div class="hint" data-i18n="sp.gust.hint"></div>
+            <div class="row smart-opts-inline">
+              <select id="smart-gust-strategy">
+                <option value="off"        data-i18n="sp.gust.off">Do nothing</option>
+                <option value="warn"       data-i18n="sp.gust.warn">Warn only</option>
+                <option value="boost-D"    data-i18n="sp.gust.boost">Steer firmer for 20 s</option>
+                <option value="temp-heavy" data-i18n="sp.gust.heavy">Heavy profile for 30 s</option>
+              </select>
+            </div>
+            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.gust.more"></div></details>
+            <div id="smart-gust-status" class="hint smart-now"></div>
           </div>
         </div>
 
-        <!-- Rev669 (Carlos 2026-11-09): NAV waypoint advance rule. -->
+        <!-- 2. Tacks (AUTOWIND) -->
         <div class="conn-sub">
-          <div class="conn-sub-title" data-i18n="smart.nav.title">Routes (NAV)</div>
-          <div class="hint" data-i18n="smart.nav.hint">When the next waypoint is taken. The arrival circle is the one set in the plotter (Freeboard: Settings, Course). Keep the plotter's own auto-advance OFF: the plugin advances, and with both a waypoint could be skipped.</div>
-          <div class="row">
-            <label data-i18n="smart.nav.advance">Waypoint reached</label>
-            <select id="smart-nav-advance">
-              <option value="circle-or-perpendicular" data-i18n="smart.nav.opt.circle">In the arrival circle or abeam, first of the two</option>
-              <option value="perpendicular" data-i18n="smart.nav.opt.perp">Only abeam of the waypoint (no corner cut)</option>
-            </select>
+          <div class="conn-sub-title" data-i18n="sp.c2">Tacks</div>
+          <div class="hint" data-i18n="sp.c2note"></div>
+          <div class="smart-fn">
+            <label class="smart-toggle-row">
+              <input type="checkbox" id="smart-ch-exit-enabled" />
+              <span class="smart-fn-name" data-i18n="sp.exit.name">Come out of the tack wider</span>
+            </label>
+            <div class="hint" data-i18n="sp.exit.hint"></div>
+            <div class="smart-opts" data-show-when="smart-ch-exit-enabled">
+              <div class="row">
+                <label data-i18n="smart.ch.exit.mode">Exit angle</label>
+                <select id="smart-ch-exit-mode">
+                  <option value="auto" data-i18n="smart.ch.exit.modeAuto">Automatic</option>
+                  <option value="manual" data-i18n="smart.ch.exit.modeManual">Manual</option>
+                </select>
+              </div>
+              <div class="row">
+                <label data-i18n="smart.ch.exit.awa">Angle (the minimum in automatic)</label>
+                <select id="smart-ch-exit-awa"></select>
+              </div>
+              <div class="row">
+                <label data-i18n="smart.ch.exit.pct">Back to your angle at</label>
+                <select id="smart-ch-exit-pct"></select>
+              </div>
+            </div>
+            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.exit.more"></div></details>
+          </div>
+          <div class="smart-fn">
+            <div class="smart-fn-name" data-i18n="sp.lead.name">Keep turning through the wind</div>
+            <div class="hint" data-i18n="sp.lead.hint"></div>
+            <div class="row smart-opts-inline">
+              <select id="smart-ch-lead"></select>
+            </div>
+            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.lead.more"></div></details>
+          </div>
+          <div class="smart-fn">
+            <div class="smart-fn-name" data-i18n="sp.turn.name">How far the virtual tack turns</div>
+            <div class="hint" data-i18n="sp.turn.hint"></div>
+            <div class="row smart-opts-inline">
+              <select id="smart-ch-turn">
+                <option value="apparent" data-i18n="sp.turn.app">2 × apparent wind angle (as before)</option>
+                <option value="true" data-i18n="sp.turn.true">2 × true wind angle (new)</option>
+              </select>
+            </div>
+            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.turn.more"></div></details>
           </div>
         </div>
 
-        <!-- Subsection 3: auto-disengage on lost authority. -->
+        <!-- 3. Sailing close-hauled -->
         <div class="conn-sub">
-          <div class="conn-sub-title" data-i18n="smart.autoDis.title">Emergency: auto-disengage on lost authority</div>
-          <div class="hint" data-i18n="smart.autoDis.hint">If RMS heading error &gt; 30° AND servo duty &gt; 90% sustained 10 s, the plugin disengages the AP and fires an emergency notification. Re-engage is manual.</div>
-          <label class="smart-toggle-row">
-            <input type="checkbox" id="smart-auto-disengage-enabled" />
-            <span data-i18n="smart.autoDis.enable">Enable auto-disengage</span>
-          </label>
-          <div id="smart-auto-dis-status" class="hint" style="font-family:ui-monospace,monospace"></div>
+          <div class="conn-sub-title" data-i18n="sp.c3">Sailing close-hauled</div>
+          <div class="smart-fn">
+            <div class="smart-fn-name" data-i18n="sp.ah.name">Anti-header</div>
+            <div class="hint" data-i18n="sp.ah.hint"></div>
+            <div class="row smart-opts-inline">
+              <select id="smart-ch-ah-mode">
+                <option value="off" data-i18n="sp.ah.off">Off</option>
+                <option value="shadow" data-i18n="sp.ah.shadow">Warn only (test)</option>
+                <option value="active" data-i18n="sp.ah.on">On</option>
+              </select>
+            </div>
+            <div class="smart-opts" data-show-when="smart-ch-ah-mode">
+              <div class="row">
+                <label data-i18n="sp.ah.crit">Angle at which your genoa backs (apparent)</label>
+                <select id="smart-ch-ah-crit"></select>
+              </div>
+              <div class="row">
+                <label data-i18n="sp.ah.kick">Biggest bear-away</label>
+                <select id="smart-ch-ah-kick"></select>
+              </div>
+            </div>
+            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.ah.more"></div></details>
+          </div>
         </div>
 
-        <!-- Rev508: stuck pilot recovery (AP off/on clears pypilot's false end stop). -->
+        <!-- 4. Routes (NAV) -->
         <div class="conn-sub">
-          <div class="conn-sub-title" data-i18n="smart.steerRec.title">Stuck pilot recovery</div>
-          <div class="hint" data-i18n="smart.steerRec.hint">If the AP is engaged, the error is over 25° and growing and the servo is not pushing for 4 s, the plugin turns the AP off and on to clear the fault.</div>
-          <label class="smart-toggle-row">
-            <input type="checkbox" id="smart-steer-recovery-enabled" />
-            <span data-i18n="smart.steerRec.enable">Enable automatic recovery</span>
-          </label>
-          <div id="smart-steer-rec-status" class="hint" style="font-family:ui-monospace,monospace"></div>
+          <div class="conn-sub-title" data-i18n="sp.c4">Routes (NAV)</div>
+          <div class="smart-fn">
+            <div class="smart-fn-name" data-i18n="sp.nav.name">Next waypoint</div>
+            <div class="hint" data-i18n="sp.nav.hint"></div>
+            <div class="row smart-opts-inline">
+              <select id="smart-nav-advance">
+                <option value="circle-or-perpendicular" data-i18n="smart.nav.opt.circle">In the arrival circle or abeam, first of the two</option>
+                <option value="perpendicular" data-i18n="smart.nav.opt.perp">Only abeam of the waypoint (no corner cut)</option>
+              </select>
+            </div>
+            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.nav.more"></div></details>
+          </div>
         </div>
 
+        <!-- 5. Safety -->
+        <div class="conn-sub">
+          <div class="conn-sub-title" data-i18n="sp.c5">Safety</div>
+          <div class="smart-fn">
+            <label class="smart-toggle-row">
+              <input type="checkbox" id="smart-auto-disengage-enabled" />
+              <span class="smart-fn-name" data-i18n="sp.dis.name">Let go if the pilot loses control</span>
+            </label>
+            <div class="hint" data-i18n="sp.dis.hint"></div>
+            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.dis.more"></div></details>
+            <div id="smart-auto-dis-status" class="hint smart-now"></div>
+          </div>
+          <div class="smart-fn">
+            <label class="smart-toggle-row">
+              <input type="checkbox" id="smart-steer-recovery-enabled" />
+              <span class="smart-fn-name" data-i18n="sp.rec.name">Unblock a stuck pilot</span>
+            </label>
+            <div class="hint" data-i18n="sp.rec.hint"></div>
+            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="sp.rec.more"></div></details>
+            <div id="smart-steer-rec-status" class="hint smart-now"></div>
+          </div>
+        </div>
 
         <!-- Rev303/304: no Save button. Auto-save fires on any
              debounced change; this line only surfaces the last
@@ -3233,6 +3253,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev887"></script>
+  <script src="app.js?v=Rev888"></script>
 </body>
 </html>
