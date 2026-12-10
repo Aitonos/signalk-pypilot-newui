@@ -33,6 +33,9 @@ export interface VisorPrefsData {
    *  beep; a failure that only spoke beeps instead. */
   voiceInfo: boolean;
   voiceAlarms: boolean;
+  /** Rev886 (Carlos 2026-12-10): alarm rules that beep without the voice,
+   *  one on/off per alarm in the Alarms card (with voiceAlarms still on). */
+  alarmVoiceOff: string[];
   /** mmsi -> silenced-until epoch ms */
   aisAcks: Record<string, number>;
   /** false until the first visor uploads its legacy localStorage values */
@@ -54,6 +57,7 @@ export const DEFAULT_VISOR_PREFS: VisorPrefsData = {
   tapSoundType: "thud",   // Rev524 (Carlos): soft thud by default
   voiceInfo: true,
   voiceAlarms: true,
+  alarmVoiceOff: [],
   aisAcks: {},
   initialized: false,
   updatedAt: 0,
@@ -68,7 +72,7 @@ export const AIS_ACK_TTL_MS = 10 * 60 * 1000;
 const MAX_ACK_TTL_MS = 24 * 60 * 60 * 1000;
 
 export class VisorPrefs {
-  private data: VisorPrefsData = { ...DEFAULT_VISOR_PREFS, aisAcks: {} };
+  private data: VisorPrefsData = { ...DEFAULT_VISOR_PREFS, alarmVoiceOff: [], aisAcks: {} };
   private harborActive = false;
   // Rev612: own ship inside a region marked as a harbour zone.
   private inHarbourZone = false;
@@ -103,6 +107,7 @@ export class VisorPrefs {
     return {
       ...this.data,
       aisAcks: { ...this.data.aisAcks },
+      alarmVoiceOff: [...this.data.alarmVoiceOff],
       harborActive: this.data.aisHarborAuto && (this.harborActive || this.inHarbourZone),
       now,
     };
@@ -205,7 +210,7 @@ function normMmsi(v: unknown): string | null {
 }
 
 function sanitize(raw: unknown, base: VisorPrefsData): VisorPrefsData {
-  const out: VisorPrefsData = { ...base, aisAcks: { ...base.aisAcks } };
+  const out: VisorPrefsData = { ...base, alarmVoiceOff: [...(base.alarmVoiceOff || [])], aisAcks: { ...base.aisAcks } };
   if (!raw || typeof raw !== "object") return out;
   const r = raw as Record<string, unknown>;
   if (typeof r.aisMode === "string" && (AIS_MODES as readonly string[]).includes(r.aisMode)) {
@@ -218,6 +223,10 @@ function sanitize(raw: unknown, base: VisorPrefsData): VisorPrefsData {
   if (typeof r.tapSoundType === "string" && TAP_SOUNDS.includes(r.tapSoundType)) out.tapSoundType = r.tapSoundType;
   if (typeof r.voiceInfo === "boolean") out.voiceInfo = r.voiceInfo;
   if (typeof r.voiceAlarms === "boolean") out.voiceAlarms = r.voiceAlarms;
+  if (Array.isArray(r.alarmVoiceOff)) {
+    const ids = r.alarmVoiceOff.filter((v): v is string => typeof v === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(v));
+    out.alarmVoiceOff = [...new Set(ids)].slice(0, 200);
+  }
   if (typeof r.initialized === "boolean") out.initialized = r.initialized;
   if (typeof r.updatedAt === "number" && isFinite(r.updatedAt)) out.updatedAt = r.updatedAt;
   if (r.aisAcks && typeof r.aisAcks === "object") {

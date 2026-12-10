@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev885" />
+  <link rel="stylesheet" href="style.css?v=Rev886" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -2226,8 +2226,9 @@
              switch as in the screen settings (visor-prefs), so both agree. -->
         <label class="smart-toggle-row">
           <input type="checkbox" id="alarms-voice" checked />
-          <span data-i18n="alarmscfg.voice">Say alarms and failures out loud (on every screen; with it off they still beep)</span>
+          <span data-i18n="alarmscfg.voice">Alarm voice</span>
         </label>
+        <div class="hint" data-i18n="alarmscfg.voiceHint">On: as well as beeping, each alarm is read out loud, and so are failures such as a tack that does not come off. Off: alarms only beep. It applies to every screen. Each alarm below also has its own Voice button.</div>
         <div id="alarms-cfg-legacy-banner" class="hint" hidden>
           <b data-i18n="alarmscfg.legacyTitle">Legacy mode:</b>
           <span data-i18n="alarmscfg.legacyBody">every alarm rule is currently active. Uncheck the ones you don't want and the selection is saved automatically.</span>
@@ -3232,6 +3233,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev885"></script>
+  <script src="app.js?v=Rev886"></script>
 </body>
 </html>

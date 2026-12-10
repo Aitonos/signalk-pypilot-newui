@@ -55,6 +55,18 @@ describe("VisorPrefs", () => {
     assert.equal(again.voiceAlarms, false);
   });
 
+  it("Rev886: the alarms without voice, kept for every screen, junk dropped", () => {
+    const f = tmpFile();
+    assert.deepEqual(new VisorPrefs(f).snapshot().alarmVoiceOff, []);
+    const s = new VisorPrefs(f).update({ alarmVoiceOff: ["light-wind", "light-wind", 7, "bad id!", "battery-low"] });
+    assert.deepEqual(s.alarmVoiceOff, ["light-wind", "battery-low"]);
+    new VisorPrefs(f).update({ voiceInfo: false });
+    assert.deepEqual(new VisorPrefs(f).snapshot().alarmVoiceOff, ["light-wind", "battery-low"], "another change keeps it");
+    const vp = new VisorPrefs(f);
+    vp.snapshot().alarmVoiceOff.push("x");
+    assert.deepEqual(vp.snapshot().alarmVoiceOff, ["light-wind", "battery-low"], "a snapshot is a copy");
+  });
+
   it("rejects an unknown AIS mode", () => {
     const s = new VisorPrefs(null).update({ aisMode: "panic" });
     assert.equal(s.aisMode, "underway");

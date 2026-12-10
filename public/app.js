@@ -315,6 +315,9 @@
       "setup.alarms.title":        "Alarms",
       "setup.alarms.hint":         "Turn each rule on or off and mute it temporarily. Active alarms appear in the banner at the top and publish canonical SK notifications for downstream SK clients.",
       "alarm.ack":                 "ACK",
+      "alarm.voiceOn": "🔊 Voice",
+      "alarm.voiceOff": "🔇 No voice",
+      "alarm.voiceTip": "Read this alarm out loud or not (it beeps either way). For every screen.",
       "alarm.mute15":              "Mute 15m",
       "alarm.unmute":              "Unmute",
       "alarm.idle":                "IDLE",
@@ -727,7 +730,7 @@
       "tackRep.kVmg": "VMG before → after",
       "tackRep.kMin": "Slowest",
       "tackRep.kRec": "Back to 90 % speed",
-      "tackRep.kEye": "Bow in the wind",
+      "tackRep.kEye": "Time within 20° of the wind",
       "tackRep.kTurn": "Manoeuvre",
       "tackRep.kOver": "Overshoot",
       "tackRep.kWind": "True wind",
@@ -806,7 +809,8 @@
       // Rev300: alarms selection card.
       "alarmscfg.title":           "Alarms",
       "alarmscfg.hint":            "Each row is one alarm rule. Unchecked = never fires. Existing installs run in legacy mode (every rule active) until you save a selection for the first time.",
-      "alarmscfg.voice": "Say alarms and failures out loud (on every screen; with it off they still beep)",
+      "alarmscfg.voice": "Alarm voice",
+      "alarmscfg.voiceHint": "On: as well as beeping, each alarm is read out loud, and so are failures such as a tack that does not come off. Off: alarms only beep. It applies to every screen. Each alarm below also has its own Voice button.",
       "alarmscfg.legend":          "🔴 alarm = immediate action needed (sound + banner) · 🟡 warn = watch closely (banner only) · 🔵 info = advisory (visor only)",
       "alarmscfg.legacyTitle":     "Legacy mode:",
       "alarmscfg.legacyBody":      "every alarm rule is currently active. Pick the ones you want and press save.",
@@ -1371,6 +1375,7 @@
       "net.wsDown":     "WebSocket down",
       "net.pingFail":   "Ping failing",
       "net.wsRefused": "Signal K refuses the live connection from this device: too many Signal K tabs or apps open on it? Close some - it reconnects by itself.",
+      "net.wsStuck": "The live link will not open although the rest answers: the browser is holding it back, usually because another Signal K tab (the admin panel) is trying to connect. Close it or reload this page.",
       "tune.gain.P.short":  "Corrects a heading error instantly with rudder. The 'act now' reflex.",
       "tune.gain.P.long":   "Raise if the AP takes too long to close a heading error. Lower if the rudder dances at every wave.",
       "tune.gain.I.short":  "Closes a sustained drift over time: if the boat sits 5° off, this nudges it back.",
@@ -2226,6 +2231,9 @@
       "setup.alarms.title":        "Alarmas",
       "setup.alarms.hint":         "Activa o desactiva cada regla y silencia temporalmente. Las alarmas activas salen en el banner de arriba y publican notificaciones SK canónicas para clientes SK externos.",
       "alarm.ack":                 "ACK",
+      "alarm.voiceOn": "🔊 Voz",
+      "alarm.voiceOff": "🔇 Sin voz",
+      "alarm.voiceTip": "Esta alarma, leída en voz alta o no (pita igual). Para todas las pantallas.",
       "alarm.mute15":              "Silenciar 15m",
       "alarm.unmute":              "Reactivar",
       "alarm.idle":                "OK",
@@ -2632,7 +2640,7 @@
       "tackRep.kVmg": "VMG antes → después",
       "tackRep.kMin": "Velocidad mínima",
       "tackRep.kRec": "De nuevo al 90 %",
-      "tackRep.kEye": "Proa al viento",
+      "tackRep.kEye": "Tiempo a menos de 20° del viento",
       "tackRep.kTurn": "Maniobra",
       "tackRep.kOver": "Sobrepaso",
       "tackRep.kWind": "Viento real",
@@ -2711,7 +2719,8 @@
       // Rev300: seleccion de alarmas.
       "alarmscfg.title":           "Alarmas",
       "alarmscfg.hint":            "Cada fila es una regla de alarma. Sin marcar = nunca dispara. Instalaciones existentes van en modo legacy (todas activas) hasta que guardes una selección por primera vez.",
-      "alarmscfg.voice": "Decir en voz alta las alarmas y los fallos (en todas las pantallas; apagado, siguen pitando)",
+      "alarmscfg.voice": "Voz de las alarmas",
+      "alarmscfg.voiceHint": "Encendida: además de pitar, el visor lee cada alarma en voz alta, y también los fallos, como una virada que no sale. Apagada: las alarmas solo pitan. Vale para todas las pantallas. Cada alarma de abajo tiene además su propio botón Voz.",
       "alarmscfg.legend":          "🔴 alarma = acción inmediata (sonido + banner) · 🟡 aviso = vigilar (solo banner) · 🔵 info = advertencia suave (solo visor)",
       "alarmscfg.legacyTitle":     "Modo legacy:",
       "alarmscfg.legacyBody":      "todas las reglas están activas. Marca las que quieras y pulsa guardar.",
@@ -3281,6 +3290,7 @@
       "net.wsDown":     "WebSocket caído",
       "net.pingFail":   "Ping falla",
       "net.wsRefused": "Signal K rechaza la conexión en vivo de este dispositivo: ¿demasiadas pestañas o apps de Signal K abiertas en él? Cierra alguna: se reconecta solo.",
+      "net.wsStuck": "La conexión en directo no llega a abrirse aunque lo demás responde: el navegador la está frenando, casi siempre porque otra pestaña de Signal K (el panel de administración) intenta conectar. Ciérrala o recarga esta página.",
       "tune.gain.P.short":  "Corrige el error de rumbo al instante con más rueda. Es el reflejo 'hay que corregir ya'.",
       "tune.gain.P.long":   "Subir si el AP tarda en cerrar un desvío. Bajar si el timón 'baila' a cada ola.",
       "tune.gain.I.short":  "Cierra una deriva mantenida en el tiempo: si el barco se queda 5° a un lado, la I lo empuja de vuelta.",
@@ -4324,6 +4334,9 @@
       "mt.err": "Manöverprotokoll fehlgeschlagen",
       "setup.alarms.hint": "Jede Regel ein- oder ausschalten und vorübergehend stummschalten. Aktive Alarme erscheinen oben im Banner und werden als Standard-SK-Benachrichtigungen für andere SK-Apps veröffentlicht.",
       "alarm.ack": "QUITT.",
+      "alarm.voiceOn": "🔊 Stimme",
+      "alarm.voiceOff": "🔇 Ohne Stimme",
+      "alarm.voiceTip": "Diesen Alarm vorlesen oder nicht (er piept so oder so). Für jeden Bildschirm.",
       "alarm.mute15": "15 min stumm",
       "alarm.unmute": "Ton an",
       "alarm.idle": "RUHE",
@@ -4645,7 +4658,7 @@
       "tackRep.kVmg": "VMG davor → danach",
       "tackRep.kMin": "Geringste Fahrt",
       "tackRep.kRec": "Wieder 90 % Fahrt",
-      "tackRep.kEye": "Bug im Wind",
+      "tackRep.kEye": "Zeit innerhalb von 20° zum Wind",
       "tackRep.kTurn": "Manöver",
       "tackRep.kOver": "Überschwingen",
       "tackRep.kWind": "Wahrer Wind",
@@ -4722,7 +4735,8 @@
       "smart.helpers.src.none": "nicht verfügbar",
       "alarmscfg.title": "Alarme",
       "alarmscfg.hint": "Jede Zeile ist eine Alarmregel. Ohne Häkchen = löst nie aus. Bestehende Installationen laufen im Altmodus (alle Regeln aktiv), bis du zum ersten Mal eine Auswahl speicherst.",
-      "alarmscfg.voice": "Alarme und Störungen ansagen (auf jedem Bildschirm; ausgeschaltet piepen sie trotzdem)",
+      "alarmscfg.voice": "Alarmstimme",
+      "alarmscfg.voiceHint": "An: Jeder Alarm piept und wird zusätzlich vorgelesen, ebenso Störungen wie eine Wende, die nicht klappt. Aus: Alarme piepen nur. Gilt für jeden Bildschirm. Jeder Alarm unten hat außerdem seinen eigenen Stimme-Knopf.",
       "alarmscfg.legend": "🔴 Alarm = sofort handeln (Ton + Banner) · 🟡 Warnung = genau beobachten (nur Banner) · 🔵 Info = Hinweis (nur Visor)",
       "alarmscfg.legacyTitle": "Altmodus:",
       "alarmscfg.legacyBody": "alle Alarmregeln sind gerade aktiv. Wähle die gewünschten und speichere.",
@@ -5237,6 +5251,7 @@
       "net.wsDown": "WebSocket getrennt",
       "net.pingFail": "Ping schlägt fehl",
       "net.wsRefused": "Signal K lehnt die Live-Verbindung dieses Geräts ab: zu viele Signal-K-Tabs oder -Apps darauf offen? Einige schließen - es verbindet sich von selbst neu.",
+      "net.wsStuck": "Die Live-Verbindung öffnet sich nicht, obwohl der Rest antwortet: Der Browser hält sie zurück, meist weil ein anderer Signal-K-Tab (das Admin-Panel) gerade verbindet. Diesen schließen oder diese Seite neu laden.",
       "tune.gain.ap.tack.delay.short": "Countdown (Sekunden) zwischen Druck auf WENDE und dem Beginn der Drehung.",
       "tune.gain.ap.tack.delay.long": "Erhöhen, um die Crew früher zu warnen. Auf null für sofortige Ausführung.",
       "tune.gain.ap.tack.threshold.short": "Wie weit über den Wind der Pilot dreht, bevor die Wende als fertig gilt (%).",
@@ -6203,6 +6218,9 @@
       "mt.err": "Échec de la trace des manœuvres",
       "setup.alarms.hint": "Activez ou désactivez chaque règle et mettez-la en sourdine temporairement. Les alarmes actives apparaissent dans le bandeau en haut et publient des notifications SK canoniques pour les autres clients SK.",
       "alarm.ack": "ACQ",
+      "alarm.voiceOn": "🔊 Voix",
+      "alarm.voiceOff": "🔇 Sans voix",
+      "alarm.voiceTip": "Lire cette alarme à voix haute ou non (elle bipe dans tous les cas). Pour tous les écrans.",
       "alarm.mute15": "Muet 15 min",
       "alarm.unmute": "Réactiver le son",
       "alarm.idle": "REPOS",
@@ -6524,7 +6542,7 @@
       "tackRep.kVmg": "VMG avant → après",
       "tackRep.kMin": "Vitesse minimale",
       "tackRep.kRec": "De nouveau à 90 %",
-      "tackRep.kEye": "Étrave dans le vent",
+      "tackRep.kEye": "Temps à moins de 20° du vent",
       "tackRep.kTurn": "Manœuvre",
       "tackRep.kOver": "Dépassement",
       "tackRep.kWind": "Vent réel",
@@ -6601,7 +6619,8 @@
       "smart.helpers.src.none": "indisponible",
       "alarmscfg.title": "Alarmes",
       "alarmscfg.hint": "Chaque ligne est une règle d'alarme. Décochée = ne se déclenche jamais. Les installations existantes tournent en mode hérité (toutes les règles actives) jusqu'au premier enregistrement d'une sélection.",
-      "alarmscfg.voice": "Annoncer à voix haute les alarmes et les pannes (sur tous les écrans ; désactivé, elles bipent quand même)",
+      "alarmscfg.voice": "Voix des alarmes",
+      "alarmscfg.voiceHint": "Activée : en plus du bip, chaque alarme est lue à voix haute, de même que les pannes comme un virement qui ne passe pas. Désactivée : les alarmes ne font que biper. Vaut pour tous les écrans. Chaque alarme ci-dessous a aussi son propre bouton Voix.",
       "alarmscfg.legend": "🔴 alarme = action immédiate (son + bandeau) · 🟡 avertissement = surveiller (bandeau seulement) · 🔵 info = indicatif (visor seulement)",
       "alarmscfg.legacyTitle": "Mode hérité :",
       "alarmscfg.legacyBody": "toutes les règles d'alarme sont actuellement actives. Choisissez celles que vous voulez et enregistrez.",
@@ -7116,6 +7135,7 @@
       "net.wsDown": "WebSocket coupé",
       "net.pingFail": "Ping en échec",
       "net.wsRefused": "Signal K refuse la connexion en direct de cet appareil : trop d'onglets ou d'applis Signal K ouverts dessus ? Fermez-en quelques-uns, il se reconnecte tout seul.",
+      "net.wsStuck": "La connexion en direct ne s'ouvre pas alors que le reste répond : le navigateur la retient, le plus souvent parce qu'un autre onglet Signal K (le panneau d'administration) essaie de se connecter. Fermez-le ou rechargez cette page.",
       "tune.gain.ap.tack.delay.short": "Compte à rebours (secondes) entre l'appui sur VIRER et le début réel de la rotation.",
       "tune.gain.ap.tack.delay.long": "Augmentez pour prévenir l'équipage plus tôt. Mettez à zéro pour une exécution immédiate dès l'appui.",
       "tune.gain.ap.tack.threshold.short": "Jusqu'où au-delà du vent debout le pilote s'engage avant de considérer le virement terminé (%).",
@@ -8103,7 +8123,13 @@
                     : gapMs > 3000 ? `${t("net.silent") || "Sin datos"} ${gapSec}s`
                     : (t("net.pingFail") || "Ping falla");
       const refused = wsBad && _wsOpenFails >= 3 && !pingRecentErr && _lastPingRttMs != null;
-      banner.textContent = refused ? `🌐 ${t("net.wsRefused")}` : `🌐 ${t("net.warn") || "Red intermitente"} — ${reason}`;
+      // Rev886 (Carlos 2026-12-10, the banner "no se cierra" over the logbook
+      // while the logbook itself loaded): the socket sits in CONNECTING while
+      // HTTP answers. The browser holds it back (one WebSocket opening per
+      // host at a time, RFC 6455 4.1; delays after failures), so it never
+      // fails and the "refused" text never came. Say what it is.
+      const stuck = !refused && ws && ws.readyState === 0 && now - _wsStartTs > 15000 && !pingRecentErr && _lastPingRttMs != null;
+      banner.textContent = refused ? `🌐 ${t("net.wsRefused")}` : stuck ? `🌐 ${t("net.wsStuck")}` : `🌐 ${t("net.warn") || "Red intermitente"} — ${reason}`;
       banner.style.background = "rgba(255,149,0,0.92)";
       banner.style.color = "#0a1220";
       banner.hidden = false;
@@ -10147,7 +10173,7 @@
   // refreshed with the alarms poll (5 s) and updated optimistically on
   // every local change. The old localStorage values are uploaded once,
   // by the first visor that finds the backend uninitialized.
-  const _vp = { aisMode: "underway", aisVoice: true, aisHarborAuto: true, gustGhost: true, tapSound: false, tapSoundType: "thud", voiceInfo: true, voiceAlarms: true, aisAcks: {}, loaded: false };
+  const _vp = { aisMode: "underway", aisVoice: true, aisHarborAuto: true, gustGhost: true, tapSound: false, tapSoundType: "thud", voiceInfo: true, voiceAlarms: true, alarmVoiceOff: [], aisAcks: {}, loaded: false };
   function _vpLegacyLocal() {
     const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
     const out = {};
@@ -10165,7 +10191,14 @@
     _vp.aisMode = snap.aisMode; _vp.aisVoice = !!snap.aisVoice;
     _vp.aisHarborAuto = !!snap.aisHarborAuto; _vp.gustGhost = !!snap.gustGhost;
     _vp.tapSound = !!snap.tapSound;
+    const prevVoiceAlarms = _vp.voiceAlarms;
     _vp.voiceInfo = snap.voiceInfo !== false; _vp.voiceAlarms = snap.voiceAlarms !== false;   // Rev882
+    {   // Rev886: the alarms that beep without the voice; the rows show it
+      const off = Array.isArray(snap.alarmVoiceOff) ? snap.alarmVoiceOff : [];
+      const changed = off.join("|") !== (_vp.alarmVoiceOff || []).join("|") || prevVoiceAlarms !== _vp.voiceAlarms;
+      _vp.alarmVoiceOff = off;
+      if (changed) { try { _alRenderConfig(); } catch { /* silent */ } }
+    }
     if (typeof snap.tapSoundType === "string") _vp.tapSoundType = snap.tapSoundType;
     { const sel = document.getElementById("dash-tap-sound-type"); if (sel && sel.value !== _vp.tapSoundType) sel.value = _vp.tapSoundType; }
     _vp.aisAcks = snap.aisAcks || {}; _vp.loaded = true;
@@ -28416,10 +28449,27 @@
           try { alert(t("alert.severityFail") + " " + (err && err.message ? err.message : err)); } catch { /* silent */ }
         }
       });
+      // Rev886 (Carlos 2026-12-10): voice on/off for this alarm, kept in the
+      // plugin for every screen. Off: it still beeps. The general alarm voice
+      // switch above is the master.
+      const voiceOn = !(_vp.alarmVoiceOff || []).includes(r.id);
+      const voiceBtn = document.createElement("button");
+      voiceBtn.className = "ac-mute-btn";
+      voiceBtn.type = "button";
+      voiceBtn.textContent = t(voiceOn ? "alarm.voiceOn" : "alarm.voiceOff");
+      voiceBtn.title = t("alarm.voiceTip");
+      voiceBtn.style.opacity = _vp.voiceAlarms === false ? "0.5" : "";
+      voiceBtn.addEventListener("click", () => {
+        const cur = new Set(_vp.alarmVoiceOff || []);
+        if (voiceOn) cur.add(r.id); else cur.delete(r.id);
+        _vpSet({ alarmVoiceOff: [...cur] });
+        _alRenderConfig();
+      });
       row.appendChild(toggle);
       row.appendChild(body);
       row.appendChild(sevSel);
       row.appendChild(status);
+      row.appendChild(voiceBtn);
       row.appendChild(muteBtn);
       el.appendChild(row);
     }
@@ -28590,15 +28640,17 @@
     // Rev135: speak the translated message so DE/ES/FR users hear it
     // in their language, not the raw English backend string.
     const spoken = _alTranslate(a).message;
+    // Rev886: this alarm's own voice switch (it still beeps)
+    const voice = _vp.voiceAlarms !== false && !(_vp.alarmVoiceOff || []).includes(a.ruleId);
     if (a.severity === "alarm") {
       // Triple high-pitch beep + spoken message.
       _alBeep(1200, 180, 0.35);
       setTimeout(() => _alBeep(1200, 180, 0.35), 250);
       setTimeout(() => _alBeep(1200, 180, 0.35), 500);
-      if (_vp.voiceAlarms !== false) setTimeout(() => _alSpeak(spoken), 850);
+      if (voice) setTimeout(() => _alSpeak(spoken), 850);
     } else {
       _alBeep(800, 250, 0.25);
-      if (_vp.voiceAlarms !== false) setTimeout(() => _alSpeak(spoken), 350);
+      if (voice) setTimeout(() => _alSpeak(spoken), 350);
     }
   }
 
