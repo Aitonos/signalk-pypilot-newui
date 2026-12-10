@@ -700,6 +700,9 @@
       "sp.rec.hint": "If the pilot stops pushing to one side because it thinks the rudder has reached its stop, the plugin disengages it and engages it again within 0.7 s, in the same mode and on the same course. It does this at most 3 times a minute; if that isn't enough, the \"steer by hand\" alarm sounds.",
       "sp.rec.more": "Without a rudder sensor, pypilot can mistake an overcurrent for the end stop. The plugin catches it when the heading error is over 25° and still growing while the servo has not pushed for 4 s. The alarms are switched on in Setup, Alarms.",
       "sp.st.now": "Now:",
+      "sp.st.band": "band \"{b}\"",
+      "sp.st.noBand": "no band yet (the wind is averaged over 60 s)",
+      "sp.st.pending": "switching to \"{b}\" in {n} s",
       "sp.st.off": "off",
       "sp.st.watching": "watching",
       "sp.st.boost": "steering firmer, {s} s left",
@@ -716,8 +719,8 @@
       "smart.nav.opt.circle": "On entering the arrival circle or passing abeam, whichever comes first",
       "smart.nav.opt.perp": "Only on passing abeam of the waypoint (no corner cutting)",
       "smart.ch.exit.mode": "Exit angle",
-      "smart.ch.exit.modeAuto": "Automatic (from the wind, never under the angle below)",
-      "smart.ch.exit.modeManual": "Manual (the angle below)",
+      "smart.ch.exit.modeAuto": "Automatic (from the wind)",
+      "smart.ch.exit.modeManual": "Manual (fixed)",
       "smart.ch.exit.awa": "Angle (the minimum in automatic)",
       "smart.ch.exit.pct": "Back to your angle at",
       "smart.ch.exit.pctOpt": "{n} % of the speed before the tack",
@@ -804,8 +807,6 @@
       "smart.saving":              "saving...",
       "smart.saved":               "saved",
       "smart.saveFail":            "failed",
-      "smart.st.band":             "band",
-      "smart.st.pending":          "pending",
       // Rev300: Section 4 — Sensor helpers.
       "smart.helpers.title":       "Sensor helpers",
       "smart.helpers.hint":        "Opt-in. Leave sliders at 0 to disable. Leeway is published on our own path (steering.autopilot.pypilot.derived.leewayRad) so it does not overwrite signalk-derived-data. Failsafe boat speed kicks in only when the speedometer AND the GPS are both missing.",
@@ -2620,6 +2621,9 @@
       "sp.rec.hint": "Si el piloto deja de empujar hacia un lado porque cree que el timón ha llegado al tope, el plugin lo desconecta y lo vuelve a conectar en 0,7 s, con el mismo modo y el mismo rumbo. Lo hace como mucho 3 veces por minuto; si no basta, suena la alarma «gobierna a mano».",
       "sp.rec.more": "Sin sensor de timón, pypilot puede confundir una sobrecorriente con el fin de carrera. El plugin lo detecta cuando el error de rumbo pasa de 25° y sigue creciendo mientras el servo lleva 4 s sin empujar. Las alarmas se activan en Setup, Alarmas.",
       "sp.st.now": "Ahora:",
+      "sp.st.band": "franja «{b}»",
+      "sp.st.noBand": "todavía sin franja (el viento se promedia durante 60 s)",
+      "sp.st.pending": "pasa a «{b}» dentro de {n} s",
       "sp.st.off": "apagado",
       "sp.st.watching": "vigilando",
       "sp.st.boost": "timón más firme, quedan {s} s",
@@ -2636,8 +2640,8 @@
       "smart.nav.opt.circle": "Al entrar en el círculo de llegada o al pasar a su altura, lo que ocurra antes",
       "smart.nav.opt.perp": "Solo al pasar a la altura del waypoint (sin recortar)",
       "smart.ch.exit.mode": "Ángulo de salida",
-      "smart.ch.exit.modeAuto": "Automático (según el viento, nunca por debajo del ángulo de abajo)",
-      "smart.ch.exit.modeManual": "Manual (el ángulo de abajo)",
+      "smart.ch.exit.modeAuto": "Automático (según el viento)",
+      "smart.ch.exit.modeManual": "Manual (fijo)",
       "smart.ch.exit.awa": "Ángulo (el mínimo en automático)",
       "smart.ch.exit.pct": "Vuelve a tu ángulo al",
       "smart.ch.exit.pctOpt": "{n} % de la velocidad de antes",
@@ -2724,8 +2728,6 @@
       "smart.saving":              "guardando...",
       "smart.saved":               "guardado",
       "smart.saveFail":            "fallo",
-      "smart.st.band":             "banda",
-      "smart.st.pending":          "pendiente",
       // Rev300: Seccion 4 — Ayudas de sensores.
       "smart.helpers.title":       "Ayudas de sensores",
       "smart.helpers.hint":        "Opcionales. Deja los sliders a 0 para desactivar. El abatimiento se publica en nuestra ruta propia (steering.autopilot.pypilot.derived.leewayRad) para no pisar signalk-derived-data. La velocidad de reserva se usa solo si sonda Y GPS están caidos a la vez.",
@@ -4648,6 +4650,9 @@
       "sp.rec.hint": "Hört der Pilot auf, zu einer Seite zu drücken, weil er glaubt, das Ruder sei am Anschlag, kuppelt das Plugin ihn aus und innerhalb von 0,7 s wieder ein, im selben Modus und auf demselben Kurs. Das geschieht höchstens 3-mal pro Minute; reicht das nicht, ertönt der Alarm „Von Hand steuern“.",
       "sp.rec.more": "Ohne Ruderlagesensor kann pypilot einen Überstrom mit dem Endanschlag verwechseln. Das Plugin erkennt das, wenn der Kursfehler über 25° liegt und weiter wächst, während der Servo seit 4 s nicht gedrückt hat. Die Alarme schaltest du unter Setup, Alarme ein.",
       "sp.st.now": "Jetzt:",
+      "sp.st.band": "Bereich „{b}“",
+      "sp.st.noBand": "noch kein Bereich (der Wind wird 60 s gemittelt)",
+      "sp.st.pending": "wechselt in {n} s zu „{b}“",
       "sp.st.off": "aus",
       "sp.st.watching": "wacht",
       "sp.st.boost": "straffer steuern, noch {s} s",
@@ -4664,8 +4669,8 @@
       "smart.nav.opt.circle": "Beim Erreichen des Ankunftskreises oder querab, je nachdem, was zuerst eintritt",
       "smart.nav.opt.perp": "Nur querab des Wegpunkts (ohne Abkürzen)",
       "smart.ch.exit.mode": "Ausgangswinkel",
-      "smart.ch.exit.modeAuto": "Automatisch (aus dem Wind, nie unter dem Winkel darunter)",
-      "smart.ch.exit.modeManual": "Manuell (der Winkel darunter)",
+      "smart.ch.exit.modeAuto": "Automatisch (nach dem Wind)",
+      "smart.ch.exit.modeManual": "Manuell (fest)",
       "smart.ch.exit.awa": "Winkel (Minimum in Automatik)",
       "smart.ch.exit.pct": "Zurück auf Ihren Winkel bei",
       "smart.ch.exit.pctOpt": "{n} % der Fahrt vor der Wende",
@@ -4752,8 +4757,6 @@
       "smart.saving": "speichere...",
       "smart.saved": "gespeichert",
       "smart.saveFail": "fehlgeschlagen",
-      "smart.st.band": "Bereich",
-      "smart.st.pending": "ausstehend",
       "smart.helpers.title": "Sensorhilfen",
       "smart.helpers.hint": "Optional. Regler auf 0 lassen zum Deaktivieren. Abdrift wird auf einem eigenen Pfad veröffentlicht (steering.autopilot.pypilot.derived.leewayRad), damit signalk-derived-data nicht überschrieben wird. Die Notfall-Bootsgeschwindigkeit greift nur, wenn Logge UND GPS fehlen.",
       "smart.helpers.leewayLabel": "Abdrift-Anpassung (0 = aus · typ. 9–12)",
@@ -6542,6 +6545,9 @@
       "sp.rec.hint": "Si le pilote cesse de pousser d'un côté parce qu'il croit que la barre est en butée, le plugin le débraye et le réembraye en 0,7 s, dans le même mode et au même cap. Il le fait au plus 3 fois par minute ; si cela ne suffit pas, l'alarme « Barrez à la main » sonne.",
       "sp.rec.more": "Sans capteur d'angle de barre, pypilot peut confondre une surintensité avec la butée. Le plugin le détecte quand l'erreur de cap dépasse 25° et continue de croître alors que le servo n'a pas poussé depuis 4 s. Les alarmes s'activent dans Setup, Alarmes.",
       "sp.st.now": "Maintenant :",
+      "sp.st.band": "plage « {b} »",
+      "sp.st.noBand": "pas encore de plage (le vent est moyenné sur 60 s)",
+      "sp.st.pending": "passe à « {b} » dans {n} s",
       "sp.st.off": "désactivé",
       "sp.st.watching": "surveille",
       "sp.st.boost": "barre plus ferme, encore {s} s",
@@ -6558,8 +6564,8 @@
       "smart.nav.opt.circle": "En entrant dans le cercle d'arrivée ou par le travers, au premier des deux",
       "smart.nav.opt.perp": "Seulement par le travers du waypoint (sans couper)",
       "smart.ch.exit.mode": "Angle de sortie",
-      "smart.ch.exit.modeAuto": "Automatique (selon le vent, jamais sous l'angle ci-dessous)",
-      "smart.ch.exit.modeManual": "Manuel (l'angle ci-dessous)",
+      "smart.ch.exit.modeAuto": "Automatique (selon le vent)",
+      "smart.ch.exit.modeManual": "Manuel (fixe)",
       "smart.ch.exit.awa": "Angle (le minimum en automatique)",
       "smart.ch.exit.pct": "Retour à votre angle à",
       "smart.ch.exit.pctOpt": "{n} % de la vitesse d'avant",
@@ -6646,8 +6652,6 @@
       "smart.saving": "enregistrement...",
       "smart.saved": "enregistré",
       "smart.saveFail": "échec",
-      "smart.st.band": "plage",
-      "smart.st.pending": "en attente",
       "smart.helpers.title": "Aides capteurs",
       "smart.helpers.hint": "Optionnel. Laissez les curseurs à 0 pour désactiver. La dérive est publiée sur notre propre chemin (steering.autopilot.pypilot.derived.leewayRad) pour ne pas écraser signalk-derived-data. La vitesse de secours n'intervient que si le loch ET le GPS manquent tous les deux.",
       "smart.helpers.leewayLabel": "Réglage de dérive (0 = off · typ. 9–12)",
@@ -22700,9 +22704,12 @@
       if (el1) {
         if (!ap.enabled) el1.textContent = "";
         else {
-          const parts = [`${t("smart.st.band") || "band"} ${ap.currentBand || "—"}`];
+          // Rev891: the band by its name on screen, never "light" or a dash
+          const bandName = (b) => t(`sp.ap.${b}`);
+          const parts = [ap.currentBand ? t("sp.st.band").replace("{b}", bandName(ap.currentBand)) : t("sp.st.noBand")];
           if (ap.pendingBand && ap.pendingBand !== ap.currentBand) {
-            parts.push(`${t("smart.st.pending") || "pending"} ${ap.pendingBand} (${ap.pendingForSec ?? 0}/${ap.stableThresholdSec} s)`);
+            const left = Math.max(0, (ap.stableThresholdSec ?? 90) - (ap.pendingForSec ?? 0));
+            parts.push(t("sp.st.pending").replace("{b}", bandName(ap.pendingBand)).replace("{n}", left));
           }
           el1.textContent = now(parts);
         }

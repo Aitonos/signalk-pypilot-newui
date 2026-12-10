@@ -5611,17 +5611,64 @@ html.product-generic #tab-info .info-sub .info-sep { display: none; }
    function laid out the same way - name, one sentence, its settings
    indented under it (hidden while it is off), "How it works" folded, and
    what it is doing now. The chapter titles read as titles here. */
+/* Rev891 (Carlos QA Rev890): numbered chapters in the accent colour; each
+   function in its own box (the .cfg-section look), so a function name never
+   reads as a chapter title; the settings as label | select rows. */
+[data-block-key="smartpilot"] { counter-reset: sp-chapter; }
 :is(#tab-setup [data-block-key="smartpilot"], body > [data-block-key="smartpilot"]) .conn-sub-title {
-  font-size: 15px;
-  color: var(--fg);
-  letter-spacing: 0.5px;
+  font-size: 16px;
+  color: var(--accent);
+  margin: 4px 0 8px;
 }
-.smart-fn { margin: 6px 0 14px; }
-.smart-fn + .smart-fn { border-top: 1px dotted var(--border); padding-top: 10px; }
-.smart-fn-name { font-weight: 700; }
-div.smart-fn-name { font-size: 16px; padding: 6px 0 2px; }
-.smart-opts { margin: 6px 0 4px 10px; padding-left: 12px; border-left: 2px solid var(--border); }
-.smart-opts-inline { margin: 6px 0 4px; }
+:is(#tab-setup [data-block-key="smartpilot"], body > [data-block-key="smartpilot"]) .conn-sub-title::before {
+  counter-increment: sp-chapter;
+  content: counter(sp-chapter) ". ";
+}
+.smart-fn {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-2);
+}
+.smart-fn-name { font-weight: 700; font-size: 16px; color: var(--fg); }
+div.smart-fn-name { padding: 2px 0; }
+.smart-opts { margin: 8px 0 4px 4px; padding-left: 12px; border-left: 2px solid var(--border); }
+.smart-opts-inline { margin: 8px 0 4px; }
+:is(#tab-setup [data-block-key="smartpilot"], body > [data-block-key="smartpilot"]) .smart-opts .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+:is(#tab-setup [data-block-key="smartpilot"], body > [data-block-key="smartpilot"]) .smart-opts .row > label { font-size: 15px; }
+:is(#tab-setup [data-block-key="smartpilot"], body > [data-block-key="smartpilot"]) :is(.smart-opts, .smart-opts-inline) select {
+  width: 100%;
+  min-height: 40px;
+}
+:is(#tab-setup [data-block-key="smartpilot"], body > [data-block-key="smartpilot"]) .smart-opts-inline select { max-width: 520px; }
+@media (max-width: 560px) {
+  :is(#tab-setup [data-block-key="smartpilot"], body > [data-block-key="smartpilot"]) .smart-opts .row { grid-template-columns: 1fr; gap: 4px; }
+}
 .smart-more { margin-top: 4px; }
 .smart-more > summary { cursor: pointer; font-size: 13px; color: var(--fg-dim); padding: 4px 0; }
 .smart-now:empty { display: none; }
+
+/* Rev891 (Carlos QA Rev890: "the selects look ugly"): one look for every
+   select in Setup and in the visor settings that has no style of its own
+   (Smart Pilot, language, tap sound, backup destination were the browser's
+   white box). :where() keeps it at zero specificity, so every select that
+   already has its own rule (corners, alarms, tune, mode) keeps it. */
+:where(.setup-block, body > .setup-block, #dash-help-pop) :where(select) {
+  min-height: 40px;
+  padding: 0 10px;
+  background: var(--bg-3);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px;
+  max-width: 100%;
+  cursor: pointer;
+  color-scheme: dark;
+}
+:where(.setup-block, body > .setup-block, #dash-help-pop) :where(select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
