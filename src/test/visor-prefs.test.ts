@@ -41,6 +41,20 @@ describe("VisorPrefs", () => {
     assert.equal(b.initialized, true);
   });
 
+  it("Rev882 (issue #9): the two voice switches, on by default, kept for every screen", () => {
+    const f = tmpFile();
+    const fresh = new VisorPrefs(f).snapshot();
+    assert.equal(fresh.voiceInfo, true);
+    assert.equal(fresh.voiceAlarms, true);
+    const s = new VisorPrefs(f).update({ voiceInfo: false, voiceAlarms: "off" });
+    assert.equal(s.voiceInfo, false);
+    assert.equal(s.voiceAlarms, true, "non-boolean ignored");
+    new VisorPrefs(f).update({ voiceAlarms: false });
+    const again = new VisorPrefs(f).snapshot();
+    assert.equal(again.voiceInfo, false, "a later change of the other one keeps it");
+    assert.equal(again.voiceAlarms, false);
+  });
+
   it("rejects an unknown AIS mode", () => {
     const s = new VisorPrefs(null).update({ aisMode: "panic" });
     assert.equal(s.aisMode, "underway");

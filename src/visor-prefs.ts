@@ -28,6 +28,11 @@ export interface VisorPrefsData {
   tapSound: boolean;
   /** Rev523: which tap sound (see TAP_SOUNDS). */
   tapSoundType: string;
+  /** Rev882 (issue #9): the voice for what the pilot is doing (manoeuvres,
+   *  route, confirmations), and for alarms and failures. Off = alarms still
+   *  beep; a failure that only spoke beeps instead. */
+  voiceInfo: boolean;
+  voiceAlarms: boolean;
   /** mmsi -> silenced-until epoch ms */
   aisAcks: Record<string, number>;
   /** false until the first visor uploads its legacy localStorage values */
@@ -47,6 +52,8 @@ export const DEFAULT_VISOR_PREFS: VisorPrefsData = {
   gustGhost: true,
   tapSound: false,
   tapSoundType: "thud",   // Rev524 (Carlos): soft thud by default
+  voiceInfo: true,
+  voiceAlarms: true,
   aisAcks: {},
   initialized: false,
   updatedAt: 0,
@@ -209,6 +216,8 @@ function sanitize(raw: unknown, base: VisorPrefsData): VisorPrefsData {
   if (typeof r.gustGhost === "boolean") out.gustGhost = r.gustGhost;
   if (typeof r.tapSound === "boolean") out.tapSound = r.tapSound;
   if (typeof r.tapSoundType === "string" && TAP_SOUNDS.includes(r.tapSoundType)) out.tapSoundType = r.tapSoundType;
+  if (typeof r.voiceInfo === "boolean") out.voiceInfo = r.voiceInfo;
+  if (typeof r.voiceAlarms === "boolean") out.voiceAlarms = r.voiceAlarms;
   if (typeof r.initialized === "boolean") out.initialized = r.initialized;
   if (typeof r.updatedAt === "number" && isFinite(r.updatedAt)) out.updatedAt = r.updatedAt;
   if (r.aisAcks && typeof r.aisAcks === "object") {

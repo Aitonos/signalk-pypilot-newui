@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev881" />
+  <link rel="stylesheet" href="style.css?v=Rev882" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -1138,6 +1138,28 @@
                           onclick="event.preventDefault();event.stopPropagation();">Test now</button>
                 </div>
               </label>
+              <!-- Rev882 (issue #9): what the visor says out loud, two switches
+                   for every screen (visor-prefs). A <div>, as the chart card:
+                   two checkboxes in one card. -->
+              <div class="overlay-card" style="cursor:default">
+                <svg class="overlay-preview" viewBox="-30 -60 60 60" preserveAspectRatio="xMidYMid meet">
+                  <rect x="-22" y="-52" width="44" height="30" rx="7" fill="#ffffff"/>
+                  <path d="M -12,-23 L -16,-10 L -2,-23 Z" fill="#ffffff"/>
+                  <path d="M -12,-42 L 12,-42 M -12,-33 L 4,-33" stroke="#37b6ff" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <div class="overlay-title" data-i18n="dash.overlay.voice.title">Voice</div>
+                <div class="overlay-needs" data-i18n="dash.overlay.voice.needs">What the visor says out loud, on every screen. With the alarm voice off, alarms still beep.</div>
+                <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+                  <label style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:13px;cursor:pointer">
+                    <input type="checkbox" id="dash-voice-info" checked />
+                    <span data-i18n="dash.overlay.voice.info">Manoeuvres and updates</span>
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:13px;cursor:pointer">
+                    <input type="checkbox" id="dash-voice-alarms" checked />
+                    <span data-i18n="dash.overlay.voice.alarms">Alarms and failures</span>
+                  </label>
+                </div>
+              </div>
               </div>
             </div>
           </details>
@@ -3210,6 +3232,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev881"></script>
+  <script src="app.js?v=Rev882"></script>
 </body>
 </html>

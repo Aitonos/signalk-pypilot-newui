@@ -1713,6 +1713,10 @@
       "dash.presets.namePrompt": "Name for this display",
       "dash.presets.deleteQ":    "Delete this saved display?",
       "dash.overlay.tap.needs":  "A short click on every button you tap, so you know it registered with wind and noise around. Off for everyone if it bothers someone.",
+      "dash.overlay.voice.title": "Voice",
+      "dash.overlay.voice.needs": "What the visor says out loud, on every screen. With the alarm voice off, alarms still beep.",
+      "dash.overlay.voice.info": "Manoeuvres and updates",
+      "dash.overlay.voice.alarms": "Alarms and failures",
       "tack.port.title":     "Tack to port",
       "tack.star.title":     "Tack to starboard",
       "nav.toggle.aria":     "Show / hide tab bar",
@@ -3605,6 +3609,10 @@
       "dash.presets.namePrompt": "Nombre para esta pantalla",
       "dash.presets.deleteQ":    "¿Borrar esta pantalla guardada?",
       "dash.overlay.tap.needs":  "Un clic corto en cada botón que tocas, para saber que se ha registrado con viento y ruido. Desactívalo si molesta a alguien.",
+      "dash.overlay.voice.title": "Voz",
+      "dash.overlay.voice.needs": "Lo que el visor dice en voz alta, en todas las pantallas. Con la voz de las alarmas apagada, las alarmas siguen pitando.",
+      "dash.overlay.voice.info": "Maniobras e información",
+      "dash.overlay.voice.alarms": "Alarmas y fallos",
       "tack.port.title":     "Virar a babor",
       "tack.star.title":     "Virar a estribor",
       "nav.toggle.aria":     "Mostrar / ocultar barra de pestañas",
@@ -5492,6 +5500,10 @@
       "dash.presets.namePrompt": "Name für diese Anzeige",
       "dash.presets.deleteQ": "Diese gespeicherte Anzeige löschen?",
       "dash.overlay.tap.needs": "Ein kurzer Klick bei jeder getippten Taste, damit du bei Wind und Lärm weißt, dass es registriert wurde. Für alle abschaltbar, wenn es jemanden stört.",
+      "dash.overlay.voice.title": "Sprachausgabe",
+      "dash.overlay.voice.needs": "Was der Visor laut ansagt, auf allen Bildschirmen. Ist die Stimme für Alarme aus, piepen Alarme weiterhin.",
+      "dash.overlay.voice.info": "Manöver und Hinweise",
+      "dash.overlay.voice.alarms": "Alarme und Störungen",
       "tack.port.title": "Wende nach Backbord",
       "tack.star.title": "Wende nach Steuerbord",
       "nav.toggle.aria": "Tab-Leiste ein-/ausblenden",
@@ -7352,6 +7364,10 @@
       "dash.presets.namePrompt": "Nom de cet affichage",
       "dash.presets.deleteQ": "Supprimer cet affichage enregistré ?",
       "dash.overlay.tap.needs": "Un petit clic à chaque bouton touché, pour savoir qu'il a été pris en compte malgré le vent et le bruit. Désactivable pour tous si cela gêne.",
+      "dash.overlay.voice.title": "Voix",
+      "dash.overlay.voice.needs": "Ce que le visor annonce à voix haute, sur tous les écrans. Voix des alarmes coupée, les alarmes continuent de biper.",
+      "dash.overlay.voice.info": "Manœuvres et informations",
+      "dash.overlay.voice.alarms": "Alarmes et pannes",
       "tack.port.title": "Virer vers bâbord",
       "tack.star.title": "Virer vers tribord",
       "nav.toggle.aria": "Afficher / masquer la barre d'onglets",
@@ -8817,7 +8833,7 @@
                 el.classList.add("show");
                 clearTimeout(el._hideTimer);
                 el._hideTimer = setTimeout(() => { el.classList.remove("show"); }, 6000);
-                try { _alSpeak(t("tack.vtFailedSpeak") || "Virada fallida"); } catch { /* silent */ }
+                try { _sayWarn(t("tack.vtFailedSpeak") || "Virada fallida"); } catch { /* silent */ }
               } catch { /* silent */ }
             } else if (terminalPhase === "completed" && outcomeReason === "settling-timeout") {
               try {
@@ -8833,7 +8849,7 @@
                 el.classList.add("show");
                 clearTimeout(el._hideTimer);
                 el._hideTimer = setTimeout(() => { el.classList.remove("show"); el.classList.remove("warn"); }, 5000);
-                try { _alSpeak(t("tack.vtCompletedTimeoutSpeak") || "virada completada"); } catch { /* silent */ }
+                try { _sayInfo(t("tack.vtCompletedTimeoutSpeak") || "virada completada"); } catch { /* silent */ }
               } catch { /* silent */ }
             }
             delete state._modeBeforeVt;
@@ -10066,7 +10082,7 @@
   // refreshed with the alarms poll (5 s) and updated optimistically on
   // every local change. The old localStorage values are uploaded once,
   // by the first visor that finds the backend uninitialized.
-  const _vp = { aisMode: "underway", aisVoice: true, aisHarborAuto: true, gustGhost: true, tapSound: false, tapSoundType: "thud", aisAcks: {}, loaded: false };
+  const _vp = { aisMode: "underway", aisVoice: true, aisHarborAuto: true, gustGhost: true, tapSound: false, tapSoundType: "thud", voiceInfo: true, voiceAlarms: true, aisAcks: {}, loaded: false };
   function _vpLegacyLocal() {
     const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
     const out = {};
@@ -10084,6 +10100,7 @@
     _vp.aisMode = snap.aisMode; _vp.aisVoice = !!snap.aisVoice;
     _vp.aisHarborAuto = !!snap.aisHarborAuto; _vp.gustGhost = !!snap.gustGhost;
     _vp.tapSound = !!snap.tapSound;
+    _vp.voiceInfo = snap.voiceInfo !== false; _vp.voiceAlarms = snap.voiceAlarms !== false;   // Rev882
     if (typeof snap.tapSoundType === "string") _vp.tapSoundType = snap.tapSoundType;
     { const sel = document.getElementById("dash-tap-sound-type"); if (sel && sel.value !== _vp.tapSoundType) sel.value = _vp.tapSoundType; }
     _vp.aisAcks = snap.aisAcks || {}; _vp.loaded = true;
@@ -10107,6 +10124,8 @@
     sync("dash-ais-alarm-harbor-auto", _vp.aisHarborAuto);
     sync("dash-gust-ghost", _vp.gustGhost);
     sync("dash-tap-sound", _vp.tapSound);
+    sync("dash-voice-info", _vp.voiceInfo);
+    sync("dash-voice-alarms", _vp.voiceAlarms);
     if (curMode !== prevMode) { try { state.aisAlarms.clear(); } catch { /* silent */ } }
     try { renderAisAlarms(); } catch { /* silent */ }
   }
@@ -12252,7 +12271,7 @@
           && !locallyAcked
           && !modeSilenced
           && !(value.status && value.status.acknowledged)) {
-        _alSpeak(_aisVoiceMessage(value, mmsi, newState));
+        _sayWarn(_aisVoiceMessage(value, mmsi, newState));
       }
     } catch { /* silent */ }
     if (enabled) {
@@ -12976,7 +12995,7 @@
       el.classList.add("show");
       clearTimeout(el._hideTimer);
       el._hideTimer = setTimeout(() => { el.classList.remove("show"); }, 8000);
-      try { _alSpeak(text); } catch { /* silent */ }
+      try { _sayWarn(text); } catch { /* silent */ }
     } catch { /* silent */ }
   }
   function _pypilotPingFailToast(_reason) { _apWarnToast(t("ap.pypilotNoAnswer")); }
@@ -12996,7 +13015,7 @@
       // Rev264 (Carlos): also announce it verbally so the sailor
       // hears the confirmation without looking at the screen. Same
       // SpeechSynthesis path used by the alarm voices.
-      try { _alSpeak(t("speak.pypilotOk")); } catch { /* silent */ }
+      try { _sayInfo(t("speak.pypilotOk")); } catch { /* silent */ }
     } catch { /* silent */ }
   }
   // Rev268 (Carlos): 3-tier restore-target-after-outage flow.
@@ -13087,7 +13106,7 @@
         const verdict = (kind, detail) => {
           try {
             if (kind === "ok") {
-              _alSpeak(t("restore.doneSpeak") || "Target restaurado");
+              _sayInfo(t("restore.doneSpeak") || "Target restaurado");
               // Rev275: close the "Restaurando..." banner with a
               // brief green success line and auto-hide in 3 s.
               el.innerHTML = `<div class="prb-msg" style="color:#4dd982">${t("restore.doneSpeak") || "Target restaurado"}</div>`;
@@ -13099,7 +13118,7 @@
               _pypilotDisconnectSnapshot = null;
               return;
             }
-            _alSpeak(t("restore.failSpeak") || "Restauracion fallida");
+            _sayWarn(t("restore.failSpeak") || "Restauracion fallida");
             el.innerHTML = `<div class="prb-msg" style="color:#ff5d5d">${t("restore.failed")}${detail ? ": " + detail : ""}</div>`;
             el.classList.add("show");
             clearTimeout(el._hideTimer);
@@ -13188,7 +13207,7 @@
         _pypilotDisconnectSnapshot = null;
         cleanup();
       }, 60000);
-      try { _alSpeak(t("restore.speak")); } catch { /* silent */ }
+      try { _sayInfo(t("restore.speak")); } catch { /* silent */ }
     } catch { /* silent */ }
   }
 
@@ -13933,7 +13952,7 @@
           el.classList.add("show");
           clearTimeout(el._hideTimer);
           el._hideTimer = setTimeout(() => { el.classList.remove("show"); }, 6000);
-          try { _alSpeak(t("tack.pypilotSilentSpeak") || "Pypilot sin respuesta"); } catch { /* silent */ }
+          try { _sayWarn(t("tack.pypilotSilentSpeak") || "Pypilot sin respuesta"); } catch { /* silent */ }
         } catch { /* silent */ }
         _tackStats.firedThisCountdown = true;
         try { _tackStatsOnTackCancelled(); } catch { /* silent */ }
@@ -14909,8 +14928,12 @@
       </div>`;
     let chips = "";
     chips += mkChip(t("tackLog.total"), `${rows.length} ${t("tackLog.totalUnit")}`, "#e8ecf1");
-    // Rev879: tacks measured by the plugin's analysis: seconds lost
-    const lostOf = (e) => (e && e.analysis && typeof e.analysis.lostSec === "number" && e.kind === "tack" && !e.cancelled ? e.analysis.lostSec : null);
+    // Rev879: tacks measured by the plugin's analysis: seconds lost.
+    // Rev881: only the clean ones (a wind shift, the next tack or a course
+    // that was not steady spoils the number: the old test days gave -279 s)
+    const UNSURE = ["wind-shift", "back-to-back", "no-wind", "not-steady"];
+    const lostOf = (e) => (e && e.analysis && typeof e.analysis.lostSec === "number" && e.kind === "tack" && !e.cancelled
+      && !(e.analysis.flags || []).some((f) => UNSURE.includes(f)) ? e.analysis.lostSec : null);
     const losts = rows.map(lostOf).filter((v) => v != null).sort((x, y) => x - y);
     if (losts.length) {
       const mid = losts.length >> 1;
@@ -16651,7 +16674,7 @@
       msg = t("route.say.remoteNudge").replace("{deg}", Number.isFinite(d) ? (d > 0 ? "+" : "") + d : "");
     }
     if (!msg) return;
-    try { _alSpeak(msg); } catch { /* silent */ }
+    try { if (ev.kind === "nav-lost") _sayWarn(msg); else _sayInfo(msg); } catch { /* silent */ }
     try {
       let el = document.getElementById("pypilot-reconnect-toast");
       if (!el) { el = document.createElement("div"); el.id = "pypilot-reconnect-toast"; el.className = "pypilot-reconnect-toast"; document.body.appendChild(el); }
@@ -16696,7 +16719,7 @@
       speak = false;
     }
     if (!msg) return;
-    if (speak) { try { _alSpeak(msg); } catch { /* silent */ } }
+    if (speak) { try { if (warn) _sayWarn(msg); else _sayInfo(msg); } catch { /* silent */ } }
     try {
       let el = document.getElementById("pypilot-reconnect-toast");
       if (!el) { el = document.createElement("div"); el.id = "pypilot-reconnect-toast"; el.className = "pypilot-reconnect-toast"; document.body.appendChild(el); }
@@ -18929,7 +18952,7 @@
       _empopadoSetPhase("active");
       const hud = _empopadoHud();
       if (hud) hud.classList.remove("transit");
-      try { _alSpeak(t("empopado.done") || "Empopado, listo para arriar"); } catch { /* silent */ }
+      try { _sayInfo(t("empopado.done") || "Empopado, listo para arriar"); } catch { /* silent */ }
       console.info(`empopado: achieved |TWA|=${twaAbsDeg.toFixed(0)}° sostenido`);
       // Rev320: al entrar en active, disparar los hot gains "nerviosos"
       // (P/D + slew) para reactividad máxima anti-trasluchada.
@@ -18949,7 +18972,7 @@
         if (!ap._warnFired && Date.now() - ap._warnSinceTs >= EMPOPADO_WARN_SUSTAIN_MS) {
           ap._warnFired = true;
           console.warn(`empopado: WARN |TWA|=${twaAbsDeg.toFixed(0)}° <${EMPOPADO_WARN_DEG}° — inestable`);
-          try { _alSpeak(t("empopado.unstable") || "Empopado inestable"); } catch { /* silent */ }
+          try { _sayWarn(t("empopado.unstable") || "Empopado inestable"); } catch { /* silent */ }
         }
       } else {
         // Salió de la zona de warning — resetea para que el próximo
@@ -18961,7 +18984,7 @@
       if (ap._lostSinceTs == null) ap._lostSinceTs = Date.now();
       if (Date.now() - ap._lostSinceTs < EMPOPADO_LOST_SUSTAIN_MS) return;
       console.warn(`empopado: lost stern (|TWA|=${twaAbsDeg.toFixed(0)}° <${EMPOPADO_LOST_DEG}°) — auto-cancel`);
-      try { _alSpeak(t("empopado.lost") || "Empopado cancelado, viento cambió"); } catch { /* silent */ }
+      try { _sayWarn(t("empopado.lost") || "Empopado cancelado, viento cambió"); } catch { /* silent */ }
       // Rev415 (Carlos sea trial 2026-10-04, obs #11): "stern-lost"
       // auto-cancel used to force restoreAll=true, i.e. snap the pilot
       // back to the pre-empopado target. Carlos explicitly asked to
@@ -23949,6 +23972,13 @@
         _tapSoundPlay(true, tsType.value);
       });
     }
+    // Rev882 (issue #9): the two voice switches (shared visor prefs).
+    for (const [id, key] of [["dash-voice-info", "voiceInfo"], ["dash-voice-alarms", "voiceAlarms"]]) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      el.checked = _vp[key] !== false;
+      el.addEventListener("change", () => _vpSet({ [key]: el.checked }));
+    }
     const tsTest = document.getElementById("dash-tap-sound-test");
     if (tsTest) tsTest.addEventListener("click", (ev) => {
       ev.preventDefault(); ev.stopPropagation();
@@ -28325,6 +28355,15 @@
       window.speechSynthesis.speak(u);
     } catch { /* silent */ }
   }
+  // Rev882 (issue #9, Mariano): two voice switches for every screen, kept in
+  // the plugin (visor-prefs) so an update does not lose them: manoeuvres and
+  // updates; alarms and failures. Alarm beeps always sound, and a failure that
+  // only had a voice beeps instead when that voice is off.
+  function _sayInfo(text) { if (_vp.voiceInfo !== false) _alSpeak(text); }
+  function _sayWarn(text) {
+    if (_vp.voiceAlarms !== false) _alSpeak(text);
+    else _alBeep(800, 250, 0.25);
+  }
   function _alMaybePlaySound() {
     const active = (_al.state.active || []).filter((a) => !a.ackedAtMs);
     if (active.length === 0) return;
@@ -28356,10 +28395,10 @@
       _alBeep(1200, 180, 0.35);
       setTimeout(() => _alBeep(1200, 180, 0.35), 250);
       setTimeout(() => _alBeep(1200, 180, 0.35), 500);
-      setTimeout(() => _alSpeak(spoken), 850);
+      if (_vp.voiceAlarms !== false) setTimeout(() => _alSpeak(spoken), 850);
     } else {
       _alBeep(800, 250, 0.25);
-      setTimeout(() => _alSpeak(spoken), 350);
+      if (_vp.voiceAlarms !== false) setTimeout(() => _alSpeak(spoken), 350);
     }
   }
 
