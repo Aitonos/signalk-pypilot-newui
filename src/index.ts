@@ -28,6 +28,7 @@ import { CloseHauled, CLOSE_HAULED_DEFAULTS, AntiHeaderMode, CloseHauledEvent, T
 import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route-nav";
 import { adjustedFinalWindRad, vtStartRefusal } from "./virtual-tack";
 import { meanTrueWind, WindSample, VtTurnRecord } from "./vt-true-turn";
+import { backfillFromTrips, BACKFILL_VERSION as TACK_BACKFILL_VERSION } from "./tack-backfill";
 import { applyFirefoxFix, firefoxFixStatus } from "./firefox-fix";
 import { ServoHealthMonitor, ServoHealthSnapshot } from "./servo-health";
 import { AlarmEngine, resolveEnabled, CourseChangeWatch, LIGHT_WIND_DEFAULT_KN, GENERIC_RULES } from "./alarms";
@@ -110,7 +111,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev880";
+const PLUGIN_REVISION = "Rev881";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -7917,11 +7918,33 @@ module.exports = function (app: any) {
     } catch { /* not critical */ }
     closeHauled = new CloseHauled(_closeHauledOpts());
     _closeHauledTimer = setInterval(() => { try { _closeHauledTick(); } catch (e: any) { app.debug?.(`[close-hauled] ${e?.message || e}`); } }, 200);
+    // Rev881: the old tacks of the visor's log, measured from the trip
+    // recordings - once, two minutes after the start, in the background.
+    if (!_tackBackfillTimer) {
+      _tackBackfillTimer = setTimeout(() => {
+        _tackBackfillTimer = null;
+        _tackBackfill().catch((e: any) => app.debug?.(`[tack-backfill] ${e?.message || e}`));
+      }, 120_000);
+    }
   }
   function _closeHauledStop(): void {
     if (_closeHauledTimer) { clearInterval(_closeHauledTimer); _closeHauledTimer = null; }
+    if (_tackBackfillTimer) { clearTimeout(_tackBackfillTimer); _tackBackfillTimer = null; }
     closeHauled = null;
     _closeHauledWatching = false;
+  }
+  let _tackBackfillTimer: ReturnType<typeof setTimeout> | null = null;
+  async function _tackBackfill(): Promise<void> {
+    const fsx = require("fs"); const px = require("path");
+    const dir = app.getDataDirPath ? app.getDataDirPath() : ".";
+    const marker = px.join(dir, "tack-backfill.json");
+    try { const m = JSON.parse(fsx.readFileSync(marker, "utf8")); if (m && m.v >= TACK_BACKFILL_VERSION) return; } catch { /* not done yet */ }
+    const log = _tackLog();
+    const { changes, tried, skipped } = await backfillFromTrips(log.list(), px.join(dir, "trips"));
+    const n = log.patch(changes);
+    fsx.writeFileSync(marker, JSON.stringify({ v: TACK_BACKFILL_VERSION, ts: Date.now(), tried, measured: n, skipped }));
+    // eslint-disable-next-line no-console
+    console.log(`[tack-backfill] ${n} of ${tried} old tacks measured from the trip recordings (${skipped} with no recording or no start)`);
   }
   // Rev525 (Carlos 2026-10-20): black box. See src/black-box.ts.
   function _bbTrigger(kind: string, detail: string): void {

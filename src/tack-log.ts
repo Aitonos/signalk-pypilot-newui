@@ -53,6 +53,9 @@ export interface TackLogEntry {
    *  the apparent and by the true wind, the one sailed, and the wind at the
    *  return to wind mode (src/vt-true-turn.ts). */
   vt?: VtTurnRecord;
+  /** Rev881: an old tack from the visor's log, measured afterwards from the
+   *  trip recording (src/tack-backfill.ts). Its pre/post come from it too. */
+  measuredFrom?: "trip";
 }
 
 /** The entry without the per-second curve (lists stay small). */
@@ -141,6 +144,21 @@ export class TackLog {
   get(ts: number): TackLogEntry | null {
     this.load();
     return this.entries.find((e) => e.ts === ts) ?? null;
+  }
+
+  /** Rev881: change some entries (by their ts) and rewrite the file once.
+   *  Returns how many changed. */
+  patch(changes: Map<number, Partial<TackLogEntry>>): number {
+    this.load();
+    let n = 0;
+    this.entries = this.entries.map((e) => {
+      const c = changes.get(e.ts);
+      if (!c) return e;
+      n++;
+      return { ...e, ...c, ts: e.ts };
+    });
+    if (n) this.rewrite();
+    return n;
   }
 
   /** The visor's old local log, sent once: entries within 3 s of one we

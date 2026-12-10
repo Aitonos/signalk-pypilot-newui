@@ -711,6 +711,8 @@
       "tackRep.titleGybe": "Gybe · {time}",
       "tackRep.loading": "Loading…",
       "tackRep.notFound": "No report for this tack: it was recorded before tack analysis existed.",
+      "tackRep.notMeasured": "This tack is from the visor's old log and couldn't be measured: there's no trip recording for that time, or its start wasn't saved.",
+      "tackRep.fromTrip": "From the visor's old log, measured afterwards from the trip recording (GPS speed).",
       "tackRep.chartTitle": "Speed and VMG through the tack (seconds from the start)",
       "tackRep.lgRef": "Reference VMG",
       "tackRep.heel": "Heel",
@@ -2595,6 +2597,8 @@
       "tackRep.titleGybe": "Trasluchada · {time}",
       "tackRep.loading": "Cargando…",
       "tackRep.notFound": "Esta virada no tiene informe: se grabó antes del análisis de viradas.",
+      "tackRep.notMeasured": "Esta virada viene del registro antiguo del visor y no se pudo medir: no hay grabación del viaje a esa hora o no se guardó cuándo empezó.",
+      "tackRep.fromTrip": "Del registro antiguo del visor, medida después con la grabación del viaje (velocidad GPS).",
       "tackRep.chartTitle": "Velocidad y VMG en la virada (segundos desde el inicio)",
       "tackRep.lgRef": "VMG de referencia",
       "tackRep.heel": "Escora",
@@ -4587,6 +4591,8 @@
       "tackRep.titleGybe": "Halse · {time}",
       "tackRep.loading": "Lädt…",
       "tackRep.notFound": "Kein Bericht für diese Wende: sie wurde vor der Wendenanalyse aufgezeichnet.",
+      "tackRep.notMeasured": "Diese Wende stammt aus dem alten Protokoll des Visors und ließ sich nicht messen: Für diese Zeit gibt es keine Törnaufzeichnung, oder ihr Beginn wurde nicht gespeichert.",
+      "tackRep.fromTrip": "Aus dem alten Protokoll des Visors, nachträglich anhand der Törnaufzeichnung gemessen (GPS-Geschwindigkeit).",
       "tackRep.chartTitle": "Fahrt und VMG während der Wende (Sekunden ab Beginn)",
       "tackRep.lgRef": "Referenz-VMG",
       "tackRep.heel": "Krängung",
@@ -6445,6 +6451,8 @@
       "tackRep.titleGybe": "Empannage · {time}",
       "tackRep.loading": "Chargement…",
       "tackRep.notFound": "Pas de rapport pour ce virement : il a été enregistré avant l'analyse des virements.",
+      "tackRep.notMeasured": "Ce virement vient de l'ancien journal du visor et n'a pas pu être mesuré : pas d'enregistrement de la sortie à cette heure, ou son début n'a pas été enregistré.",
+      "tackRep.fromTrip": "De l'ancien journal du visor, mesuré après coup avec l'enregistrement de la sortie (vitesse GPS).",
       "tackRep.chartTitle": "Vitesse et VMG pendant le virement (secondes depuis le début)",
       "tackRep.lgRef": "VMG de référence",
       "tackRep.heel": "Gîte",
@@ -14928,6 +14936,8 @@
       const preTws = e.pre?.tws != null ? `${e.pre.tws.toFixed(1)} kn` : "--";
       const preSog = e.pre?.sog != null ? `${e.pre.sog.toFixed(1)} kn` : "--";
       const postSog = e.post?.sog != null ? `${e.post.sog.toFixed(1)} kn` : "--";
+      // Rev881: the visor's old log saved m/s as knots; not shown until measured
+      const sogTxt = e.from === "visor" && !e.measuredFrom ? "" : `  •  SOG ${preSog} → ${postSog}`;
       const badges = [];
       if (isBestRet) badges.push(`<span style="background:#4dd98230;color:#4dd982;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700">${t("tackLog.badgeRet")}</span>`);
       if (isBestRec) badges.push(`<span style="background:#5ce8c030;color:#5ce8c0;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700">${t("tackLog.badgeRec")}</span>`);
@@ -14944,7 +14954,7 @@
           `<div style="font-size:12px;opacity:0.75;font-family:ui-monospace,monospace;min-width:78px">${fmtDate(e.ts)}</div>` +
           `<div style="display:flex;flex-direction:column;gap:2px">
              <div style="font-size:13px">${line1}</div>
-             <div style="font-size:11px;opacity:0.65">AWA ${preAwa} → ${postAwa}  •  SOG ${preSog} → ${postSog}</div>
+             <div style="font-size:11px;opacity:0.65">AWA ${preAwa} → ${postAwa}${sogTxt}</div>
            </div>` +
           `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
              <div style="font-size:14px;font-weight:800">${lost} ›</div>
@@ -14957,13 +14967,17 @@
       row.innerHTML =
         `<div style="font-size:12px;opacity:0.75;font-family:ui-monospace,monospace;min-width:78px">${fmtDate(e.ts)}</div>` +
         `<div style="display:flex;flex-direction:column;gap:2px">
-           <div style="font-size:13px">AWA ${preAwa} → ${postAwa}  •  SOG ${preSog} → ${postSog}  •  TWS ${preTws}</div>
+           <div style="font-size:13px">AWA ${preAwa} → ${postAwa}${sogTxt}  •  TWS ${preTws}</div>
            <div style="font-size:11px;opacity:0.65">${t("tackLog.recoverLabel")} ${recTxt}</div>
          </div>` +
         `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
-           <div style="font-size:14px;font-weight:800;color:${retColor}">${retTxt}</div>
+           <div style="font-size:14px;font-weight:800;color:${retColor}">${retTxt} ›</div>
            <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end">${badges.join("")}</div>
          </div>`;
+      // Rev881 (Carlos: "no me sale nada si pulso"): every row opens; one
+      // that has no report says why
+      row.style.cursor = "pointer";
+      row.addEventListener("click", () => _tackDetailOpen(e.ts));
       list.appendChild(row);
     });
   }
@@ -15064,7 +15078,11 @@
       if (r.ok) e = (await r.json()).entry || null;
     } catch { /* below */ }
     const a = e && e.analysis;
-    if (!a) { if (title) title.textContent = t("tackRep.notFound"); _tackChartRender(); return; }
+    if (!a) {
+      if (title) title.textContent = t(e && e.from === "visor" ? "tackRep.notMeasured" : "tackRep.notFound");
+      _tackChartRender();
+      return;
+    }
     const d = new Date(e.ts - (e.executionMs || 0));
     const pad = (n) => String(n).padStart(2, "0");
     const when = `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
@@ -15117,8 +15135,9 @@
     };
     const notes = (a.flags || []).filter((f) => flagKey[f]).map((f) => t(flagKey[f]).replace("{deg}", String(Math.abs(Math.round(a.shiftDeg || 0)))));
     const box = (s) => `<div style="padding:8px 10px;border-radius:6px;background:var(--bg-3,#0a1220);border:1px solid var(--border,#4a5a6e);font-size:12px">${s}</div>`;
+    const foot = (s) => `<div style="font-size:11px;opacity:0.65;padding:2px 2px 0">${s}</div>`;
     if (hl) hl.innerHTML = ph.map((x) => box(x[1])).join("") + notes.map((s) => box(`⚠ ${s}`)).join("") +
-      `<div style="font-size:11px;opacity:0.65;padding:2px 2px 0">${t("tackRep.explain")}</div>`;
+      foot(t("tackRep.explain")) + (e.measuredFrom === "trip" ? foot(t("tackRep.fromTrip")) : "");
   }
   /** The tack's curve: SOG and VMG every 2 s, the reference by legs (dashed),
    *  the loss shaded under it, and marks at the start, the bow through the
