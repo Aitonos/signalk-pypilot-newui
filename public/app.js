@@ -1459,6 +1459,8 @@
       "dash.overlay.ais.title":  "AIS collision alarm",
       "pypilot.offline.title":   "AUTOPILOT NOT REACHABLE",
       "pypilot.offline.hint":    "Controls disabled. The autopilot keeps its last course. Check the connection to the pypilot Pi.",
+      "screen.offline.title": "THIS SCREEN HAS NO LIVE DATA",
+      "screen.offline.hint": "Controls disabled. The autopilot keeps its last course. This screen lost its live connection to Signal K; the controls come back when it reconnects.",
       "pypilot.offline.hintGeneric": "Controls disabled. The autopilot keeps its last course. Check the connection to Signal K.",
       "pypilot.maint.title": "BACKUP IN PROGRESS",
       "pypilot.maint.hint": "The autopilot is not available right now. It comes back by itself as soon as the backup ends.",
@@ -3355,6 +3357,8 @@
       "dash.overlay.ais.title":  "Alarma de colisión AIS",
       "pypilot.offline.title":   "SIN CONEXIÓN AL AUTOPILOTO",
       "pypilot.offline.hint":    "Los comandos están deshabilitados. El autopilot sigue en su último rumbo. Comprueba la conexión al Pi del pypilot.",
+      "screen.offline.title": "ESTA PANTALLA SIN DATOS EN DIRECTO",
+      "screen.offline.hint": "Controles desactivados. El piloto mantiene su último rumbo. Esta pantalla ha perdido la conexión en directo con Signal K; los controles vuelven al reconectar.",
       "pypilot.offline.hintGeneric": "Los comandos están deshabilitados. El piloto sigue en su último rumbo. Comprueba la conexión con Signal K.",
       "pypilot.maint.title": "BACKUP EN CURSO",
       "pypilot.maint.hint": "En estos momentos el piloto no está disponible. Volverá solo en cuanto termine el backup.",
@@ -5246,6 +5250,8 @@
       "dash.overlay.ais.title": "AIS-Kollisionsalarm",
       "pypilot.offline.title": "AUTOPILOT NICHT ERREICHBAR",
       "pypilot.offline.hint": "Bedienung gesperrt. Der Autopilot hält seinen letzten Kurs. Verbindung zum pypilot-Pi prüfen.",
+      "screen.offline.title": "KEINE LIVE-DATEN AUF DIESEM BILDSCHIRM",
+      "screen.offline.hint": "Bedienung gesperrt. Der Autopilot hält seinen letzten Kurs. Dieser Bildschirm hat die Live-Verbindung zu Signal K verloren; die Bedienung kommt zurück, sobald sie wieder steht.",
       "pypilot.offline.hintGeneric": "Bedienung gesperrt. Der Autopilot hält seinen letzten Kurs. Verbindung zu Signal K prüfen.",
       "pypilot.maint.title": "SICHERUNG LÄUFT",
       "pypilot.maint.hint": "Der Autopilot ist gerade nicht verfügbar. Er kommt von selbst zurück, sobald die Sicherung fertig ist.",
@@ -7110,6 +7116,8 @@
       "dash.overlay.ais.title": "Alarme de collision AIS",
       "pypilot.offline.title": "PILOTE INJOIGNABLE",
       "pypilot.offline.hint": "Commandes désactivées. Le pilote garde son dernier cap. Vérifiez la connexion au Pi de pypilot.",
+      "screen.offline.title": "PAS DE DONNÉES EN DIRECT SUR CET ÉCRAN",
+      "screen.offline.hint": "Commandes désactivées. Le pilote garde son dernier cap. Cet écran a perdu sa connexion en direct avec Signal K ; les commandes reviennent à la reconnexion.",
       "pypilot.offline.hintGeneric": "Commandes désactivées. Le pilote garde son dernier cap. Vérifiez la connexion à Signal K.",
       "pypilot.maint.title": "SAUVEGARDE EN COURS",
       "pypilot.maint.hint": "Le pilote n'est pas disponible pour l'instant. Il revient tout seul dès la fin de la sauvegarde.",
@@ -8251,6 +8259,7 @@
     ws.addEventListener("open", () => {
       opened = true;
       _wsOpenFails = 0;   // Rev703
+      if (state.screenLinkDown) { state.screenLinkDown = false; try { renderEngage(); } catch { /* silent */ } }   // Rev884
       subscribeAll();
     });
     ws.addEventListener("message", (evt) => {
@@ -8277,12 +8286,16 @@
       // banner + write gate instantly so the sailor cannot blindly
       // press controls during the gap. On successful reconnect the
       // next /status poll will set pypilotHealthy back to true.
+      // Rev884 (Carlos 2026-12-10, "va y viene la conexion con el piloto"):
+      // this is the SCREEN's link, not pypilot's. Marking pypilot offline here
+      // and back online on the next status poll (HTTP still worked) flipped
+      // red "not reachable" / green "Pypilot working" every few seconds while
+      // Signal K refused this device's stream (too many connections).
       try {
-        if (state && state.pypilotHealthy !== false) {
-          state.pypilotHealthy = false;
-          document.body.classList.add("pypilot-offline");
-          if (state.engaged) document.body.classList.add("pypilot-offline-engaged");   // Rev711
-          console.warn("[pypilot-newui] WS closed → pypilot marked offline (banner activated)");
+        if (state && !state.screenLinkDown) {
+          state.screenLinkDown = true;
+          renderEngage();
+          console.warn("[pypilot-newui] WS closed → this screen has no live data (controls disabled)");
         }
       } catch { /* silent */ }
       setTimeout(connectSK, 2500);
@@ -12956,22 +12969,27 @@
     // is passive feedback with zero extra round-trips. Rev261 lifted
     // the toggle from per-node to `body.pypilot-offline` so the CSS
     // selector list stays in one place.
-    document.body.classList.toggle("pypilot-offline", state.pypilotHealthy === false);
+    // Rev884: pypilot down (from the plugin) or this screen without its live
+    // stream: the controls are disabled either way, the box says which.
+    const pyDown = state.pypilotHealthy === false;
+    const off = pyDown || !!state.screenLinkDown;
+    document.body.classList.toggle("pypilot-offline", off);
     // Rev711: with the link down and the AP last known ON, the AP button stays
     // usable - to DISENGAGE only (doEngage never engages while offline). The
     // other controls stay greyed (Rev465: nothing queued for later).
-    document.body.classList.toggle("pypilot-offline-engaged", state.pypilotHealthy === false && !!state.engaged);
+    document.body.classList.toggle("pypilot-offline-engaged", off && !!state.engaged);
     // Rev644 (Carlos 2026-11-06): the red box can be tapped away (the
     // controls stay disabled while offline); it is shown again next time.
-    if (state.pypilotHealthy !== false) document.body.classList.remove("pypilot-offline-dismissed");
+    if (!off) document.body.classList.remove("pypilot-offline-dismissed");
     const offBox = document.getElementById("pypilot-offline-banner");
     // Rev742: a planned stop (backup in progress) is information, not an error.
-    const maint = state.pypilotHealthy === false && !!state.maintenance;
+    const maint = pyDown && !!state.maintenance;
+    const screenOnly = !pyDown && !!state.screenLinkDown;
     document.body.classList.toggle("pypilot-maintenance", maint);
     if (offBox) {
       const sp = offBox.querySelectorAll("span");
-      if (sp[0]) sp[0].textContent = t(maint ? "pypilot.maint.title" : "pypilot.offline.title");
-      if (sp[1]) sp[1].textContent = t(maint ? "pypilot.maint.hint" : PRODUCT === "generic" ? "pypilot.offline.hintGeneric" : "pypilot.offline.hint");
+      if (sp[0]) sp[0].textContent = t(maint ? "pypilot.maint.title" : screenOnly ? "screen.offline.title" : "pypilot.offline.title");
+      if (sp[1]) sp[1].textContent = t(maint ? "pypilot.maint.hint" : screenOnly ? "screen.offline.hint" : PRODUCT === "generic" ? "pypilot.offline.hintGeneric" : "pypilot.offline.hint");
     }
     if (offBox && !offBox.__tapWired) {
       offBox.__tapWired = true;
