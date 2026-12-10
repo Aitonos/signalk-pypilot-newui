@@ -111,7 +111,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev882";
+const PLUGIN_REVISION = "Rev883";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -7517,7 +7517,7 @@ module.exports = function (app: any) {
   let _closeHauledWatching = false;
   let _closeHauledSeq = 0;
   let _closeHauledInFlight = false;
-  let _closeHauledQueued: number | null = null;   // latest write waiting for the one in flight
+  let _closeHauledQueued: { deg: number; mode: string } | null = null;   // latest write waiting for the one in flight
   // Rev876 (Carlos 2026-12-09): the close-hauled helpers only in AUTOWIND;
   // plain wind and true wind stay pypilot as it ships ("así siempre se puede
   // usar el modelo standard").
@@ -7841,8 +7841,8 @@ module.exports = function (app: any) {
     } catch { /* silent */ }
     try { _vtWindTick(now); } catch { /* silent */ }
     for (const ev of out.events) _closeHauledEvent(ev);
-    if (out.writeDeg != null && props.allowWrites) {
-      _closeHauledSend(out.writeDeg);
+    if (out.writeDeg != null && props.allowWrites && mode) {
+      _closeHauledSend(out.writeDeg, mode);
     }
     try { _vtTraceTick(now); } catch { /* silent */ }
     // the 5 Hz watches follow the mode (the 5 s sweep would be late)
@@ -7855,17 +7855,22 @@ module.exports = function (app: any) {
   /** One write at a time; a newer one waits and goes as soon as the one in
    *  flight is done (dropping it would leave pypilot on an older angle and
    *  the controller would take that for an order of the sailor). */
-  function _closeHauledSend(deg: number): void {
-    if (_closeHauledInFlight) { _closeHauledQueued = deg; return; }
+  /** Rev883 (self-audit before 3.24.0): a wind angle is only sent in the
+   *  mode it was decided in. A write queued behind a slow one could go out
+   *  after a switch to compass, and 40 deg to the wind would become a
+   *  heading of 040. */
+  function _closeHauledSend(deg: number, mode: string): void {
+    if (_closeHauledInFlight) { _closeHauledQueued = { deg, mode }; return; }
     if (!apProvider) return;
     _closeHauledInFlight = true;
-    apProvider.setTargetIfWanted(deg * Math.PI / 180, () => !!apProvider && !!apProvider.data.engaged)
+    const sameMode = () => !!apProvider && !!apProvider.data.engaged && String(apProvider.data.mode || "") === mode;
+    apProvider.setTargetIfWanted(deg * Math.PI / 180, sameMode)
       .catch((e: any) => app.debug?.(`[close-hauled] write: ${e?.message || e}`))
       .finally(() => {
         _closeHauledInFlight = false;
         const q = _closeHauledQueued;
         _closeHauledQueued = null;
-        if (q != null && closeHauled) _closeHauledSend(q);
+        if (q != null && closeHauled) _closeHauledSend(q.deg, q.mode);
       });
   }
   // Rev875: virtual tack turn trace (5 Hz, one file per tack, last 50 kept).

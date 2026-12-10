@@ -1,5 +1,46 @@
 # Changelog
 
+## 3.24.0 — 2026-12-10 — Tacks measured like a race analysis, close-hauled helpers, voice switches
+
+Rev863-883 on top of 3.23.1. Everything that steers in a new way is off or in
+test mode by default.
+
+- **Tack report.** Each tack is measured on the GPS track from the moment the
+  manoeuvre starts: the seconds and metres it cost against the VMG before and
+  after it, the lowest speed, the time to get back up to speed, the bow
+  through the wind and the wind shift, with a chart and a rating (good /
+  normal / low performance). Speed from the log, or from the GPS when there is
+  none.
+- **Tack history kept by the plugin**, the same on every screen. Each tack
+  keeps the settings it was sailed with: a log of every change, the settings
+  compared by wind band, a button to go back to any of them, and an Excel
+  export. Every row opens its report. Tacks from the visor's old log (whose
+  speeds were m/s shown as knots) are measured afterwards from the trip
+  recordings when there is one; the median and the best count only tacks
+  measured cleanly.
+- **Close-hauled helpers, AUTO WIND only** (Smart Pilot). Tack exit: after a
+  tack the pilot sails a few degrees freer and closes back to the close-hauled
+  angle as the speed comes back; the exit angle worked out from the wind
+  triangle or a fixed one (off by default). Anti-header: a header that would leave the boat head to wind gets
+  a short bear-away (test mode by default: it only reports). Alarms when the
+  wind is on the other side of the bow and when the wind vane looks frozen.
+  Plain wind and true wind stay pypilot as it ships.
+- **Synthetic tack in AUTO WIND**: the compass turn of a tack in apparent wind
+  can be worked out from the true wind (option, apparent wind by default),
+  and the turn can keep going through the bow (option, off by default). A
+  5 Hz trace of every synthetic tack is kept for review.
+- **Voice switches** (#9): Visor settings → Screen and sound → Voice, for
+  every screen at once and kept across updates: manoeuvres and updates, and
+  alarms and failures. Alarms still beep, and a failure that only spoke beeps
+  instead when its voice is off.
+- **±1 / ±10 from pypilot's remote or keys in NAV** now steer in compass, as
+  the visor's do, instead of being undone by the route a second later.
+- **Logbook and trip map** show where the boat was anchored (from AnchorWatch
+  Pro), and the time at anchor is kept apart.
+- The Spanish voice says Pypilot and TinyPilot as they are said.
+- Safety: a helper's wind angle is only sent in the mode it was decided in (a
+  queued one could have gone out after a switch to compass as a heading).
+
 ## 3.23.1 — 2026-12-07 — A tenth of the network traffic
 
 Rev861-862 on top of 3.23.0. After a day on the water where the boat's
