@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev895" />
+  <link rel="stylesheet" href="style.css?v=Rev896" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -2958,6 +2958,10 @@
       </h4>
       <button class="popup-close" onclick="document.getElementById('boat-menu-pop').classList.remove('open')">✕</button>
       <div class="popup-body" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+        <button class="primary" id="boat-menu-roselock" style="padding:16px;font-size:16px;text-align:left">
+          <span class="bm-rl-title">Lock the rose</span>
+          <span class="bm-rl-desc" style="display:block;font-size:12px;opacity:0.7;font-weight:400;margin-top:2px"></span>
+        </button>
         <button class="primary" id="boat-menu-corners" style="padding:16px;font-size:16px;text-align:left">
           <span data-lang="en">Visor settings</span>
           <span data-lang="es">Configuración del visor</span>
@@ -3240,6 +3244,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev895"></script>
+  <script src="app.js?v=Rev896"></script>
 </body>
 </html>

@@ -264,6 +264,11 @@
       "tab.chart":   "Chart",
       "tab.regata":  "Race",
       "tab.paths":   "Paths & API",
+      "rose.lock.title": "Lock the rose",
+      "rose.unlock.title": "Unlock the rose",
+      "rose.lock.desc": "Taps on the rose do nothing, so a stray finger changes nothing. Hold the boat to unlock it.",
+      "rose.unlock.desc": "Taps on the rose work again.",
+      "rose.locked.toast": "Rose locked: hold the boat to unlock it",
       "tab.setup":   "Setup",
       "tab.info":    "Info",
       // Chart tab (Rev96)
@@ -2191,6 +2196,11 @@
       "tab.chart":   "Gráfica",
       "tab.regata":  "Regata",
       "tab.paths":   "Paths & API",
+      "rose.lock.title": "Bloquear la rosa",
+      "rose.unlock.title": "Desbloquear la rosa",
+      "rose.lock.desc": "Los toques sobre la rosa no hacen nada, así un toque sin querer no cambia nada. Mantén pulsado el barco para desbloquearla.",
+      "rose.unlock.desc": "Los toques sobre la rosa vuelven a funcionar.",
+      "rose.locked.toast": "Rosa bloqueada: mantén pulsado el barco para desbloquearla",
       "tab.setup":   "Setup",
       "tab.info":    "Info",
       // Chart tab (Rev96)
@@ -4022,6 +4032,11 @@
       "tab.tune":    "Einstellungen",
       "tab.regata":  "Regatta",
       "tab.paths":   "Pfade & API",
+      "rose.lock.title": "Rose sperren",
+      "rose.unlock.title": "Rose entsperren",
+      "rose.lock.desc": "Tippen auf die Rose bewirkt nichts, so verstellt ein versehentlicher Fingertipp nichts. Zum Entsperren das Boot gedrückt halten.",
+      "rose.unlock.desc": "Tippen auf die Rose funktioniert wieder.",
+      "rose.locked.toast": "Rose gesperrt: zum Entsperren das Boot gedrückt halten",
       "tab.setup":   "Setup",
       "tab.info":    "Info",
       "setup.connection": "Verbindung",
@@ -5917,6 +5932,11 @@
       "tab.tune":    "Réglages",
       "tab.regata":  "Régate",
       "tab.paths":   "Paths & API",
+      "rose.lock.title": "Verrouiller la rose",
+      "rose.unlock.title": "Déverrouiller la rose",
+      "rose.lock.desc": "Toucher la rose ne fait plus rien : un doigt égaré ne change rien. Gardez le doigt sur le bateau pour la déverrouiller.",
+      "rose.unlock.desc": "Toucher la rose fonctionne de nouveau.",
+      "rose.locked.toast": "Rose verrouillée : gardez le doigt sur le bateau pour la déverrouiller",
       "tab.setup":   "Config",
       "tab.info":    "Info",
       "setup.connection": "Connexion",
@@ -26723,6 +26743,7 @@
       const openBoatMenu = (e) => {
         e && e.preventDefault();
         const pop = document.getElementById("boat-menu-pop");
+        try { roseLockRender(); } catch { /* silent */ }   // Rev896: label in the current language
         if (pop) pop.classList.add("open");
       };
       const startBoat = () => {
@@ -26747,6 +26768,63 @@
       _dashPopulateSelectors();
       document.getElementById("dash-help-pop")?.classList.add("open");
     });
+    // Rev896 (Carlos 2026-12-11, "bloquear la rosa para que no se modifique
+    // con taps accidentales"): with the rose locked, every tap on it stops
+    // here (capture) before any of its own gestures run - corners, chips,
+    // heading box, tide and log buttons, double tap to the chart, swipe.
+    // The boat stays live (its long press opens this menu, where it is
+    // unlocked), and so do the AIS warning box and the chart / AnchorWatch
+    // frames opened over the rose. Per screen, like the
+    // Freeboard preload: a cockpit tablet may lock while a phone does not.
+    const ROSE_LOCK_LS_KEY = "pypilotnewui.roseLocked";
+    const roseBox = document.querySelector(".dash-rose");
+    const roseLocked = () => { try { return localStorage.getItem(ROSE_LOCK_LS_KEY) === "1"; } catch { return false; } };
+    const bmRoseLock = document.getElementById("boat-menu-roselock");
+    const roseLockRender = () => {
+      const on = roseLocked();
+      if (roseBox) roseBox.classList.toggle("rose-locked", on);
+      if (bmRoseLock) {
+        const tt = bmRoseLock.querySelector(".bm-rl-title");
+        const dd = bmRoseLock.querySelector(".bm-rl-desc");
+        if (tt) tt.textContent = t(on ? "rose.unlock.title" : "rose.lock.title");
+        if (dd) dd.textContent = t(on ? "rose.unlock.desc" : "rose.lock.desc");
+      }
+    };
+    let roseLockToastTs = 0;
+    const roseLockToast = () => {
+      if (Date.now() - roseLockToastTs < 3000) return;
+      roseLockToastTs = Date.now();
+      let el = document.getElementById("rose-lock-toast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "rose-lock-toast";
+        el.className = "pypilot-reconnect-toast warn";
+        document.body.appendChild(el);
+      }
+      el.textContent = t("rose.locked.toast");
+      el.classList.add("show");
+      clearTimeout(el._hideTimer);
+      el._hideTimer = setTimeout(() => { el.classList.remove("show"); }, 2500);
+    };
+    if (roseBox) {
+      const swallow = (ev) => {
+        if (!roseLocked()) return;
+        const tg = ev.target;
+        if (tg && tg.closest && tg.closest("#rose-boat, #ais-infobox, #freeboard-embed, #mareas-embed")) return;
+        ev.stopPropagation();
+        if (ev.cancelable && ev.type !== "touchmove") ev.preventDefault();
+        if (ev.type === "pointerdown" || ev.type === "touchstart") roseLockToast();
+      };
+      for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "touchstart", "touchend", "touchmove"]) {
+        roseBox.addEventListener(type, swallow, { capture: true, passive: false });
+      }
+    }
+    if (bmRoseLock) bmRoseLock.addEventListener("click", () => {
+      try { localStorage.setItem(ROSE_LOCK_LS_KEY, roseLocked() ? "0" : "1"); } catch { /* silent */ }
+      roseLockRender();
+      document.getElementById("boat-menu-pop")?.classList.remove("open");
+    });
+    roseLockRender();
     const bmLog = document.getElementById("boat-menu-tacklog");
     if (bmLog) bmLog.addEventListener("click", () => {
       document.getElementById("boat-menu-pop")?.classList.remove("open");
