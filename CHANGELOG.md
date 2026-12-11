@@ -1,5 +1,38 @@
 # Changelog
 
+## 3.26.0 — 2026-12-11 — Lock the rose, alarm voice on phones, a steadier live link
+
+Rev894-901 on top of 3.25.0. Nothing in this release writes to the pilot in a
+new way.
+
+- **Lock the rose.** Hold the boat, then "Lock the rose": taps on the rose do
+  nothing (corners, heading box, tide and log buttons, double tap to the
+  chart, swipe), so a stray finger changes nothing. The box at the bottom
+  keeps changing value, the AIS warning box and the chart or AnchorWatch frame
+  opened over the rose keep working, and the boat menu unlocks it. Kept per
+  screen: a cockpit tablet can be locked while a phone is not.
+- **Alarm voice and beeps on a phone.** A phone browser only lets a page sound
+  after a touch, and alarms sound on their own, so on a phone they stayed
+  silent. The first touch of the screen after the visor opens now turns the
+  voice and the beeps on; they also come back when the visor returns to the
+  front. An alarm before that first touch still cannot sound: the browser
+  does not allow it.
+- **The live link no longer waits a minute because of an old Freeboard
+  login.** Once Signal K stops accepting the login Freeboard saved (after an
+  OpenPlotter update, for example), Freeboard kept retrying with it and the
+  browser then delayed every live link to the server, this visor's included.
+  The visor now clears that refused login once, and Freeboard connects
+  without it.
+- While the live link reopens, the banner says just that, with the seconds:
+  "Live link reopening... (N s)". A screen whose link stayed down over 15 s
+  leaves a short report in the plugin's log for troubleshooting; it is not
+  logged as an order and needs no PIN.
+- **PIN changed in AnchorWatch Pro:** the user's session here now closes at
+  once, even when the change lands within the same instant as the last read.
+- The Language card in Setup shows the language the visor really uses (it
+  said "English" on a visor following a Spanish browser).
+- Setup: "Data for other apps" is now "Data published to Signal K".
+
 ## 3.25.0 — 2026-12-11 — Smart Pilot you can read, voice per alarm, tacks to share
 
 Rev884-893 on top of 3.24.0.
