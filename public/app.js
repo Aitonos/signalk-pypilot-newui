@@ -266,9 +266,8 @@
       "tab.paths":   "Paths & API",
       "rose.lock.title": "Lock the rose",
       "rose.unlock.title": "Unlock the rose",
-      "rose.lock.desc": "Taps on the rose do nothing, so a stray finger changes nothing. Hold the boat to unlock it.",
+      "rose.lock.desc": "Taps on the rose do nothing, so a stray finger changes nothing; the box at the bottom still changes value. Hold the boat to unlock it.",
       "rose.unlock.desc": "Taps on the rose work again.",
-      "rose.locked.toast": "Rose locked: hold the boat to unlock it",
       "tab.setup":   "Setup",
       "tab.info":    "Info",
       // Chart tab (Rev96)
@@ -2198,9 +2197,8 @@
       "tab.paths":   "Paths & API",
       "rose.lock.title": "Bloquear la rosa",
       "rose.unlock.title": "Desbloquear la rosa",
-      "rose.lock.desc": "Los toques sobre la rosa no hacen nada, así un toque sin querer no cambia nada. Mantén pulsado el barco para desbloquearla.",
+      "rose.lock.desc": "Los toques sobre la rosa no hacen nada, así un toque sin querer no cambia nada; la caja de abajo sigue cambiando de valor. Mantén pulsado el barco para desbloquearla.",
       "rose.unlock.desc": "Los toques sobre la rosa vuelven a funcionar.",
-      "rose.locked.toast": "Rosa bloqueada: mantén pulsado el barco para desbloquearla",
       "tab.setup":   "Setup",
       "tab.info":    "Info",
       // Chart tab (Rev96)
@@ -4034,9 +4032,8 @@
       "tab.paths":   "Pfade & API",
       "rose.lock.title": "Rose sperren",
       "rose.unlock.title": "Rose entsperren",
-      "rose.lock.desc": "Tippen auf die Rose bewirkt nichts, so verstellt ein versehentlicher Fingertipp nichts. Zum Entsperren das Boot gedrückt halten.",
+      "rose.lock.desc": "Tippen auf die Rose bewirkt nichts, so verstellt ein versehentlicher Fingertipp nichts; das Feld unten wechselt weiter den Wert. Zum Entsperren das Boot gedrückt halten.",
       "rose.unlock.desc": "Tippen auf die Rose funktioniert wieder.",
-      "rose.locked.toast": "Rose gesperrt: zum Entsperren das Boot gedrückt halten",
       "tab.setup":   "Setup",
       "tab.info":    "Info",
       "setup.connection": "Verbindung",
@@ -5934,9 +5931,8 @@
       "tab.paths":   "Paths & API",
       "rose.lock.title": "Verrouiller la rose",
       "rose.unlock.title": "Déverrouiller la rose",
-      "rose.lock.desc": "Toucher la rose ne fait plus rien : un doigt égaré ne change rien. Gardez le doigt sur le bateau pour la déverrouiller.",
+      "rose.lock.desc": "Toucher la rose ne fait plus rien : un doigt égaré ne change rien ; la case du bas change toujours de valeur. Gardez le doigt sur le bateau pour la déverrouiller.",
       "rose.unlock.desc": "Toucher la rose fonctionne de nouveau.",
-      "rose.locked.toast": "Rose verrouillée : gardez le doigt sur le bateau pour la déverrouiller",
       "tab.setup":   "Config",
       "tab.info":    "Info",
       "setup.connection": "Connexion",
@@ -26793,30 +26789,17 @@
         if (dd) dd.textContent = t(on ? "rose.unlock.desc" : "rose.lock.desc");
       }
     };
-    let roseLockToastTs = 0;
-    const roseLockToast = () => {
-      if (Date.now() - roseLockToastTs < 3000) return;
-      roseLockToastTs = Date.now();
-      let el = document.getElementById("rose-lock-toast");
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "rose-lock-toast";
-        el.className = "pypilot-reconnect-toast warn";
-        document.body.appendChild(el);
-      }
-      el.textContent = t("rose.locked.toast");
-      el.classList.add("show");
-      clearTimeout(el._hideTimer);
-      el._hideTimer = setTimeout(() => { el.classList.remove("show"); }, 2500);
-    };
     if (roseBox) {
       const swallow = (ev) => {
         if (!roseLocked()) return;
         const tg = ev.target;
-        if (tg && tg.closest && tg.closest("#rose-boat, #ais-infobox, #freeboard-embed, #mareas-embed")) return;
+        // Rev899 (Carlos 2026-12-11, QA: "la caja de abajo centro debe ser
+        // alternante, es la unica que debe ser siempre activa"): the bottom
+        // chip keeps cycling (its own handlers stop the event before the
+        // rose's gestures). No note on a swallowed tap ("mejor que no salga").
+        if (tg && tg.closest && tg.closest("#rose-boat, #rose-speed-chip, #ais-infobox, #freeboard-embed, #mareas-embed")) return;
         ev.stopPropagation();
         if (ev.cancelable && ev.type !== "touchmove") ev.preventDefault();
-        if (ev.type === "pointerdown" || ev.type === "touchstart") roseLockToast();
       };
       for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "touchstart", "touchend", "touchmove"]) {
         roseBox.addEventListener(type, swallow, { capture: true, passive: false });
