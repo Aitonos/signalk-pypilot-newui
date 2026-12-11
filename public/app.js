@@ -25706,7 +25706,7 @@
   function _refreshSetupBadges() {
     // Language
     try {
-      // Rev897 (Carlos 2026-12-11, "dice English y me sale en espa�ol"):
+      // Rev897 (Carlos 2026-12-11, "dice English y me sale en espaÃ±ol"):
       // the card shows the language the page really uses. With no choice
       // stored, that is the browser's language (currentLang), not English.
       const code = currentLang();
