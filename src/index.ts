@@ -111,7 +111,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev893";
+const PLUGIN_REVISION = "Rev894";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -2918,6 +2918,26 @@ module.exports = function (app: any) {
         if (!/^\d{6,10}$/.test(mmsi)) { res.status(400).json({ error: "mmsi required" }); return; }
         res.json(getVisorPrefs().ack(mmsi, req.body?.ttlMs));
       });
+      // Rev894: a screen whose live stream stayed down over 15 s reports its
+      // attempts here, so a browser holding the stream back shows in the log.
+      const wsDiags: any[] = [];
+      router.post("/visor/ws-diag", (req: any, res: any) => {
+        const b = req.body || {};
+        const rec = {
+          at: new Date().toISOString(),
+          ip: String(req.ip || ""),
+          gapMs: Number(b.gapMs) || 0,
+          fbPreload: b.fbPreload,
+          pingMs: b.pingMs,
+          ua: String(b.ua || "").slice(0, 160),
+          ev: Array.isArray(b.ev) ? b.ev.slice(-30) : [],
+        };
+        wsDiags.push(rec);
+        if (wsDiags.length > 20) wsDiags.shift();
+        console.log(`[pypilot-newui] visor live link was down ${Math.round(rec.gapMs / 1000)} s: ${JSON.stringify(rec).slice(0, 1800)}`);
+        res.status(204).end();
+      });
+      router.get("/visor/ws-diag", (_req: any, res: any) => { res.json(wsDiags); });
       router.post("/visor-prefs/ais-unack", (req: any, res: any) => {
         const mmsi = String(req.body?.mmsi || "");
         if (!mmsi) { res.status(400).json({ error: "mmsi required" }); return; }

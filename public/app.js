@@ -1386,7 +1386,7 @@
       "net.wsDown":     "WebSocket down",
       "net.pingFail":   "Ping failing",
       "net.wsRefused": "Signal K refuses the live connection from this device: too many Signal K tabs or apps open on it? Close some - it reconnects by itself.",
-      "net.wsStuck": "The live link is slow to open although the rest answers. The browser holds it back after several failures in a row (for example while Signal K restarts after an update) or while another Signal K tab is connecting. If it hasn't come back within a minute, reload this page.",
+      "net.wsStuck": "Live link reopening… ({s} s)",
       "tune.gain.P.short":  "Corrects a heading error instantly with rudder. The 'act now' reflex.",
       "tune.gain.P.long":   "Raise if the AP takes too long to close a heading error. Lower if the rudder dances at every wave.",
       "tune.gain.I.short":  "Closes a sustained drift over time: if the boat sits 5° off, this nudges it back.",
@@ -3312,7 +3312,7 @@
       "net.wsDown":     "WebSocket caído",
       "net.pingFail":   "Ping falla",
       "net.wsRefused": "Signal K rechaza la conexión en vivo de este dispositivo: ¿demasiadas pestañas o apps de Signal K abiertas en él? Cierra alguna: se reconecta solo.",
-      "net.wsStuck": "La conexión en directo tarda en abrirse aunque lo demás responde. El navegador la frena después de varios fallos seguidos (por ejemplo, mientras Signal K se reinicia tras una actualización) o mientras otra pestaña de Signal K está conectando. Si en un minuto no ha vuelto, recarga esta página.",
+      "net.wsStuck": "Reabriendo la conexión en directo… ({s} s)",
       "tune.gain.P.short":  "Corrige el error de rumbo al instante con más rueda. Es el reflejo 'hay que corregir ya'.",
       "tune.gain.P.long":   "Subir si el AP tarda en cerrar un desvío. Bajar si el timón 'baila' a cada ola.",
       "tune.gain.I.short":  "Cierra una deriva mantenida en el tiempo: si el barco se queda 5° a un lado, la I lo empuja de vuelta.",
@@ -5284,7 +5284,7 @@
       "net.wsDown": "WebSocket getrennt",
       "net.pingFail": "Ping schlägt fehl",
       "net.wsRefused": "Signal K lehnt die Live-Verbindung dieses Geräts ab: zu viele Signal-K-Tabs oder -Apps darauf offen? Einige schließen - es verbindet sich von selbst neu.",
-      "net.wsStuck": "Die Live-Verbindung öffnet sich nur langsam, obwohl der Rest antwortet. Der Browser bremst sie nach mehreren Fehlversuchen hintereinander (zum Beispiel während Signal K nach einem Update neu startet) oder während ein anderer Signal-K-Tab verbindet. Ist sie nach einer Minute nicht zurück, lade diese Seite neu.",
+      "net.wsStuck": "Live-Verbindung wird neu geöffnet … ({s} s)",
       "tune.gain.ap.tack.delay.short": "Countdown (Sekunden) zwischen Druck auf WENDE und dem Beginn der Drehung.",
       "tune.gain.ap.tack.delay.long": "Erhöhen, um die Crew früher zu warnen. Auf null für sofortige Ausführung.",
       "tune.gain.ap.tack.threshold.short": "Wie weit über den Wind der Pilot dreht, bevor die Wende als fertig gilt (%).",
@@ -7179,7 +7179,7 @@
       "net.wsDown": "WebSocket coupé",
       "net.pingFail": "Ping en échec",
       "net.wsRefused": "Signal K refuse la connexion en direct de cet appareil : trop d'onglets ou d'applis Signal K ouverts dessus ? Fermez-en quelques-uns, il se reconnecte tout seul.",
-      "net.wsStuck": "La connexion en direct tarde à s'ouvrir alors que le reste répond. Le navigateur la freine après plusieurs échecs de suite (par exemple pendant que Signal K redémarre après une mise à jour) ou pendant qu'un autre onglet Signal K se connecte. Si elle n'est pas revenue au bout d'une minute, rechargez cette page.",
+      "net.wsStuck": "Réouverture de la liaison en direct… ({s} s)",
       "tune.gain.ap.tack.delay.short": "Compte à rebours (secondes) entre l'appui sur VIRER et le début réel de la rotation.",
       "tune.gain.ap.tack.delay.long": "Augmentez pour prévenir l'équipage plus tôt. Mettez à zéro pour une exécution immédiate dès l'appui.",
       "tune.gain.ap.tack.threshold.short": "Jusqu'où au-delà du vent debout le pilote s'engage avant de considérer le virement terminé (%).",
@@ -8173,7 +8173,7 @@
       // host at a time, RFC 6455 4.1; delays after failures), so it never
       // fails and the "refused" text never came. Say what it is.
       const stuck = !refused && ws && ws.readyState === 0 && now - _wsStartTs > 15000 && !pingRecentErr && _lastPingRttMs != null;
-      banner.textContent = refused ? `🌐 ${t("net.wsRefused")}` : stuck ? `🌐 ${t("net.wsStuck")}` : `🌐 ${t("net.warn") || "Red intermitente"} — ${reason}`;
+      banner.textContent = refused ? `🌐 ${t("net.wsRefused")}` : stuck ? `🌐 ${t("net.wsStuck").replace("{s}", Math.round((now - (_wsDownSince || _wsStartTs)) / 1000))}` : `🌐 ${t("net.warn") || "Red intermitente"} — ${reason}`;
       banner.style.background = "rgba(255,149,0,0.92)";
       banner.style.color = "#0a1220";
       banner.hidden = false;
@@ -8370,16 +8370,42 @@
     }
     updateIcon();
   }
-  function connectSK() {
+  // Rev894 (Carlos 2026-12-11, the live link sits reopening for a minute
+  // after a Signal K restart in his Firefox, never in a clean one): each
+  // stream attempt is noted, and a gap over 15 s on a visible screen is
+  // reported to the plugin log with its attempts, to see what holds it.
+  const _wsLog = [];
+  let _wsDownSince = null;
+  function _wsNote(e, extra) {
+    _wsLog.push(Object.assign({ t: Date.now(), e }, extra || {}));
+    if (_wsLog.length > 40) _wsLog.shift();
+  }
+  function _wsReportGap() {
+    const since = _wsDownSince;
+    _wsDownSince = null;
+    if (!since || document.visibilityState === "hidden") return;
+    const gap = Date.now() - since;
+    if (gap < 15000) return;
+    const ev = _wsLog.filter((x) => x.t >= since - 1000).map((x) => Object.assign({}, x, { t: x.t - since }));
+    let fb = null;
+    try { fb = localStorage.getItem("pypilotnewui.fbPreload") !== "false"; } catch { /* silent */ }
+    const body = { gapMs: gap, ev, fbPreload: fb, pingMs: _lastPingRttMs, ua: navigator.userAgent.slice(0, 160) };
+    console.warn("[pypilot-newui] live link was down", Math.round(gap / 1000), "s", body);
+    fetch(`/plugins/${PLUGIN_ID}/visor/ws-diag`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => { /* silent */ });
+  }
+  function connectSK(why) {
     const loc = window.location;
     const wsProto = loc.protocol === "https:" ? "wss" : "ws";
     const url = `${wsProto}://${loc.host}/signalk/v1/stream?subscribe=none`;
     const sock = new WebSocket(url);
     ws = sock;
     _wsStartTs = Date.now();
+    _wsNote("new", { why: why || "load" });
     let opened = false;
     ws.addEventListener("open", () => {
       opened = true;
+      _wsNote("open");
+      _wsReportGap();
       _wsOpenFails = 0;   // Rev703
       if (state.screenLinkDown) { state.screenLinkDown = false; try { renderEngage(); } catch { /* silent */ } }   // Rev884
       subscribeAll();
@@ -8392,9 +8418,10 @@
       _lastDeltaTs = Date.now();
       try { handleDelta(JSON.parse(evt.data)); } catch { /* ignore */ }
     });
-    ws.addEventListener("close", () => {
+    ws.addEventListener("close", (evt) => {
       // Rev556: parked on purpose (tab hidden) - no offline mark, no
       // reconnect; the visibilitychange handler reopens it.
+      _wsNote("close", { code: evt.code, opened, cur: sock === ws, parked: _wsParked });
       if (_wsParked) return;
       // Rev558: a frozen background tab can deliver the parked socket's
       // close only after the tab is back and a new socket is open - it
@@ -8402,6 +8429,7 @@
       // current socket's close counts.
       if (sock !== ws) return;
       if (!opened) _wsOpenFails += 1;   // Rev703: refused before it opened
+      if (!_wsDownSince) _wsDownSince = Date.now();   // Rev894
       // Rev466 (Carlos safety 2026-10-12 trip): mark pypilot offline
       // immediately when the WS drops, without waiting for the next
       // /status poll (which may be seconds away). This activates the
@@ -8442,7 +8470,7 @@
       up = r.ok;
     } catch { /* still down */ }
     if (_wsParked || (ws && ws.readyState <= 1)) return;
-    if (up) connectSK();
+    if (up) connectSK("after close");
     else if (!_wsWaitTimer) _wsWaitTimer = setTimeout(_wsReconnectWhenUp, 2000);
   }
 
@@ -8478,7 +8506,8 @@
       _wsParked = false;
       _netGraceUntil = Date.now() + NET_REOPEN_GRACE_MS;  // no banner while reopening
       console.info("[pypilot-newui] tab visible, SK stream reopened");
-      connectSK();
+      _wsDownSince = null;   // Rev894: a parked gap is on purpose
+      connectSK("unpark");
     }
   });
 
@@ -8517,7 +8546,8 @@
     console.warn(`[pypilot-newui] SK stream reopened (${why})`);
     const old = ws;
     if (slept) _netGraceUntil = now + NET_REOPEN_GRACE_MS;
-    connectSK();
+    if (!_wsDownSince && !slept) _wsDownSince = ws.readyState === 1 ? now : _wsStartTs;   // Rev894
+    connectSK(why);
     try { old.close(); } catch { /* silent */ }
   }
   setInterval(_wsWatchdog, 2000);
