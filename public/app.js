@@ -293,7 +293,7 @@
       "chart.servoHealth.peak":    "Peak 30 s",
       "chart.servoHealth.temp":    "Temp",
       "chart.servoHealth.voltage": "Voltage",
-      "setup.paths.title":         "Data feed for other apps",
+      "setup.paths.title":         "Data published to Signal K",
       "setup.conn.title":          "pypilot connection",
       "setup.conn.status":         "Status",
       "setup.remoteConsole":       "Remote Control Console",
@@ -2220,7 +2220,7 @@
       "chart.servoHealth.peak":    "Pico 30 s",
       "chart.servoHealth.temp":    "Temp",
       "chart.servoHealth.voltage": "Voltaje",
-      "setup.paths.title":         "Datos para otras apps",
+      "setup.paths.title":         "Datos publicados en Signal K",
       "setup.conn.title":          "Conexión pypilot",
       "setup.conn.status":         "Estado",
       "setup.remoteConsole":       "Consola control remoto",
@@ -4068,7 +4068,7 @@
       "trips.rename.prompt":       "Name der Fahrt (leer zum Löschen):",
       "trips.rename.tooltip":      "Fahrt umbenennen",
       "trips.rename.err":          "Umbenennen fehlgeschlagen",
-      "setup.paths.title":    "Pfade & API",
+      "setup.paths.title":    "In Signal K veröffentlichte Daten",
       "setup.precheck.title": "Autopilot-Check",
       "setup.doctor.title":   "Diagnose & Empfehlungen",
       "setup.pypilotWebRestart":         "pypilot_web neu starten",
@@ -5963,7 +5963,7 @@
       "trips.rename.prompt":       "Nom de la sortie (vide pour effacer) :",
       "trips.rename.tooltip":      "Renommer la sortie",
       "trips.rename.err":          "Échec du renommage",
-      "setup.paths.title":    "Paths & API",
+      "setup.paths.title":    "Données publiées dans Signal K",
       "setup.precheck.title": "Vérification du pilote",
       "setup.doctor.title":   "Diagnostic et conseils",
       "setup.pypilotWebRestart":         "Redémarrer pypilot_web",
@@ -21007,6 +21007,35 @@
         if (fbIframe && (!fbIframe.src || fbIframe.src === "about:blank")) fbIframe.src = FB_URL;
       };
       const fbIsOpen = () => !!fbBox && !fbBox.hidden && !fbBox.classList.contains("fb-preload");
+      // Rev895 (Carlos 2026-12-11): Freeboard keeps its login token in the
+      // `sktoken` cookie. When Signal K's session key changes (OpenPlotter
+      // update), that token is refused, Freeboard retries its stream with it
+      // every 5 s for ever, and Firefox then holds every WebSocket to this
+      // server back for up to a minute - this visor's live link included.
+      // Once per visor load: a token Signal K answers 401 is cleared and the
+      // Freeboard frame reloaded, so it connects without it (read only).
+      let fbTokenChecked = false;
+      if (fbIframe) fbIframe.addEventListener("load", async () => {
+        if (fbTokenChecked) return;
+        let doc = null;
+        try { doc = fbIframe.contentDocument; } catch { /* not same origin */ }
+        if (!doc || !/freeboard/.test(String(fbIframe.src))) return;
+        fbTokenChecked = true;
+        const m = /(?:^|;\s*)sktoken=([^;]+)/.exec(doc.cookie || "");
+        const tok = m ? decodeURIComponent(m[1]) : "";
+        if (!tok || tok === "null") return;
+        let refused = false;
+        try {
+          const r = await fetch("/signalk/v1/api/vessels/self/uuid", { cache: "no-store", credentials: "omit", headers: { Authorization: `JWT ${tok}` } });
+          refused = r.status === 401;
+        } catch { return; }   // offline: decide nothing
+        if (!refused) return;
+        try {
+          for (const c of ["sktoken", "sktokenhost"]) doc.cookie = `${c}=; max-age=0; SameSite=Strict`;
+        } catch { /* silent */ }
+        console.warn("[pypilot-newui] Freeboard's saved login was refused by Signal K: cleared, Freeboard reloaded");
+        try { fbIframe.contentWindow.location.reload(); } catch { /* silent */ }
+      });
       const openFb = () => {
         if (!fbBox || !fbIframe) return;
         ensureFbSrc();
