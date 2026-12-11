@@ -111,7 +111,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev900";
+const PLUGIN_REVISION = "Rev901";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -1119,7 +1119,10 @@ module.exports = function (app: any) {
   };
   /** Wraps a write route: notes the device, then logs the order with who
    *  sent it and how it ended (refusals too). */
-  const LOG_SKIP_RE = /^\/(maneuver-trace\/events?|watch\/(focus|release))$/;
+  // Rev901 (self-audit before 3.26.0): the visor's live-link report (Rev894)
+  // is telemetry, not an order: it went into the order history (23 lines on
+  // 2026-12-11) and created devices.
+  const LOG_SKIP_RE = /^\/(maneuver-trace\/events?|watch\/(focus|release)|visor\/ws-diag)$/;
   const _userLogMiddleware = (route: string, method: string) => (req: any, res: any, next: () => void): void => {
     // The visor's own telemetry (sent on page load) never creates a device.
     const devId = _deviceTouch(req, res, !LOG_SKIP_RE.test(route));
@@ -2359,7 +2362,8 @@ module.exports = function (app: any) {
         // Rev822: /access/* is the PIN itself (unlock, lock, list...): each
         // route there checks its own rights - behind this guard nobody could
         // enter a PIN (Rev820 bug).
-        const PIN_FREE_RE = /^\/(access\/|watch\/(focus|release)$|alarms\/(ack|mute)\/|visor-prefs\/ais-(ack|unack)$|maneuver-trace\/events?$|black-box\/seen)/;
+        // Rev901: the live-link report too (a screen without a PIN lost it).
+        const PIN_FREE_RE = /^\/(access\/|watch\/(focus|release)$|alarms\/(ack|mute)\/|visor-prefs\/ais-(ack|unack)$|maneuver-trace\/events?$|black-box\/seen|visor\/ws-diag$)/;
         // Rev853 (Carlos): Diagnostics & advice (Doctor, session recorder),
         // the tuning knobs and the profile notes are for admin users: a helm
         // user only steers.
