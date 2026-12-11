@@ -1,5 +1,37 @@
 # Changelog
 
+## 3.25.0 — 2026-12-11 — Smart Pilot you can read, voice per alarm, tacks to share
+
+Rev884-893 on top of 3.24.0.
+
+- **Smart Pilot rewritten to be read.** Five numbered chapters (auto profile
+  by wind strength, tacks, anti-header when close-hauled, next waypoint on a
+  route, safety). Every function is laid out the same way, in its own box:
+  its name, one sentence on what it does, its settings underneath (hidden
+  while it is off), "How it works" folded away, and what it is doing now in
+  words. Every text is a plain sentence, in English, Spanish, German and
+  French. The profile lists follow the language and fill in as soon as
+  pypilot's profiles arrive.
+- **The synthetic tack in AUTO WIND always turns by the true wind.** The
+  apparent wind sits further forward than the true wind close-hauled, so
+  twice the apparent angle turned short (by a median of 30° in our tacks).
+  The option is gone: the turn is worked out from the true wind of the 10 s
+  before the tack, never smaller than by the apparent wind nor more than 40°
+  larger, and by the apparent wind only when there is no recent true wind.
+- **Voice on or off for each alarm**, in the Alarms card. The alarm still
+  beeps. The same "Voice alarms" switch now sits in the Alarms card as well
+  as in the visor settings, and both stay in step on every screen.
+- **Share a tack** from its report, the same way as a logbook trip: a report
+  card as an image, or plain text.
+- **Reconnecting after Signal K restarts** (for example after an update): the
+  visor waits for the server to answer before it reopens the live link.
+  Before, every refused attempt made Firefox hold the link back for up to a
+  minute after the server was up. When the link is slow to open, the banner
+  says why.
+- A screen that loses its own live link says so ("this screen has no live
+  data") instead of "autopilot not reachable", and no longer flickers.
+- Every select in Setup and the visor settings has the visor's dark look.
+
 ## 3.24.0 — 2026-12-10 — Tacks measured like a race analysis, close-hauled helpers, voice switches
 
 Rev863-883 on top of 3.23.1. Everything that steers in a new way is off or in

@@ -1386,7 +1386,7 @@
       "net.wsDown":     "WebSocket down",
       "net.pingFail":   "Ping failing",
       "net.wsRefused": "Signal K refuses the live connection from this device: too many Signal K tabs or apps open on it? Close some - it reconnects by itself.",
-      "net.wsStuck": "The live link will not open although the rest answers: the browser is holding it back, usually because another Signal K tab (the admin panel) is trying to connect. Close it or reload this page.",
+      "net.wsStuck": "The live link is slow to open although the rest answers. The browser holds it back after several failures in a row (for example while Signal K restarts after an update) or while another Signal K tab is connecting. If it hasn't come back within a minute, reload this page.",
       "tune.gain.P.short":  "Corrects a heading error instantly with rudder. The 'act now' reflex.",
       "tune.gain.P.long":   "Raise if the AP takes too long to close a heading error. Lower if the rudder dances at every wave.",
       "tune.gain.I.short":  "Closes a sustained drift over time: if the boat sits 5° off, this nudges it back.",
@@ -3312,7 +3312,7 @@
       "net.wsDown":     "WebSocket caído",
       "net.pingFail":   "Ping falla",
       "net.wsRefused": "Signal K rechaza la conexión en vivo de este dispositivo: ¿demasiadas pestañas o apps de Signal K abiertas en él? Cierra alguna: se reconecta solo.",
-      "net.wsStuck": "La conexión en directo no llega a abrirse aunque lo demás responde: el navegador la está frenando, casi siempre porque otra pestaña de Signal K (el panel de administración) intenta conectar. Ciérrala o recarga esta página.",
+      "net.wsStuck": "La conexión en directo tarda en abrirse aunque lo demás responde. El navegador la frena después de varios fallos seguidos (por ejemplo, mientras Signal K se reinicia tras una actualización) o mientras otra pestaña de Signal K está conectando. Si en un minuto no ha vuelto, recarga esta página.",
       "tune.gain.P.short":  "Corrige el error de rumbo al instante con más rueda. Es el reflejo 'hay que corregir ya'.",
       "tune.gain.P.long":   "Subir si el AP tarda en cerrar un desvío. Bajar si el timón 'baila' a cada ola.",
       "tune.gain.I.short":  "Cierra una deriva mantenida en el tiempo: si el barco se queda 5° a un lado, la I lo empuja de vuelta.",
@@ -5284,7 +5284,7 @@
       "net.wsDown": "WebSocket getrennt",
       "net.pingFail": "Ping schlägt fehl",
       "net.wsRefused": "Signal K lehnt die Live-Verbindung dieses Geräts ab: zu viele Signal-K-Tabs oder -Apps darauf offen? Einige schließen - es verbindet sich von selbst neu.",
-      "net.wsStuck": "Die Live-Verbindung öffnet sich nicht, obwohl der Rest antwortet: Der Browser hält sie zurück, meist weil ein anderer Signal-K-Tab (das Admin-Panel) gerade verbindet. Diesen schließen oder diese Seite neu laden.",
+      "net.wsStuck": "Die Live-Verbindung öffnet sich nur langsam, obwohl der Rest antwortet. Der Browser bremst sie nach mehreren Fehlversuchen hintereinander (zum Beispiel während Signal K nach einem Update neu startet) oder während ein anderer Signal-K-Tab verbindet. Ist sie nach einer Minute nicht zurück, lade diese Seite neu.",
       "tune.gain.ap.tack.delay.short": "Countdown (Sekunden) zwischen Druck auf WENDE und dem Beginn der Drehung.",
       "tune.gain.ap.tack.delay.long": "Erhöhen, um die Crew früher zu warnen. Auf null für sofortige Ausführung.",
       "tune.gain.ap.tack.threshold.short": "Wie weit über den Wind der Pilot dreht, bevor die Wende als fertig gilt (%).",
@@ -7179,7 +7179,7 @@
       "net.wsDown": "WebSocket coupé",
       "net.pingFail": "Ping en échec",
       "net.wsRefused": "Signal K refuse la connexion en direct de cet appareil : trop d'onglets ou d'applis Signal K ouverts dessus ? Fermez-en quelques-uns, il se reconnecte tout seul.",
-      "net.wsStuck": "La connexion en direct ne s'ouvre pas alors que le reste répond : le navigateur la retient, le plus souvent parce qu'un autre onglet Signal K (le panneau d'administration) essaie de se connecter. Fermez-le ou rechargez cette page.",
+      "net.wsStuck": "La connexion en direct tarde à s'ouvrir alors que le reste répond. Le navigateur la freine après plusieurs échecs de suite (par exemple pendant que Signal K redémarre après une mise à jour) ou pendant qu'un autre onglet Signal K se connecte. Si elle n'est pas revenue au bout d'une minute, rechargez cette page.",
       "tune.gain.ap.tack.delay.short": "Compte à rebours (secondes) entre l'appui sur VIRER et le début réel de la rotation.",
       "tune.gain.ap.tack.delay.long": "Augmentez pour prévenir l'équipage plus tôt. Mettez à zéro pour une exécution immédiate dès l'appui.",
       "tune.gain.ap.tack.threshold.short": "Jusqu'où au-delà du vent debout le pilote s'engage avant de considérer le virement terminé (%).",
@@ -8420,9 +8420,30 @@
           console.warn("[pypilot-newui] WS closed → this screen has no live data (controls disabled)");
         }
       } catch { /* silent */ }
-      setTimeout(connectSK, 2500);
+      setTimeout(_wsReconnectWhenUp, 2500);
     });
     ws.addEventListener("error", () => { try { sock.close(); } catch {} });
+  }
+  // Rev893 (Carlos 2026-12-11, after installing a version the visor sat on
+  // "WebSocket down", then on the long "the browser is holding it back"
+  // text, for about a minute): while Signal K restarts, every stream
+  // attempt is refused, and Firefox then holds new WebSockets to this host
+  // back for up to a minute after the server is up again (RFC 6455 4.1).
+  // Plain HTTP has no such delay: wait for it to answer, then open the
+  // stream once, so the failures never pile up.
+  let _wsWaitTimer = null;
+  async function _wsReconnectWhenUp() {
+    _wsWaitTimer = null;
+    if (_wsParked || (ws && ws.readyState <= 1)) return;   // parked, or the watchdog reopened it
+    let up = false;
+    try {
+      const sig = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(4000) : undefined;
+      const r = await fetch("/signalk", { cache: "no-store", signal: sig });
+      up = r.ok;
+    } catch { /* still down */ }
+    if (_wsParked || (ws && ws.readyState <= 1)) return;
+    if (up) connectSK();
+    else if (!_wsWaitTimer) _wsWaitTimer = setTimeout(_wsReconnectWhenUp, 2000);
   }
 
   // Rev556 (Carlos 2026-10-27, docs/_audit_data_flow_2026-10-27.md): a
