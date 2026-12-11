@@ -25706,7 +25706,10 @@
   function _refreshSetupBadges() {
     // Language
     try {
-      const code = localStorage.getItem(LANG_KEY) || (state.lang || "en");
+      // Rev897 (Carlos 2026-12-11, "dice English y me sale en español"):
+      // the card shows the language the page really uses. With no choice
+      // stored, that is the browser's language (currentLang), not English.
+      const code = currentLang();
       const label = _langLabel(code);
       const el = document.getElementById("setup-status-language");
       if (el) el.innerHTML = `${t("setup.status.language") || "Active:"} <b>${label}</b>`;
