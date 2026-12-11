@@ -28730,13 +28730,52 @@
     return wrap;
   }
   function _alEnsureAudioCtx() {
-    if (_al.audioCtx) return _al.audioCtx;
+    if (_al.audioCtx) {
+      // Rev900: a phone suspends it in the background; wake it on use.
+      try { if (_al.audioCtx.state === "suspended") _al.audioCtx.resume(); } catch { /* silent */ }
+      return _al.audioCtx;
+    }
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       _al.audioCtx = new AC();
     } catch { return null; }
     return _al.audioCtx;
+  }
+  // Rev900 (Carlos 2026-12-11, port QA: "no me suena en el telefono"): a
+  // phone browser only lets a page sound after a touch, and only if the
+  // audio starts inside one. Alarms speak and beep from timers, so on a
+  // phone they stayed silent (the Pi's Firefox has no such rule). The first
+  // touch or key of each page load wakes the alarm audio and says an empty,
+  // silent sentence, which unlocks the voice on iOS. An alarm before that
+  // first touch still cannot sound: the browser does not allow it.
+  {
+    let unlocked = false;
+    const unlock = () => {
+      if (unlocked) return;
+      unlocked = true;
+      try {
+        const ctx = _alEnsureAudioCtx();
+        if (ctx && ctx.state === "suspended") ctx.resume();
+      } catch { /* silent */ }
+      try {
+        if ("speechSynthesis" in window && !window.speechSynthesis.speaking) {
+          const u = new SpeechSynthesisUtterance(" ");
+          u.volume = 0;
+          window.speechSynthesis.speak(u);
+        }
+      } catch { /* silent */ }
+      for (const type of ["pointerup", "touchend", "mousedown", "keydown"]) {
+        document.removeEventListener(type, unlock, true);
+      }
+    };
+    for (const type of ["pointerup", "touchend", "mousedown", "keydown"]) {
+      document.addEventListener(type, unlock, { capture: true, passive: true });
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible" || !_al.audioCtx) return;
+      try { if (_al.audioCtx.state === "suspended") _al.audioCtx.resume(); } catch { /* silent */ }
+    });
   }
   function _alBeep(freq, durationMs, gain) {
     const ctx = _alEnsureAudioCtx();
