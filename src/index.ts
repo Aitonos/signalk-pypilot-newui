@@ -29,6 +29,7 @@ import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route
 import { adjustedFinalWindRad, vtStartRefusal } from "./virtual-tack";
 import { meanTrueWind, WindSample, VtTurnRecord } from "./vt-true-turn";
 import type { SoftStartRecord } from "./vt-soft-start";
+import { makeGnssNullFilter } from "./gnss-null-filter";
 import { backfillFromTrips, BACKFILL_VERSION as TACK_BACKFILL_VERSION } from "./tack-backfill";
 import { applyFirefoxFix, firefoxFixStatus } from "./firefox-fix";
 import { ServoHealthMonitor, ServoHealthSnapshot } from "./servo-health";
@@ -112,7 +113,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev905";
+const PLUGIN_REVISION = "Rev906";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -333,6 +334,9 @@ interface PluginProps {
   tackLeadDeg?: number;
   /** Rev905: soft start of a virtual tack from close-hauled (src/vt-soft-start.ts). */
   tackSoftStart?: boolean;
+  /** Rev906: main GPS provider ("maiana"); its null position/SOG/COG are
+   *  dropped so the backup GPS takes over (src/gnss-null-filter.ts). "" = off. */
+  gnssMainProvider?: string;
   /** Rev880 (P1): how far a virtual tack turns in compass mode. Since
    *  Rev890 always by the true wind (src/vt-true-turn.ts), with the apparent
    *  wind only as the automatic fallback; kept so tack configs stay comparable. */
@@ -413,6 +417,9 @@ module.exports = function (app: any) {
   // Rev97: Sensor Quality monitor. Reads freshness / Hz / jitter per
   // watched SK path from the same sampler tick as the historian.
   let sensorQuality: SensorQualityMonitor | null = null;
+  // Rev906: a main GPS without a fix gives way to the backup GPS.
+  const gnssNull = makeGnssNullFilter(() => props?.gnssMainProvider || "", () => app.selfContext || "vessels.self");
+  let gnssNullUnregister: (() => void) | null = null;
   // Rev99: Servo Health monitor. Learns a baseline current from the
   // first ~5-10 min of engaged navigation and grades subsequent draws.
   let servoHealth: ServoHealthMonitor | null = null;
@@ -1449,6 +1456,13 @@ module.exports = function (app: any) {
         app.setPluginStatus("Boat PINs forgotten (saved to boat-pins.json.bak) - create a new master PIN from Setup");
       }
       void _boatPinOf();
+      // Rev906: before Signal K's source priority (registerDeltaInputHandler
+      // runs ahead of it). Always registered so the providers that publish
+      // the position are known; it changes nothing while the option is off.
+      if (gnssNullUnregister) { try { gnssNullUnregister(); } catch { /* silent */ } gnssNullUnregister = null; }
+      if (typeof (app as any).registerDeltaInputHandler === "function") {
+        try { gnssNullUnregister = (app as any).registerDeltaInputHandler(gnssNull.handler); } catch (e: any) { app.debug?.(`[gnss-null] ${e?.message || e}`); }
+      }
       // Rev817 (Carlos 2026-11-30: "¿no se aprobaba solo?"): the visor's first
       // check offers "enter the boat PIN" or "carry on as a guest (view
       // only)". A boat PIN approves THIS visor in Signal K read/write and
@@ -2185,6 +2199,7 @@ module.exports = function (app: any) {
     },
 
     stop: () => {
+      if (gnssNullUnregister) { try { gnssNullUnregister(); } catch { /* silent */ } gnssNullUnregister = null; }   // Rev906
       if (client) {
         try { client.stop(); } catch { /* defensive */ }
         client = null;
@@ -5324,6 +5339,10 @@ module.exports = function (app: any) {
           rollFfTwaGateDeg: props.rollFfTwaGateDeg ?? 90,
           leewayAdjustment: props.leewayAdjustment ?? 0,
           failSafeBspKn: props.failSafeBspKn ?? 0,
+          // Rev906: main GPS whose empty values give way to the backup
+          gnssMainProvider: props.gnssMainProvider || "",
+          gnssProviders: gnssNull.seenProviders(),
+          gnssNullStats: gnssNull.stats(),
           bspSource: _lastBspSource,
           tackCatchupDeg: props.tackCatchupDeg ?? 0,
           tackCatchupTauSec: props.tackCatchupTauSec ?? 6,
@@ -5402,6 +5421,11 @@ module.exports = function (app: any) {
         // Rev299 (H2): failsafe boat speed. Clamped 0..15 kn; 0 = disabled.
         if (typeof b.failSafeBspKn === "number") {
           patch.failSafeBspKn = clampNumber(b.failSafeBspKn, 0, 15, 0);
+        }
+        // Rev906: a provider id (letters, digits, - _ space), "" = off.
+        if (typeof b.gnssMainProvider === "string") {
+          const v = b.gnssMainProvider.trim();
+          if (v === "" || /^[\w \-]{1,64}$/.test(v)) patch.gnssMainProvider = v;
         }
         // Rev299 (I2): tack catch-up knobs.
         if (typeof b.tackCatchupDeg === "number") {
@@ -6741,6 +6765,7 @@ module.exports = function (app: any) {
       // Rev299 (H2): failsafe boat speed in knots. Clamped 0..15;
       // 0 = disabled. Practical range 3..8 kn for a cruising keelboat.
       failSafeBspKn: clampNumber(options.failSafeBspKn, 0, 15, 0),
+      gnssMainProvider: typeof options.gnssMainProvider === "string" ? options.gnssMainProvider.trim().slice(0, 64) : "",   // Rev906
       // Rev299 (I2): tack catch-up. Peak 0..15Â° (0 disables); tau
       // 1..15 s. Defaults keep the module inert; sailor opts in
       // after sea trial validation.

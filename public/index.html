@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev905" />
+  <link rel="stylesheet" href="style.css?v=Rev906" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -2342,6 +2342,16 @@
       <div class="setup-block" data-setup-order="110" data-block-key="paths">
         <div class="section-title" data-i18n="setup.paths.title">Data published to Signal K</div>
         <div class="setup-block-status" id="setup-status-paths"></div>
+        <!-- Rev906: the main GPS whose empty values (no fix) give way to the backup GPS. -->
+        <div class="conn-sub" id="gnss-main-card">
+          <div class="conn-sub-title" data-i18n="gnss.title">Main GPS</div>
+          <div class="smart-fn">
+            <div class="hint" data-i18n="gnss.hint"></div>
+            <div class="row smart-opts-inline"><select id="gnss-main"></select></div>
+            <div class="hint" id="gnss-main-stats"></div>
+            <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="gnss.more"></div></details>
+          </div>
+        </div>
         <div id="paths-mount"></div>
       </div>
     </section>
@@ -3252,6 +3262,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev905"></script>
+  <script src="app.js?v=Rev906"></script>
 </body>
 </html>

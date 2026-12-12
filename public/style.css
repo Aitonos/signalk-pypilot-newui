@@ -5671,6 +5671,8 @@ div.smart-fn-name { padding: 2px 0; }
 @media (max-width: 560px) {
   :is(#tab-setup [data-block-key="smartpilot"], body > [data-block-key="smartpilot"]) .smart-opts .row { grid-template-columns: 1fr; gap: 4px; }
 }
+/* Rev906: the main GPS selector in Setup > Data published to Signal K. */
+#tab-setup [data-block-key="paths"] .smart-opts-inline select { width: 100%; min-height: 40px; max-width: 520px; }
 .smart-more { margin-top: 4px; }
 .smart-more > summary { cursor: pointer; font-size: 13px; color: var(--fg-dim); padding: 4px 0; }
 .smart-now:empty { display: none; }

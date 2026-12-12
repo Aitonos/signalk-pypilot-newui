@@ -663,6 +663,13 @@
       "smart.title":               "Smart Pilot",
       "sp.hint": "These are the functions the plugin adds on top of pypilot, grouped in five chapters. Each one says what it does, its settings sit underneath, and \"How it works\" gives the detail. Changes are saved automatically.",
       "sp.more": "How it works",
+      "gnss.title": "Main GPS",
+      "gnss.hint": "If your main GPS loses its fix it keeps sending empty values, and Signal K does not switch to the backup GPS. Choose the main GPS here so its empty values are set aside and the backup takes over. Off by default.",
+      "gnss.more": "Signal K picks a GPS by the order set in its admin (Source Priorities) and only moves to the next one when the first stops talking. A GPS without a fix still talks: it sends position, speed and course empty. With a main GPS chosen here, those empty values (and its clock, when it has no position) are set aside before Signal K sees them, so the main GPS counts as silent and the backup takes over after the wait set in Source Priorities. When the fix comes back, the main GPS takes over again at once. The order itself is still set in Source Priorities.",
+      "gnss.off": "Off",
+      "gnss.stats.none": "No empty values set aside so far.",
+      "gnss.stats.n": "Empty values set aside: {n} (last at {t}).",
+      "gnss.saveFail": "Not saved",
       "sp.c1": "Auto profile by wind strength",
       "sp.c2": "Tacks",
       "sp.c2note": "These functions only work with AUTOWIND. In wind and true wind modes, the pilot tacks the way pypilot does out of the box.",
@@ -2591,6 +2598,13 @@
       "smart.title":               "Piloto Inteligente",
       "sp.hint": "Aquí están las funciones que el plugin añade a pypilot, agrupadas en cinco capítulos. Cada una explica lo que hace, debajo tiene sus ajustes y en «Cómo funciona» encontrarás el detalle. Los cambios se guardan solos.",
       "sp.more": "Cómo funciona",
+      "gnss.title": "GPS principal",
+      "gnss.hint": "Si tu GPS principal pierde el fix sigue enviando valores vacíos, y Signal K no pasa al GPS de reserva. Elige aquí el GPS principal para que sus valores vacíos se descarten y entre el de reserva. Apagado de serie.",
+      "gnss.more": "Signal K elige el GPS por el orden fijado en su admin (Source Priorities) y solo pasa al siguiente cuando el primero deja de hablar. Un GPS sin fix sigue hablando: manda la posición, la velocidad y el rumbo vacíos. Con un GPS principal elegido aquí, esos valores vacíos (y su hora, cuando no tiene posición) se descartan antes de que Signal K los vea, así que el principal cuenta como callado y entra el de reserva tras la espera fijada en Source Priorities. Cuando vuelve el fix, el principal manda de nuevo al instante. El orden se sigue fijando en Source Priorities.",
+      "gnss.off": "Apagado",
+      "gnss.stats.none": "Sin valores vacíos descartados por ahora.",
+      "gnss.stats.n": "Valores vacíos descartados: {n} (el último a las {t}).",
+      "gnss.saveFail": "No guardado",
       "sp.c1": "Auto perfil por intensidad de viento",
       "sp.c2": "Viradas",
       "sp.c2note": "Estas funciones solo actúan con AUTOWIND. En modo viento y en viento real, el piloto vira como pypilot de serie.",
@@ -4627,6 +4641,13 @@
       "smart.title": "Intelligenter Pilot",
       "sp.hint": "Hier findest du die Funktionen, die das Plugin zu pypilot hinzufügt, in fünf Kapiteln. Jede Funktion erklärt, was sie tut, darunter stehen ihre Einstellungen, und unter „So funktioniert es“ findest du die Details. Änderungen werden automatisch gespeichert.",
       "sp.more": "So funktioniert es",
+      "gnss.title": "Haupt-GPS",
+      "gnss.hint": "Verliert dein Haupt-GPS den Fix, sendet es weiter leere Werte, und Signal K wechselt nicht zum Reserve-GPS. Wähle hier das Haupt-GPS, damit seine leeren Werte verworfen werden und das Reserve-GPS übernimmt. Standardmäßig aus.",
+      "gnss.more": "Signal K wählt das GPS nach der Reihenfolge in seinem Admin (Source Priorities) und wechselt erst zum nächsten, wenn das erste verstummt. Ein GPS ohne Fix sendet weiter: Position, Geschwindigkeit und Kurs leer. Mit einem hier gewählten Haupt-GPS werden diese leeren Werte (und seine Uhrzeit, wenn es keine Position hat) verworfen, bevor Signal K sie sieht. So gilt das Haupt-GPS als stumm, und das Reserve-GPS übernimmt nach der Wartezeit aus Source Priorities. Kommt der Fix zurück, übernimmt das Haupt-GPS sofort wieder. Die Reihenfolge selbst stellst du weiter in Source Priorities ein.",
+      "gnss.off": "Aus",
+      "gnss.stats.none": "Bisher keine leeren Werte verworfen.",
+      "gnss.stats.n": "Verworfene leere Werte: {n} (zuletzt um {t}).",
+      "gnss.saveFail": "Nicht gespeichert",
       "sp.c1": "Automatisches Profil nach Windstärke",
       "sp.c2": "Wenden",
       "sp.c2note": "Diese Funktionen wirken nur mit AUTOWIND. In den Modi Wind und wahrer Wind wendet der Pilot so, wie pypilot es ab Werk tut.",
@@ -6529,6 +6550,13 @@
       "smart.title": "Pilote intelligent",
       "sp.hint": "Voici les fonctions que le plugin ajoute à pypilot, regroupées en cinq chapitres. Chacune explique ce qu'elle fait, ses réglages sont juste en dessous et « Comment ça marche » donne le détail. Les changements s'enregistrent automatiquement.",
       "sp.more": "Comment ça marche",
+      "gnss.title": "GPS principal",
+      "gnss.hint": "Si votre GPS principal perd le fix, il continue d'envoyer des valeurs vides et Signal K ne passe pas au GPS de secours. Choisissez ici le GPS principal pour que ses valeurs vides soient écartées et que le secours prenne le relais. Désactivé par défaut.",
+      "gnss.more": "Signal K choisit le GPS selon l'ordre réglé dans son admin (Source Priorities) et ne passe au suivant que lorsque le premier se tait. Un GPS sans fix parle encore : il envoie la position, la vitesse et la route vides. Avec un GPS principal choisi ici, ces valeurs vides (et son heure, quand il n'a pas de position) sont écartées avant que Signal K ne les voie : le principal compte comme muet et le secours prend le relais après l'attente réglée dans Source Priorities. Quand le fix revient, le principal reprend aussitôt. L'ordre lui-même se règle toujours dans Source Priorities.",
+      "gnss.off": "Désactivé",
+      "gnss.stats.none": "Aucune valeur vide écartée pour l'instant.",
+      "gnss.stats.n": "Valeurs vides écartées : {n} (dernière à {t}).",
+      "gnss.saveFail": "Non enregistré",
       "sp.c1": "Profil auto selon la force du vent",
       "sp.c2": "Virements",
       "sp.c2note": "Ces fonctions n'agissent qu'avec AUTOWIND. En modes vent et vent réel, le pilote vire comme pypilot d'origine.",
@@ -22765,11 +22793,58 @@
       box.style.display = on ? "" : "none";
     });
   }
+  // Rev906: Setup > Data published to Signal K > Main GPS. The list is the
+  // providers seen publishing our position; "" = off.
+  function _gnssMainRender(j) {
+    const sel = document.getElementById("gnss-main");
+    const statsEl = document.getElementById("gnss-main-stats");
+    if (!sel) return;
+    const cur = typeof j.gnssMainProvider === "string" ? j.gnssMainProvider : "";
+    const list = Array.isArray(j.gnssProviders) ? j.gnssProviders.slice() : [];
+    if (cur && !list.includes(cur)) list.push(cur);
+    sel.innerHTML = "";
+    const off = document.createElement("option");
+    off.value = ""; off.textContent = t("gnss.off") || "Off";
+    sel.appendChild(off);
+    for (const p of list) {
+      const o = document.createElement("option");
+      o.value = p; o.textContent = p;
+      sel.appendChild(o);
+    }
+    sel.value = cur;
+    sel.dataset.saved = cur;
+    if (statsEl) {
+      const st = j.gnssNullStats || {};
+      if (!cur) statsEl.textContent = "";
+      else if (!st.dropped) statsEl.textContent = t("gnss.stats.none") || "";
+      else statsEl.textContent = (t("gnss.stats.n") || "{n}").replace("{n}", st.dropped).replace("{t}", st.lastDroppedTs ? _fmtStampShort(st.lastDroppedTs) : "-");
+    }
+    if (!sel.dataset.wired) {
+      sel.dataset.wired = "1";
+      sel.addEventListener("change", async () => {
+        const v = sel.value;
+        try {
+          const r = await skFetch(`/plugins/${PLUGIN_ID}/supervisor/config`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ gnssMainProvider: v }),
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          sel.dataset.saved = v;
+          _smartLoadConfig();
+        } catch (e) {
+          sel.value = sel.dataset.saved || "";
+          if (statsEl) statsEl.textContent = (t("gnss.saveFail") || "Not saved") + ": " + (e && e.message ? e.message : e);
+        }
+      });
+    }
+  }
   async function _smartLoadConfig() {
     try {
       const r = await skFetch(`/plugins/${PLUGIN_ID}/supervisor/config`);
       if (!r.ok) return;
       const j = await r.json();
+      try { _gnssMainRender(j); } catch { /* silent */ }
       const cb1 = document.getElementById("smart-auto-profile-enabled");
       const cb2 = document.getElementById("smart-auto-disengage-enabled");
       const ss  = document.getElementById("smart-gust-strategy");
