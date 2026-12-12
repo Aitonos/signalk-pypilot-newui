@@ -4789,14 +4789,35 @@ body.pypilot-offline.pypilot-offline-dismissed #pypilot-offline-banner { display
   border: 0;
   display: block;
 }
+/* Rev903 (Carlos 2026-12-12): the chrome sat in the frame's top-right
+   corner, under the page's fullscreen button (#fs-toggle) once maximized,
+   and over Freeboard's own right-hand toolbar, so its x read like the x of
+   Freeboard's dialogs. It now sits left of that toolbar (~47 px wide):
+   clear of #fs-toggle at any size, nothing of Freeboard or AnchorWatch
+   under it (AnchorWatch: its title bar). */
 .freeboard-embed-chrome {
   position: absolute;
   top: 6px;
-  right: 10px;
+  right: 56px;
   z-index: 2;
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
+/* Our close is the visor's close (.popup-close look: solid red, white
+   glyph), so it is never mistaken for a Freeboard or AnchorWatch x. Scoped
+   to the chrome: .rose-corner-btn shares .freeboard-embed-btn. */
+.freeboard-embed-chrome .freeboard-embed-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 20px;
+}
+.freeboard-embed-chrome .freeboard-embed-close {
+  background: var(--engaged, #ff3b30);
+  border: none;
+  font-weight: 900;
+}
+.freeboard-embed-chrome .freeboard-embed-close:hover { background: var(--engaged, #ff3b30); filter: brightness(1.1); }
 .freeboard-embed-btn {
   background: rgba(0, 0, 0, 0.65);
   color: #fff;

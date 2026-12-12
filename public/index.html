@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev902" />
+  <link rel="stylesheet" href="style.css?v=Rev903" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -209,14 +209,14 @@
           <div class="freeboard-embed" id="mareas-embed" hidden>
             <div class="freeboard-embed-chrome">
               <button type="button" class="freeboard-embed-btn" id="mareas-embed-max" aria-label="Maximize" title="Maximize">⤢</button>
-              <button type="button" class="freeboard-embed-btn" id="mareas-embed-close" aria-label="Close" title="Close">×</button>
+              <button type="button" class="freeboard-embed-btn freeboard-embed-close" id="mareas-embed-close" aria-label="Close" title="Close">×</button>
             </div>
             <iframe id="mareas-embed-iframe" title="AnchorWatch Pro"></iframe>
           </div>
           <div class="freeboard-embed" id="freeboard-embed" hidden>
             <div class="freeboard-embed-chrome">
               <button type="button" class="freeboard-embed-btn" id="freeboard-embed-max" aria-label="Maximize" title="Maximize">⤢</button>
-              <button type="button" class="freeboard-embed-btn" id="freeboard-embed-close" aria-label="Close" title="Close">×</button>
+              <button type="button" class="freeboard-embed-btn freeboard-embed-close" id="freeboard-embed-close" aria-label="Close" title="Close">×</button>
             </div>
             <iframe id="freeboard-embed-iframe" title="Freeboard-SK"></iframe>
           </div>
@@ -3244,6 +3244,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev902"></script>
+  <script src="app.js?v=Rev903"></script>
 </body>
 </html>
