@@ -31,6 +31,10 @@ import {
   accumulateTackAdjust,
 } from "./virtual-tack";
 import { TrueWindMean, TrueTurnPlan, WindSample, VtTurnRecord, planTrueTurn, chooseTurn, turnRecord, trueFromApparent } from "./vt-true-turn";
+import {
+  SoftStartExit, SoftStartRecord, SOFT_START_CONFIRM_MS, SOFT_START_HEADING_MAX_AGE_MS,
+  softStartCheck, softStartTargetRad, signedTurnDeg, softStartExit, commandMatches, emptySoftStartRecord,
+} from "./vt-soft-start";
 
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
@@ -240,6 +244,9 @@ export class AutopilotProvider {
   vtTurnTrue?: () => boolean;
   vtTrueWind?: () => TrueWindMean | null;
   vtWindSample?: () => WindSample | null;
+  /** Rev905 (src/vt-soft-start.ts): the switch "soft start of the tack"
+   *  (with AUTOWIND). Wired by index.ts; off when not wired. */
+  vtSoftStart?: () => boolean;
   /** Rev508: any engage / disengage order through this provider. */
   onAppEngageOrder?: () => void;
 
@@ -1503,6 +1510,98 @@ export class AutopilotProvider {
       // (option A, confirmed by Carlos — no 500 ms tick).
       publishRemaining(this._readHeadingRad());
 
+      // ─── Rev905: soft start (src/vt-soft-start.ts) ───
+      // A tack from close-hauled first aims SOFT_START_DEG past the bow
+      // (a small feed-forward kick), then the final heading once the bow
+      // has turned 10 deg or after 2.5 s. One extra write; skipped (and the
+      // reason kept) whenever a condition is missing.
+      let softRec: SoftStartRecord | null = null;
+      let softConfirmPending = false;
+      let softSecondWriteTs = 0;
+      const softSign = Math.sign(geometry.deltaHRad) || 1;
+      const softRate = (): number | null => {
+        const v = (this.client as any).getSensor ? (this.client as any).getSensor("imu.headingrate", 1000) : null;
+        return typeof v === "number" && Number.isFinite(v) ? Math.round(softSign * v * 10) / 10 : null;
+      };
+      {
+        const hdgFresh = (): number | null => {
+          const v = (this.client as any).getSensor ? (this.client as any).getSensor("imu.heading", SOFT_START_HEADING_MAX_AGE_MS) : null;
+          return typeof v === "number" && Number.isFinite(v) ? v * DEG_TO_RAD : null;
+        };
+        let enabled = false;
+        try { enabled = !!this.vtSoftStart?.(); } catch { enabled = false; }
+        let wind: TrueWindMean | null = null;
+        if (enabled) { try { wind = this.vtTrueWind?.() ?? null; } catch { wind = null; } }
+        const h0 = hdgFresh();
+        const r1 = (v: number) => Math.round(v * 10) / 10;
+        softRec = {
+          ...emptySoftStartRecord(),
+          twaDeg: wind ? r1(wind.twaDeg) : null,
+          twsKn: wind ? r1(wind.twsKn) : null,
+          vKn: wind ? r1(wind.vKn) : null,
+        };
+        if (this._virtualTack && this._virtualTack.id === vtId) this._virtualTack.softStart = softRec;
+        const check = softStartCheck({
+          enabled,
+          kind: geometry.maneuverKind,
+          steps: remainingIntermediates.length,
+          wind,
+          headingFresh: h0 !== null,
+        });
+        if (!check.ok) {
+          softRec.skip = check.skip;
+          if (check.skip !== "off") {
+            // eslint-disable-next-line no-console
+            console.log(`[virtual-tack ${vtId}] soft start skipped: ${check.skip}`);
+          }
+        } else if (h0 !== null) {
+          softRec.on = true;
+          const firstRad = softStartTargetRad(h0, softSign);
+          // every write checks the tack is still ours, running and engaged
+          const softWanted = (): boolean => sessionAlive() && !!this.data.engaged
+            && this._virtualTack!.phase === "turning";
+          const t0 = Date.now();
+          const seenAdj = curAdjustVersion();
+          // eslint-disable-next-line no-console
+          console.log(`[virtual-tack ${vtId}] soft start: first target ${(firstRad * RAD_TO_DEG).toFixed(1)}deg (bow ${(h0 * RAD_TO_DEG).toFixed(1)}deg)`);
+          try { await this.setTarget(firstRad, true, softWanted); } catch (e) { checkCancelled(); throw e; }
+          checkCancelled();
+          let exit: SoftStartExit | null = null;
+          let turned: number | null = 0;
+          while (exit === null) {
+            await sleep(100);
+            checkCancelled();
+            if (curAdjustVersion() !== seenAdj) { exit = "adjust"; break; }
+            const h = hdgFresh();
+            turned = h === null ? null : signedTurnDeg(h0, h, softSign);
+            if (h !== null) publishRemaining(h);
+            exit = softStartExit({ turnedDeg: turned, elapsedMs: Date.now() - t0 });
+          }
+          softRec.exit = exit;
+          softRec.ms = Date.now() - t0;
+          softRec.turnedDeg = turned === null ? null : r1(turned);
+          softRec.rateBeforeDps = softRate();
+          softConfirmPending = true;
+          // eslint-disable-next-line no-console
+          console.log(`[virtual-tack ${vtId}] soft start: final heading now (${exit}, ${softRec.ms} ms, turned ${softRec.turnedDeg ?? "-"}deg)`);
+          if (exit === "adjust") {
+            // the sailor nudged the destination: aim the final at the new one
+            const hNow = this._readHeadingRad();
+            if (hNow !== null) {
+              remainingIntermediates = recomputeRemainingIntermediates({
+                hNowRad: hNow,
+                finalCompassTargetRad: finalCompass(),
+                originalDeltaSign: Math.sign(geometry.deltaHRad),
+                lastLeg: true,
+              });
+            } else {
+              remainingIntermediates[remainingIntermediates.length - 1] = finalCompass();
+            }
+            seenAdjustVersion = curAdjustVersion();
+          }
+        }
+      }
+
       while (remainingIntermediates.length > 0) {
         checkCancelled();
         this._virtualTack!.stepIndex = stepCounter;
@@ -1510,6 +1609,32 @@ export class AutopilotProvider {
         const stepTargetRad = remainingIntermediates[0];
         await this.setTarget(stepTargetRad, true);
         checkCancelled();
+        // Rev905: after the soft start, pypilot has to echo the final heading
+        // (1.5 s, one rewrite). Not echoed = the boat would stay pointing
+        // near the wind: the tack fails, which warns the crew by voice.
+        if (softConfirmPending) {
+          softConfirmPending = false;
+          softSecondWriteTs = Date.now();
+          const echoed = async (): Promise<boolean> => {
+            const t0 = Date.now();
+            while (Date.now() - t0 < SOFT_START_CONFIRM_MS) {
+              if (commandMatches(((this.client as any).getValues?.() || {})["ap.heading_command"], stepTargetRad)) return true;
+              await sleep(100);
+              checkCancelled();
+            }
+            return false;
+          };
+          let ok = await echoed();
+          if (!ok) {
+            // eslint-disable-next-line no-console
+            console.log(`[virtual-tack ${vtId}] soft start: final heading not echoed, rewriting`);
+            await this.setTarget(stepTargetRad, true);
+            checkCancelled();
+            ok = await echoed();
+          }
+          if (softRec) softRec.confirmed = ok;
+          if (!ok) throw new Error("virtual-tack: pypilot did not confirm the final heading after the soft start");
+        }
         // Rev874/Rev875: lead target on the last leg of a tack (see
         // vtLeadDeg), reworked after the GPT + Gemini review:
         //  - remaining turn WITH SIGN in the turn's direction; reached or
@@ -1546,6 +1671,9 @@ export class AutopilotProvider {
         while (true) {
           const hNow = this._readHeadingRad();
           publishRemaining(hNow);
+          if (softRec && softRec.on && softRec.rateAfterDps === null && softSecondWriteTs && Date.now() - softSecondWriteTs >= 1000) {
+            softRec.rateAfterDps = softRate();   // Rev905: the turn 1 s after the final heading
+          }
           // Rev812 (Gemini #4, SAFETY): with no fresh heading the loop had no
           // way out (the stuck check needs a heading). Lost for 5 s = fail.
           if (hNow !== null) lastFreshHeadingTs = Date.now();

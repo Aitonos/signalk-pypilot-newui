@@ -688,6 +688,9 @@
       "sp.lead.name": "Keep turning through the wind",
       "sp.lead.hint": "Without this, the pilot eases the helm when the bow reaches the wind and the turn stalls there. With it, the course the pilot steers to stays ahead of the bow, so the helm keeps pushing onto the new tack.",
       "sp.lead.more": "If the boat goes past the final course, it only bears away a little on the new tack, which costs little. Stopping head to wind, on the other hand, costs a lot.",
+      "sp.soft.name": "Soft start of the tack",
+      "sp.soft.hint": "The pilot puts on a little helm first and the rest a couple of seconds later, so the boat keeps more speed through the tack. Only from close-hauled, with 8 knots of true wind or more and the boat at 4 knots or more.",
+      "sp.soft.more": "Based on measurements of 165 tacks on a 10 m cruising yacht: starting with a little helm and adding more as the bow turns kept the most speed. The pilot first steers 25° past the bow, then the final course once the bow has turned 10° or after 2.5 seconds. If the pilot does not confirm the final course, the tack fails and you hear \"Tack failed\": take the helm. The tack history keeps tacks with and without it apart, so you can compare them.",
       "sp.ah.hint": "If a header is about to back the genoa, the pilot bears away hard for a moment and then comes back to your angle. Try it on \"Warn only\" first.",
       "sp.ah.off": "Off",
       "sp.ah.shadow": "Warn only (test)",
@@ -2613,6 +2616,9 @@
       "sp.lead.name": "Seguir girando al pasar proa al viento",
       "sp.lead.hint": "Sin esta función, el piloto afloja el timón cuando la proa llega al viento y el giro se queda ahí. Con ella, el rumbo que manda el piloto va por delante de la proa, así que el timón sigue empujando hasta la amura nueva.",
       "sp.lead.more": "Si el barco se pasa del rumbo final, solo arriba un poco en la amura nueva, y eso cuesta poco. Quedarse proa al viento, en cambio, cuesta mucho.",
+      "sp.soft.name": "Arranque suave de la virada",
+      "sp.soft.hint": "El piloto mete primero poco timón y el resto un par de segundos después, así el barco conserva más velocidad al virar. Solo desde ceñida, con 8 nudos de viento real o más y el barco a 4 nudos o más.",
+      "sp.soft.more": "Se basa en las mediciones de 165 viradas de un crucero de 10 m: empezar con poco timón y meter más a medida que gira la proa fue lo que más velocidad conservó. El piloto pide primero un rumbo 25° más allá de la proa y después el rumbo final, cuando la proa ha girado 10° o a los 2,5 segundos. Si el piloto no confirma el rumbo final, la virada falla y oirás «Virada fallida»: coge el timón. El historial de viradas separa las viradas con y sin esta función, para que puedas compararlas.",
       "sp.ah.hint": "Si una rolada va a acuartelar el génova, el piloto arriba de golpe un momento y después vuelve a tu ángulo. Pruébala primero en «Solo avisar».",
       "sp.ah.off": "Apagado",
       "sp.ah.shadow": "Solo avisar (prueba)",
@@ -4646,6 +4652,9 @@
       "sp.lead.name": "Durch den Wind weiterdrehen",
       "sp.lead.hint": "Ohne diese Funktion nimmt der Pilot Ruder weg, sobald der Bug im Wind steht, und die Drehung bleibt dort hängen. Mit ihr liegt der Kurs, den der Pilot ansteuert, vor dem Bug, sodass das Ruder bis auf den neuen Bug weiterdrückt.",
       "sp.lead.more": "Schießt das Boot über den Endkurs hinaus, fällt es auf dem neuen Bug nur etwas ab, und das kostet wenig. Im Wind stehen zu bleiben kostet dagegen viel.",
+      "sp.soft.name": "Sanfter Wendebeginn",
+      "sp.soft.hint": "Der Pilot legt zuerst wenig Ruder und den Rest ein paar Sekunden später, so behält das Boot in der Wende mehr Fahrt. Nur am Wind, ab 8 Knoten wahrem Wind und ab 4 Knoten Bootsgeschwindigkeit.",
+      "sp.soft.more": "Grundlage sind Messungen von 165 Wenden einer 10-m-Fahrtenyacht: Mit wenig Ruder anfangen und mehr geben, während der Bug dreht, hielt die meiste Fahrt. Der Pilot steuert zuerst einen Kurs 25° über den Bug hinaus an und dann den Endkurs, sobald der Bug 10° gedreht hat oder nach 2,5 Sekunden. Bestätigt der Pilot den Endkurs nicht, schlägt die Wende fehl und du hörst „Wende misslungen“: Übernimm das Ruder. Der Wendenverlauf führt Wenden mit und ohne diese Funktion getrennt, damit du sie vergleichen kannst.",
       "sp.ah.hint": "Droht ein Dreher die Genua back zu legen, fällt der Pilot kurz kräftig ab und kehrt dann zu deinem Winkel zurück. Teste es zuerst mit „Nur warnen“.",
       "sp.ah.off": "Aus",
       "sp.ah.shadow": "Nur warnen (Test)",
@@ -6545,6 +6554,9 @@
       "sp.lead.name": "Continuer à tourner face au vent",
       "sp.lead.hint": "Sans cette fonction, le pilote relâche la barre quand l'étrave arrive face au vent et le virement s'arrête là. Avec elle, le cap visé par le pilote reste en avant de l'étrave, si bien que la barre continue de pousser jusqu'au nouveau bord.",
       "sp.lead.more": "Si le bateau dépasse le cap final, il abat juste un peu sur le nouveau bord, ce qui coûte peu. Rester bout au vent, en revanche, coûte cher.",
+      "sp.soft.name": "Départ en douceur du virement",
+      "sp.soft.hint": "Le pilote met d'abord un peu de barre, puis le reste quelques secondes plus tard : le bateau garde ainsi plus de vitesse dans le virement. Seulement au près, avec 8 nœuds de vent réel ou plus et un bateau à 4 nœuds ou plus.",
+      "sp.soft.more": "D'après les mesures de 165 virements d'un voilier de croisière de 10 m : commencer avec peu de barre puis en ajouter à mesure que l'étrave tourne est ce qui a gardé le plus de vitesse. Le pilote vise d'abord un cap 25° au-delà de l'étrave, puis le cap final dès que l'étrave a tourné de 10° ou au bout de 2,5 secondes. Si le pilote ne confirme pas le cap final, le virement échoue et vous entendez « Virement raté » : prenez la barre. L'historique des virements sépare les virements avec et sans cette fonction, pour que vous puissiez les comparer.",
       "sp.ah.hint": "Si une refusante va mettre le génois à contre, le pilote abat franchement un instant, puis revient à votre angle. Essayez-la d'abord sur « Avertir seulement ».",
       "sp.ah.off": "Désactivé",
       "sp.ah.shadow": "Avertir seulement (essai)",
@@ -15242,6 +15254,7 @@
       if (st.tackExitEnabled) parts.push((es ? "salida " : "exit ") + (st.tackExitMode === "manual" ? `${st.tackExitAwaDeg}°` : `auto ≥${st.tackExitAwaDeg}°`));
       else parts.push(es ? "sin salida" : "no exit");
       if (st.tackLeadDeg) parts.push((es ? "proa " : "bow ") + st.tackLeadDeg + "°");
+      if (st.tackSoftStart) parts.push(es ? "arranque suave" : "soft start");   // Rev905
       if (st.tackTurnWind !== "true") parts.push(es ? "giro por viento aparente" : "apparent-wind turn");   // Rev890: true wind is the only turn now
       parts.push((es ? "antirrolada " : "anti-header ") + (st.antiHeaderMode || "off"));
       return parts.join(" · ");
@@ -22735,6 +22748,8 @@
     if (em) em.value = j.tackExitMode === "manual" ? "manual" : "auto";
     fill("smart-ch-exit-pct", range(75, 95, 5), (v) => t("smart.ch.exit.pctOpt").replace("{n}", v), j.tackExitRecoverPct ?? 85);
     fill("smart-ch-lead", [0, 30, 45, 60], (v) => (v === 0 ? t("smart.ch.leadOff") : t("smart.ch.leadOpt").replace("{n}", v)), j.tackLeadDeg ?? 0);   // Rev874
+    const ss = document.getElementById("smart-ch-soft");   // Rev905
+    if (ss) ss.checked = j.tackSoftStart === true;
     const m = document.getElementById("smart-ch-ah-mode");
     if (m) m.value = j.antiHeaderMode || "shadow";
     fill("smart-ch-ah-crit", range(15, 30, 1), (v) => `${v}°`, j.antiHeaderCriticalDeg ?? 20);
@@ -22875,6 +22890,7 @@
       tackExitRecoverPct: Number(document.getElementById("smart-ch-exit-pct")?.value) || 85,
       antiHeaderMode:     document.getElementById("smart-ch-ah-mode")?.value || "shadow",
       tackLeadDeg:        Number(document.getElementById("smart-ch-lead")?.value) || 0,   // Rev874
+      tackSoftStart:      !!document.getElementById("smart-ch-soft")?.checked,   // Rev905
       antiHeaderCriticalDeg: Number(document.getElementById("smart-ch-ah-crit")?.value) || 20,
       antiHeaderKickDeg:  Number(document.getElementById("smart-ch-ah-kick")?.value) || 20,
       autoDisengageOnLostAuthority: !!document.getElementById("smart-auto-disengage-enabled")?.checked,
@@ -22911,7 +22927,7 @@
       // Rev865: close-hauled helpers; and the stuck-pilot switch, which was
       // never wired (changing it did not save).
       "smart-ch-exit-enabled", "smart-ch-exit-mode", "smart-ch-exit-awa", "smart-ch-exit-pct",
-      "smart-ch-ah-mode", "smart-ch-ah-crit", "smart-ch-ah-kick", "smart-ch-lead",
+      "smart-ch-ah-mode", "smart-ch-ah-crit", "smart-ch-ah-kick", "smart-ch-lead", "smart-ch-soft",
       "smart-steer-recovery-enabled",
       "smart-auto-profile-enabled",
       "smart-auto-profile-light",

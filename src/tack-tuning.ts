@@ -31,6 +31,8 @@ export const TACK_TUNING_FIELDS = [
   "tackLeadDeg", "antiHeaderMode", "antiHeaderCriticalDeg", "antiHeaderKickDeg",
   // Rev880 (P1): turn by the apparent or by the true wind
   "tackTurnWind",
+  // Rev905: soft start of the tack (src/vt-soft-start.ts)
+  "tackSoftStart",
 ] as const;
 export type TackTuningField = typeof TACK_TUNING_FIELDS[number];
 
@@ -39,6 +41,7 @@ export type TackTuningField = typeof TACK_TUNING_FIELDS[number];
  *  configuration id does not change; a restore puts that value back. */
 export const TACK_FIELD_BASELINE: Partial<Record<TackTuningField, unknown>> = {
   tackTurnWind: "apparent",
+  tackSoftStart: false,
 };
 
 export interface TackConfig {

@@ -23,6 +23,7 @@
  */
 
 import type { VtTurnRecord } from "./vt-true-turn";
+import type { SoftStartRecord } from "./vt-soft-start";
 
 export type WindMode = "wind" | "true wind";
 
@@ -101,6 +102,9 @@ export interface VirtualTackState {
    *  sailed, and the wind at the return to wind mode. Apparent wind mode
    *  only; null otherwise. */
   turn: VtTurnRecord | null;
+  /** Rev905: soft start of a tack from close-hauled (src/vt-soft-start.ts):
+   *  sailed or why not, and how it handed over. Null before the decision. */
+  softStart: SoftStartRecord | null;
 }
 
 export const TWO_PI = Math.PI * 2;
@@ -351,6 +355,7 @@ export function makeInitialState(): VirtualTackState {
     adjustRad: 0,
     adjustVersion: 0,
     turn: null,
+    softStart: null,
   };
 }
 

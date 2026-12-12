@@ -10,6 +10,7 @@
 import * as fs from "fs";
 import type { TackAnalysis } from "./tack-analysis";
 import type { VtTurnRecord } from "./vt-true-turn";
+import type { SoftStartRecord } from "./vt-soft-start";
 
 export const TACK_LOG_MAX = 2000;
 export const TACK_LOG_KEEP_DAYS = 365;
@@ -53,6 +54,9 @@ export interface TackLogEntry {
    *  the apparent and by the true wind, the one sailed, and the wind at the
    *  return to wind mode (src/vt-true-turn.ts). */
   vt?: VtTurnRecord;
+  /** Rev905: soft start of the tack - sailed or why not, how it handed over
+   *  (src/vt-soft-start.ts). */
+  soft?: SoftStartRecord;
   /** Rev881: an old tack from the visor's log, measured afterwards from the
    *  trip recording (src/tack-backfill.ts). Its pre/post come from it too. */
   measuredFrom?: "trip";

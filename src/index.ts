@@ -28,6 +28,7 @@ import { CloseHauled, CLOSE_HAULED_DEFAULTS, AntiHeaderMode, CloseHauledEvent, T
 import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route-nav";
 import { adjustedFinalWindRad, vtStartRefusal } from "./virtual-tack";
 import { meanTrueWind, WindSample, VtTurnRecord } from "./vt-true-turn";
+import type { SoftStartRecord } from "./vt-soft-start";
 import { backfillFromTrips, BACKFILL_VERSION as TACK_BACKFILL_VERSION } from "./tack-backfill";
 import { applyFirefoxFix, firefoxFixStatus } from "./firefox-fix";
 import { ServoHealthMonitor, ServoHealthSnapshot } from "./servo-health";
@@ -111,7 +112,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev904";
+const PLUGIN_REVISION = "Rev905";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -330,6 +331,8 @@ interface PluginProps {
   tackExitMode?: "auto" | "manual";
   /** Rev874: virtual tack lead through the bow, degrees (0 = off). */
   tackLeadDeg?: number;
+  /** Rev905: soft start of a virtual tack from close-hauled (src/vt-soft-start.ts). */
+  tackSoftStart?: boolean;
   /** Rev880 (P1): how far a virtual tack turns in compass mode. Since
    *  Rev890 always by the true wind (src/vt-true-turn.ts), with the apparent
    *  wind only as the automatic fallback; kept so tack configs stay comparable. */
@@ -1743,6 +1746,7 @@ module.exports = function (app: any) {
           apProvider.vtLeadDeg = props.autowindEnabled ? (props.tackLeadDeg ?? 0) : 0;   // Rev874/876
           // Rev880 (P1) / Rev890: the turn is always by the true wind (AUTOWIND only)
           apProvider.vtTurnTrue = () => !!props.autowindEnabled;
+          apProvider.vtSoftStart = () => !!props.autowindEnabled && props.tackSoftStart === true;   // Rev905
           apProvider.vtTrueWind = () => meanTrueWind(_vtWind, Date.now());
           apProvider.vtWindSample = () => _vtWindSampleNow(Date.now());
           apProvider.vtExitAngleRad = (startRad, mode, targetRad) => {
@@ -5345,6 +5349,7 @@ module.exports = function (app: any) {
           tackExitEnabled: !!props.tackExitEnabled,
           tackExitMode: props.tackExitMode ?? CLOSE_HAULED_DEFAULTS.tackExitMode,
           tackLeadDeg: props.tackLeadDeg ?? 0,
+          tackSoftStart: props.tackSoftStart === true,   // Rev905
           tackTurnWind: props.tackTurnWind === "true" ? "true" : "apparent",   // Rev880
           tackExitAwaDeg: props.tackExitAwaDeg ?? CLOSE_HAULED_DEFAULTS.tackExitAwaDeg,
           tackExitRecoverPct: props.tackExitRecoverPct ?? CLOSE_HAULED_DEFAULTS.tackExitRecoverPct,
@@ -5464,6 +5469,7 @@ module.exports = function (app: any) {
         if (typeof b.tackExitEnabled === "boolean") patch.tackExitEnabled = b.tackExitEnabled;
         if (b.tackExitMode === "auto" || b.tackExitMode === "manual") patch.tackExitMode = b.tackExitMode;
         if ([0, 30, 45, 60].includes(Number(b.tackLeadDeg))) patch.tackLeadDeg = Number(b.tackLeadDeg);
+        if (typeof b.tackSoftStart === "boolean") patch.tackSoftStart = b.tackSoftStart;   // Rev905
         // Carlos 2026-12-08: any value the sailor wants
         if (typeof b.tackExitAwaDeg === "number") patch.tackExitAwaDeg = clampNumber(b.tackExitAwaDeg, 30, 70, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg);
         if (typeof b.tackExitRecoverPct === "number") patch.tackExitRecoverPct = clampNumber(b.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct);
@@ -6785,6 +6791,7 @@ module.exports = function (app: any) {
       tackExitEnabled: options.tackExitEnabled === true,
       tackExitMode: options.tackExitMode === "manual" ? "manual" : "auto",
       tackLeadDeg: [0, 30, 45, 60].includes(Number(options.tackLeadDeg)) ? Number(options.tackLeadDeg) : 0,
+      tackSoftStart: options.tackSoftStart === true,   // Rev905
       tackTurnWind: "true",   // Rev890: no longer a setting, always the true wind
       tackExitAwaDeg: clampNumber(options.tackExitAwaDeg, 30, 70, CLOSE_HAULED_DEFAULTS.tackExitAwaDeg),
       tackExitRecoverPct: clampNumber(options.tackExitRecoverPct, 75, 95, CLOSE_HAULED_DEFAULTS.tackExitRecoverPct),
@@ -7629,6 +7636,7 @@ module.exports = function (app: any) {
     exitOn: boolean; exitDeg: number | null; source: "log" | "gps" | null;
     cfg: TackConfig;
     vt: VtTurnRecord | null;
+    soft: SoftStartRecord | null;
   } | null = null;
   // Rev880 (P1): 2 Hz wind samples in pypilot's compass frame, for the
   // virtual tack's turn by the true wind (src/vt-true-turn.ts).
@@ -7766,6 +7774,7 @@ module.exports = function (app: any) {
       ...(analysis ? { analysis } : {}),
       rating: rated,
       ...(r.vt ? { vt: r.vt } : {}),   // Rev880 (P1)
+      ...(r.soft ? { soft: r.soft } : {}),   // Rev905
     };
     try { _tackLog().add(entry); } catch (e: any) { app.debug?.(`[tack-log] ${e?.message || e}`); }
     // the visor's report: upwind tacks that went through and were measured
@@ -7810,16 +7819,23 @@ module.exports = function (app: any) {
     if (!busy && _tackRepWasBusy && _tackRepEntry) {
       const e = _tackRepEntry;
       let vt: VtTurnRecord | null = null;
+      let soft: SoftStartRecord | null = null;
       try {
         const vs = apProvider?.getVirtualTackState();
         if (vs && e.vtId && vs.id === e.vtId && vs.turn) vt = { ...vs.turn, entry: vs.turn.entry ? { ...vs.turn.entry } : null };
-      } catch { vt = null; }
+        if (vs && e.vtId && vs.id === e.vtId && vs.softStart) soft = { ...vs.softStart };   // Rev905
+      } catch { vt = null; soft = null; }
       _tackRep = {
         t0: now, startTs: e.startTs,
         entryDeg: e.absDeg, sign: e.sign, pre: e.pre, preSamples: e.preSamples,
         exitOn: false, exitDeg: null, source: _closeHauledSpeed().source,
-        cfg: e.cfg,
+        // Rev905: a tack the soft start skipped (light wind, not from
+        // close-hauled...) was sailed without it: it goes with those.
+        cfg: e.cfg && (e.cfg.settings as any).tackSoftStart === true && !(soft && soft.on)
+          ? { ...e.cfg, settings: (() => { const st: any = { ...e.cfg.settings }; delete st.tackSoftStart; return st; })() }
+          : e.cfg,
         vt,
+        soft,
       };
       _tackRepEntry = null;
     }
