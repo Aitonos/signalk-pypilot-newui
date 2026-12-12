@@ -266,7 +266,7 @@
       "tab.paths":   "Paths & API",
       "rose.lock.title": "Lock the rose",
       "rose.unlock.title": "Unlock the rose",
-      "rose.lock.desc": "Taps on the rose do nothing, so a stray finger changes nothing; the box at the bottom still changes value. Hold the boat to unlock it.",
+      "rose.lock.desc": "The sizes and what each corner shows stay as they are, so a stray finger cannot change them. Everything else still works. Hold the boat to unlock.",
       "rose.unlock.desc": "Taps on the rose work again.",
       "tab.setup":   "Setup",
       "tab.info":    "Info",
@@ -2197,7 +2197,7 @@
       "tab.paths":   "Paths & API",
       "rose.lock.title": "Bloquear la rosa",
       "rose.unlock.title": "Desbloquear la rosa",
-      "rose.lock.desc": "Los toques sobre la rosa no hacen nada, así un toque sin querer no cambia nada; la caja de abajo sigue cambiando de valor. Mantén pulsado el barco para desbloquearla.",
+      "rose.lock.desc": "Los tamaños y lo que muestra cada esquina se quedan como están, así un toque sin querer no los cambia. Todo lo demás sigue funcionando. Mantén pulsado el barco para desbloquearla.",
       "rose.unlock.desc": "Los toques sobre la rosa vuelven a funcionar.",
       "tab.setup":   "Setup",
       "tab.info":    "Info",
@@ -4032,7 +4032,7 @@
       "tab.paths":   "Pfade & API",
       "rose.lock.title": "Rose sperren",
       "rose.unlock.title": "Rose entsperren",
-      "rose.lock.desc": "Tippen auf die Rose bewirkt nichts, so verstellt ein versehentlicher Fingertipp nichts; das Feld unten wechselt weiter den Wert. Zum Entsperren das Boot gedrückt halten.",
+      "rose.lock.desc": "Größen und Eckenauswahl bleiben, wie sie sind, ein versehentlicher Fingertipp ändert sie nicht. Alles andere funktioniert weiter. Zum Entsperren das Boot gedrückt halten.",
       "rose.unlock.desc": "Tippen auf die Rose funktioniert wieder.",
       "tab.setup":   "Setup",
       "tab.info":    "Info",
@@ -5931,7 +5931,7 @@
       "tab.paths":   "Paths & API",
       "rose.lock.title": "Verrouiller la rose",
       "rose.unlock.title": "Déverrouiller la rose",
-      "rose.lock.desc": "Toucher la rose ne fait plus rien : un doigt égaré ne change rien ; la case du bas change toujours de valeur. Gardez le doigt sur le bateau pour la déverrouiller.",
+      "rose.lock.desc": "Les tailles et le contenu des coins restent tels quels : un doigt égaré ne les change pas. Tout le reste fonctionne. Gardez le doigt sur le bateau pour la déverrouiller.",
       "rose.unlock.desc": "Toucher la rose fonctionne de nouveau.",
       "tab.setup":   "Config",
       "tab.info":    "Info",
@@ -26675,6 +26675,7 @@
       const openSelector = (e) => {
         e && e.preventDefault();
         wasLong = true;
+        if (roseLocked()) return;   // Rev904: locked rose, no corner selector
         _dashPopulateSelectors();
         const pop = document.getElementById("dash-help-pop");
         if (pop) pop.classList.add("open");
@@ -26718,6 +26719,7 @@
     // 4 corner cells: short-tap on a cell mapped to "wind" toggles AWS/TWS.
     $$(".dash-rose .dash-cell[data-corner]").forEach((cell) => {
       attachLongTap(cell, () => {
+        if (roseLocked()) return;   // Rev904: locked rose, no size step / AWS-TWS flip
         if (_dashCornerCfg[cell.dataset.corner] === "wind") _toggleWindCornerShow();
         else _cornerBoostStep(cell.dataset.corner);   // Rev761
       });
@@ -26728,7 +26730,7 @@
     const hdgChip = document.getElementById("rose-hdg-chip");
     if (hdgChip) {
       hdgChip.style.cursor = "pointer";
-      hdgChip.addEventListener("click", (e) => { e.stopPropagation(); _cornerBoostStep("hdg"); });
+      hdgChip.addEventListener("click", (e) => { e.stopPropagation(); if (!roseLocked()) _cornerBoostStep("hdg"); });
     }
     // Rev81: boat sprite (rose-boat) opens the boat action sheet on
     // long-press. Rev172 (Carlos): the sheet has TWO choices now -
@@ -26768,13 +26770,15 @@
       document.getElementById("dash-help-pop")?.classList.add("open");
     });
     // Rev896 (Carlos 2026-12-11, "bloquear la rosa para que no se modifique
-    // con taps accidentales"): with the rose locked, every tap on it stops
-    // here (capture) before any of its own gestures run - corners, chips,
-    // heading box, double tap to the chart, swipe.
-    // The boat stays live (its long press opens this menu, where it is
-    // unlocked), and so do the AIS warning box and the chart / AnchorWatch
-    // frames opened over the rose. Per screen, like the
-    // Freeboard preload: a cockpit tablet may lock while a phone does not.
+    // con taps accidentales"). Rev904 (Carlos 2026-12-12, "solo habia que
+    // bloquear lo de los ajustes de tamanos y selectores"): the lock is NOT an
+    // event trap any more (Rev896-902 swallowed every tap and then let some
+    // through, so the double tap to Freeboard, the swipe and the rose AP
+    // button died with it). Only the gestures that change the rose's own
+    // setup ask roseLocked(): corner tap (size step / AWS-TWS flip), corner
+    // long press (selector), heading box tap (size step), bottom chip long
+    // press (selector; its tap still cycles). Per screen, like the Freeboard
+    // preload: a cockpit tablet may lock while a phone does not.
     const ROSE_LOCK_LS_KEY = "pypilotnewui.roseLocked";
     const roseBox = document.querySelector(".dash-rose");
     const roseLocked = () => { try { return localStorage.getItem(ROSE_LOCK_LS_KEY) === "1"; } catch { return false; } };
@@ -26789,25 +26793,6 @@
         if (dd) dd.textContent = t(on ? "rose.unlock.desc" : "rose.lock.desc");
       }
     };
-    if (roseBox) {
-      const swallow = (ev) => {
-        if (!roseLocked()) return;
-        const tg = ev.target;
-        // Rev899 (Carlos 2026-12-11, QA: "la caja de abajo centro debe ser
-        // alternante, es la unica que debe ser siempre activa"): the bottom
-        // chip keeps cycling (its own handlers stop the event before the
-        // rose's gestures). No note on a swallowed tap ("mejor que no salga").
-        // Rev902 (Carlos 2026-12-12, "los botones de bitacora y de curvas de
-        // mareas tienen que estar activos, ya que son botones"): the tide and
-        // logbook buttons (.rose-corner-btn) stay live too.
-        if (tg && tg.closest && tg.closest("#rose-boat, #rose-speed-chip, .rose-corner-btn, #ais-infobox, #freeboard-embed, #mareas-embed")) return;
-        ev.stopPropagation();
-        if (ev.cancelable && ev.type !== "touchmove") ev.preventDefault();
-      };
-      for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "touchstart", "touchend", "touchmove"]) {
-        roseBox.addEventListener(type, swallow, { capture: true, passive: false });
-      }
-    }
     if (bmRoseLock) bmRoseLock.addEventListener("click", () => {
       try { localStorage.setItem(ROSE_LOCK_LS_KEY, roseLocked() ? "0" : "1"); } catch { /* silent */ }
       roseLockRender();
@@ -26852,6 +26837,7 @@
         chipLongPressTimer = setTimeout(() => {
           chipLongPressFired = true;
           chipLongPressTimer = null;
+          if (roseLocked()) return;   // Rev904: locked rose, no chip selector (the tap still cycles)
           try { if (navigator.vibrate) navigator.vibrate(15); } catch { /* silent */ }
           _openRoseChipSelectorModal();
         }, CHIP_LONG_PRESS_MS);
