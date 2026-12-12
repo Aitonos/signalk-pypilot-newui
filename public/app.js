@@ -26770,7 +26770,7 @@
     // Rev896 (Carlos 2026-12-11, "bloquear la rosa para que no se modifique
     // con taps accidentales"): with the rose locked, every tap on it stops
     // here (capture) before any of its own gestures run - corners, chips,
-    // heading box, tide and log buttons, double tap to the chart, swipe.
+    // heading box, double tap to the chart, swipe.
     // The boat stays live (its long press opens this menu, where it is
     // unlocked), and so do the AIS warning box and the chart / AnchorWatch
     // frames opened over the rose. Per screen, like the
@@ -26797,7 +26797,10 @@
         // alternante, es la unica que debe ser siempre activa"): the bottom
         // chip keeps cycling (its own handlers stop the event before the
         // rose's gestures). No note on a swallowed tap ("mejor que no salga").
-        if (tg && tg.closest && tg.closest("#rose-boat, #rose-speed-chip, #ais-infobox, #freeboard-embed, #mareas-embed")) return;
+        // Rev902 (Carlos 2026-12-12, "los botones de bitacora y de curvas de
+        // mareas tienen que estar activos, ya que son botones"): the tide and
+        // logbook buttons (.rose-corner-btn) stay live too.
+        if (tg && tg.closest && tg.closest("#rose-boat, #rose-speed-chip, .rose-corner-btn, #ais-infobox, #freeboard-embed, #mareas-embed")) return;
         ev.stopPropagation();
         if (ev.cancelable && ev.type !== "touchmove") ev.preventDefault();
       };
