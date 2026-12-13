@@ -240,6 +240,28 @@ When the autopilot process on the TinyPilot gets wedged, no manual SSH session i
 
 > Signal K stores plugin configs — including the SSH password — in plain text under `~/.signalk/plugin-config-data/`. Use credentials valid only for that isolated TinyPilot.
 
+### Connecting over NMEA 2000
+
+Instead of `pypilot_web`, the plugin can reach pypilot over NMEA 2000, through Signal K's own NMEA 2000 connection. It needs pypilot's NMEA 2000 bridge, which is not in a pypilot release yet: see [pypilot PR #319](https://github.com/pypilot/pypilot/pull/319). Choose **NMEA 2000** in **Setup → Connection to pypilot**; pypilot is found by its product information, or by the address you give.
+
+- **Steering as standard PGNs.** Engage, standby and the heading to steer are 126208 commands to 127237. Modes while engaged, ±1/±10, tack and jog are presses of pypilot's switch bank (127502). Adjustments are relative presses, so they add up however quickly they're tapped.
+- **Live values from pypilot's broadcasts.** Heading (127250), rate of turn (127251), pitch and roll (127257), rudder (127245) and apparent wind (130306) come from pypilot's own broadcasts, only from pypilot's address, at about 10 Hz. Engaged state and mode come from 127237 and the 127501 switch-bank indicators.
+- **Everything else as `PP:` text commands** in 126998: the values the visor watches that pypilot doesn't broadcast, gains and settings, and the catalog. Reads are tagged, a few at a time and rate limited (12 a second by default, about 15% of a 250 kbit/s bus). During a virtual tack only what the tack steers by is read. The catalog is cached in the plugin's data folder, so after the first connection it's there at once.
+
+**Requirements**
+
+- A Signal K NMEA 2000 connection that can transmit: SocketCAN (`canbus-canboatjs`), an Actisense NGT-1, or a Yacht Devices gateway in RAW mode.
+- In pypilot:
+  - `n2k.control`: `full` for everything. With `steer`, gains, profiles and settings can't be changed; with `monitor`, only standby works.
+  - `n2k.switch.bank` set to an instance no other switching device on the bus uses. Without it there's no ±1/±10, tack or mode change while engaged, unless `n2k.control` is `full`.
+  - `n2k.output.wind` on, so the close-hauled helper gets pypilot's own wind (with its offset applied) fast enough. The visor offers to turn it on.
+
+The visor greys out what pypilot's settings don't allow and lists the limits in **Setup → Connection to pypilot**.
+
+**pypilot's address** is optional over NMEA 2000. It's only used by the SSH tools (restart, logs, backups of the TinyPilot) and by the gain watchdog, which restores the profile after an interrupted gain trial over pypilot's TCP port, without Signal K. Without an address there's no gain watchdog, and the visor says so.
+
+Some safety checks need very fresh values (a raw compass heading under 0.5 s old for the soft start of a virtual tack, for example). Values pypilot doesn't broadcast are read with `PP:`, so these checks fail more often than over `pypilot_web`. They then do what they always do without a fresh value: skip the step or refuse, and say why.
+
 ---
 
 ## Troubleshooting

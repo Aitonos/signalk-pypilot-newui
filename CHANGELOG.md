@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — Connect to pypilot over NMEA 2000
+
+- **pypilot over NMEA 2000.** Setup → Connection to pypilot chooses
+  `pypilot_web` (network), as before, or NMEA 2000 through Signal K's own
+  NMEA 2000 connection, with pypilot's NMEA 2000 bridge
+  ([pypilot PR #319](https://github.com/pypilot/pypilot/pull/319)). Engage,
+  standby and the heading to steer are standard 127237 commands; modes, ±1/±10,
+  tack and jog are presses of pypilot's switch bank; heading, rate of turn,
+  attitude, rudder and wind come from pypilot's broadcasts; everything else is
+  read and written with `PP:` text commands. See the README, "Connecting over
+  NMEA 2000".
+- The visor greys out what pypilot's NMEA 2000 settings don't allow, and lists
+  the limits in Setup.
+- Over NMEA 2000, pypilot's address is only for the SSH tools and the gain
+  watchdog, and may be left empty. Without it there is no gain watchdog, and
+  the visor says so.
+- Saving the published paths no longer drops every option that was not on a
+  fixed list (the SSH password, alarms, the visor's settings).
+
 ## 3.26.0 — 2026-12-11 — Lock the rose, alarm voice on phones, a steadier live link
 
 Rev894-901 on top of 3.25.0. Nothing in this release writes to the pilot in a
