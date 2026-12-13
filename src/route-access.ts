@@ -67,12 +67,26 @@ export function visorOptionsPatch(body: Record<string, unknown>): VisorOptionsPl
         patch[k] = v;
         break;
       case "host":
-        if (typeof v !== "string" || !v.trim() || v.trim().length > 253 || /\s/.test(v.trim())) return fail("host must be an address without spaces");
+        // empty: no pypilot_web (NMEA 2000 without the SSH tools)
+        if (typeof v !== "string" || v.trim().length > 253 || /\s/.test(v.trim())) return fail("host must be an address without spaces");
         patch.host = v.trim(); technical = true; restart = true;
         break;
       case "port":
         if (typeof v !== "number" || !Number.isInteger(v) || v < 1 || v > 65535) return fail("port must be 1-65535");
         patch.port = v; technical = true; restart = true;
+        break;
+      case "connection":
+        if (v !== "pypilot_web" && v !== "nmea2000") return fail("connection must be pypilot_web or nmea2000");
+        patch.connection = v; technical = true; restart = true;
+        break;
+      case "n2kAddress":
+        // null: found automatically by its product information
+        if (v !== null && (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 252)) return fail("n2kAddress must be 0-252, or empty to find pypilot automatically");
+        patch.n2kAddress = v; technical = true; restart = true;
+        break;
+      case "n2kRequestsPerSecond":
+        if (typeof v !== "number" || !Number.isFinite(v) || v < 1 || v > 50) return fail("n2kRequestsPerSecond must be 1-50");
+        patch.n2kRequestsPerSecond = v; technical = true; restart = true;
         break;
       case "sshUser":
         if (typeof v !== "string" || v.length > 64) return fail("sshUser must be text");

@@ -1,5 +1,6 @@
 ﻿import { PypilotClient, PypilotCatalog } from "./pypilot-client";
-import { PilotLink } from "./pilot-link";
+import { PilotLink, linkCapabilities } from "./pilot-link";
+import { N2KPypilotClient } from "./n2k-client";
 import { inAnyPolygon, zonePolygons, type LatLon as ZoneLatLon, type Polygon } from "./harbour-zones";
 import {
   ESSENTIAL_PYPILOT_KEYS,
@@ -154,6 +155,8 @@ const CLOSE_HAULED_WATCH_S: number = 0.2;   // Rev865: 5 Hz, wind modes only
 const CLOSE_HAULED_KEYS = ["wind.direction", "wind.speed", "imu.headingrate", "imu.rollrate"];
 // Rev875 (GPT + Gemini review of Rev874): what pypilot does through a
 // virtual tack, to tell its own rate damping from the boat stalling.
+// Over NMEA 2000, what a virtual tack steers by, read ahead of everything else.
+const VT_FOCUS_KEYS = ["imu.heading", "imu.headingrate", "ap.heading_command", "ap.tack.state"];
 const VT_TRACE_KEYS = ["imu.heading", "imu.headingrate", "ap.heading_command", "ap.heading_error", "servo.command", "servo.current", "wind.direction", "wind.speed"];
 const VT_TRACE_GAIN_RE = /^ap\.pilot\.[^.]+\.(P|PR|D|DD|FF)gain$/;
 const WATCH_LOW: number = 10;     // 0.1 Hz - resting rate for RangeSettings the user opted-in but is not looking at
@@ -173,6 +176,14 @@ const WATCH_FOCUS_MAX_GLOBAL_KEYS: number = 200;
 interface PluginProps {
   host: string;
   port: number;
+  /** pypilot_web over the network, or NMEA 2000 through Signal K's own
+   *  NMEA 2000 connection (pypilot's N2K bridge). With NMEA 2000, host is
+   *  only for the SSH tools and the gain watchdog. */
+  connection?: "pypilot_web" | "nmea2000";
+  /** pypilot's N2K address; null finds it by its product information */
+  n2kAddress?: number | null;
+  /** most PP: requests a second to pypilot over NMEA 2000 */
+  n2kRequestsPerSecond?: number;
   reconnectDelayMs?: number;
   allowWrites?: boolean;
   allowDirectServo?: boolean;
@@ -740,6 +751,8 @@ module.exports = function (app: any) {
   // Rev571: gain watchdog guard (auto-Doctor phase 4). Idle until a
   // gain trial begins; starts the separate watchdog process only then.
   let gainGuard: GainGuard | null = null;
+  /** Why there's no gain guard, for the visor; null when there is one. */
+  let gainGuardOff: string | null = null;
   // Rev572: shadow mode (auto-Doctor phase 5).
   let shadowTuner: ShadowTuner | null = null;
   // Rev578 (GPT audit B01): end a gain trial only once pypilot shows the
@@ -828,6 +841,16 @@ module.exports = function (app: any) {
     return isLocalPypilotHost(host, _tinypilotIps.host === host ? _tinypilotIps.ips : []);
   };
   const _sshUser = (): string => props.sshUser || defaultSshUser(_pypilotIsLocal());
+  /** How the plugin reaches pypilot, for status lines. */
+  const _linkLabel = (): string =>
+    props.connection === "nmea2000" ? "pypilot on NMEA 2000" : `${props.host}:${props.port}`;
+  /** Why the SSH tools can't reach pypilot's machine, or null. Over NMEA 2000
+   *  pypilot's address is only needed for them, so it may well be empty. */
+  const _sshUnavailable = (): string | null => {
+    if (!props.host) return "pypilot's address isn't set: the SSH tools need it (Setup > Connection)";
+    if (!props.sshPassword) return "SSH password not set";
+    return null;
+  };
   // Rev734: remember the TinyPilot's SSH host key (records, never blocks).
   const _hostKeys = new HostKeyMemory(require("path").join(app.getDataDirPath ? app.getDataDirPath() : ".", "tinypilot-hostkey.json"));
   const _hostVerifier = (h: string) => (key: Buffer): boolean => {
@@ -1549,26 +1572,38 @@ module.exports = function (app: any) {
       // logbook, data alarms, AIS...). PyPilot New-UI runs this block as
       // before, including the early return without a TinyPilot address.
       if (PRODUCT === "pypilot") {
-      if (!props.host) {
+      const viaN2K = props.connection === "nmea2000";
+      if (!viaN2K && !props.host) {
         app.setPluginStatus(
           "Not configured - open the PyPilot New-UI webapp, tab Setup, and set the TinyPilot address (or Scan)."
         );
         return;
       }
-      app.setPluginStatus(
-        `${PLUGIN_REVISION} - connecting to pypilot_web at ${props.host}:${props.port}`
+      app.setPluginStatus(viaN2K
+        ? `${PLUGIN_REVISION} - looking for pypilot on NMEA 2000`
+        : `${PLUGIN_REVISION} - connecting to pypilot_web at ${props.host}:${props.port}`
       );
 
-      client = new PypilotClient({
-        host: props.host,
-        port: props.port,
-        reconnectDelayMs: props.reconnectDelayMs,
-        log: (level, msg) => {
-          if (level === "error") app.error(msg);
-          else if (level === "warn") app.debug(msg);
-          else app.debug(msg);
-        },
-      });
+      const linkLog = (level: string, msg: string) => {
+        if (level === "error") app.error(msg);
+        else app.debug(msg);
+      };
+      client = viaN2K
+        ? new N2KPypilotClient({
+          app,
+          address: props.n2kAddress,
+          catalogCachePath: require("path").join(app.getDataDirPath ? app.getDataDirPath() : ".", "n2k-catalog.json"),
+          maxRequestsPerSecond: props.n2kRequestsPerSecond,
+          // during a virtual tack, only what it steers by
+          focusKeys: () => (_vtTraceOn() ? VT_FOCUS_KEYS : null),
+          log: linkLog,
+        })
+        : new PypilotClient({
+          host: props.host,
+          port: props.port,
+          reconnectDelayMs: props.reconnectDelayMs,
+          log: linkLog,
+        });
       // Rev271 (audit R05): propagate the allowWrites gate to the
       // single write path in PypilotClient.set(). Every route to a
       // pypilot write â€” provider interface, PUT handlers on action
@@ -1584,7 +1619,7 @@ module.exports = function (app: any) {
         lastDisconnectReason = null;
         disconnectedSinceMs = null;   // Rev100: clear alarm timer.
         app.setPluginStatus(
-          `${PLUGIN_REVISION} - connected to ${props.host}:${props.port}${apProvider ? " (AutopilotProvider active)" : ""}`
+          `${PLUGIN_REVISION} - connected to ${_linkLabel()}${apProvider ? " (AutopilotProvider active)" : ""}`
         );
       });
 
@@ -1619,7 +1654,7 @@ module.exports = function (app: any) {
         app.debug("[pypilot-newui] pypilot core back online");
         pushAutopilotUpdate();
         app.setPluginStatus(
-          `${PLUGIN_REVISION} - connected to ${props.host}:${props.port}${apProvider ? " (AutopilotProvider active)" : ""}`
+          `${PLUGIN_REVISION} - connected to ${_linkLabel()}${apProvider ? " (AutopilotProvider active)" : ""}`
         );
       });
 
@@ -2047,12 +2082,18 @@ module.exports = function (app: any) {
         dataDir: (app.getDataDirPath ? app.getDataDirPath() : "."),
         log: (level: string, msg: string) => { try { (app as any).debug?.(`${level} ${msg}`); } catch {} },
       });
-      gainGuard = new GainGuard({
+      // The watchdog restores the profile over pypilot's TCP port, without
+      // the plugin or Signal K (which it guards against). Over NMEA 2000 it
+      // needs pypilot's address for that, or there is no guard.
+      gainGuardOff = props.connection === "nmea2000" && !props.host
+        ? "Over NMEA 2000 the gain watchdog needs pypilot's address to restore the profile without Signal K: set it in Setup > Connection"
+        : null;
+      gainGuard = gainGuardOff ? null : new GainGuard({
         dir: require("path").join(app.getDataDirPath ? app.getDataDirPath() : ".", "gain-watchdog"),
         host: props.host || "localhost",
         log: (level, msg) => { try { (level === "info" ? (app as any).debug : app.error)?.(msg); } catch {} },
       });
-      try { gainGuard.recoverOnStart(!!props.allowWrites); } catch { /* silent */ }
+      try { gainGuard?.recoverOnStart(!!props.allowWrites); } catch { /* silent */ }
       _gustLoad();
       shadowTuner = new ShadowTuner({
         range: (pilot, gain) => {
@@ -2449,6 +2490,14 @@ module.exports = function (app: any) {
           pypilotVersion: (() => { const v = client?.getValues()?.["ap.version"]; return v == null ? null : String(v); })(),   // Rev727
           host: props.host,
           port: props.port,
+          connection: props.connection ?? "pypilot_web",
+          n2kAddress: props.n2kAddress ?? null,
+          n2kRequestsPerSecond: props.n2kRequestsPerSecond ?? 12,
+          // what the connection can carry now, and what is limited and why
+          link: linkCapabilities(client),
+          // pypilot's own setting: sends its corrected wind in 130306
+          n2kOutputWind: props.connection === "nmea2000" ? (client?.getState("n2k.output.wind") ?? null) : null,
+          gainGuardOff,
           connected: client?.connected ?? false,
           // Rev260 (Carlos): stricter pong-aware liveness. The visor
           // uses this to grey out engage/nudge/tack BEFORE the sailor
@@ -3309,7 +3358,7 @@ module.exports = function (app: any) {
         }
         // Rev653: installation settings (the amber ones of the advanced card)
         // need the Technical group unlocked; gains and controls do not.
-        if (/^(nmea\.|signalk\.|gps\.filtered\.|imu\.(accel|compass)\.calibration$|servo\.use_eeprom$|servo\.calibration$)/.test(name) && !requireAdmin(req, res)) return;
+        if (/^(nmea\.|n2k\.|signalk\.|gps\.filtered\.|imu\.(accel|compass)\.calibration$|servo\.use_eeprom$|servo\.calibration$)/.test(name) && !requireAdmin(req, res)) return;
         // Rev678 (Carlos 2026-11-10): Tune settings too - gains, the pilot
         // type and the RangeSettings of the Tune groups (tack, servo, wind
         // offsets). The visor's own automatic gain changes while sailing
@@ -3708,12 +3757,14 @@ module.exports = function (app: any) {
         const restartCmd = pypilotRestartCommand("all");
         // `doReconnect` is defined at the router scope (Rev66) and reused by
         // /restart-pypilot, /debug-cmd and the watchdog.
-        if (!sshPassword) {
+        if (!sshPassword || !host) {
           doReconnect();
           return res.status(202).json({
             ok: false,
             method: "reconnect-only",
-            hint: "SSH password not set. Open Plugin Config in SK Admin (or the Setup tab) and fill 'SSH password'. Meanwhile the local socket was reconnected.",
+            hint: !host
+              ? "pypilot's address isn't set, so it can't be restarted over SSH (Setup > Connection). Meanwhile the connection was restarted."
+              : "SSH password not set. Open Plugin Config in SK Admin (or the Setup tab) and fill 'SSH password'. Meanwhile the local socket was reconnected.",
           });
         }
         try {
@@ -3836,8 +3887,9 @@ module.exports = function (app: any) {
       {
         const sshUser = _sshUser();
         const sshPassword = props.sshPassword || "";
-        if (!sshPassword) {
-          return { ok: false, stdout: "", elapsedMs: 0, error: "SSH password not set" };
+        const sshMissing = _sshUnavailable();
+        if (sshMissing) {
+          return { ok: false, stdout: "", elapsedMs: 0, error: sshMissing };
         }
         const t0 = Date.now();
         try {
@@ -4066,7 +4118,7 @@ module.exports = function (app: any) {
           }
           // pypilot's own files hold every profile's gains; best effort.
           let tinypilot: { files: Record<string, string>; error?: string } = { files: {} };
-          if (props.sshPassword) {
+          if (!_sshUnavailable()) {
             const keep = _bkKeepSecrets();
             const r = await _runSsh(tinypilotCopyCommand(keep), 30000, { raw: true });
             tinypilot = r.ok || r.stdout.includes("===PNU:FILE===")
@@ -4411,7 +4463,7 @@ module.exports = function (app: any) {
       };
       router.post("/tinypilot/sd-backup", async (req: any, res: any) => {
         if (!requireSkAdmin(req, res)) return;
-        if (!props.sshPassword) { res.status(409).json({ error: "SSH to the TinyPilot is not configured" }); return; }
+        if (_sshUnavailable()) { res.status(409).json({ error: `SSH to the TinyPilot is not configured: ${_sshUnavailable()}` }); return; }
         if (_pypilotIsLocal()) { res.status(409).json({ error: "pypilot runs on this Signal K machine: there is no TinyPilot card to copy" }); return; }   // Rev707
         if (_sdJob?.running || _sdReserved) { res.status(409).json({ error: "a copy is already running" }); return; }
         // Rev745 (GPT + Gemini F4/F5/F8): one heavy job at a time, writes
@@ -5849,7 +5901,7 @@ module.exports = function (app: any) {
       router.post("/log-capture/start", (req: any, res: any) => {
         if (!requireAdmin(req, res)) return;   // Rev653
         if (!props.allowWrites) return res.status(403).json({ error: "allowWrites disabled" });
-        if (!props.sshPassword) return res.status(400).json({ error: "sshPassword not set" });
+        if (_sshUnavailable()) return res.status(400).json({ error: _sshUnavailable() });
         _lcStart();
         // Persist opt-in so it survives restarts.
         try {
@@ -6056,6 +6108,7 @@ module.exports = function (app: any) {
       //        watchdog must switch back to the profile active before.
       //   POST /gain-guard/end                      end it normally.
       router.get("/gain-guard/status", (_req: any, res: any) => {
+        if (gainGuardOff) return res.json({ off: true, reason: gainGuardOff });
         if (!gainGuard) return res.status(503).json({ error: "gain guard not initialised" });
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const fs = require("fs"); const pth = require("path");
@@ -6067,6 +6120,7 @@ module.exports = function (app: any) {
         res.json({ ...gainGuard.status(), logTail });
       });
       router.post("/gain-guard/dock-test", (req: any, res: any) => {
+        if (gainGuardOff) return res.status(409).json({ error: gainGuardOff });
         if (!gainGuard || !client) return res.status(503).json({ error: "not ready" });
         if (!props.allowWrites) return res.status(403).json({ error: "allowWrites disabled" });
         const pv = client.getValues() as any;
@@ -6563,11 +6617,13 @@ module.exports = function (app: any) {
         }
         const sshUser = _sshUser();
         const sshPassword = props.sshPassword || "";
-        if (!sshPassword) {
+        if (!sshPassword || !props.host) {
           return res.status(202).json({
             ok: false,
             preset,
-            hint: "SSH password not set - open Setup > Emergency and save it.",
+            hint: !props.host
+              ? "pypilot's address isn't set: the SSH tools need it (Setup > Connection)."
+              : "SSH password not set - open Setup > Emergency and save it.",
           });
         }
         try {
@@ -6824,6 +6880,10 @@ module.exports = function (app: any) {
         ? options.antiHeaderMode : CLOSE_HAULED_DEFAULTS.antiHeaderMode,
       antiHeaderCriticalDeg: clampNumber(options.antiHeaderCriticalDeg, 15, 30, CLOSE_HAULED_DEFAULTS.antiHeaderCriticalDeg),
       antiHeaderKickDeg: clampNumber(options.antiHeaderKickDeg, 10, 30, CLOSE_HAULED_DEFAULTS.antiHeaderKickDeg),
+      connection: options.connection === "nmea2000" ? "nmea2000" : "pypilot_web",
+      n2kAddress: typeof options.n2kAddress === "number" && Number.isInteger(options.n2kAddress) &&
+        options.n2kAddress >= 0 && options.n2kAddress <= 252 ? options.n2kAddress : null,
+      n2kRequestsPerSecond: clampNumber(options.n2kRequestsPerSecond, 1, 50, 12),
     };
   }
 
