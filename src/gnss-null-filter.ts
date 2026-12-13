@@ -86,3 +86,41 @@ export function makeGnssNullFilter(
     seenProviders: () => [...seen].sort(),
   };
 }
+
+// Rev907 (Carlos 2026-12-13: "sería bueno que identifique ahí de dónde está
+// recibiendo los datos"): where each GPS value comes from right now - the
+// source Signal K prefers for the path, its age, and whether it is the main
+// GPS or a backup.
+export const GNSS_NOW_PATHS: Array<[string, string]> = [
+  ["position", "navigation.position"],
+  ["sog", "navigation.speedOverGround"],
+  ["cog", "navigation.courseOverGroundTrue"],
+  ["datetime", "navigation.datetime"],
+];
+
+export interface GnssNowItem {
+  source: string | null;
+  ageMs: number | null;
+  /** "main" (the chosen main GPS), "backup" (another source), "none" (no value). */
+  role: "main" | "backup" | "none";
+}
+
+export function gnssNow(
+  getSelfPath: (path: string) => any,
+  mainProvider: string,
+  now: number,
+): Record<string, GnssNowItem> {
+  const out: Record<string, GnssNowItem> = {};
+  for (const [key, path] of GNSS_NOW_PATHS) {
+    let node: any = null;
+    try { node = getSelfPath(path); } catch { node = null; }
+    const source = node && typeof node.$source === "string" ? node.$source : null;
+    const ts = node && typeof node.timestamp === "string" ? Date.parse(node.timestamp) : NaN;
+    const ageMs = Number.isFinite(ts) ? Math.max(0, now - ts) : null;
+    const hasValue = !!node && node.value !== null && node.value !== undefined;
+    const role: GnssNowItem["role"] = !source || !hasValue ? "none"
+      : (mainProvider && providerOf(source) === mainProvider ? "main" : "backup");
+    out[key] = { source, ageMs, role };
+  }
+  return out;
+}

@@ -102,3 +102,27 @@ describe("gnss null filter", () => {
     }
   });
 });
+
+import { gnssNow } from "../gnss-null-filter";
+
+describe("gnssNow (Rev907)", () => {
+  const NOW = Date.parse("2026-12-13T15:00:10.000Z");
+  const tree: Record<string, any> = {
+    "navigation.position": { value: { latitude: 42, longitude: -8 }, $source: "gnss.GN", timestamp: "2026-12-13T15:00:09.000Z" },
+    "navigation.speedOverGround": { value: 2, $source: "maiana.GP", timestamp: "2026-12-13T15:00:10.000Z" },
+    "navigation.courseOverGroundTrue": { value: null, $source: "maiana.GN", timestamp: "2026-12-13T15:00:10.000Z" },
+  };
+  it("says which source feeds each value and whether it is the main GPS", () => {
+    const r = gnssNow((p) => tree[p], "maiana", NOW);
+    assert.deepEqual(r.position, { source: "gnss.GN", ageMs: 1000, role: "backup" });
+    assert.deepEqual(r.sog, { source: "maiana.GP", ageMs: 0, role: "main" });
+    assert.equal(r.cog.role, "none");          // a null value is no data
+    assert.deepEqual(r.datetime, { source: null, ageMs: null, role: "none" });
+  });
+  it("with no main GPS chosen, every source is just a source (backup)", () => {
+    assert.equal(gnssNow((p) => tree[p], "", NOW).sog.role, "backup");
+  });
+  it("survives a throwing getSelfPath", () => {
+    assert.equal(gnssNow(() => { throw new Error("x"); }, "maiana", NOW).position.role, "none");
+  });
+});

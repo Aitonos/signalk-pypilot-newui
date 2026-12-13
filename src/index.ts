@@ -29,7 +29,7 @@ import { legState, buildApb, wpLabel, isLatLon, M_PER_NM, LatLon } from "./route
 import { adjustedFinalWindRad, vtStartRefusal } from "./virtual-tack";
 import { meanTrueWind, WindSample, VtTurnRecord } from "./vt-true-turn";
 import type { SoftStartRecord } from "./vt-soft-start";
-import { makeGnssNullFilter } from "./gnss-null-filter";
+import { makeGnssNullFilter, gnssNow } from "./gnss-null-filter";
 import { backfillFromTrips, BACKFILL_VERSION as TACK_BACKFILL_VERSION } from "./tack-backfill";
 import { applyFirefoxFix, firefoxFixStatus } from "./firefox-fix";
 import { ServoHealthMonitor, ServoHealthSnapshot } from "./servo-health";
@@ -113,7 +113,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev906";
+const PLUGIN_REVISION = "Rev907";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -5324,6 +5324,15 @@ module.exports = function (app: any) {
       router.delete("/tack-log", (_req: any, res: any) => {
         try { _tackLog().clear(); res.json({ ok: true }); }
         catch (e: any) { res.status(500).json({ error: String(e?.message || e) }); }
+      });
+      // Rev907: where each GPS value comes from right now (Setup > Main GPS).
+      router.get("/gnss/now", (_req: any, res: any) => {
+        const main = props.gnssMainProvider || "";
+        res.json({
+          main,
+          now: gnssNow((p: string) => (app.getSelfPath ? app.getSelfPath(p) : null), main, Date.now()),
+          stats: gnssNull.stats(),
+        });
       });
       router.get("/supervisor/config", (_req: any, res: any) => {
         res.json({

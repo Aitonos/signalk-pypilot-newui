@@ -670,6 +670,14 @@
       "gnss.stats.none": "No empty values set aside so far.",
       "gnss.stats.n": "Empty values set aside: {n} (last at {t}).",
       "gnss.saveFail": "Not saved",
+      "gnss.now.title": "Right now",
+      "gnss.now.position": "Position",
+      "gnss.now.sog": "SOG",
+      "gnss.now.cog": "COG",
+      "gnss.now.datetime": "Time",
+      "gnss.now.main": "main",
+      "gnss.now.backup": "backup",
+      "gnss.now.none": "no data",
       "sp.c1": "Auto profile by wind strength",
       "sp.c2": "Tacks",
       "sp.c2note": "These functions only work with AUTOWIND. In wind and true wind modes, the pilot tacks the way pypilot does out of the box.",
@@ -2605,6 +2613,14 @@
       "gnss.stats.none": "Sin valores vacíos descartados por ahora.",
       "gnss.stats.n": "Valores vacíos descartados: {n} (el último a las {t}).",
       "gnss.saveFail": "No guardado",
+      "gnss.now.title": "Ahora mismo",
+      "gnss.now.position": "Posición",
+      "gnss.now.sog": "SOG",
+      "gnss.now.cog": "COG",
+      "gnss.now.datetime": "Hora",
+      "gnss.now.main": "principal",
+      "gnss.now.backup": "reserva",
+      "gnss.now.none": "sin datos",
       "sp.c1": "Auto perfil por intensidad de viento",
       "sp.c2": "Viradas",
       "sp.c2note": "Estas funciones solo actúan con AUTOWIND. En modo viento y en viento real, el piloto vira como pypilot de serie.",
@@ -4648,6 +4664,14 @@
       "gnss.stats.none": "Bisher keine leeren Werte verworfen.",
       "gnss.stats.n": "Verworfene leere Werte: {n} (zuletzt um {t}).",
       "gnss.saveFail": "Nicht gespeichert",
+      "gnss.now.title": "Gerade jetzt",
+      "gnss.now.position": "Position",
+      "gnss.now.sog": "SOG",
+      "gnss.now.cog": "COG",
+      "gnss.now.datetime": "Uhrzeit",
+      "gnss.now.main": "Haupt",
+      "gnss.now.backup": "Reserve",
+      "gnss.now.none": "keine Daten",
       "sp.c1": "Automatisches Profil nach Windstärke",
       "sp.c2": "Wenden",
       "sp.c2note": "Diese Funktionen wirken nur mit AUTOWIND. In den Modi Wind und wahrer Wind wendet der Pilot so, wie pypilot es ab Werk tut.",
@@ -6557,6 +6581,14 @@
       "gnss.stats.none": "Aucune valeur vide écartée pour l'instant.",
       "gnss.stats.n": "Valeurs vides écartées : {n} (dernière à {t}).",
       "gnss.saveFail": "Non enregistré",
+      "gnss.now.title": "En ce moment",
+      "gnss.now.position": "Position",
+      "gnss.now.sog": "SOG",
+      "gnss.now.cog": "COG",
+      "gnss.now.datetime": "Heure",
+      "gnss.now.main": "principal",
+      "gnss.now.backup": "secours",
+      "gnss.now.none": "pas de données",
       "sp.c1": "Profil auto selon la force du vent",
       "sp.c2": "Virements",
       "sp.c2note": "Ces fonctions n'agissent qu'avec AUTOWIND. En modes vent et vent réel, le pilote vire comme pypilot d'origine.",
@@ -22793,6 +22825,47 @@
       box.style.display = on ? "" : "none";
     });
   }
+  function _gnssStatsRender(cur, st) {
+    const statsEl = document.getElementById("gnss-main-stats");
+    if (!statsEl) return;
+    st = st || {};
+    if (!cur) statsEl.textContent = "";
+    else if (!st.dropped) statsEl.textContent = t("gnss.stats.none") || "";
+    else statsEl.textContent = (t("gnss.stats.n") || "{n}").replace("{n}", st.dropped).replace("{t}", st.lastDroppedTs ? _fmtStampShort(st.lastDroppedTs) : "-");
+  }
+  // Rev907 (Carlos 2026-12-13): which source feeds position, SOG, COG and
+  // time right now, and whether it is the main GPS or a backup.
+  let _gnssNowBusy = false;
+  async function _gnssNowRefresh() {
+    const host = document.getElementById("gnss-now");
+    if (!host || _gnssNowBusy || !_setupInView() || !host.offsetParent) return;
+    _gnssNowBusy = true;
+    try {
+      const r = await skFetch(`/plugins/${PLUGIN_ID}/gnss/now`);
+      if (!r.ok) return;
+      const j = await r.json();
+      const now = j.now || {};
+      const label = { position: t("gnss.now.position"), sog: t("gnss.now.sog"), cog: t("gnss.now.cog"), datetime: t("gnss.now.datetime") };
+      const roleText = { main: t("gnss.now.main"), backup: t("gnss.now.backup"), none: t("gnss.now.none") };
+      host.innerHTML = "";
+      for (const k of ["position", "sog", "cog", "datetime"]) {
+        const it = now[k] || {};
+        const stale = it.ageMs == null || it.ageMs > 10000;
+        const role = stale ? "none" : (it.role || "none");
+        const name = document.createElement("span");
+        name.textContent = label[k] || k;
+        const src = document.createElement("span");
+        src.className = "gnss-now-src";
+        src.textContent = it.source && !stale ? it.source : "-";
+        const rl = document.createElement("span");
+        rl.className = "gnss-now-role " + role;
+        rl.textContent = role === "none" ? (roleText.none || "no data")
+          : (j.main ? (roleText[role] || role) : "");
+        host.append(name, src, rl);
+      }
+      _gnssStatsRender(j.main || "", j.stats);
+    } catch { /* silent */ } finally { _gnssNowBusy = false; }
+  }
   // Rev906: Setup > Data published to Signal K > Main GPS. The list is the
   // providers seen publishing our position; "" = off.
   function _gnssMainRender(j) {
@@ -22813,14 +22886,12 @@
     }
     sel.value = cur;
     sel.dataset.saved = cur;
-    if (statsEl) {
-      const st = j.gnssNullStats || {};
-      if (!cur) statsEl.textContent = "";
-      else if (!st.dropped) statsEl.textContent = t("gnss.stats.none") || "";
-      else statsEl.textContent = (t("gnss.stats.n") || "{n}").replace("{n}", st.dropped).replace("{t}", st.lastDroppedTs ? _fmtStampShort(st.lastDroppedTs) : "-");
-    }
+    _gnssStatsRender(cur, j.gnssNullStats);
     if (!sel.dataset.wired) {
       sel.dataset.wired = "1";
+      // Rev907: "Right now" every 3 s, only with Setup and the card on screen.
+      setInterval(_gnssNowRefresh, 3000);
+      _gnssNowRefresh();
       sel.addEventListener("change", async () => {
         const v = sel.value;
         try {
