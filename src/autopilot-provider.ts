@@ -9,7 +9,7 @@
 // re-implemented them here on top of our own PypilotClient so we keep a
 // single socket to pypilot_web. See NOTICE + CHANGELOG for attribution.
 
-import { PypilotClient } from "./pypilot-client";
+import { PilotLink } from "./pilot-link";
 import { freshSk } from "./fresh";
 import { decideReAnchor, decideEngageAnchor, FreshMeasurements } from "./mode-reanchor";
 import {
@@ -251,7 +251,7 @@ export class AutopilotProvider {
   onAppEngageOrder?: () => void;
 
   constructor(
-    private client: PypilotClient,
+    private client: PilotLink,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private app: any,
     opts?: {

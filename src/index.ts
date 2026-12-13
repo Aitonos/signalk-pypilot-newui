@@ -1,4 +1,5 @@
 ﻿import { PypilotClient, PypilotCatalog } from "./pypilot-client";
+import { PilotLink } from "./pilot-link";
 import { inAnyPolygon, zonePolygons, type LatLon as ZoneLatLon, type Polygon } from "./harbour-zones";
 import {
   ESSENTIAL_PYPILOT_KEYS,
@@ -389,7 +390,7 @@ function _cleanModeProfiles(raw: unknown): Record<string, string> {
 }
 
 module.exports = function (app: any) {
-  let client: PypilotClient | null = null;
+  let client: PilotLink | null = null;
   let apProvider: AutopilotProvider | null = null;
   let props: PluginProps = { host: "", port: 80 };
   let lastCatalog: PypilotCatalog = {};
@@ -9552,7 +9553,7 @@ module.exports = function (app: any) {
     void catalog;
     return null;
   }
-  function _applyWatches(c: PypilotClient, catalog: PypilotCatalog): void {
+  function _applyWatches(c: PilotLink, catalog: PypilotCatalog): void {
     const now = Date.now();
     const desired: Record<string, number> = {};
     // Rev251 (audit fix 10): sweep expired entries PER OWNER, and drop
@@ -9596,7 +9597,7 @@ module.exports = function (app: any) {
   // Timer that reruns _applyWatches so expiring focuses actually
   // relax the subscription. Runs every 5 s while the plugin is up.
   let watchSweepTimer: NodeJS.Timeout | null = null;
-  function _startWatchSweep(c: PypilotClient): void {
+  function _startWatchSweep(c: PilotLink): void {
     if (watchSweepTimer) return;
     watchSweepTimer = setInterval(() => {
       try { _applyWatches(c, lastCatalog); } catch { /* silent */ }
@@ -9609,7 +9610,7 @@ module.exports = function (app: any) {
     }
   }
 
-  function setupWatches(c: PypilotClient, catalog: PypilotCatalog): void {
+  function setupWatches(c: PilotLink, catalog: PypilotCatalog): void {
     _lastAppliedWatches = {};
     _applyWatches(c, catalog);
     _startWatchSweep(c);
