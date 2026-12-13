@@ -982,6 +982,17 @@ export class AutopilotProvider {
         const gen = ++this.targetGen;
         const mg = this.modeGen;   // Rev532 (GPT audit #1)
         const stale = () => this.targetGen !== gen || this.modeGen !== mg;
+        // Over NMEA 2000, whole degrees go as +-1/+-10 presses: relative, so
+        // they add up in pypilot however quickly the sailor taps.
+        const deltaDeg = Math.round(rad * RAD_TO_DEG * 1000) / 1000;
+        if (Number.isInteger(deltaDeg) && !stale() && this.client.adjustHeading?.(deltaDeg)) {
+          this.data.target = newRad;
+          this.pendingTarget = { value: newRad, until: Date.now() + TARGET_PENDING_MS, prev: base };
+          this._noteTargetWrite(newRad, base);
+          this._scheduleTargetReconcile();
+          this.notifyChanged("target");
+          return;
+        }
         // Rev254 (Carlos audit): same reject-before-optimistic guard.
         // Rev255: retry with backoff.
         if (!(await this._setWithRetry("ap.heading_command", newRad * RAD_TO_DEG, stale))) {
