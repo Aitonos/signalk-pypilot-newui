@@ -255,6 +255,7 @@ Instead of `pypilot_web`, the plugin can reach pypilot over NMEA 2000, through S
   - `n2k.control`: `full` for everything. With `steer`, gains, profiles and settings can't be changed; with `monitor`, only standby works.
   - `n2k.switch.bank` set to an instance no other switching device on the bus uses. Without it there's no ±1/±10, tack or mode change while engaged, unless `n2k.control` is `full`.
   - `n2k.output.wind` on, so the close-hauled helper gets pypilot's own wind (with its offset applied) fast enough. The visor offers to turn it on.
+  - `n2k.output.autopilot` on (the default). The plugin knows pypilot is running from its broadcasts, which the bridge stops when pypilot goes quiet.
 
 The visor greys out what pypilot's settings don't allow and lists the limits in **Setup → Connection to pypilot**.
 

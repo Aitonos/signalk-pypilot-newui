@@ -313,6 +313,21 @@ describe("n2k-client / pypilot's broadcasts", () => {
     client.stop();
   });
 
+  it("PP: errors are the bridge answering, not pypilot: they don't keep it online", () => {
+    const { server, client } = connected();
+    client.watch("servo.voltage", 1);
+    tick(client);
+    (client as any).lastHeard -= 4000;
+    server.answer("ERR unknown servo.voltage");
+    assert.equal((client as any).inFlight.size, 0);   // the read is done with
+    (client as any).lastHeard -= 2000;
+    tick(client);
+    assert.equal(client.connected, false);
+    server.n2k(126998, { installationDescription2: "#sk1 ERR unknown x" });
+    assert.equal(client.connected, false);
+    client.stop();
+  });
+
   it("a new session when pypilot goes quiet: older values aren't current", () => {
     const { server, client } = connected();
     server.n2k(127250, { heading: 10 * D });

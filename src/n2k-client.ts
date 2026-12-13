@@ -577,6 +577,14 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
     }
     if (evt.src !== this.address) return;
     const now = monoMs();
+    // pypilot's bridge stops its status and sensor PGNs when pypilot goes
+    // quiet, but still answers PP: commands, with ERR when pypilot doesn't:
+    // that is the bridge alive, not pypilot
+    const d2 = evt.pgn === 126998 ? field(evt, "installationDescription2", "Installation Description #2") : null;
+    if (typeof d2 === "string" && /^#\w+ ERR/.test(d2)) {
+      if (this.online) this.textResult(d2, now);
+      return;
+    }
     this.lastHeard = now;
     if (!this.online) {
       this.online = true;
