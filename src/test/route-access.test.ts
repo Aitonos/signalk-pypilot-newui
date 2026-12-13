@@ -56,6 +56,17 @@ describe("visor options (Rev664)", () => {
     assert.equal(p.technical, true);
     assert.equal(p.restart, true);
   });
+  it("NMEA 2000 connection options need the PIN and restart the plugin", () => {
+    const p = visorOptionsPatch({ connection: "nmea2000", n2kAddress: null, n2kRequestsPerSecond: 12, host: "" });
+    assert.ok(p.ok);
+    assert.deepEqual(p.patch, { connection: "nmea2000", n2kAddress: null, n2kRequestsPerSecond: 12, host: "" });
+    assert.equal(p.technical, true);
+    assert.equal(p.restart, true);
+    assert.equal(visorOptionsPatch({ connection: "serial" }).ok, false);
+    assert.equal(visorOptionsPatch({ n2kAddress: 253 }).ok, false);
+    assert.equal(visorOptionsPatch({ n2kAddress: 1.5 }).ok, false);
+    assert.equal(visorOptionsPatch({ n2kRequestsPerSecond: 0 }).ok, false);
+  });
   it("refuses unknown keys and bad values - nothing else can be written", () => {
     assert.equal(visorOptionsPatch({ allowWrites: true }).ok, false);
     assert.equal(visorOptionsPatch({ adminPinReset: true }).ok, false);
