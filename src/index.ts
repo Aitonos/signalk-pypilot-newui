@@ -3259,19 +3259,9 @@ module.exports = function (app: any) {
         const ep = req.body?.enabledPaths;
         if (!ep || typeof ep !== "object") return res.status(400).json({ error: "enabledPaths object required" });
         props.enabledPaths = ep;
-        const settings = {
-          host: props.host,
-          port: props.port,
-          reconnectDelayMs: props.reconnectDelayMs,
-          allowWrites: props.allowWrites,
-          allowDirectServo: props.allowDirectServo,
-          publishUnmapped: props.publishUnmapped,
-          nudgeSmall: props.nudgeSmall,
-          nudgeBig: props.nudgeBig,
-          absorbProvider: props.absorbProvider,
-          enabledPaths: ep,
-          publishOnlyEssentials: props.publishOnlyEssentials,
-        };
+        // Every option, as the other saves do: a list of keys here dropped
+        // everything not on it (SSH password, alarms, connection...).
+        const settings = { ...props, enabledPaths: ep };
         const hasSave = typeof (app as any).savePluginOptions === "function";
         if (!hasSave) {
           app.error("[publish] app.savePluginOptions is not available; changes are in-memory only");
