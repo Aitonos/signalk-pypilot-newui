@@ -11,6 +11,12 @@
 // main GPS goes quiet on them and the backup takes over after its timeout.
 // When the position itself is null (RMC without a fix), the receiver's time
 // in that same update is dropped too.
+//
+// Rev909 (Carlos 2026-12-13: "¿por qué dice sin datos si es el gnss?", "el
+// contador ¿no preocupará a la gente?"): nulls are dropped only while the main
+// GPS has no fix, i.e. its last position was null. With a fix, a null COG just
+// means the boat is stopped (no GPS has a course at rest): it passes, so the
+// main GPS keeps the path and nothing is counted. The stats count fix losses.
 
 export const GNSS_NULL_PATHS = new Set([
   "navigation.position",
@@ -30,6 +36,9 @@ export interface GnssNullStats {
   lastDroppedTs: number | null;
   /** Rev908: per value - position, sog, cog, datetime. */
   byKey: Record<string, number>;
+  /** Rev909: times the main GPS went from a fix to no fix, and the last one. */
+  fixLost: number;
+  lastFixLostTs: number | null;
 }
 
 /** Provider id of a $source: "maiana.GN" -> "maiana". */
@@ -59,8 +68,14 @@ export function makeGnssNullFilter(
   selfContext: () => string,
   now: () => number = Date.now,
 ): GnssNullFilter {
-  const st: GnssNullStats = { dropped: 0, lastDroppedTs: null, byKey: { position: 0, sog: 0, cog: 0, datetime: 0 } };
+  const st: GnssNullStats = {
+    dropped: 0, lastDroppedTs: null, byKey: { position: 0, sog: 0, cog: 0, datetime: 0 },
+    fixLost: 0, lastFixLostTs: null,
+  };
   const seen = new Set<string>();
+  // Rev909: fix state of the main GPS, from its last position (null = no fix).
+  let stateFor = "";
+  let noFixState = false;
 
   const handler = (delta: any, next: (d: any) => void): void => {
     if (!delta || !Array.isArray(delta.updates) || !isSelf(delta.context, selfContext())) {
@@ -73,10 +88,17 @@ export function makeGnssNullFilter(
       const prov = providerOf(u.$source);
       if (prov && seen.size < 50 && u.values.some((v: any) => v && v.path === "navigation.position")) seen.add(prov);
       if (!main || prov !== main) continue;
-      const noFix = u.values.some((v: any) => v && v.path === "navigation.position" && v.value === null);
+      if (stateFor !== main) { stateFor = main; noFixState = false; }
+      const pos = u.values.find((v: any) => v && v.path === "navigation.position");
+      if (pos) {
+        const nf = pos.value === null;
+        if (nf && !noFixState) { st.fixLost++; st.lastFixLostTs = now(); }
+        noFixState = nf;
+      }
+      if (!noFixState) continue;
       const keep = u.values.filter((v: any) => {
         if (!v) return true;
-        const drop = (v.value === null && GNSS_NULL_PATHS.has(v.path)) || (noFix && v.path === "navigation.datetime");
+        const drop = (v.value === null && GNSS_NULL_PATHS.has(v.path)) || v.path === "navigation.datetime";
         if (drop) { const k = KEY_OF_PATH[v.path]; if (k) st.byKey[k] = (st.byKey[k] || 0) + 1; }
         return !drop;
       });
@@ -113,8 +135,10 @@ export interface GnssNowItem {
   connection: string | null;
   source: string | null;
   ageMs: number | null;
-  /** "main" (the chosen main GPS), "backup" (another source), "none" (no value). */
+  /** "main" (the chosen main GPS), "backup" (another source), "none" (no source). */
   role: "main" | "backup" | "none";
+  /** Rev909: the source is there but its value is empty (COG at rest). */
+  empty: boolean;
 }
 
 export function gnssNow(
@@ -130,9 +154,9 @@ export function gnssNow(
     const ts = node && typeof node.timestamp === "string" ? Date.parse(node.timestamp) : NaN;
     const ageMs = Number.isFinite(ts) ? Math.max(0, now - ts) : null;
     const hasValue = !!node && node.value !== null && node.value !== undefined;
-    const role: GnssNowItem["role"] = !source || !hasValue ? "none"
+    const role: GnssNowItem["role"] = !source ? "none"
       : (mainProvider && providerOf(source) === mainProvider ? "main" : "backup");
-    out[key] = { path, connection: source ? providerOf(source) : null, source, ageMs, role };
+    out[key] = { path, connection: source ? providerOf(source) : null, source, ageMs, role, empty: !hasValue };
   }
   return out;
 }

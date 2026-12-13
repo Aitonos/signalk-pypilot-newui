@@ -57,6 +57,8 @@ describe("gnss null filter", () => {
     assert.equal(f.stats().dropped, 4);
     assert.equal(f.stats().lastDroppedTs, 1000);
     assert.deepEqual(f.stats().byKey, { position: 1, sog: 1, cog: 1, datetime: 1 });
+    assert.equal(f.stats().fixLost, 1);
+    assert.equal(f.stats().lastFixLostTs, 1000);
   });
 
   it("covers every talker of the provider", () => {
@@ -64,16 +66,38 @@ describe("gnss null filter", () => {
     assert.deepEqual(paths(out), ["navigation.magneticVariation"]);
   });
 
-  it("keeps good values; with a fix only a null COG goes (stopped boat)", () => {
+  it("with a fix nothing goes, not even a null COG (stopped boat, Rev909)", () => {
     const { out, f } = run("maiana", rmc("maiana.GN", POS, 0, null));
-    assert.deepEqual(paths(out), [
-      "navigation.position", "navigation.speedOverGround",
-      "navigation.magneticVariation", "navigation.datetime",
-    ]);
-    assert.equal(f.stats().dropped, 1);
-    assert.deepEqual(f.stats().byKey, { position: 0, sog: 0, cog: 1, datetime: 0 });   // Rev908: stopped boat
+    assert.equal(out.updates[0].values.length, 5);
+    assert.equal(f.stats().dropped, 0);
+    assert.equal(f.stats().fixLost, 0);
     const all = run("maiana", rmc("maiana.GN", POS, 2.1, 1.5)).out;
     assert.equal(all.updates[0].values.length, 5);
+  });
+
+  it("remembers the fix state for updates without a position, counts each loss once", () => {
+    let t = 1000;
+    const f = makeGnssNullFilter(() => "maiana", () => SELF, () => t);
+    const cogOnly = () => ({ context: SELF, updates: [{ $source: "maiana.GN", values: [{ path: "navigation.courseOverGroundTrue", value: null }] }] });
+    let out: any;
+    const next = (d: any) => { out = d; };
+    f.handler(cogOnly(), next);                       // no position seen yet: passes
+    assert.equal(out.updates[0].values.length, 1);
+    f.handler(rmc("maiana.GN", null, null, null), next);   // fix lost
+    t = 2000;
+    f.handler(rmc("maiana.GN", null, null, null), next);   // still lost: not a new loss
+    f.handler(cogOnly(), next);                       // no fix: dropped
+    assert.equal(out.updates[0].values.length, 0);
+    assert.equal(f.stats().fixLost, 1);
+    assert.equal(f.stats().lastFixLostTs, 1000);
+    f.handler(rmc("maiana.GN", POS, 0, null), next);  // fix back: everything passes
+    assert.equal(out.updates[0].values.length, 5);
+    f.handler(cogOnly(), next);
+    assert.equal(out.updates[0].values.length, 1);
+    t = 3000;
+    f.handler(rmc("maiana.GN", null, null, null), next);   // second loss
+    assert.equal(f.stats().fixLost, 2);
+    assert.equal(f.stats().lastFixLostTs, 3000);
   });
 
   it("leaves other sources alone (the backup's nulls are its own business)", () => {
@@ -116,10 +140,11 @@ describe("gnssNow (Rev907)", () => {
   };
   it("says which source feeds each value and whether it is the main GPS", () => {
     const r = gnssNow((p) => tree[p], "maiana", NOW);
-    assert.deepEqual(r.position, { path: "navigation.position", connection: "gnss", source: "gnss.GN", ageMs: 1000, role: "backup" });
-    assert.deepEqual(r.sog, { path: "navigation.speedOverGround", connection: "maiana", source: "maiana.GP", ageMs: 0, role: "main" });
-    assert.equal(r.cog.role, "none");          // a null value is no data
-    assert.deepEqual(r.datetime, { path: "navigation.datetime", connection: null, source: null, ageMs: null, role: "none" });
+    assert.deepEqual(r.position, { path: "navigation.position", connection: "gnss", source: "gnss.GN", ageMs: 1000, role: "backup", empty: false });
+    assert.deepEqual(r.sog, { path: "navigation.speedOverGround", connection: "maiana", source: "maiana.GP", ageMs: 0, role: "main", empty: false });
+    assert.equal(r.cog.role, "main");          // Rev909: the source still counts
+    assert.equal(r.cog.empty, true);           // but its value is empty (stopped)
+    assert.deepEqual(r.datetime, { path: "navigation.datetime", connection: null, source: null, ageMs: null, role: "none", empty: true });
   });
   it("with no main GPS chosen, every source is just a source (backup)", () => {
     assert.equal(gnssNow((p) => tree[p], "", NOW).sog.role, "backup");
