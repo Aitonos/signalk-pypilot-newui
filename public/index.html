@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev907" />
+  <link rel="stylesheet" href="style.css?v=Rev908" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -2350,7 +2350,7 @@
             <div class="row smart-opts-inline"><select id="gnss-main"></select></div>
             <!-- Rev907: where each GPS value comes from right now. -->
             <div class="gnss-now-title" data-i18n="gnss.now.title">Right now</div>
-            <div id="gnss-now"></div>
+            <div id="gnss-now" class="paths-scroll"></div>
             <div class="hint" id="gnss-main-stats"></div>
             <details class="smart-more"><summary data-i18n="sp.more">How it works</summary><div class="hint" data-i18n="gnss.more"></div></details>
           </div>
@@ -3265,6 +3265,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev907"></script>
+  <script src="app.js?v=Rev908"></script>
 </body>
 </html>

@@ -665,7 +665,7 @@
       "sp.more": "How it works",
       "gnss.title": "Main GPS",
       "gnss.hint": "If your main GPS loses its fix it keeps sending empty values, and Signal K does not switch to the backup GPS. Choose the main GPS here so its empty values are set aside and the backup takes over. Off by default.",
-      "gnss.more": "Signal K picks a GPS by the order set in its admin (Source Priorities) and only moves to the next one when the first stops talking. A GPS without a fix still talks: it sends position, speed and course empty. With a main GPS chosen here, those empty values (and its clock, when it has no position) are set aside before Signal K sees them, so the main GPS counts as silent and the backup takes over after the wait set in Source Priorities. When the fix comes back, the main GPS takes over again at once. The order itself is still set in Source Priorities.",
+      "gnss.more": "Signal K picks a GPS by the order set in its admin (Source Priorities) and only moves to the next one when the first stops talking. A GPS without a fix still talks: it sends position, speed and course empty. With a main GPS chosen here, those empty values (and its clock, when it has no position) are set aside before Signal K sees them, so the main GPS counts as silent and the backup takes over after the wait set in Source Priorities. When the fix comes back, the main GPS takes over again at once. The order itself is still set in Source Priorities. With the boat stopped the main GPS sends the course (COG) empty, which is normal: those are counted too, in the COG row.",
       "gnss.off": "Off",
       "gnss.stats.none": "No empty values set aside so far.",
       "gnss.stats.n": "Empty values set aside: {n} (last at {t}).",
@@ -678,6 +678,12 @@
       "gnss.now.main": "main",
       "gnss.now.backup": "backup",
       "gnss.now.none": "no data",
+      "gnss.col.data": "Value",
+      "gnss.col.path": "Signal K path",
+      "gnss.col.conn": "Connection",
+      "gnss.col.source": "Source",
+      "gnss.col.state": "State",
+      "gnss.col.dropped": "Empty values set aside",
       "sp.c1": "Auto profile by wind strength",
       "sp.c2": "Tacks",
       "sp.c2note": "These functions only work with AUTOWIND. In wind and true wind modes, the pilot tacks the way pypilot does out of the box.",
@@ -2608,7 +2614,7 @@
       "sp.more": "Cómo funciona",
       "gnss.title": "GPS principal",
       "gnss.hint": "Si tu GPS principal pierde el fix sigue enviando valores vacíos, y Signal K no pasa al GPS de reserva. Elige aquí el GPS principal para que sus valores vacíos se descarten y entre el de reserva. Apagado de serie.",
-      "gnss.more": "Signal K elige el GPS por el orden fijado en su admin (Source Priorities) y solo pasa al siguiente cuando el primero deja de hablar. Un GPS sin fix sigue hablando: manda la posición, la velocidad y el rumbo vacíos. Con un GPS principal elegido aquí, esos valores vacíos (y su hora, cuando no tiene posición) se descartan antes de que Signal K los vea, así que el principal cuenta como callado y entra el de reserva tras la espera fijada en Source Priorities. Cuando vuelve el fix, el principal manda de nuevo al instante. El orden se sigue fijando en Source Priorities.",
+      "gnss.more": "Signal K elige el GPS por el orden fijado en su admin (Source Priorities) y solo pasa al siguiente cuando el primero deja de hablar. Un GPS sin fix sigue hablando: manda la posición, la velocidad y el rumbo vacíos. Con un GPS principal elegido aquí, esos valores vacíos (y su hora, cuando no tiene posición) se descartan antes de que Signal K los vea, así que el principal cuenta como callado y entra el de reserva tras la espera fijada en Source Priorities. Cuando vuelve el fix, el principal manda de nuevo al instante. El orden se sigue fijando en Source Priorities. Con el barco parado, el GPS principal manda el rumbo (COG) vacío, que es normal: también se cuentan, en la fila del COG.",
       "gnss.off": "Apagado",
       "gnss.stats.none": "Sin valores vacíos descartados por ahora.",
       "gnss.stats.n": "Valores vacíos descartados: {n} (el último a las {t}).",
@@ -2621,6 +2627,12 @@
       "gnss.now.main": "principal",
       "gnss.now.backup": "reserva",
       "gnss.now.none": "sin datos",
+      "gnss.col.data": "Dato",
+      "gnss.col.path": "Ruta de Signal K",
+      "gnss.col.conn": "Conexión",
+      "gnss.col.source": "Fuente",
+      "gnss.col.state": "Estado",
+      "gnss.col.dropped": "Vacíos descartados",
       "sp.c1": "Auto perfil por intensidad de viento",
       "sp.c2": "Viradas",
       "sp.c2note": "Estas funciones solo actúan con AUTOWIND. En modo viento y en viento real, el piloto vira como pypilot de serie.",
@@ -4659,7 +4671,7 @@
       "sp.more": "So funktioniert es",
       "gnss.title": "Haupt-GPS",
       "gnss.hint": "Verliert dein Haupt-GPS den Fix, sendet es weiter leere Werte, und Signal K wechselt nicht zum Reserve-GPS. Wähle hier das Haupt-GPS, damit seine leeren Werte verworfen werden und das Reserve-GPS übernimmt. Standardmäßig aus.",
-      "gnss.more": "Signal K wählt das GPS nach der Reihenfolge in seinem Admin (Source Priorities) und wechselt erst zum nächsten, wenn das erste verstummt. Ein GPS ohne Fix sendet weiter: Position, Geschwindigkeit und Kurs leer. Mit einem hier gewählten Haupt-GPS werden diese leeren Werte (und seine Uhrzeit, wenn es keine Position hat) verworfen, bevor Signal K sie sieht. So gilt das Haupt-GPS als stumm, und das Reserve-GPS übernimmt nach der Wartezeit aus Source Priorities. Kommt der Fix zurück, übernimmt das Haupt-GPS sofort wieder. Die Reihenfolge selbst stellst du weiter in Source Priorities ein.",
+      "gnss.more": "Signal K wählt das GPS nach der Reihenfolge in seinem Admin (Source Priorities) und wechselt erst zum nächsten, wenn das erste verstummt. Ein GPS ohne Fix sendet weiter: Position, Geschwindigkeit und Kurs leer. Mit einem hier gewählten Haupt-GPS werden diese leeren Werte (und seine Uhrzeit, wenn es keine Position hat) verworfen, bevor Signal K sie sieht. So gilt das Haupt-GPS als stumm, und das Reserve-GPS übernimmt nach der Wartezeit aus Source Priorities. Kommt der Fix zurück, übernimmt das Haupt-GPS sofort wieder. Die Reihenfolge selbst stellst du weiter in Source Priorities ein. Steht das Boot still, sendet das Haupt-GPS den Kurs (COG) leer, das ist normal: auch diese werden gezählt, in der COG-Zeile.",
       "gnss.off": "Aus",
       "gnss.stats.none": "Bisher keine leeren Werte verworfen.",
       "gnss.stats.n": "Verworfene leere Werte: {n} (zuletzt um {t}).",
@@ -4672,6 +4684,12 @@
       "gnss.now.main": "Haupt",
       "gnss.now.backup": "Reserve",
       "gnss.now.none": "keine Daten",
+      "gnss.col.data": "Wert",
+      "gnss.col.path": "Signal-K-Pfad",
+      "gnss.col.conn": "Verbindung",
+      "gnss.col.source": "Quelle",
+      "gnss.col.state": "Status",
+      "gnss.col.dropped": "Verworfene leere Werte",
       "sp.c1": "Automatisches Profil nach Windstärke",
       "sp.c2": "Wenden",
       "sp.c2note": "Diese Funktionen wirken nur mit AUTOWIND. In den Modi Wind und wahrer Wind wendet der Pilot so, wie pypilot es ab Werk tut.",
@@ -6576,7 +6594,7 @@
       "sp.more": "Comment ça marche",
       "gnss.title": "GPS principal",
       "gnss.hint": "Si votre GPS principal perd le fix, il continue d'envoyer des valeurs vides et Signal K ne passe pas au GPS de secours. Choisissez ici le GPS principal pour que ses valeurs vides soient écartées et que le secours prenne le relais. Désactivé par défaut.",
-      "gnss.more": "Signal K choisit le GPS selon l'ordre réglé dans son admin (Source Priorities) et ne passe au suivant que lorsque le premier se tait. Un GPS sans fix parle encore : il envoie la position, la vitesse et la route vides. Avec un GPS principal choisi ici, ces valeurs vides (et son heure, quand il n'a pas de position) sont écartées avant que Signal K ne les voie : le principal compte comme muet et le secours prend le relais après l'attente réglée dans Source Priorities. Quand le fix revient, le principal reprend aussitôt. L'ordre lui-même se règle toujours dans Source Priorities.",
+      "gnss.more": "Signal K choisit le GPS selon l'ordre réglé dans son admin (Source Priorities) et ne passe au suivant que lorsque le premier se tait. Un GPS sans fix parle encore : il envoie la position, la vitesse et la route vides. Avec un GPS principal choisi ici, ces valeurs vides (et son heure, quand il n'a pas de position) sont écartées avant que Signal K ne les voie : le principal compte comme muet et le secours prend le relais après l'attente réglée dans Source Priorities. Quand le fix revient, le principal reprend aussitôt. L'ordre lui-même se règle toujours dans Source Priorities. Bateau arrêté, le GPS principal envoie la route (COG) vide, ce qui est normal : elles sont comptées aussi, sur la ligne COG.",
       "gnss.off": "Désactivé",
       "gnss.stats.none": "Aucune valeur vide écartée pour l'instant.",
       "gnss.stats.n": "Valeurs vides écartées : {n} (dernière à {t}).",
@@ -6589,6 +6607,12 @@
       "gnss.now.main": "principal",
       "gnss.now.backup": "secours",
       "gnss.now.none": "pas de données",
+      "gnss.col.data": "Donnée",
+      "gnss.col.path": "Chemin Signal K",
+      "gnss.col.conn": "Connexion",
+      "gnss.col.source": "Source",
+      "gnss.col.state": "État",
+      "gnss.col.dropped": "Valeurs vides écartées",
       "sp.c1": "Profil auto selon la force du vent",
       "sp.c2": "Virements",
       "sp.c2note": "Ces fonctions n'agissent qu'avec AUTOWIND. En modes vent et vent réel, le pilote vire comme pypilot d'origine.",
@@ -22845,24 +22869,33 @@
       if (!r.ok) return;
       const j = await r.json();
       const now = j.now || {};
+      const st = j.stats || {};
+      const by = st.byKey || {};
       const label = { position: t("gnss.now.position"), sog: t("gnss.now.sog"), cog: t("gnss.now.cog"), datetime: t("gnss.now.datetime") };
       const roleText = { main: t("gnss.now.main"), backup: t("gnss.now.backup"), none: t("gnss.now.none") };
-      host.innerHTML = "";
+      // Rev908 (Carlos: headers, the official name and the connection name).
+      const tbl = document.createElement("table");
+      tbl.className = "paths-table";
+      const hr = tbl.createTHead().insertRow();
+      for (const h of [t("gnss.col.data"), t("gnss.col.path"), t("gnss.col.conn"), t("gnss.col.source"), t("gnss.col.state"), t("gnss.col.dropped")]) {
+        const th = document.createElement("th"); th.textContent = h || ""; hr.appendChild(th);
+      }
+      const body = tbl.createTBody();
       for (const k of ["position", "sog", "cog", "datetime"]) {
         const it = now[k] || {};
         const stale = it.ageMs == null || it.ageMs > 10000;
         const role = stale ? "none" : (it.role || "none");
-        const name = document.createElement("span");
-        name.textContent = label[k] || k;
-        const src = document.createElement("span");
-        src.className = "gnss-now-src";
-        src.textContent = it.source && !stale ? it.source : "-";
-        const rl = document.createElement("span");
-        rl.className = "gnss-now-role " + role;
-        rl.textContent = role === "none" ? (roleText.none || "no data")
-          : (j.main ? (roleText[role] || role) : "");
-        host.append(name, src, rl);
+        const tr = body.insertRow();
+        const cell = (txt, cls) => { const td = tr.insertCell(); td.textContent = txt; if (cls) td.className = cls; return td; };
+        cell(label[k] || k);
+        cell(it.path || "", "path");
+        cell(it.connection && !stale ? it.connection : "-", "mono");
+        cell(it.source && !stale ? it.source : "-", "mono");
+        cell(role === "none" ? (roleText.none || "no data") : (j.main ? (roleText[role] || role) : ""), "gnss-now-role " + role);
+        cell(j.main ? String(by[k] || 0) : "-", "num");
       }
+      host.innerHTML = "";
+      host.appendChild(tbl);
       _gnssStatsRender(j.main || "", j.stats);
     } catch { /* silent */ } finally { _gnssNowBusy = false; }
   }

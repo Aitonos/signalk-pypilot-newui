@@ -56,6 +56,7 @@ describe("gnss null filter", () => {
     assert.deepEqual(paths(out), ["navigation.magneticVariation"]);
     assert.equal(f.stats().dropped, 4);
     assert.equal(f.stats().lastDroppedTs, 1000);
+    assert.deepEqual(f.stats().byKey, { position: 1, sog: 1, cog: 1, datetime: 1 });
   });
 
   it("covers every talker of the provider", () => {
@@ -70,6 +71,7 @@ describe("gnss null filter", () => {
       "navigation.magneticVariation", "navigation.datetime",
     ]);
     assert.equal(f.stats().dropped, 1);
+    assert.deepEqual(f.stats().byKey, { position: 0, sog: 0, cog: 1, datetime: 0 });   // Rev908: stopped boat
     const all = run("maiana", rmc("maiana.GN", POS, 2.1, 1.5)).out;
     assert.equal(all.updates[0].values.length, 5);
   });
@@ -114,10 +116,10 @@ describe("gnssNow (Rev907)", () => {
   };
   it("says which source feeds each value and whether it is the main GPS", () => {
     const r = gnssNow((p) => tree[p], "maiana", NOW);
-    assert.deepEqual(r.position, { source: "gnss.GN", ageMs: 1000, role: "backup" });
-    assert.deepEqual(r.sog, { source: "maiana.GP", ageMs: 0, role: "main" });
+    assert.deepEqual(r.position, { path: "navigation.position", connection: "gnss", source: "gnss.GN", ageMs: 1000, role: "backup" });
+    assert.deepEqual(r.sog, { path: "navigation.speedOverGround", connection: "maiana", source: "maiana.GP", ageMs: 0, role: "main" });
     assert.equal(r.cog.role, "none");          // a null value is no data
-    assert.deepEqual(r.datetime, { source: null, ageMs: null, role: "none" });
+    assert.deepEqual(r.datetime, { path: "navigation.datetime", connection: null, source: null, ageMs: null, role: "none" });
   });
   it("with no main GPS chosen, every source is just a source (backup)", () => {
     assert.equal(gnssNow((p) => tree[p], "", NOW).sog.role, "backup");

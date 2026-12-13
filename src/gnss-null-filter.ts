@@ -18,9 +18,18 @@ export const GNSS_NULL_PATHS = new Set([
   "navigation.courseOverGroundTrue",
 ]);
 
+const KEY_OF_PATH: Record<string, string> = {
+  "navigation.position": "position",
+  "navigation.speedOverGround": "sog",
+  "navigation.courseOverGroundTrue": "cog",
+  "navigation.datetime": "datetime",
+};
+
 export interface GnssNullStats {
   dropped: number;
   lastDroppedTs: number | null;
+  /** Rev908: per value - position, sog, cog, datetime. */
+  byKey: Record<string, number>;
 }
 
 /** Provider id of a $source: "maiana.GN" -> "maiana". */
@@ -50,7 +59,7 @@ export function makeGnssNullFilter(
   selfContext: () => string,
   now: () => number = Date.now,
 ): GnssNullFilter {
-  const st: GnssNullStats = { dropped: 0, lastDroppedTs: null };
+  const st: GnssNullStats = { dropped: 0, lastDroppedTs: null, byKey: { position: 0, sog: 0, cog: 0, datetime: 0 } };
   const seen = new Set<string>();
 
   const handler = (delta: any, next: (d: any) => void): void => {
@@ -67,9 +76,9 @@ export function makeGnssNullFilter(
       const noFix = u.values.some((v: any) => v && v.path === "navigation.position" && v.value === null);
       const keep = u.values.filter((v: any) => {
         if (!v) return true;
-        if (v.value === null && GNSS_NULL_PATHS.has(v.path)) return false;
-        if (noFix && v.path === "navigation.datetime") return false;
-        return true;
+        const drop = (v.value === null && GNSS_NULL_PATHS.has(v.path)) || (noFix && v.path === "navigation.datetime");
+        if (drop) { const k = KEY_OF_PATH[v.path]; if (k) st.byKey[k] = (st.byKey[k] || 0) + 1; }
+        return !drop;
       });
       if (keep.length !== u.values.length) {
         st.dropped += u.values.length - keep.length;
@@ -82,7 +91,7 @@ export function makeGnssNullFilter(
 
   return {
     handler,
-    stats: () => ({ ...st }),
+    stats: () => ({ ...st, byKey: { ...st.byKey } }),
     seenProviders: () => [...seen].sort(),
   };
 }
@@ -99,6 +108,9 @@ export const GNSS_NOW_PATHS: Array<[string, string]> = [
 ];
 
 export interface GnssNowItem {
+  /** Rev908: the Signal K path and the connection (provider id). */
+  path: string;
+  connection: string | null;
   source: string | null;
   ageMs: number | null;
   /** "main" (the chosen main GPS), "backup" (another source), "none" (no value). */
@@ -120,7 +132,7 @@ export function gnssNow(
     const hasValue = !!node && node.value !== null && node.value !== undefined;
     const role: GnssNowItem["role"] = !source || !hasValue ? "none"
       : (mainProvider && providerOf(source) === mainProvider ? "main" : "backup");
-    out[key] = { source, ageMs, role };
+    out[key] = { path, connection: source ? providerOf(source) : null, source, ageMs, role };
   }
   return out;
 }

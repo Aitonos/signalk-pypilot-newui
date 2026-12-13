@@ -5675,8 +5675,9 @@ div.smart-fn-name { padding: 2px 0; }
 #tab-setup [data-block-key="paths"] .smart-opts-inline select { width: 100%; min-height: 40px; max-width: 520px; }
 /* Rev907: where each GPS value comes from right now. */
 .gnss-now-title { margin: 10px 0 4px; font-size: 13px; color: var(--fg-dim); }
-#gnss-now { display: grid; grid-template-columns: max-content max-content 1fr; gap: 2px 14px; font-size: 15px; }
-#gnss-now .gnss-now-src { font-family: ui-monospace, monospace; }
+/* Rev908: a table with headers (.paths-table), one row per value. */
+#gnss-now .paths-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+#gnss-now .paths-table td.mono { font-family: monospace; }
 #gnss-now .gnss-now-role.main { color: var(--ok); }
 #gnss-now .gnss-now-role.backup { color: var(--warn); }
 #gnss-now .gnss-now-role.none { color: var(--fg-dim); }
