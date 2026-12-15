@@ -1691,7 +1691,7 @@
       "dash.overlay.current.title": "Current vector",
       "dash.overlay.current.needs": "Only shows when the log (SOW) is publishing and current > 0.2 kn.",
       "dash.overlay.laylines.title": "Laylines",
-      "dash.overlay.laylines.needs": "Close-hauled lines at the apparent wind ± 40°. Need a wind sensor.",
+      "dash.overlay.laylines.needs": "Close-hauled lines at the apparent wind ± 40°; the red / green fan shows how much the wind shifted in the last 5 s. Need a wind sensor.",
       "dash.polar.title": "POLAR PERFORMANCE",
       "dash.polar.hint": "Enable the ones you want available in the corner selectors. Requires the signalk-polar-performance-plugin.",
       "dash.custom.title": "CUSTOM SK PATH",
@@ -3651,7 +3651,7 @@
       "dash.overlay.current.title": "Vector corriente",
       "dash.overlay.current.needs": "Solo se ve si la corredera (SOW) publica y la corriente supera 0,2 nudos.",
       "dash.overlay.laylines.title": "Laylines",
-      "dash.overlay.laylines.needs": "Líneas de ceñida al viento aparente ± 40°. Necesitan sensor de viento.",
+      "dash.overlay.laylines.needs": "Líneas de ceñida al viento aparente ± 40°; el abanico rojo / verde muestra cuánto ha rolado el viento en los últimos 5 s. Necesitan sensor de viento.",
       "dash.polar.title": "DATOS DE POLARES",
       "dash.polar.hint": "Activa las que quieras que aparezcan en los selectores de esquinas. Requiere el plugin signalk-polar-performance-plugin.",
       "dash.custom.title": "SK PATH PERSONALIZADO",
@@ -5606,7 +5606,7 @@
       "dash.overlay.current.title": "Stromvektor",
       "dash.overlay.current.needs": "Nur sichtbar, wenn die Logge (Fahrt durchs Wasser) sendet und der Strom > 0,2 kn ist.",
       "dash.overlay.laylines.title": "Laylines",
-      "dash.overlay.laylines.needs": "Am-Wind-Linien bei scheinbarem Wind ± 40°. Benötigen einen Windgeber.",
+      "dash.overlay.laylines.needs": "Am-Wind-Linien bei scheinbarem Wind ± 40°; der rote / grüne Fächer zeigt, wie stark der Wind in den letzten 5 s gedreht hat. Benötigen einen Windgeber.",
       "dash.polar.title": "POLAR-LEISTUNG",
       "dash.polar.hint": "Aktiviere die Werte, die in der Eckenauswahl erscheinen sollen. Braucht das signalk-polar-performance-plugin.",
       "dash.custom.title": "EIGENER SK-PFAD",
@@ -7534,7 +7534,7 @@
       "dash.overlay.current.title": "Vecteur de courant",
       "dash.overlay.current.needs": "Visible seulement si le loch (vitesse surface) émet et que le courant est > 0,2 nd.",
       "dash.overlay.laylines.title": "Laylines",
-      "dash.overlay.laylines.needs": "Lignes de près au vent apparent ± 40°. Nécessitent un capteur de vent.",
+      "dash.overlay.laylines.needs": "Lignes de près au vent apparent ± 40° ; l'éventail rouge / vert montre de combien le vent a tourné ces 5 dernières secondes. Nécessitent un capteur de vent.",
       "dash.polar.title": "PERFORMANCE POLAIRE",
       "dash.polar.hint": "Activez les valeurs à proposer dans le choix des coins. Nécessite signalk-polar-performance-plugin.",
       "dash.custom.title": "CHEMIN SK PERSONNALISÉ",
@@ -9379,7 +9379,7 @@
         }
         break;
       case "environment.wind.angleApparent": {
-        state.windAngle = numericOrNull(value); _stateTs.windAngle = Date.now();
+        state.windAngle = numericOrNull(value); _stateTs.windAngle = Date.now(); try { _laylineAddSample(state.windAngle); } catch { /* before init */ }   // Rev916
         // Rev559 (Carlos 2026-10-28): "las flechas deben ser muy fieles" -
         // the Rev414 render EMA (alpha 0.13 per sample) made the A piece
         // trail the raw T piece by seconds. Both pieces now draw the raw
@@ -10320,6 +10320,7 @@
   }
   // Rev914 (Carlos 2026-12-16): dynamic laylines, off by default. Display
   // only (never steers); drawn only while the apparent wind is fresh.
+  // Rev916: plus the KIP-style fan of the last 5 s (below).
   const SHOW_LAYLINES_LS = "pypilot-newui.showLaylines";
   const LAYLINE_DEG = 40;
   const LAYLINE_MAX_AGE_MS = 5000;
@@ -10329,6 +10330,29 @@
     _showLaylines = !!on;
     try { localStorage.setItem(SHOW_LAYLINES_LS, on ? "1" : "0"); } catch {}
     renderLaylines();
+  }
+  // Rev916 (Carlos, as on KIP): apparent wind of the last LAYLINE_WINDOW_MS,
+  // unwrapped so the min / max never jump across 180. The fan runs from the
+  // lowest to the highest reading -/+ 40 deg.
+  const LAYLINE_WINDOW_MS = 5000;
+  const LAYLINE_FAN_R = 67;
+  let _laySamples = [];   // { t, u } u = unwrapped AWA in degrees
+  function _laylineAddSample(awaRad) {
+    if (typeof awaRad !== "number" || !Number.isFinite(awaRad)) return;
+    const now = Date.now();
+    let u = awaRad * RAD2DEG;
+    const last = _laySamples.length ? _laySamples[_laySamples.length - 1].u : null;
+    if (last != null) u = last + ((((u - last) % 360) + 540) % 360 - 180);
+    _laySamples.push({ t: now, u });
+    while (_laySamples.length && _laySamples[0].t < now - LAYLINE_WINDOW_MS) _laySamples.shift();
+  }
+  function _laylineFanPath(fromDeg, toDeg) {
+    const p = (d) => {
+      const r = d * Math.PI / 180;
+      return `${(LAYLINE_FAN_R * Math.sin(r)).toFixed(2)},${(-LAYLINE_FAN_R * Math.cos(r)).toFixed(2)}`;
+    };
+    const large = (toDeg - fromDeg) > 180 ? 1 : 0;
+    return `M 0,0 L ${p(fromDeg)} A ${LAYLINE_FAN_R},${LAYLINE_FAN_R} 0 ${large} 1 ${p(toDeg)} Z`;
   }
   function renderLaylines() {
     const g = document.getElementById("rose-laylines");
@@ -10340,8 +10364,22 @@
     const awaDeg = awa * RAD2DEG;
     _setAttr(document.getElementById("rose-layline-port"), "transform", _rot(awaDeg - LAYLINE_DEG));
     _setAttr(document.getElementById("rose-layline-stbd"), "transform", _rot(awaDeg + LAYLINE_DEG));
+    const now = Date.now();
+    const win = _laySamples.filter((s) => s.t >= now - LAYLINE_WINDOW_MS);
+    const pf = document.getElementById("rose-wsector-port");
+    const sf = document.getElementById("rose-wsector-stbd");
+    if (win.length) {
+      let lo = Infinity, hi = -Infinity;
+      for (const s of win) { if (s.u < lo) lo = s.u; if (s.u > hi) hi = s.u; }
+      _setAttr(pf, "d", _laylineFanPath(lo - LAYLINE_DEG, hi - LAYLINE_DEG));
+      _setAttr(sf, "d", _laylineFanPath(lo + LAYLINE_DEG, hi + LAYLINE_DEG));
+      _setDisplay(pf, ""); _setDisplay(sf, "");
+    } else {
+      _setDisplay(pf, "none"); _setDisplay(sf, "none");
+    }
     _setDisplay(g, "");
   }
+
 
   // Rev85: compute current vector from SOG (over ground) minus SOW
   // (over water). Both need direction. SOG uses COG; SOW uses HDG

@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev915" />
+  <link rel="stylesheet" href="style.css?v=Rev916" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -225,8 +225,10 @@
             <!-- Rev522 (Carlos, sunlight): degree labels and the heading chip
                  frame in white. Rev529-530: ring, ticks and the top / bottom box frames grey, lighter
                  than before Rev522 (#4a5a6e / #3a4553). -->
-            <!-- Rev914 (Carlos 2026-12-16): thin grey ring, white ticks. -->
-            <circle cx="0" cy="0" r="94" fill="none" stroke="#5f6a76" stroke-width="1.2"/>
+            <!-- Rev914 (Carlos 2026-12-16): thin grey ring, white ticks. Rev916: a
+                 hairline in dark grey, as on KIP - the rose looks like an
+                 aviation compass rather than a drawn circle. -->
+            <circle cx="0" cy="0" r="94" fill="none" stroke="#3a3f45" stroke-width="0.7"/>
             <!-- Rev58: sailing zones as PIE SLICES from origin (r=0) out
                  to the compass ring (r=90). The boat SVG renders AFTER the
                  wedges so its opaque hull hides the inner tips - visually
@@ -237,20 +239,20 @@
                  instead of pale wedges. Rev915: 20-60 deg each side and as wide
                  as the tick band, as on KIP; the ticks are drawn over them. -->
             <g id="rose-boat-sectors" fill="none" stroke-width="7.6" stroke-linecap="butt">
-              <path stroke="#00a32a" d="M 30.85,-84.76 A 90.2,90.2 0 0 1 78.12,-45.10"/>
-              <path stroke="#d10000" d="M -78.12,-45.10 A 90.2,90.2 0 0 1 -30.85,-84.76"/>
+              <path stroke="#008700" d="M 30.85,-84.76 A 90.2,90.2 0 0 1 78.12,-45.10"/>
+              <path stroke="#8F0000" d="M -78.12,-45.10 A 90.2,90.2 0 0 1 -30.85,-84.76"/>
             </g>
-            <!-- Rev914: dynamic laylines (option, off by default): apparent wind
-                 +/- 40 deg, red = AWA - 40, green = AWA + 40. Rotated in JS. -->
-            <g id="rose-laylines" style="display:none" stroke-linecap="round">
-              <g id="rose-layline-port">
-                <line x1="0" y1="-14" x2="0" y2="-88" stroke="#d10000" stroke-width="3.2" stroke-opacity="0.55"/>
-                <line x1="0" y1="-14" x2="0" y2="-88" stroke="#ffffff" stroke-width="0.8" stroke-opacity="0.55" stroke-dasharray="5 4"/>
-              </g>
-              <g id="rose-layline-stbd">
-                <line x1="0" y1="-14" x2="0" y2="-88" stroke="#00a32a" stroke-width="3.2" stroke-opacity="0.55"/>
-                <line x1="0" y1="-14" x2="0" y2="-88" stroke="#ffffff" stroke-width="0.8" stroke-opacity="0.55" stroke-dasharray="5 4"/>
-              </g>
+            <!-- Rev914/916: dynamic laylines (option, off by default), as on KIP:
+                 a white dashed line at the apparent wind -/+ 40 deg, and a red /
+                 green fan from the lowest to the highest apparent wind of the last
+                 5 s (-/+ 40) - it opens when the wind shifts and closes again as
+                 the old readings leave the window. Paths set in JS. -->
+            <g id="rose-laylines" style="display:none">
+              <path id="rose-wsector-port" fill="#8F0000" fill-opacity="0.5" stroke="none"/>
+              <path id="rose-wsector-stbd" fill="#008700" fill-opacity="0.5" stroke="none"/>
+              <line id="rose-layline-port" x1="0" y1="0" x2="0" y2="-67" stroke="#ffffff" stroke-width="0.96" stroke-opacity="0.6" stroke-dasharray="7.7 3.8"/>
+              <line id="rose-layline-stbd" x1="0" y1="0" x2="0" y2="-67" stroke="#ffffff" stroke-width="0.96" stroke-opacity="0.6" stroke-dasharray="7.7 3.8"/>
+            </g>
             </g>
             <!-- Rev73 QA #4: BOAT SPRITE drawn AFTER the wind sectors so
                  the hull covers the sectors' inner tips (no more
@@ -901,10 +903,10 @@
               <label class="overlay-card">
                 <input type="checkbox" id="dash-wind-arrow-awa" />
                 <svg class="overlay-preview" viewBox="-30 -60 60 60" preserveAspectRatio="xMidYMid meet">
-                  <path d="M -20.85,-58.53 L 0,-16 L 20.85,-58.53 L 0,-40 Z"
-                        fill="#ffd54a" stroke="#cba822" stroke-width="0.75" stroke-linejoin="round"/>
-                  <text x="0" y="-28" text-anchor="middle" dominant-baseline="middle"
-                        fill="#b8c4d0" font-size="14" font-weight="900" font-family="ui-monospace, monospace">A</text>
+                  <path d="M 0,-4 L -30,-44 A 50,50 0 0 1 -12,-52 Z" fill="#8F0000" fill-opacity="0.6"/>
+                  <path d="M 0,-4 L 12,-52 A 50,50 0 0 1 30,-44 Z" fill="#008700" fill-opacity="0.6"/>
+                  <line x1="0" y1="-4" x2="-22" y2="-50" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.7" stroke-dasharray="5 3"/>
+                  <line x1="0" y1="-4" x2="22" y2="-50" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.7" stroke-dasharray="5 3"/>
                 </svg>
                 <div class="overlay-title" data-i18n="dash.overlay.awa.title">A · Apparent wind</div>
                 <div class="overlay-needs" data-i18n="dash.overlay.awa.needs">Amber arrow · needs a wind sensor.</div>
@@ -960,7 +962,7 @@
                   </g>
                 </svg>
                 <div class="overlay-title" data-i18n="dash.overlay.laylines.title">Laylines</div>
-                <div class="overlay-needs" data-i18n="dash.overlay.laylines.needs">Close-hauled lines at the apparent wind ± 40°. Need a wind sensor.</div>
+                <div class="overlay-needs" data-i18n="dash.overlay.laylines.needs">Close-hauled lines at the apparent wind ± 40°; the red / green fan shows how much the wind shifted in the last 5 s. Need a wind sensor.</div>
               </label>
               <!-- Rev173 (Carlos): "gust ghost" overlay-card. Same shape as
                    the A / T / COG / Current cards so it lives alongside
@@ -3319,6 +3321,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev915"></script>
+  <script src="app.js?v=Rev916"></script>
 </body>
 </html>
