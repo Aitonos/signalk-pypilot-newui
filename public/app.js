@@ -1511,8 +1511,8 @@
       "dash.corner.chip": "Bottom centre",
       "dash.corner.empty": "(empty)",
       "dash.wind.arrows": "WIND ARROWS",
-      "dash.wind.awa": "AWA (apparent, amber)",
-      "dash.wind.twa": "TWA (true, magenta)",
+      "dash.wind.awa": "AWA (apparent, orange)",
+      "dash.wind.twa": "TWA (true, yellow)",
       "dash.overlays.title": "ROSE OVERLAYS",
       "dash.overlays.hint": "Toggle what floats on the compass rose. Each card lists what data it needs to render.",
       "dash.overlay.ais.title":  "AIS collision alarm",
@@ -1683,15 +1683,17 @@
       "ais.silenced.unsilence":  "Unsilence",
       "dash.overlay.ais.silenced": "Silenced…",
       "dash.overlay.awa.title": "A · Apparent wind",
-      "dash.overlay.awa.needs": "Amber arrow · needs a wind sensor.",
+      "dash.overlay.awa.needs": "Orange arrow · needs a wind sensor.",
       "dash.overlay.twa.title": "T · True wind",
-      "dash.overlay.twa.needs": "Teal arrow · needs a wind sensor + SOG.",
+      "dash.overlay.twa.needs": "Yellow arrow · needs a wind sensor + SOG.",
       "dash.overlay.cog.title": "Course over ground",
       "dash.overlay.cog.needs": "Only shows when SOG > 0.15 kn (boat moving).",
       "dash.overlay.current.title": "Current vector",
       "dash.overlay.current.needs": "Only shows when the log (SOW) is publishing and current > 0.2 kn.",
       "dash.overlay.laylines.title": "Laylines",
-      "dash.overlay.laylines.needs": "Close-hauled lines at the apparent wind ± 40°; the red / green fan shows how much the wind shifted in the last 5 s. Need a wind sensor.",
+      "dash.overlay.laylines.needs": "Close-hauled lines at the apparent wind ± the angle below; the red / green fan shows how much the wind shifted over the chosen seconds. Need a wind sensor.",
+      "dash.overlay.laylines.angle": "Close-hauled angle",
+      "dash.overlay.laylines.window": "Wind-shift window",
       "dash.polar.title": "POLAR PERFORMANCE",
       "dash.polar.hint": "Enable the ones you want available in the corner selectors. Requires the signalk-polar-performance-plugin.",
       "dash.custom.title": "CUSTOM SK PATH",
@@ -3471,8 +3473,8 @@
       "dash.corner.chip": "Abajo centro",
       "dash.corner.empty": "(vacío)",
       "dash.wind.arrows": "FLECHAS DE VIENTO",
-      "dash.wind.awa": "AWA (aparente, amber)",
-      "dash.wind.twa": "TWA (real, magenta)",
+      "dash.wind.awa": "AWA (aparente, naranja)",
+      "dash.wind.twa": "TWA (real, amarillo)",
       "dash.overlays.title": "CAPAS SOBRE LA ROSA",
       "dash.overlays.hint": "Activa las que quieras ver sobre la rosa. Cada tarjeta indica qué datos necesita.",
       "dash.overlay.ais.title":  "Alarma de colisión AIS",
@@ -3643,15 +3645,17 @@
       "ais.silenced.unsilence":  "Reactivar",
       "dash.overlay.ais.silenced": "Silenciadas…",
       "dash.overlay.awa.title": "A · Viento aparente",
-      "dash.overlay.awa.needs": "Flecha amarilla · necesita sensor de viento.",
+      "dash.overlay.awa.needs": "Flecha naranja · necesita sensor de viento.",
       "dash.overlay.twa.title": "T · Viento real",
-      "dash.overlay.twa.needs": "Flecha verde · necesita sensor de viento + SOG.",
+      "dash.overlay.twa.needs": "Flecha amarilla · necesita sensor de viento + SOG.",
       "dash.overlay.cog.title": "Rumbo real (COG)",
       "dash.overlay.cog.needs": "Solo se ve si SOG > 0,15 nudos (barco en movimiento).",
       "dash.overlay.current.title": "Vector corriente",
       "dash.overlay.current.needs": "Solo se ve si la corredera (SOW) publica y la corriente supera 0,2 nudos.",
       "dash.overlay.laylines.title": "Laylines",
-      "dash.overlay.laylines.needs": "Líneas de ceñida al viento aparente ± 40°; el abanico rojo / verde muestra cuánto ha rolado el viento en los últimos 5 s. Necesitan sensor de viento.",
+      "dash.overlay.laylines.needs": "Líneas de ceñida al viento aparente ± el ángulo de abajo; el abanico rojo / verde muestra cuánto ha rolado el viento en los segundos elegidos. Necesitan sensor de viento.",
+      "dash.overlay.laylines.angle": "Ángulo de ceñida",
+      "dash.overlay.laylines.window": "Ventana de rolada",
       "dash.polar.title": "DATOS DE POLARES",
       "dash.polar.hint": "Activa las que quieras que aparezcan en los selectores de esquinas. Requiere el plugin signalk-polar-performance-plugin.",
       "dash.custom.title": "SK PATH PERSONALIZADO",
@@ -5426,8 +5430,8 @@
       "dash.corner.chip": "Unten Mitte",
       "dash.corner.empty": "(leer)",
       "dash.wind.arrows": "WINDPFEILE",
-      "dash.wind.awa": "AWA (scheinbar, gelb)",
-      "dash.wind.twa": "TWA (wahr, magenta)",
+      "dash.wind.awa": "AWA (scheinbar, orange)",
+      "dash.wind.twa": "TWA (wahr, gelb)",
       "dash.overlays.title": "EINBLENDUNGEN DER ROSE",
       "dash.overlays.hint": "Was auf der Kompassrose eingeblendet wird. Jede Karte zeigt, welche Daten sie braucht.",
       "dash.overlay.ais.title": "AIS-Kollisionsalarm",
@@ -5598,15 +5602,17 @@
       "ais.silenced.unsilence": "Wieder hörbar",
       "dash.overlay.ais.silenced": "Stumm…",
       "dash.overlay.awa.title": "A · Scheinbarer Wind",
-      "dash.overlay.awa.needs": "Gelber Pfeil · braucht einen Windsensor.",
+      "dash.overlay.awa.needs": "Oranger Pfeil · braucht einen Windsensor.",
       "dash.overlay.twa.title": "T · Wahrer Wind",
-      "dash.overlay.twa.needs": "Grüner Pfeil · braucht Windsensor + SOG.",
+      "dash.overlay.twa.needs": "Gelber Pfeil · braucht Windsensor + SOG.",
       "dash.overlay.cog.title": "Kurs über Grund",
       "dash.overlay.cog.needs": "Nur sichtbar bei SOG > 0,15 kn (Boot in Fahrt).",
       "dash.overlay.current.title": "Stromvektor",
       "dash.overlay.current.needs": "Nur sichtbar, wenn die Logge (Fahrt durchs Wasser) sendet und der Strom > 0,2 kn ist.",
       "dash.overlay.laylines.title": "Laylines",
-      "dash.overlay.laylines.needs": "Am-Wind-Linien bei scheinbarem Wind ± 40°; der rote / grüne Fächer zeigt, wie stark der Wind in den letzten 5 s gedreht hat. Benötigen einen Windgeber.",
+      "dash.overlay.laylines.needs": "Am-Wind-Linien bei scheinbarem Wind ± dem Winkel unten; der rote / grüne Fächer zeigt, wie stark der Wind in den gewählten Sekunden gedreht hat. Benötigen einen Windgeber.",
+      "dash.overlay.laylines.angle": "Am-Wind-Winkel",
+      "dash.overlay.laylines.window": "Zeitfenster der Winddrehung",
       "dash.polar.title": "POLAR-LEISTUNG",
       "dash.polar.hint": "Aktiviere die Werte, die in der Eckenauswahl erscheinen sollen. Braucht das signalk-polar-performance-plugin.",
       "dash.custom.title": "EIGENER SK-PFAD",
@@ -7354,8 +7360,8 @@
       "dash.corner.chip": "Bas centre",
       "dash.corner.empty": "(vide)",
       "dash.wind.arrows": "FLÈCHES DE VENT",
-      "dash.wind.awa": "AWA (apparent, ambre)",
-      "dash.wind.twa": "TWA (réel, magenta)",
+      "dash.wind.awa": "AWA (apparent, orange)",
+      "dash.wind.twa": "TWA (réel, jaune)",
       "dash.overlays.title": "SUPERPOSITIONS DE LA ROSE",
       "dash.overlays.hint": "Choisissez ce qui s'affiche sur la rose. Chaque carte indique les données nécessaires.",
       "dash.overlay.ais.title": "Alarme de collision AIS",
@@ -7526,15 +7532,17 @@
       "ais.silenced.unsilence": "Réactiver",
       "dash.overlay.ais.silenced": "En sourdine…",
       "dash.overlay.awa.title": "A · Vent apparent",
-      "dash.overlay.awa.needs": "Flèche jaune · nécessite un capteur de vent.",
+      "dash.overlay.awa.needs": "Flèche orange · nécessite un capteur de vent.",
       "dash.overlay.twa.title": "T · Vent réel",
-      "dash.overlay.twa.needs": "Flèche verte · nécessite capteur de vent + SOG.",
+      "dash.overlay.twa.needs": "Flèche jaune · nécessite capteur de vent + SOG.",
       "dash.overlay.cog.title": "Route fond",
       "dash.overlay.cog.needs": "Visible seulement si SOG > 0,15 nd (bateau en route).",
       "dash.overlay.current.title": "Vecteur de courant",
       "dash.overlay.current.needs": "Visible seulement si le loch (vitesse surface) émet et que le courant est > 0,2 nd.",
       "dash.overlay.laylines.title": "Laylines",
-      "dash.overlay.laylines.needs": "Lignes de près au vent apparent ± 40° ; l'éventail rouge / vert montre de combien le vent a tourné ces 5 dernières secondes. Nécessitent un capteur de vent.",
+      "dash.overlay.laylines.needs": "Lignes de près au vent apparent ± l'angle ci-dessous ; l'éventail rouge / vert montre de combien le vent a tourné pendant les secondes choisies. Nécessitent un capteur de vent.",
+      "dash.overlay.laylines.angle": "Angle de près",
+      "dash.overlay.laylines.window": "Fenêtre de bascule du vent",
       "dash.polar.title": "PERFORMANCE POLAIRE",
       "dash.polar.hint": "Activez les valeurs à proposer dans le choix des coins. Nécessite signalk-polar-performance-plugin.",
       "dash.custom.title": "CHEMIN SK PERSONNALISÉ",
@@ -8091,6 +8099,14 @@
     const n = ((pieceDeg % 360) + 360) % 360;
     return (n >= 91 && n <= 270) ? 180 : 0;
   }
+  // Rev917 (Carlos, "queda muy apretado"): the A / T letters turn about
+  // the centre of the capital, not its baseline, and sit on the widest
+  // spot of each arrow (the centre of the circle inscribed in it). The
+  // baseline is explicit (centre + half a Roboto capital, 0.711 em), so
+  // no browser's idea of "middle" can shift the letter when it flips.
+  // Functions, not consts: hoisted, so no render can reach them too early.
+  function _pieceLabelCy(k) { return k === "twa" ? -62 : -43; }
+  function _pieceLabelHalfCap() { return 12 * 0.711 / 2; }   // font-size 12
 
   // ---- helpers ----
   const $ = (sel) => document.querySelector(sel);
@@ -10322,7 +10338,10 @@
   // only (never steers); drawn only while the apparent wind is fresh.
   // Rev916: plus the KIP-style fan of the last 5 s (below).
   const SHOW_LAYLINES_LS = "pypilot-newui.showLaylines";
-  const LAYLINE_DEG = 40;
+  // Rev917 (Carlos, as on KIP): angle and fan window are settings, shared
+  // by every screen through the visor prefs (defaults 40 deg / 5 s).
+  function _layDeg() { const v = _vp && _vp.laylineAngle; return (typeof v === "number" && v >= 25 && v <= 60) ? v : 40; }
+  function _layWindowMs() { const v = _vp && _vp.laylineWindowS; return (typeof v === "number" && v > 0 && v <= 60) ? v * 1000 : 5000; }
   const LAYLINE_MAX_AGE_MS = 5000;
   let _showLaylines = false;
   try { _showLaylines = localStorage.getItem(SHOW_LAYLINES_LS) === "1"; } catch {}
@@ -10334,7 +10353,7 @@
   // Rev916 (Carlos, as on KIP): apparent wind of the last LAYLINE_WINDOW_MS,
   // unwrapped so the min / max never jump across 180. The fan runs from the
   // lowest to the highest reading -/+ 40 deg.
-  const LAYLINE_WINDOW_MS = 5000;
+  const LAYLINE_KEEP_MS = 60000;   // Rev917: longest window offered, so a change applies at once
   const LAYLINE_FAN_R = 67;
   let _laySamples = [];   // { t, u } u = unwrapped AWA in degrees
   function _laylineAddSample(awaRad) {
@@ -10344,7 +10363,7 @@
     const last = _laySamples.length ? _laySamples[_laySamples.length - 1].u : null;
     if (last != null) u = last + ((((u - last) % 360) + 540) % 360 - 180);
     _laySamples.push({ t: now, u });
-    while (_laySamples.length && _laySamples[0].t < now - LAYLINE_WINDOW_MS) _laySamples.shift();
+    while (_laySamples.length && _laySamples[0].t < now - LAYLINE_KEEP_MS) _laySamples.shift();
   }
   function _laylineFanPath(fromDeg, toDeg) {
     const p = (d) => {
@@ -10362,10 +10381,12 @@
     const fresh = typeof awa === "number" && Number.isFinite(awa) && ts && (Date.now() - ts) <= LAYLINE_MAX_AGE_MS;
     if (!_showLaylines || !fresh) { _setDisplay(g, "none"); return; }
     const awaDeg = awa * RAD2DEG;
+    const LAYLINE_DEG = _layDeg();
     _setAttr(document.getElementById("rose-layline-port"), "transform", _rot(awaDeg - LAYLINE_DEG));
     _setAttr(document.getElementById("rose-layline-stbd"), "transform", _rot(awaDeg + LAYLINE_DEG));
     const now = Date.now();
-    const win = _laySamples.filter((s) => s.t >= now - LAYLINE_WINDOW_MS);
+    const winMs = _layWindowMs();
+    const win = _laySamples.filter((s) => s.t >= now - winMs);
     const pf = document.getElementById("rose-wsector-port");
     const sf = document.getElementById("rose-wsector-stbd");
     if (win.length) {
@@ -10465,7 +10486,7 @@
   // refreshed with the alarms poll (5 s) and updated optimistically on
   // every local change. The old localStorage values are uploaded once,
   // by the first visor that finds the backend uninitialized.
-  const _vp = { aisMode: "underway", aisVoice: true, aisHarborAuto: true, gustGhost: true, tapSound: false, tapSoundType: "thud", voiceInfo: true, voiceAlarms: true, alarmVoiceOff: [], aisAcks: {}, loaded: false };
+  const _vp = { aisMode: "underway", aisVoice: true, aisHarborAuto: true, gustGhost: true, tapSound: false, tapSoundType: "thud", voiceInfo: true, voiceAlarms: true, alarmVoiceOff: [], laylineAngle: 40, laylineWindowS: 5, aisAcks: {}, loaded: false };
   function _vpLegacyLocal() {
     const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
     const out = {};
@@ -10493,6 +10514,13 @@
     }
     if (typeof snap.tapSoundType === "string") _vp.tapSoundType = snap.tapSoundType;
     { const sel = document.getElementById("dash-tap-sound-type"); if (sel && sel.value !== _vp.tapSoundType) sel.value = _vp.tapSoundType; }
+    {   // Rev917: layline angle / fan window, same on every screen
+      if (typeof snap.laylineAngle === "number") _vp.laylineAngle = snap.laylineAngle;
+      if (typeof snap.laylineWindowS === "number") _vp.laylineWindowS = snap.laylineWindowS;
+      const a = document.getElementById("dash-layline-angle"); if (a && a.value !== String(_vp.laylineAngle)) a.value = String(_vp.laylineAngle);
+      const w = document.getElementById("dash-layline-window"); if (w && w.value !== String(_vp.laylineWindowS)) w.value = String(_vp.laylineWindowS);
+      try { renderLaylines(); } catch { /* before init */ }
+    }
     _vp.aisAcks = snap.aisAcks || {}; _vp.loaded = true;
     state._aisHarborActive = !!snap.harborActive;
     // Server clock -> local clock for the TTLs.
@@ -10692,7 +10720,7 @@
       }
     }
     // Time axis relative to the first event (0 s).
-    ctx.font = "11px ui-monospace, monospace";
+    ctx.font = "11px Roboto, sans-serif";
     ctx.fillStyle = "#e6edf3";
     ctx.strokeStyle = "#2a3644";
     ctx.lineWidth = 1;
@@ -10730,9 +10758,9 @@
       ctx.lineWidth = 1;
       // Right gutter: name (legend) + max / min.
       ctx.textAlign = "left";
-      ctx.fillStyle = ser.color; ctx.font = "bold 11px ui-monospace, monospace"; ctx.textBaseline = "middle";
+      ctx.fillStyle = ser.color; ctx.font = "bold 11px Roboto, sans-serif"; ctx.textBaseline = "middle";
       ctx.fillText(ser.label, mL + pW + 5, (top + bot) / 2);
-      ctx.fillStyle = "#e6edf3"; ctx.font = "10px ui-monospace, monospace";
+      ctx.fillStyle = "#e6edf3"; ctx.font = "10px Roboto, sans-serif";
       ctx.textBaseline = "top"; ctx.fillText(_bbFmtV(ser, hi), mL + pW + 5, top);
       ctx.textBaseline = "bottom"; ctx.fillText(_bbFmtV(ser, lo), mL + pW + 5, bot);
     });
@@ -10758,7 +10786,7 @@
     if (best.vtPhase && best.vtPhase !== "idle") lines.push({ txt: `virtual tack: ${best.vtPhase}`, color: "#e6edf3" });
     if (best.flags) lines.push({ txt: `flags: ${best.flags}`, color: /FAULT/.test(best.flags) ? "#ff6b5e" : "#b8c4d0" });
     for (const e of inc.events) if (Math.abs(e.ts - best.ts) <= 1000) lines.push({ txt: `» ${_bbKind(e.kind)}`, color: "#ffffff" });
-    ctx.font = "12px ui-monospace, monospace";
+    ctx.font = "12px Roboto, sans-serif";
     let w = 0;
     for (const ln of lines) w = Math.max(w, ctx.measureText(ln.txt).width);
     const bw = Math.min(w + 14, cssW - 8), bh = lines.length * 15 + 8;
@@ -13135,7 +13163,7 @@
         const awaDeg = awaRenderRad * RAD2DEG;
         _setAttr(awa, "transform", _rot(awaDeg));
         const awaLbl = document.getElementById("rose-piece-awa-label");
-        _setAttr(awaLbl, "transform", `rotate(${_pieceLabelFlipDeg(awaDeg)}, 0, -38)`);
+        _setAttr(awaLbl, "transform", `rotate(${_pieceLabelFlipDeg(awaDeg)}, 0, ${_pieceLabelCy("awa")})`);
         _setDisplay(awa, "");
         if (awaRaya) {
           _setAttr(awaRaya, "transform", _rot(awaDeg));
@@ -13153,7 +13181,7 @@
         const twaDeg = state.windAngleTrue * RAD2DEG;
         _setAttr(twa, "transform", _rot(twaDeg));
         const twaLbl = document.getElementById("rose-piece-twa-label");
-        _setAttr(twaLbl, "transform", `rotate(${_pieceLabelFlipDeg(twaDeg)}, 0, -58)`);
+        _setAttr(twaLbl, "transform", `rotate(${_pieceLabelFlipDeg(twaDeg)}, 0, ${_pieceLabelCy("twa")})`);
         _setDisplay(twa, "");
         if (twaRaya) {
           _setAttr(twaRaya, "transform", _rot(twaDeg));
@@ -13300,9 +13328,9 @@
     if (dPath) {
       let fill, stroke;
       if (isWindMode && modeStr.includes("true")) {
-        fill = "#5ce8c0"; stroke = "#38b596";       // teal = T
+        fill = "#ffdf00"; stroke = "#b39c00";       // KIP yellow = T (Rev917)
       } else if (isWindMode) {
-        fill = "#ffd54a"; stroke = "#cba822";       // amber = A
+        fill = "#ff9100"; stroke = "#b86800";       // KIP orange = A (Rev917)
       } else {
         fill = "#ff3b30"; stroke = "#a82420";       // red = compass target
       }
@@ -15221,8 +15249,8 @@
     // any other mode it stays orange (apparent world). Letter also
     // swaps A <-> T.
     const useTeal = String(state.mode || "").toLowerCase().includes("true") && String(state.mode || "").toLowerCase().includes("wind");
-    const ghostFill    = useTeal ? "#5ce8c0" : "#ff9500";
-    const ghostStroke  = useTeal ? "#38b596" : "#b56500";
+    const ghostFill    = useTeal ? "#ffdf00" : "#ff9100";   // Rev917 KIP colours
+    const ghostStroke  = useTeal ? "#b39c00" : "#b86800";
     const ghostLetter  = useTeal ? "T" : "A";
     const ghostLabelFill = ghostFill;
     // Rev603 (Carlos): in true wind (also AUTO WIND past 120 deg) the
@@ -15231,7 +15259,7 @@
     const ghostPath = useTeal
       ? "M -21.15,-91.59 L 0,-48 L 21.15,-91.59 L 0,-68 Z"
       : "M -21.15,-91.59 L 0,-24 L 21.15,-91.59 L 0,-48 Z";
-    const letterY = useTeal ? -58 : -38;
+    const letterY = _pieceLabelCy(useTeal ? "twa" : "awa");   // Rev917: centre
     const path = document.createElementNS(NS, "path");
     path.setAttribute("d", ghostPath);
     path.setAttribute("fill", ghostFill);
@@ -15241,13 +15269,12 @@
     ghost.appendChild(path);
     const aLetter = document.createElementNS(NS, "text");
     aLetter.setAttribute("x", "0");
-    aLetter.setAttribute("y", String(letterY));
+    aLetter.setAttribute("y", (letterY + _pieceLabelHalfCap()).toFixed(2));   // Rev917: baseline
     aLetter.setAttribute("text-anchor", "middle");
-    aLetter.setAttribute("dominant-baseline", "middle");
-    aLetter.setAttribute("fill", "#ffffff");
+    aLetter.setAttribute("fill", "#000000");   // Rev917: black on orange / yellow, as on the rose
     aLetter.setAttribute("font-size", "12");
     aLetter.setAttribute("font-weight", "900");
-    aLetter.setAttribute("font-family", "ui-monospace, monospace");
+    aLetter.setAttribute("font-family", "Roboto, sans-serif");
     aLetter.setAttribute("transform", `rotate(${_pieceLabelFlipDeg(awaDeg)}, 0, ${letterY})`);
     // Rev177: letter swaps A/T so it matches the piece the ghost is
     // shadowing on the rose.
@@ -15256,15 +15283,14 @@
     // AWS reading, radially outside the piece.
     const label = document.createElementNS(NS, "text");
     label.setAttribute("x", "0");
-    label.setAttribute("y", "-108");
+    label.setAttribute("y", (-108 + 9 * 0.711 / 2).toFixed(2));   // Rev917: explicit baseline, turns about its centre
     label.setAttribute("text-anchor", "middle");
-    label.setAttribute("dominant-baseline", "middle");
     // Rev176/177: label colour matches the ghost piece (orange for
     // apparent, teal for true wind).
     label.setAttribute("fill", ghostLabelFill);
     label.setAttribute("font-size", "9");
     label.setAttribute("font-weight", "800");
-    label.setAttribute("font-family", "ui-monospace, monospace");
+    label.setAttribute("font-family", "Roboto, sans-serif");
     label.setAttribute("transform", `rotate(${_pieceLabelFlipDeg(awaDeg)}, 0, -108)`);
     label.textContent = `${awsKn.toFixed(1)} kn`;
     ghost.appendChild(label);
@@ -15699,7 +15725,7 @@
     const X = (s) => padL + ((s - x0) / (x1 - x0)) * plotW;
     const Y = (v) => padT + (1 - Math.max(0, Math.min(1, v / yMax))) * plotH;
     ctx.strokeStyle = "#1f2733"; ctx.lineWidth = 1;
-    ctx.fillStyle = "#b8c4d0"; ctx.font = "10px ui-monospace,monospace"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#b8c4d0"; ctx.font = "10px Roboto, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
     for (let i = 0; i <= 4; i++) {
       const y = padT + plotH * i / 4;
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
@@ -24283,7 +24309,7 @@
     const plotW = w - padL - padR, plotH = h - padT - padB;
     ctx.strokeStyle = "#1f2733"; ctx.lineWidth = 1;
     const yTicks = 4;
-    ctx.fillStyle = "#b8c4d0"; ctx.font = "10px ui-monospace,monospace"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#b8c4d0"; ctx.font = "10px Roboto, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
     for (let i = 0; i <= yTicks; i++) {
       const y = padT + (plotH * i / yTicks);
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
@@ -24312,13 +24338,13 @@
       ctx.stroke();
     };
     drawSeries(p => p.sog, "#5ce8c0"); // SOG
-    drawSeries(p => p.aws, "#ffd54a"); // AWS
+    drawSeries(p => p.aws, "#ff9100"); // AWS (Rev917 KIP orange)
     // Legend inside the canvas top-right.
     ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "11px system-ui,sans-serif";
     const legX = padL + plotW - 110, legY = padT + 6;
     ctx.fillStyle = "#5ce8c0"; ctx.fillRect(legX, legY - 1, 14, 3);
     ctx.fillStyle = "#e8ecf1"; ctx.fillText(`${t("trips.chart.sog") || "SOG"} (kn)`, legX + 18, legY);
-    ctx.fillStyle = "#ffd54a"; ctx.fillRect(legX, legY + 13, 14, 3);
+    ctx.fillStyle = "#ff9100"; ctx.fillRect(legX, legY + 13, 14, 3);
     ctx.fillStyle = "#e8ecf1"; ctx.fillText(`${t("trips.chart.aws") || "AWS"} (kn)`, legX + 18, legY + 14);
     // Rev329 (Carlos, 2026-09-28): save geometry so the hover handler
     // can map cursor X → sample and paint the crosshair overlay on
@@ -24363,7 +24389,7 @@
       tip.innerHTML =
         `<div style="font-weight:600;color:#e8ecf1">${timeStr}</div>` +
         `<div><span style="color:#5ce8c0">SOG</span> ${fmtKn(p.sog)}</div>` +
-        `<div><span style="color:#ffd54a">AWS</span> ${fmtKn(p.aws)}</div>` +
+        `<div><span style="color:#ff9100">AWS</span> ${fmtKn(p.aws)}</div>` +
         `<div><span style="color:#b8c4d0">AWA</span> ${fmtAwa(p.awaDeg)}</div>`;
       // Position: keep the tooltip inside the wrap; flip to the left
       // when we run out of room on the right.
@@ -24657,6 +24683,25 @@
       tsType.addEventListener("change", () => {
         _vpSet({ tapSoundType: tsType.value });
         _tapSoundPlay(true, tsType.value);
+      });
+    }
+    // Rev917 (Carlos, as on KIP): layline angle and fan window.
+    for (const [id, key, values, fmt] of [
+      ["dash-layline-angle", "laylineAngle", Array.from({ length: 36 }, (_, i) => 25 + i), (v) => `± ${v}°`],
+      ["dash-layline-window", "laylineWindowS", [5, 10, 15, 20, 30, 60], (v) => `${v} s`],
+    ]) {
+      const sel = document.getElementById(id);
+      if (!sel) continue;
+      for (const v of values) {
+        const o = document.createElement("option");
+        o.value = String(v); o.textContent = fmt(v);
+        sel.appendChild(o);
+      }
+      sel.value = String(_vp[key]);
+      sel.addEventListener("click", (ev) => { ev.stopPropagation(); });
+      sel.addEventListener("change", () => {
+        _vpSet({ [key]: Number(sel.value) });
+        try { renderLaylines(); } catch { /* silent */ }
       });
     }
     // Rev882 (issue #9): the two voice switches (shared visor prefs).
@@ -29745,7 +29790,7 @@
 
     // Pass 1 (vertical layout only): legend, scale and labels per band.
     // The right gutter is then sized to the widest real label.
-    ctx.font = `${fs}px ui-monospace, monospace`;
+    ctx.font = `${fs}px Roboto, sans-serif`;
     let labelW = 0;
     for (let bi = 0; bi < groups.length; bi += 1) {
       const g = groups[bi];
@@ -29772,7 +29817,7 @@
       });
       let lfs = fs;
       for (; lfs > 8; lfs -= 1) {
-        ctx.font = `bold ${lfs}px ui-monospace, monospace`;
+        ctx.font = `bold ${lfs}px Roboto, sans-serif`;
         const total = g.legend.reduce((a, it) => a + ctx.measureText(it.txt).width, 0) + lfs * (g.legend.length - 1);
         if (total <= legendW) break;
       }
@@ -29807,7 +29852,7 @@
       g.hi = Math.max(g.lo + step, Math.ceil(vmax / step) * step);
       const dec = step < 0.1 ? 2 : step < 1 ? 1 : 0;   // Rev752: never two equal labels
       const suffix = g.unit in CHART_UNIT_SUFFIX ? CHART_UNIT_SUFFIX[g.unit] : "°";
-      ctx.font = `${fs}px ui-monospace, monospace`;
+      ctx.font = `${fs}px Roboto, sans-serif`;
       // Bounded: a step too small for the magnitude could stop `v` moving.
       for (let v = g.lo, n = 0; v <= g.hi + step / 2 && n < 60; v += step, n += 1) {
         const txt = (Math.abs(v) < step / 1e6 ? 0 : v).toFixed(dec) + suffix;
@@ -29822,7 +29867,7 @@
     ctx.strokeStyle = "#4a5a6e";
     ctx.lineWidth = 1;
     ctx.fillStyle = "#b8c4d0";
-    ctx.font = `${fs}px ui-monospace, monospace`;
+    ctx.font = `${fs}px Roboto, sans-serif`;
     ctx.textBaseline = "alphabetic";
     const timeLabels = [
       { frac: 0.0, txt: `-${c.window}` },
@@ -29876,7 +29921,7 @@
           }
           ctx.lineWidth = 1;
         }
-        ctx.font = `${fs}px ui-monospace, monospace`;
+        ctx.font = `${fs}px Roboto, sans-serif`;
         ctx.textAlign = "left";
         // Rev753 (Carlos): each number sits on its own mark, which is longer
         // than the unit marks (the top one goes under its mark if there is
@@ -29926,7 +29971,7 @@
       } else {
         c.bands.push({ key: g.keys[0], keys: g.keys, bandTop, bandBot, lo: null, hi: null });
       }
-      ctx.font = `bold ${g.lfs}px ui-monospace, monospace`;
+      ctx.font = `bold ${g.lfs}px Roboto, sans-serif`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       let lx = marginL + 2;
@@ -29987,7 +30032,7 @@
       }
     }
     const tfs = (c.fontPx || 10) + 1;
-    ctx.font = `${tfs}px ui-monospace, monospace`;
+    ctx.font = `${tfs}px Roboto, sans-serif`;
     let w = 0;
     for (const ln of lines) w = Math.max(w, ctx.measureText(ln.txt).width);
     const boxW = w + 12;

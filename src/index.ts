@@ -113,7 +113,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev916";
+const PLUGIN_REVISION = "Rev917";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -2865,7 +2865,7 @@ module.exports = function (app: any) {
 
       // Rev498: shared visor prefs.
       //   GET  /visor-prefs            - snapshot (+ harborActive, now)
-      //   PUT  /visor-prefs            - partial update {aisMode, aisVoice, aisHarborAuto, gustGhost, tapSound, tapSoundType, voiceInfo, voiceAlarms}
+      //   PUT  /visor-prefs            - partial update {aisMode, aisVoice, aisHarborAuto, gustGhost, tapSound, tapSoundType, voiceInfo, voiceAlarms, laylineAngle, laylineWindowS}
       //   POST /visor-prefs/ais-ack    - {mmsi, ttlMs?} silence one target on every device
       //   POST /visor-prefs/ais-unack  - {mmsi} or {mmsi:"all"}
       // Rev525: black box.

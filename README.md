@@ -384,6 +384,7 @@ To try it on a Signal K server, link the folder into `~/.signalk/node_modules/si
 - **Jean-Marc** at [Navitop](https://www.navitop.fr/) — for the TinyPilot hardware and marine integrations, and for making pypilot accessible to European sailors.
 - **Panaaj** — for [`pypilot-autopilot-provider`](https://www.npmjs.com/package/pypilot-autopilot-provider), the reference AP v2 provider this plugin builds on.
 - **@dirkwa** — for [`@signalk/collision-alerts`](https://www.npmjs.com/package/@signalk/collision-alerts), the CPA/TCPA engine behind the AIS overlay.
+- **[KIP](https://github.com/mxtommy/Kip)** and its team — the visor's look follows KIP's dark theme on purpose: the wind rose's thin ring, ticks and laylines with the wind-shift fan, the orange / yellow apparent and true wind, port and starboard colours and the Roboto typeface. We sail with KIP every day, PyPilot New-UI runs inside KIP's windows and we take part in the KIP beta, so both should feel like one instrument.
 - The [Signal K](https://signalk.org/) community and OpenPlotter for the open ecosystem this plugin runs on.
 
 ### Hall of fame

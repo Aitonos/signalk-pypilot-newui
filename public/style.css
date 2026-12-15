@@ -1,7 +1,9 @@
 /* PyPilot New-UI - mobile-first dark theme.
    No external fonts, no icons - single-file self-contained. */
 
-/* Rev915 (Carlos 2026-12-16): Roboto, the face KIP uses, bundled with the
+/* Rev917: Medium is declared for 500 only, so bold text is drawn heavier from
+   it by the browser - the heavy numbers KIP shows (KIP ships 300-500 too).
+   Rev915 (Carlos 2026-12-16): Roboto, the face KIP uses, bundled with the
    plugin (latin subset, Apache 2.0, see NOTICE) - nothing is fetched from
    the internet. Systems without it fall back to the old stack. */
 @font-face {
@@ -14,7 +16,7 @@
 @font-face {
   font-family: "Roboto";
   font-style: normal;
-  font-weight: 500 900;
+  font-weight: 500;
   font-display: swap;
   src: local("Roboto Medium"), local("Roboto-Medium"), url("fonts/roboto-latin-500.woff2") format("woff2");
 }
@@ -48,10 +50,11 @@
      labels and Target diamond now inherit these tokens so the visual
      link with each arrow is unambiguous. Apparent = amber, True =
      teal, Target = the same red as the AP engaged button. */
-  --wind-app:      #ffd54a;
-  --wind-app-dim:  #cba822;
-  --wind-true:     #5ce8c0;
-  --wind-true-dim: #38b596;
+  /* Rev917 (Carlos): KIP colours - apparent orange, true yellow. */
+  --wind-app:      #ff9100;
+  --wind-app-dim:  #b86800;
+  --wind-true:     #ffdf00;
+  --wind-true-dim: #b39c00;
   --target-red:    #ff3b30;
   --target-red-dim:#a82420;
 }
@@ -547,7 +550,7 @@ main {
      also uses vh so tall-narrow devices don't blow it up. */
   font-size: clamp(16px, min(3.6vw, 4.6vh), 28px);
   line-height: 1;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -1037,7 +1040,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   text-transform: uppercase;
 }
 .dash-cell .value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   /* Rev21: use vw-based clamp with tight ceiling. cqi (container query
      inline size) would be ideal but fallback vw keeps 3-digit values from
      overflowing narrow side tiles. */
@@ -1052,7 +1055,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   white-space: nowrap;
 }
 .dash-cell .sub {
-  font-family: monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-size: clamp(12px, 2.8vw, 18px);
   color: var(--fg);
   font-weight: 600;
@@ -1768,7 +1771,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   background: var(--accent);
   transform-origin: left center;
 }
-.rudder-widget .value { color: var(--accent); font-family: monospace; font-size: 13px; text-align: right; }
+.rudder-widget .value { color: var(--accent); font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; font-size: 13px; text-align: right; }
 
 /* -------- Tune tab -------- */
 /* Tune tab separator between gains and configuration sliders */
@@ -1830,7 +1833,7 @@ hr.tune-separator {
 }
 .gain-row .value {
   text-align: right;
-  font-family: monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   color: var(--accent);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
@@ -1839,7 +1842,7 @@ hr.tune-separator {
 /* Rev45: baseline (previous value at unlock time), shown in orange next
    to the live value so the user always sees the reference point. */
 .gain-row .baseline {
-  font-family: monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   color: #ffa726;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -1937,7 +1940,7 @@ hr.tune-separator {
   padding: 8px 6px;
   font-size: 13px;
   font-weight: 700;
-  font-family: monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   background: var(--bg-3, #1a2230);
   color: var(--fg, #fff);
   border: 1px solid var(--border);
@@ -2405,7 +2408,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
 .swipe-hint .rudder-marker .rmk-num {
   /* Rev184 (Carlos): "sube tamalo a marcador, mas grande aun". 18 -> 26 */
   color: #ffcf47;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-weight: 900;
   font-size: 26px;
   line-height: 1;
@@ -2447,7 +2450,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   color: #ffcf47;
   padding: 8px 14px;
   border-radius: 6px;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-weight: 800;
   font-size: 14px;
   cursor: pointer;
@@ -2475,7 +2478,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   text-shadow: 0 0 3px #000, 0 0 6px rgba(0,0,0,0.7);
   z-index: 1;
   pointer-events: none;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   letter-spacing: 0.5px;
 }
 /* Rev186/187/188: centre the end labels on the extreme tick line.
@@ -2515,7 +2518,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   font-weight: 900;
   color: #ffffff;
   text-shadow: 0 0 3px #000, 0 0 6px rgba(0,0,0,0.7);
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 .swipe-hint .rudder-ticks .rl-major { font-size: 15px; }
@@ -2721,7 +2724,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   position: absolute;
   bottom: 0;
   color: #ffffff;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-weight: 900;
   font-size: 33px;   /* Rev748: +3 */
   line-height: 0.72;
@@ -3677,7 +3680,7 @@ body.setup-fullscreen-active #tabbar {
   color: var(--fg-dim);
 }
 .sq-table td.sq-value {
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   color: var(--fg);
 }
 .sq-status {
@@ -3754,7 +3757,7 @@ body.setup-fullscreen-active #tabbar {
   font-weight: 800;
   color: var(--fg);
   font-variant-numeric: tabular-nums;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
@@ -3841,7 +3844,7 @@ body.setup-fullscreen-active #tabbar {
   font-size: 16px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   color: var(--fg);
 }
 
@@ -4090,7 +4093,7 @@ body.setup-fullscreen-active #tabbar {
 
 /* Countdown phase - big number center-stage, subtitle above, cancel below. */
 .aproado-countdown {
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-size: 58px;
   font-weight: 900;
   color: var(--accent);
@@ -4105,7 +4108,7 @@ body.setup-fullscreen-active #tabbar {
   font-variant-numeric: tabular-nums;
   color: var(--fg);
   line-height: 1;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
 }
 .aproado-hud-row {
   display: flex;
