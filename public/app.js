@@ -20198,6 +20198,9 @@
       _apPending = true;
       eng.classList.add("pending");
       const wasEngaged = state.engaged;
+      // Rev912: the sailor took the AP off - an outage snapshot taken while
+      // it was on must not offer to put it back on when pypilot returns.
+      if (wasEngaged) _pypilotDisconnectSnapshot = null;
       // Rev65 / 2.0.2: snapshot the heading the USER IS SEEING at the exact
       // moment of the click, and use that same value for (a) the target we
       // send to the server, (b) the optimistic local assign, (c) any later
