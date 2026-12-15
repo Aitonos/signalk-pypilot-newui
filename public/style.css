@@ -24,7 +24,13 @@
 :root {
   /* Rev914 (Carlos 2026-12-16): black background everywhere (was #0b0f14 /
      #131a22); buttons and fields keep --bg-3 so they still stand out. */
-  --bg:            #000000;
+  /* Rev918 (Carlos, as on KIP): the page behind the widgets is KIP's dark
+     grey (#191c1d) and the widgets stay black with no outline - the grey
+     gap between them is the border. --card-border is that "no outline"
+     for the rose, corner cells, tack / nudge / AP buttons and the rudder
+     widget; their states (AP on, failed) still paint their own border. */
+  --bg:            #191c1d;
+  --card-border:   transparent;
   --bg-2:          #000000;
   /* Rev915 (Carlos): buttons and drop-downs black too; their border draws
      them. Bars and tracks with no border keep the old grey as --track. */
@@ -204,7 +210,7 @@ header#hdr {
    Other tabs never hide it. */
 nav#tabbar {
   display: flex;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--card-border);
   background: var(--bg-2);
   flex-shrink: 0;
   align-items: stretch;
@@ -385,7 +391,7 @@ main {
   height: 100%;
   max-width: 100%;
   max-height: 100%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   background: var(--bg-2);
   display: flex;
@@ -1000,7 +1006,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 
 .dash-cell {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 22px 8px 18px;   /* Rev21: room for absolute label (top) + unit (bottom-right) */
   position: relative;
@@ -1131,7 +1137,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   color: #fff;
   font-weight: 700;
   background: var(--bg-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 6px;
   cursor: pointer;
 }
@@ -1319,7 +1325,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 .tack-btn {
   min-height: 100px;
   background: var(--bg-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   color: var(--fg);
   font-size: 18px;
@@ -1344,7 +1350,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   height: 96px;
   min-height: 96px;
   background: var(--bg-3);
-  border: 2px solid var(--border);
+  border: 2px solid var(--card-border);
   border-radius: var(--radius);
   color: var(--fg-dim);
   cursor: pointer;
@@ -1404,7 +1410,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 .steer-btn {
   min-height: 72px;
   background: var(--bg-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   color: var(--fg);
   font-size: 26px;
@@ -1567,7 +1573,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 #tab-info a { color: var(--accent); }
 #tab-info .info-header {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 8px;
   padding: 10px 14px;
   margin: 4px 0 12px;
@@ -1590,7 +1596,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   align-items: center;
   gap: 6px;
   background: var(--accent);
-  color: var(--bg);
+  color: var(--bg-2);
   padding: 8px 14px;
   border: 1px solid var(--accent);
   border-radius: 8px;
@@ -1750,7 +1756,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 
 .rudder-widget {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 10px 12px;
 }
@@ -1809,8 +1815,8 @@ hr.tune-separator {
   gap: 8px;
   padding: 12px;
   /* Rev684 (forum, Moeritsen: low contrast in Tune): white on black. */
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--bg-2);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   margin-bottom: 10px;
 }
@@ -1913,7 +1919,7 @@ hr.tune-separator {
 .tune-unlock-row {
   padding: 10px 12px;
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   margin: 12px 0;
 }
@@ -2001,7 +2007,7 @@ button.ghost {
 button.primary {
   background: var(--accent);
   border: 1px solid var(--accent);
-  color: var(--bg);
+  color: var(--bg-2);
   border-radius: 10px;
   padding: 10px 16px;
   cursor: pointer;
@@ -2054,7 +2060,7 @@ button.primary {
 /* -------- Setup tab -------- */
 .setup-block {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 12px;
   margin-bottom: 12px;
@@ -2105,7 +2111,7 @@ button.primary {
   font-size: 12px;
   color: var(--fg-dim);
   white-space: pre-wrap;
-  background: var(--bg);
+  background: var(--bg-2);
   padding: 8px;
   border-radius: 8px;
   max-height: 200px;
@@ -2132,7 +2138,7 @@ button.primary {
 .scan-hit button {
   background: var(--accent);
   border: none;
-  color: var(--bg);
+  color: var(--bg-2);
   border-radius: 6px;
   padding: 6px 12px;
   cursor: pointer;
@@ -2324,7 +2330,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   padding: 8px 12px;
   background: #000000;      /* Rev65: solid dark base; the rudder track
                                below paints its own gradient on top. */
-  border: 1px dashed rgba(55,182,255,0.35);
+  border: 1px solid var(--card-border);   /* Rev918: was a blue dashed outline */
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.65);
   font-size: 12px;
@@ -3737,7 +3743,7 @@ body.setup-fullscreen-active #tabbar {
 }
 .stat-card {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 10px;
   padding: 10px 12px;
   display: flex;
@@ -3764,7 +3770,7 @@ body.setup-fullscreen-active #tabbar {
 /* Rev99: Servo Health card (Chart tab, between Trip Stats and HISTORY) */
 .servo-health-card {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 12px;
   display: flex;
@@ -3920,7 +3926,7 @@ body.setup-fullscreen-active #tabbar {
 .chart-canvas-wrap {
   position: relative;
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 10px;
   padding: 8px;
   min-height: 240px;
@@ -4924,7 +4930,7 @@ body.layout-one #pypilot-offline-banner { top: 76%; }
   padding: 4px 8px;
   border: 1px solid var(--ok);
   border-radius: 6px;
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  background: color-mix(in srgb, var(--bg-2) 55%, transparent);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   color: var(--ok);
@@ -4962,7 +4968,7 @@ body.pi-browser .swipe-hint .rudder-marker .rmk-num {
 /* Lost blur -> denser backgrounds to keep the HUD text readable. */
 body.pi-browser .regata-hud   { background: rgba(0, 20, 32, 0.92); }
 body.pi-browser .aproado-hud  { background: rgba(11, 15, 20, 0.92); }
-body.pi-browser .tide-cur-box { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+body.pi-browser .tide-cur-box { background: color-mix(in srgb, var(--bg-2) 88%, transparent); }
 
 /* Rev526: black box list (class, not inline, so the Setup tile hides it)
    and the incident chart. */
@@ -5045,6 +5051,7 @@ body.pi-browser .tide-cur-box { background: color-mix(in srgb, var(--bg) 88%, tr
 #tab-info .info-actions > a > button { width: 100%; }
 #tab-info .info-actions button.ghost, #tab-info .info-actions button.primary {
   min-height: 48px; padding: 10px 16px; border-radius: 8px;
+  border-color: var(--card-border);   /* Rev918: black on the grey page, no outline (as on KIP) */
   font-size: 16px; font-weight: 600; line-height: 1.2; margin: 0; width: 100%;
 }
 
@@ -5160,7 +5167,7 @@ body.helm-watch-only #tab-setup .setup-block.setup-locked { opacity: 0.45; point
 .boot-splash {
   position: fixed; inset: 0; z-index: 10000;
   /* 70 % dark: the visor shows through. */
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  background: color-mix(in srgb, var(--bg-2) 70%, transparent);
   display: flex; align-items: center; justify-content: center;
   padding: 16px; opacity: 1; cursor: pointer;
 }
