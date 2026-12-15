@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.27.1 — 2026-12-15 — Taking the pilot off when pypilot stops answering
+
+Rev911-912 on top of 3.27.0.
+
+- **The AP button takes the pilot off even when pypilot looks down.** When
+  pypilot_web stops answering, the visor greys out the controls but keeps the
+  AP button to disengage. The plugin then refused that order too, so the
+  button did nothing. Now the disengage is sent as long as the connection to
+  pypilot_web is still open; every other order is still refused. With the
+  connection closed nothing is sent, so no order is kept to be delivered
+  later. The visor shows the pilot off once pypilot confirms it.
+- **No offer to restore a pilot you took off.** After pypilot dropped with the
+  AP on, the visor offered to restore the course when it came back, even if
+  you had disengaged by hand in the meantime. Disengaging now drops that
+  offer.
+
 ## 3.27.0 — 2026-12-15 — A main GPS without a fix gives way, soft start of the tack, settings that stay
 
 Rev902-910 on top of 3.26.0. The soft start writes to the pilot in a new way
