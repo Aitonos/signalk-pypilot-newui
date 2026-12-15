@@ -1,5 +1,43 @@
 # Changelog
 
+## 3.27.0 — 2026-12-15 — A main GPS without a fix gives way, soft start of the tack, settings that stay
+
+Rev902-910 on top of 3.26.0. The soft start writes to the pilot in a new way
+during a tack; it is off by default and not yet tried at sea.
+
+- **A main GPS without a fix gives way to the backup.** A GPS that loses its
+  fix keeps talking: it sends position, speed and course empty, so Signal K
+  never moves to the backup GPS set in Source Priorities. In Setup → Main GPS,
+  choose your main GPS and its empty values are set aside while it has no
+  fix, so the backup takes over; an empty course at rest is not counted. A
+  table shows where position, speed, course and time come from right now
+  (main or backup), with the Signal K path, the connection and how many empty
+  values were set aside. Off by default. The underlying Signal K behaviour is
+  reported in SignalK/signalk-server#3457.
+- **Soft start of the tack** (Smart Pilot, AUTO WIND, off by default). The
+  pilot first steers 25° past the bow, then the final course once the bow has
+  turned 10° or after 2.5 s, so the boat keeps more speed through the tack.
+  Only from close-hauled (TWA 40-60°), with 8 kn of true wind or more, the
+  boat at 4 kn or more and a fresh compass; otherwise the tack runs as
+  before. The final course is confirmed against pypilot's echo and written
+  again once; if pypilot still doesn't take it, the tack is reported as
+  failed. The tack history marks the tacks that used it, so they can be
+  compared with the ones that didn't. Based on published measurements of 165
+  tacks on a 10 m cruising yacht.
+- **Settings that stay.** Turning a published path on or off saved only part
+  of the plugin's options, so the SSH password, the alarms and the visor's
+  settings were lost at the next restart. It now saves them all. Thanks to
+  @JohnCHarrington (#10).
+- **Absorb provider reminder.** Turning on "Absorb official provider" asks to
+  disable `pypilot-autopilot-provider` only when Signal K really has another
+  autopilot provider (#11).
+- **Rose lock fixes.** With the rose locked, the tide and logbook buttons open,
+  and double tap to the chart, the swipe and the buttons work; only size steps
+  and selectors are locked.
+- **Chart frames.** The close and maximize buttons of the Freeboard and
+  AnchorWatch frames no longer sit on the fullscreen button or Freeboard's
+  toolbar; our close button is red.
+
 ## 3.26.0 — 2026-12-11 — Lock the rose, alarm voice on phones, a steadier live link
 
 Rev894-901 on top of 3.25.0. Nothing in this release writes to the pilot in a
