@@ -1690,6 +1690,8 @@
       "dash.overlay.cog.needs": "Only shows when SOG > 0.15 kn (boat moving).",
       "dash.overlay.current.title": "Current vector",
       "dash.overlay.current.needs": "Only shows when the log (SOW) is publishing and current > 0.2 kn.",
+      "dash.overlay.laylines.title": "Laylines",
+      "dash.overlay.laylines.needs": "Close-hauled lines at the apparent wind ± 40°. Need a wind sensor.",
       "dash.polar.title": "POLAR PERFORMANCE",
       "dash.polar.hint": "Enable the ones you want available in the corner selectors. Requires the signalk-polar-performance-plugin.",
       "dash.custom.title": "CUSTOM SK PATH",
@@ -3648,6 +3650,8 @@
       "dash.overlay.cog.needs": "Solo se ve si SOG > 0,15 nudos (barco en movimiento).",
       "dash.overlay.current.title": "Vector corriente",
       "dash.overlay.current.needs": "Solo se ve si la corredera (SOW) publica y la corriente supera 0,2 nudos.",
+      "dash.overlay.laylines.title": "Laylines",
+      "dash.overlay.laylines.needs": "Líneas de ceñida al viento aparente ± 40°. Necesitan sensor de viento.",
       "dash.polar.title": "DATOS DE POLARES",
       "dash.polar.hint": "Activa las que quieras que aparezcan en los selectores de esquinas. Requiere el plugin signalk-polar-performance-plugin.",
       "dash.custom.title": "SK PATH PERSONALIZADO",
@@ -5601,6 +5605,8 @@
       "dash.overlay.cog.needs": "Nur sichtbar bei SOG > 0,15 kn (Boot in Fahrt).",
       "dash.overlay.current.title": "Stromvektor",
       "dash.overlay.current.needs": "Nur sichtbar, wenn die Logge (Fahrt durchs Wasser) sendet und der Strom > 0,2 kn ist.",
+      "dash.overlay.laylines.title": "Laylines",
+      "dash.overlay.laylines.needs": "Am-Wind-Linien bei scheinbarem Wind ± 40°. Benötigen einen Windgeber.",
       "dash.polar.title": "POLAR-LEISTUNG",
       "dash.polar.hint": "Aktiviere die Werte, die in der Eckenauswahl erscheinen sollen. Braucht das signalk-polar-performance-plugin.",
       "dash.custom.title": "EIGENER SK-PFAD",
@@ -7527,6 +7533,8 @@
       "dash.overlay.cog.needs": "Visible seulement si SOG > 0,15 nd (bateau en route).",
       "dash.overlay.current.title": "Vecteur de courant",
       "dash.overlay.current.needs": "Visible seulement si le loch (vitesse surface) émet et que le courant est > 0,2 nd.",
+      "dash.overlay.laylines.title": "Laylines",
+      "dash.overlay.laylines.needs": "Lignes de près au vent apparent ± 40°. Nécessitent un capteur de vent.",
       "dash.polar.title": "PERFORMANCE POLAIRE",
       "dash.polar.hint": "Activez les valeurs à proposer dans le choix des coins. Nécessite signalk-polar-performance-plugin.",
       "dash.custom.title": "CHEMIN SK PERSONNALISÉ",
@@ -10180,6 +10188,8 @@
     const splCb = document.getElementById("dash-boot-splash");   // Rev681
     if (splCb) { splCb.checked = _bootSplashOn(); splCb.onchange = () => _bootSplashSet(splCb.checked); }
     if (curCb) { curCb.checked = _showCurrent; curCb.onchange = () => _setShowCurrent(curCb.checked); }
+    const layCb = document.getElementById("dash-show-laylines");   // Rev914
+    if (layCb) { layCb.checked = _showLaylines; layCb.onchange = () => _setShowLaylines(layCb.checked); }
 
     // Polar toggles.
     const polBox = document.getElementById("dash-polar-toggles");
@@ -10307,6 +10317,30 @@
     _showCurrent = !!on;
     try { localStorage.setItem(SHOW_CURRENT_LS, on ? "1" : "0"); } catch {}
     renderCogAndCurrent();
+  }
+  // Rev914 (Carlos 2026-12-16): dynamic laylines, off by default. Display
+  // only (never steers); drawn only while the apparent wind is fresh.
+  const SHOW_LAYLINES_LS = "pypilot-newui.showLaylines";
+  const LAYLINE_DEG = 40;
+  const LAYLINE_MAX_AGE_MS = 5000;
+  let _showLaylines = false;
+  try { _showLaylines = localStorage.getItem(SHOW_LAYLINES_LS) === "1"; } catch {}
+  function _setShowLaylines(on) {
+    _showLaylines = !!on;
+    try { localStorage.setItem(SHOW_LAYLINES_LS, on ? "1" : "0"); } catch {}
+    renderLaylines();
+  }
+  function renderLaylines() {
+    const g = document.getElementById("rose-laylines");
+    if (!g) return;
+    const awa = state.windAngle;
+    const ts = _stateTs && _stateTs.windAngle;
+    const fresh = typeof awa === "number" && Number.isFinite(awa) && ts && (Date.now() - ts) <= LAYLINE_MAX_AGE_MS;
+    if (!_showLaylines || !fresh) { _setDisplay(g, "none"); return; }
+    const awaDeg = awa * RAD2DEG;
+    _setAttr(document.getElementById("rose-layline-port"), "transform", _rot(awaDeg - LAYLINE_DEG));
+    _setAttr(document.getElementById("rose-layline-stbd"), "transform", _rot(awaDeg + LAYLINE_DEG));
+    _setDisplay(g, "");
   }
 
   // Rev85: compute current vector from SOG (over ground) minus SOW
@@ -13053,6 +13087,7 @@
     // Rev125 (Carlos): REVERTED to original mapping - amber piece is
     // AWA (apparent), teal piece is TWA (true). The Rev122 swap was
     // undone: amber-big-"A" = apparent, teal-spiky-"T" = true.
+    try { renderLaylines(); } catch { /* silent */ }   // Rev914
     const awa = document.getElementById("rose-piece-awa");           // amber piece = AWA
     const awaRaya = document.getElementById("rose-raya-awa");
     // Rev559: raw AWA, same as the T piece (Rev414 EMA removed).

@@ -2,8 +2,10 @@
    No external fonts, no icons - single-file self-contained. */
 
 :root {
-  --bg:            #0b0f14;
-  --bg-2:          #131a22;
+  /* Rev914 (Carlos 2026-12-16): black background everywhere (was #0b0f14 /
+     #131a22); buttons and fields keep --bg-3 so they still stand out. */
+  --bg:            #000000;
+  --bg-2:          #000000;
   --bg-3:          #1c2632;
   /* Rev521 (Carlos 2026-10-20: "las líneas y textos en gris no se leen
      bien con mucha luz"): higher contrast for sunlight - pure white
@@ -2296,7 +2298,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   gap: 10px;
   margin-top: 10px;
   padding: 8px 12px;
-  background: #08111c;      /* Rev65: solid dark base; the rudder track
+  background: #000000;      /* Rev65: solid dark base; the rudder track
                                below paints its own gradient on top. */
   border: 1px dashed rgba(55,182,255,0.35);
   border-radius: 10px;
