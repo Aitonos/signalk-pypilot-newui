@@ -4318,6 +4318,10 @@ body:has(#wiz.open) #pypilot-offline-banner { display: none !important; }
 /* Rev644: tapped away by the sailor; the controls stay disabled. */
 body.pypilot-offline.pypilot-offline-dismissed #pypilot-offline-banner { display: none; }
 #pypilot-offline-banner { cursor: pointer; }
+/* Rev913 (Carlos QA 2026-12-15): in the one-at-a-time layout the AP button
+   sits on the boat, in the middle of the screen, right under this box - a tap
+   to take the pilot off only closed the box. There it goes to the lower third. */
+body.layout-one #pypilot-offline-banner { top: 76%; }
 #pypilot-offline-banner .subtle {
   display: block;
   margin-top: 6px;
