@@ -1929,6 +1929,7 @@
       "alert.configApplied": "Config saved. Plugin restarting.",
       "alert.configFail": "Config failed. Sign in to Signal K admin first.",
       "alert.absorb.on": "Enabled the AutopilotProvider. IMPORTANT: go to SK Admin and DISABLE the 'pypilot-autopilot-provider' plugin so they do not fight.",
+      "alert.absorb.onAlone": "Enabled the AutopilotProvider: Signal K autopilot apps now reach pypilot through this plugin.",
       "alert.absorb.off": "Disabled the AutopilotProvider. Re-enable 'pypilot-autopilot-provider' in SK Admin if you want other SK autopilot clients to keep working.",
       "alert.hostRequired": "Host required",
       "alert.nudgeSaved": "Saved. Nudge values updated.",
@@ -3886,6 +3887,7 @@
       "alert.configApplied": "Config guardada. Plugin reiniciando.",
       "alert.configFail": "Config fallo. Inicia sesión como admin en Signal K primero.",
       "alert.absorb.on": "Habilitado el AutopilotProvider. IMPORTANTE: ve a SK Admin y DESACTIVA el plugin 'pypilot-autopilot-provider' para que no se peleen.",
+      "alert.absorb.onAlone": "Habilitado el AutopilotProvider: las apps de autopiloto de Signal K llegan ahora a pypilot a través de este plugin.",
       "alert.absorb.off": "Deshabilitado el AutopilotProvider. Vuelve a activar 'pypilot-autopilot-provider' en SK Admin si quieres que los clientes SK externos sigan funcionando.",
       "alert.hostRequired": "Falta host",
       "alert.nudgeSaved": "Guardado. Valores de nudge actualizados.",
@@ -5823,6 +5825,7 @@
       "alert.configApplied": "Konfiguration gespeichert. Plugin startet neu.",
       "alert.configFail": "Konfiguration fehlgeschlagen. Zuerst im Signal-K-Admin anmelden.",
       "alert.absorb.on": "AutopilotProvider aktiviert. WICHTIG: in SK Admin das Plugin 'pypilot-autopilot-provider' DEAKTIVIEREN, damit sie sich nicht streiten.",
+      "alert.absorb.onAlone": "AutopilotProvider aktiviert: Signal-K-Autopilot-Apps erreichen pypilot jetzt über dieses Plugin.",
       "alert.absorb.off": "AutopilotProvider deaktiviert. 'pypilot-autopilot-provider' in SK Admin wieder aktivieren, wenn andere SK-Autopilot-Apps weiter funktionieren sollen.",
       "alert.hostRequired": "Host erforderlich",
       "alert.nudgeSaved": "Gespeichert. Korrekturwerte aktualisiert.",
@@ -7748,6 +7751,7 @@
       "alert.configApplied": "Configuration enregistrée. Le plugin redémarre.",
       "alert.configFail": "Échec de la configuration. Connectez-vous d'abord à l'admin Signal K.",
       "alert.absorb.on": "AutopilotProvider activé. IMPORTANT : DÉSACTIVEZ le plugin 'pypilot-autopilot-provider' dans SK Admin pour éviter qu'ils se disputent.",
+      "alert.absorb.onAlone": "AutopilotProvider activé : les apps pilote Signal K passent désormais par ce plugin pour piloter pypilot.",
       "alert.absorb.off": "AutopilotProvider désactivé. Réactivez 'pypilot-autopilot-provider' dans SK Admin si d'autres apps pilote SK doivent continuer à fonctionner.",
       "alert.hostRequired": "Hôte requis",
       "alert.nudgeSaved": "Enregistré. Valeurs de correction mises à jour.",
@@ -24936,9 +24940,22 @@
 
   async function applyAbsorbCfg() {
     const absorbProvider = !!$("#cfg-absorb").checked;
+    // Rev910 (#11): ask to disable another provider only when Signal K
+    // really has one. Read before saving: absorb is still off, so every
+    // autopilot listed belongs to another plugin.
+    let otherProvider = true;
+    if (absorbProvider) {
+      try {
+        const r = await skFetch(AP_BASE);
+        if (r.ok) {
+          const devs = await r.json();
+          otherProvider = Object.values(devs || {}).some((d) => d && d.provider && d.provider !== PLUGIN_ID);
+        }
+      } catch (_) { /* unknown: keep the reminder */ }
+    }
     try {
       await _pluginConfigMerge({ absorbProvider });
-      alert(absorbProvider ? t("alert.absorb.on") : t("alert.absorb.off"));
+      alert(absorbProvider ? t(otherProvider ? "alert.absorb.on" : "alert.absorb.onAlone") : t("alert.absorb.off"));
       setTimeout(() => location.reload(), 500);
     } catch (e) {
       alert(t("alert.saveFail") + "\n" + e);
