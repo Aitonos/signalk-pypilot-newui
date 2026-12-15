@@ -1,12 +1,33 @@
 /* PyPilot New-UI - mobile-first dark theme.
    No external fonts, no icons - single-file self-contained. */
 
+/* Rev915 (Carlos 2026-12-16): Roboto, the face KIP uses, bundled with the
+   plugin (latin subset, Apache 2.0, see NOTICE) - nothing is fetched from
+   the internet. Systems without it fall back to the old stack. */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("Roboto"), local("Roboto-Regular"), url("fonts/roboto-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  src: local("Roboto Medium"), local("Roboto-Medium"), url("fonts/roboto-latin-500.woff2") format("woff2");
+}
+
 :root {
   /* Rev914 (Carlos 2026-12-16): black background everywhere (was #0b0f14 /
      #131a22); buttons and fields keep --bg-3 so they still stand out. */
   --bg:            #000000;
   --bg-2:          #000000;
-  --bg-3:          #1c2632;
+  /* Rev915 (Carlos): buttons and drop-downs black too; their border draws
+     them. Bars and tracks with no border keep the old grey as --track. */
+  --bg-3:          #000000;
+  --track:         #1c2632;
   /* Rev521 (Carlos 2026-10-20: "las líneas y textos en gris no se leen
      bien con mucha luz"): higher contrast for sunlight - pure white
      text, secondary text #8b98a5 -> #b8c4d0, borders #2b3542 -> #4a5a6e,
@@ -119,7 +140,7 @@ html, body {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--fg);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI",
                Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
   overflow: hidden;
 }
@@ -1534,7 +1555,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 #tab-info .info-list li { margin: 6px 0; }
 #tab-info .info-p { margin: 8px 0; }
 #tab-info code {
-  background: var(--bg-3);
+  background: var(--track);
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 13px;
@@ -1735,7 +1756,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 .rudder-widget .bar {
   position: relative;
   height: 8px;
-  background: var(--bg-3);
+  background: var(--track);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -1962,7 +1983,7 @@ body.adjusting main #tab-tune .gain-row:not(.active) { opacity: 0.32; transition
   width: 90px;
 }
 
-.progress { flex: 1; height: 8px; background: var(--bg-3); border-radius: 4px; overflow: hidden; }
+.progress { flex: 1; height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
 .progress .bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
 
 button.ghost {
@@ -3786,7 +3807,7 @@ body.setup-fullscreen-active #tabbar {
 .sh-progress-bar {
   flex: 1;
   height: 6px;
-  background: var(--bg-3);
+  background: var(--track);
   border-radius: 999px;
   overflow: hidden;
 }

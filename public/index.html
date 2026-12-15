@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev914" />
+  <link rel="stylesheet" href="style.css?v=Rev915" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -233,12 +233,12 @@
                  the wedges look like they meet under the boat. Fixed to
                  boat centerline (NOT wind): green stbd at +30..+60, red
                  port at -60..-30. -->
-            <!-- Rev914 (Carlos 2026-12-16): the zones are now strong arcs on the
-                 ring (30-60 deg each side), as on a wind instrument, instead of
-                 pale wedges over the whole rose. -->
-            <g id="rose-boat-sectors" fill="none" stroke-width="8" stroke-linecap="butt">
-              <path stroke="#00a32a" d="M 44.5,-77.08 A 89,89 0 0 1 77.08,-44.5"/>
-              <path stroke="#d10000" d="M -77.08,-44.5 A 89,89 0 0 1 -44.5,-77.08"/>
+            <!-- Rev914 (Carlos 2026-12-16): the zones are strong arcs on the ring
+                 instead of pale wedges. Rev915: 20-60 deg each side and as wide
+                 as the tick band, as on KIP; the ticks are drawn over them. -->
+            <g id="rose-boat-sectors" fill="none" stroke-width="7.6" stroke-linecap="butt">
+              <path stroke="#00a32a" d="M 30.85,-84.76 A 90.2,90.2 0 0 1 78.12,-45.10"/>
+              <path stroke="#d10000" d="M -78.12,-45.10 A 90.2,90.2 0 0 1 -30.85,-84.76"/>
             </g>
             <!-- Rev914: dynamic laylines (option, off by default): apparent wind
                  +/- 40 deg, red = AWA - 40, green = AWA + 40. Rotated in JS. -->
@@ -565,38 +565,64 @@
                  Colors updated per Carlos: N amarillo (accent),
                  S azul, E rojo, W verde (estribor-boat). -->
             <g id="rose-card">
-              <g stroke="#ffffff" stroke-width="1.2">
-                <line x1="0" y1="-94" x2="0" y2="-84"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(30)"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(60)"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(90)"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(120)"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(150)"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(180)"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(210)"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(240)"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(270)"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(300)"/>
-                <line x1="0" y1="-94" x2="0" y2="-84" transform="rotate(330)"/>
+              <!-- Rev915 (Carlos 2026-12-16, as on KIP): a tick every 10 deg, the
+                   30 deg ones thick; numbers and cardinals in Roboto, close to
+                   the ring. -->
+              <g stroke="#ffffff" stroke-width="2.6">
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(30)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(60)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(90)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(120)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(150)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(180)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(210)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(240)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(270)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(300)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-86.5" transform="rotate(330)"/>
               </g>
-              <!-- 4 cardinals with distinct colors per Carlos QA + Rev76
-                   thin black outline (stroke) for legibility over any
-                   background (piece color, sector, or dark bg). All
-                   at r=70 from the rose center. -->
-              <text x="0"  y="-70" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" stroke="#000000" stroke-width="0.5" paint-order="stroke fill" font-size="15" font-weight="900">N</text>
-              <text x="70" y="0"   text-anchor="middle" dominant-baseline="middle" fill="#ffffff" stroke="#000000" stroke-width="0.5" paint-order="stroke fill" font-size="13" font-weight="800">E</text>
-              <text x="0"  y="70"  text-anchor="middle" dominant-baseline="middle" fill="#ffffff" stroke="#000000" stroke-width="0.5" paint-order="stroke fill" font-size="13" font-weight="800">S</text>
-              <text x="-70" y="0"  text-anchor="middle" dominant-baseline="middle" fill="#ffffff" stroke="#000000" stroke-width="0.5" paint-order="stroke fill" font-size="13" font-weight="800">W</text>
-              <!-- 8 numeric labels at 30 deg increments (skip cardinals). -->
-              <g fill="#ffffff" font-size="7" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle" dominant-baseline="middle">
-                <text transform="rotate(30)  translate(0,-72)">030</text>
-                <text transform="rotate(60)  translate(0,-72)">060</text>
-                <text transform="rotate(120) translate(0,-72)">120</text>
-                <text transform="rotate(150) translate(0,-72)">150</text>
-                <text transform="rotate(210) translate(0,-72)">210</text>
-                <text transform="rotate(240) translate(0,-72)">240</text>
-                <text transform="rotate(300) translate(0,-72)">300</text>
-                <text transform="rotate(330) translate(0,-72)">330</text>
+              <g stroke="#ffffff" stroke-width="0.9">
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(10)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(20)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(40)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(50)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(70)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(80)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(100)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(110)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(130)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(140)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(160)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(170)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(190)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(200)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(220)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(230)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(250)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(260)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(280)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(290)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(310)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(320)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(340)"/>
+                <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(350)"/>
+              </g>
+              <g font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" stroke="#000000" stroke-width="0.4" paint-order="stroke fill" font-weight="500">
+                <text x="0"  y="-78" font-size="12">N</text>
+                <text x="78" y="0"   font-size="11">E</text>
+                <text x="0"  y="78"  font-size="11">S</text>
+                <text x="-78" y="0"  font-size="11">W</text>
+              </g>
+              <g fill="#ffffff" font-size="8.4" font-weight="400" font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" dominant-baseline="middle">
+                <text transform="rotate(30) translate(0,-80)">30</text>
+                <text transform="rotate(60) translate(0,-80)">60</text>
+                <text transform="rotate(120) translate(0,-80)">120</text>
+                <text transform="rotate(150) translate(0,-80)">150</text>
+                <text transform="rotate(210) translate(0,-80)">210</text>
+                <text transform="rotate(240) translate(0,-80)">240</text>
+                <text transform="rotate(300) translate(0,-80)">300</text>
+                <text transform="rotate(330) translate(0,-80)">330</text>
               </g>
             </g>
             <!-- Rev73 QA #4: HDG chip drawn LAST inside the SVG so it
@@ -2535,7 +2561,7 @@
               <li><b>Setup &rarr; Manual host</b>: enter the IP and port of your <code>pypilot_web</code> (port 80 on TinyPilot by default). Apply &amp; reconnect.</li>
               <li><b>Setup &rarr; Emergency</b>: save the TinyPilot SSH user + password. The <b>RESTART pypilot</b> button then reboots the remote process without leaving the browser.</li>
               <li><b>Control</b>: tap <b>AP</b> to engage the pilot on the current heading. <b>&plusmn;1 / &plusmn;10</b> nudges the target. <b>TACK &lang; / &rang;</b> tacks to port or starboard. The centre dropdown switches the mode (compass / gps / wind / true wind / nav).</li>
-              <li><b>Rose</b>: N / E / S / W plus degree ticks every 30&deg;. The green / red arcs on the ring are hull-fixed and mark the sailing zones.</li>
+              <li><b>Rose</b>: N / E / S / W plus a tick every 10&deg;. The green / red arcs on the ring are hull-fixed and mark the sailing zones.</li>
               <li><b>Target &amp; Wind arrows</b>: three concentric arrow pieces on the rose &mdash; cyan diamond (AP target), amber (AWA, marked <b>A</b>), sea-green (TWA, marked <b>T</b>). When target &equiv; AWA &equiv; TWA they interlock into one clean droplet shape; the moment any of the three drifts, its V-notch opens and its color ring-tick reveals the exact angle.</li>
               <li><b>Visor settings</b>: long-press a corner (or the boat &rarr; Visor settings). Sections: <i>Rose corners</i>, <i>Arrows on the rose</i>, <i>Multifunction panel</i>, <i>Collision alarm (AIS)</i>, <i>Screen and sound</i> and <i>Saved displays</i>.</li>
               <li><b>Tune</b>: tick <b>Unlock settings</b> before touching. Each slider has &minus;10 / &minus;1 / slider / +1 / +10. When unlocked, the previous value is shown in orange as a reference.</li>
@@ -2551,7 +2577,7 @@
               <li><b>Setup &rarr; Manual host</b>: escribe la IP y puerto de tu <code>pypilot_web</code> (por defecto 80 de la TinyPilot). Apply &amp; reconnect.</li>
               <li><b>Setup &rarr; Emergency</b>: guarda el usuario+password SSH de la TinyPilot. Con eso el bot&oacute;n <b>REINICIAR pypilot</b> reinicia el proceso remoto sin salir del navegador.</li>
               <li><b>Control</b>: pulsa <b>AP</b> para enganchar el piloto en el rumbo actual. <b>&plusmn;1 / &plusmn;10</b> mueve el rumbo objetivo. <b>VIRAR &lang; / &rang;</b> vira por babor o estribor. El desplegable central cambia el modo (compass / gps / wind / true wind / nav).</li>
-              <li><b>Rosa</b>: N / E / S / W y grados cada 30&deg;. Los arcos verde/rojo del aro, fijos a la cruj&iacute;a, marcan las zonas de amura.</li>
+              <li><b>Rosa</b>: N / E / S / W y una marca cada 10&deg;. Los arcos verde/rojo del aro, fijos a la cruj&iacute;a, marcan las zonas de amura.</li>
               <li><b>Flechas Target y Viento</b>: tres piezas conc&eacute;ntricas en la rosa &mdash; diamante cyan (target del AP), amber (AWA, letra <b>A</b>), verde-mar (TWA, letra <b>T</b>). Cuando target &equiv; AWA &equiv; TWA se ensamblan en una forma de gota limpia; en cuanto una se desalinea, su V-hembra queda hueca y su rayita de color en el aro marca el &aacute;ngulo exacto.</li>
               <li><b>Configuraci&oacute;n del visor</b>: pulsaci&oacute;n larga en una esquina (o en el barco &rarr; Configuraci&oacute;n del visor). Apartados: <i>Esquinas de la rosa</i>, <i>Flechas en la rosa</i>, <i>Panel multifunci&oacute;n</i>, <i>Alarma de colisi&oacute;n (AIS)</i>, <i>Pantalla y sonido</i> y <i>Pantallas guardadas</i>.</li>
               <li><b>Ajustes</b>: marca <b>Desbloquear ajustes</b> antes de tocar. Cada slider tiene &minus;10 / &minus;1 / slider / +1 / +10. Al desbloquear ves el valor original en naranja para saber contra qu&eacute; comparas.</li>
@@ -2574,7 +2600,7 @@
               <li><b>Nudge &plusmn;1 / &plusmn;10</b>: fine and coarse trim on either side of AP. Step size configurable in Setup &rarr; Plugin config.</li>
               <li><b>TACK</b>: choose port / starboard; a countdown modal appears with the maneuver kind (tack or gybe based on AWA) and the planned final heading. Cancel or nudge during arming to abort / adjust.</li>
               <li><b>Mode selector</b>: compass, GPS, apparent wind, true wind, waypoint, and HEAD TO WIND (aproado). Wind modes pin the target to the wind angle; the diamond turns amber for AWA-lock, teal for TWA.</li>
-              <li><b>Compass rose</b>: rotates so N always points to real north; the boat outline is hull-fixed. Ticks every 30&deg; with the N / E / S / W cardinals. Green / red hull-fixed arcs on the ring mark the sailing zones (close-hauled and no-go). Optional dynamic laylines: dashed lines at the apparent wind &plusmn; 40&deg;.</li>
+              <li><b>Compass rose</b>: rotates so N always points to real north; the boat outline is hull-fixed. A tick every 10&deg; with the N / E / S / W cardinals. Green / red hull-fixed arcs on the ring mark the sailing zones (close-hauled and no-go). Optional dynamic laylines: dashed lines at the apparent wind &plusmn; 40&deg;.</li>
               <li><b>Visor settings</b>: long-press a corner, or long-press the boat &rarr; Visor settings. Six sections, described below.</li>
               <li><b>Arrows on the rose</b> <i>(Visor settings)</i>: AWA (amber A), TWA (teal T), COG line (yellow chevrons, appears when SOG &gt; 0.15 kn), current vector (blue wavy arrow, needs SOW). Each card lists what data it needs.</li>
               <li><b>Gust marker</b>: optional ghost A arrow that stays at the peak wind for 10 s so you see where the last gust came from.</li>
@@ -2662,7 +2688,7 @@
               <li><b>Nudge &plusmn;1 / &plusmn;10</b>: correcci&oacute;n fina y gruesa a cada lado del AP. El tama&ntilde;o del paso se configura en Setup &rarr; Plugin config.</li>
               <li><b>VIRAR</b>: elige babor / estribor; aparece un modal con cuenta atr&aacute;s indicando el tipo de maniobra (virada o trasluchada seg&uacute;n el AWA) y el rumbo final previsto. Cancela o toca un nudge durante el arming para abortar / ajustar.</li>
               <li><b>Selector de modo</b>: compass, GPS, viento aparente, viento real, waypoint y APROADO (head-to-wind). Los modos de viento fijan el target al &aacute;ngulo de viento; el diamante se vuelve amber para AWA-lock y verde-mar para TWA.</li>
-              <li><b>Rosa de los vientos</b>: gira para que N siempre apunte al norte real; el barco est&aacute; fijo a la cruj&iacute;a. Marcas cada 30&deg; con N / E / S / W. Los arcos verde/rojo del aro, fijos al barco, marcan las zonas de amura (ce&ntilde;ida y no-go). Laylines din&aacute;micas opcionales: l&iacute;neas discontinuas al viento aparente &plusmn; 40&deg;.</li>
+              <li><b>Rosa de los vientos</b>: gira para que N siempre apunte al norte real; el barco est&aacute; fijo a la cruj&iacute;a. Una marca cada 10&deg; con N / E / S / W. Los arcos verde/rojo del aro, fijos al barco, marcan las zonas de amura (ce&ntilde;ida y no-go). Laylines din&aacute;micas opcionales: l&iacute;neas discontinuas al viento aparente &plusmn; 40&deg;.</li>
               <li><b>Configuraci&oacute;n del visor</b>: pulsaci&oacute;n larga en una esquina, o en el barco &rarr; Configuraci&oacute;n del visor. Seis apartados, explicados abajo.</li>
               <li><b>Flechas en la rosa</b> <i>(Configuraci&oacute;n del visor)</i>: AWA (A &aacute;mbar), TWA (T verde-mar), l&iacute;nea COG (chevrones amarillos, aparece con SOG &gt; 0,15 kn), vector corriente (flecha ondulada azul, necesita SOW). Cada tarjeta indica qu&eacute; datos necesita.</li>
               <li><b>Marca de r&aacute;fagas</b>: flecha A fantasma opcional que queda 10 s en el pico de la r&aacute;faga para que veas de d&oacute;nde vino.</li>
@@ -3293,6 +3319,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev914"></script>
+  <script src="app.js?v=Rev915"></script>
 </body>
 </html>
