@@ -892,7 +892,7 @@ main {
 .cfg-section > summary::-webkit-details-marker { display: none; }
 .cfg-section > summary::after { content: "\25B8"; color: var(--fg-dim); }
 .cfg-section[open] > summary::after { content: "\25BE"; }
-.cfg-section > .cfg-body { padding: 10px 0 4px 16px; }   /* Rev920: indented under its bar */
+.cfg-section > .cfg-body { padding: 10px 0 4px 4px; }
 /* Rev920 (Carlos): numbered sections (1. Rose corners, 2. Arrows on the
    rose...) and what sits under a sub-heading (Polar performance, Custom
    SK path, Multifunction panel chart...) one more step in. */
@@ -900,8 +900,13 @@ main {
 #dash-help-pop .cfg-section > summary { justify-content: flex-start; }
 #dash-help-pop .cfg-section > summary::before { counter-increment: cfgsec; content: counter(cfgsec) ". "; white-space: pre; }
 #dash-help-pop .cfg-section > summary::after { margin-left: auto; }
-.cfg-body .cfg-sub-title { margin-top: 8px; }
-.cfg-body .cfg-sub-title ~ * { padding-left: 16px; }   /* padding: some carry an inline margin */
+/* Rev921 (Carlos): one delicate step only. Everything in a section hangs
+   from a bulleted sub-heading; under it the explanation first, then the
+   options, both lined up with the heading's text after the bullet. Cards
+   (arrows, AIS, screen) are their own blocks and are not indented. */
+.cfg-body .cfg-sub-title { grid-column: 1 / -1; margin-top: 8px; }
+.cfg-body .cfg-sub-title::before { content: "\2022"; display: inline-block; width: 12px; }
+.cfg-body .cfg-sub-title ~ :not(.cfg-sub-title) { padding-left: 12px; }   /* padding: some carry an inline margin */
 .cfg-section > .cfg-body > .dash-corner-cfg:first-child { margin-top: 0; }
 /* One column inside sections; only the four corner pickers keep 2 x 2. */
 .cfg-section > .cfg-body > .dash-corner-cfg { grid-template-columns: 1fr; }
@@ -909,8 +914,7 @@ main {
 @media (max-width: 560px) {
   /* Rev611: phones - the four corner pickers one per row (they overflowed). */
   .cfg-section > .cfg-body > .dash-corner-cfg:has(select[data-corner]) { grid-template-columns: 1fr; }
-  .cfg-section > .cfg-body { padding: 8px 0 4px 10px; }
-  .cfg-body .cfg-sub-title ~ * { padding-left: 10px; }
+  .cfg-section > .cfg-body { padding: 8px 0 4px 2px; }
 }
 .cfg-section select { max-width: 100%; min-width: 0; }
 /* Rev609: a radio shown as a selection button (Heel | Rudder), same look
