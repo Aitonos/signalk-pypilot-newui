@@ -8210,11 +8210,14 @@
       const tackState = state.pypilotValues?.["ap.tack.state"];
       const tackBusy = !!(state.virtualTack && state.virtualTack.active)
         || (tackState != null && tackState !== "" && tackState !== "none");
-      if (mine && j.revision && j.revision !== mine && done !== j.revision && !tackBusy) {
-        try { sessionStorage.setItem("pypilot-newui.reloadedFor", j.revision); } catch { /* silent */ }
-        console.info(`[visor] plugin ${j.revision}, this page ${mine}: reloading`);
+      // Rev930: the page's revision on disk (frontRevision) moves with a
+      // front-only deploy too; older servers send only revision.
+      const want = j.frontRevision || j.revision;
+      if (mine && want && want !== mine && done !== want && !tackBusy) {
+        try { sessionStorage.setItem("pypilot-newui.reloadedFor", want); } catch { /* silent */ }
+        console.info(`[visor] page on the server ${want}, this page ${mine}: reloading`);
         const u = new URL(location.href);
-        u.searchParams.set("v", j.revision);
+        u.searchParams.set("v", want);
         location.replace(u.toString());
         return;
       }
@@ -15212,7 +15215,14 @@
         else { btn.hidden = false; btn.textContent = t("pifx.apply"); }
       };
       show(null, false);
-      fetch(`/plugins/${PLUGIN_ID}/firefox-fix`).then((r) => r.ok ? r.json() : null).then((r) => show(r, false)).catch(() => {});
+      // Rev930 (Carlos 2026-12-16): the toast came back although the fix
+      // was in place (the shown-flag is per address: localhost, the IP and
+      // the host name each have their own). Toast only when the plugin
+      // says the fix is NOT applied.
+      fetch(`/plugins/${PLUGIN_ID}/firefox-fix`).then((r) => r.ok ? r.json() : null).then((r) => {
+        show(r, false);
+        if (r && r.applied === false) _piFirefoxToast();
+      }).catch(() => {});
       if (btn && !btn._wired) {
         btn._wired = true;
         btn.addEventListener("click", () => {
@@ -15224,6 +15234,10 @@
             .finally(() => { btn.disabled = false; });
         });
       }
+    } catch { /* silent */ }
+  }
+  function _piFirefoxToast() {
+    try {
       const KEY = "pypilot-newui.piFirefoxTipShown";
       if (localStorage.getItem(KEY)) return;
       localStorage.setItem(KEY, "1");
@@ -28681,6 +28695,26 @@
       if (closed) return;
       if (j) { pcRender(j); pcOk = j.overall === "ready" && !noAccess; fair(); }
       else if (noAccess) { pcRender({ overall: "unknown", passCount: 0, warnCount: 0, failCount: 0, items: [] }); }
+      // Rev930 (Carlos 2026-12-16, Chromium on the Pi): the access was
+      // approved in the admin but this window kept saying "Do not engage"
+      // until tapped away. While access is missing, look again every 3 s;
+      // once approved, check again and close by itself if all is well.
+      if (!noAccess) return;
+      const recheck = async () => {
+        if (closed) return;
+        let ok = false;
+        try { ok = (await isAuthValid()) === true; } catch { /* still unknown */ }
+        if (!ok) { timers.push(setTimeout(recheck, 3000)); return; }
+        noAccess = false;
+        const r2 = await fetch(`/plugins/${PLUGIN_ID}/prechecks`).catch(() => null);
+        const j2 = r2 && r2.ok ? await r2.json().catch(() => null) : null;
+        if (closed || !j2) return;
+        _pc.last = j2;
+        pcRender(j2); pcOk = j2.overall === "ready"; fair();
+        const sqBad = ov.querySelector(".boot-sq-items").children.length;
+        if (!j2.failCount && !j2.warnCount && !sqBad) timers.push(setTimeout(() => close(1000), 2500));
+      };
+      timers.push(setTimeout(recheck, 3000));
     })();
     fetch(`/plugins/${PLUGIN_ID}/quality`).then((r) => (r.ok ? r.json() : null))
       .then((j) => { if (j && !closed) { sqRenderBoot(j); sqOk = !ov.querySelector(".boot-sq-items").children.length; fair(); } }).catch(() => { /* stays "checking" */ });

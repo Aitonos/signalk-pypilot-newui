@@ -113,7 +113,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev929";
+const PLUGIN_REVISION = "Rev930";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -122,6 +122,26 @@ const PLUGIN_PKG_VERSION: string = (() => {
   try { return require("../package.json").version || ""; }
   catch { return ""; }
 })();
+
+// Rev930 (Carlos 2026-12-16, "ya no se hace autorefresh"): the visor
+// reloads itself when the revision it is told differs from its own. A
+// front-only deploy changes public/ but not the running server, so
+// PLUGIN_REVISION stayed old and open visors never reloaded. The page's
+// own revision is read from public/index.html on disk (the ?v= tag of
+// app.js), again only when the file changes.
+let _frontRevCache: { mtimeMs: number; rev: string } | null = null;
+function frontRevision(): string {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require("fs"), path = require("path");
+    const file = path.join(__dirname, "..", "public", "index.html");
+    const mtimeMs = fs.statSync(file).mtimeMs;
+    if (_frontRevCache && _frontRevCache.mtimeMs === mtimeMs) return _frontRevCache.rev;
+    const m = String(fs.readFileSync(file, "utf8")).match(/app\.js\?v=(Rev\d+)/);
+    _frontRevCache = { mtimeMs, rev: m ? m[1] : PLUGIN_REVISION };
+    return _frontRevCache.rev;
+  } catch { return PLUGIN_REVISION; }
+}
 
 // Rev779 (Carlos 2026-11-25): one source, two packages. The plugin id is
 // the package name, so "signalk-autopilot-enhanced-visor" (the spin-off for
@@ -2447,6 +2467,7 @@ module.exports = function (app: any) {
         _deviceTouch(_req, res);   // Rev857: "last seen" of a known device (reads never create one)
         res.json({
           revision: PLUGIN_REVISION,
+          frontRevision: frontRevision(),   // Rev930: what open visors compare against
           version: PLUGIN_PKG_VERSION,
           product: PRODUCT,   // Rev779: "pypilot" or "generic" (Autopilot Enhanced Visor)
           pypilotVersion: (() => { const v = client?.getValues()?.["ap.version"]; return v == null ? null : String(v); })(),   // Rev727
@@ -2507,6 +2528,7 @@ module.exports = function (app: any) {
         res.json({
           status: {
             revision: PLUGIN_REVISION,
+            frontRevision: frontRevision(),   // Rev930
             healthy: client?.healthy ?? false,
             maintenance: _maintActive() ? { reason: _maintenance!.reason, sinceMs: _maintenance!.sinceMs } : null,
           },
