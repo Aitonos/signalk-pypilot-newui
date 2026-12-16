@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev919" />
+  <link rel="stylesheet" href="style.css?v=Rev920" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -876,12 +876,12 @@
             <label><span data-i18n="dash.corner.chip">Bottom centre</span> <select id="dash-corner-chip"></select></label>
           </div>
           <div class="dash-corner-cfg" style="gap:6px">
-            <div style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px" data-i18n="dash.polar.title">POLAR PERFORMANCE</div>
+            <div class="cfg-sub-title" style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px" data-i18n="dash.polar.title">POLAR PERFORMANCE</div>
             <div class="hint" style="font-size:12px;margin:0 0 4px" data-i18n="dash.polar.hint">Enable the ones you want available in the corner selectors. Requires the signalk-polar-performance-plugin.</div>
             <div id="dash-polar-toggles" class="chart-paths-row"></div>
           </div>
           <div class="dash-corner-cfg" style="gap:6px">
-            <div style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px" data-i18n="dash.custom.title">CUSTOM SK PATH</div>
+            <div class="cfg-sub-title" style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px" data-i18n="dash.custom.title">CUSTOM SK PATH</div>
             <div class="hint" style="font-size:12px;margin:0 0 4px" data-i18n="dash.custom.hint">Add any path published by Signal K. Shown as it appears on the bus (no conversion).</div>
             <div class="row" style="gap:6px;flex-wrap:wrap">
               <input type="text" id="dash-custom-path" list="dash-custom-path-list" data-i18n-placeholder="dash.custom.path.ph" placeholder="e.g. environment.water.temperature" style="flex:2;min-width:200px" />
@@ -911,10 +911,11 @@
               <label class="overlay-card">
                 <input type="checkbox" id="dash-wind-arrow-awa" />
                 <svg class="overlay-preview" viewBox="-30 -60 60 60" preserveAspectRatio="xMidYMid meet">
-                  <path d="M 0,-4 L -30,-44 A 50,50 0 0 1 -12,-52 Z" fill="#8F0000" fill-opacity="0.6"/>
-                  <path d="M 0,-4 L 12,-52 A 50,50 0 0 1 30,-44 Z" fill="#008700" fill-opacity="0.6"/>
-                  <line x1="0" y1="-4" x2="-22" y2="-50" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.7" stroke-dasharray="5 3"/>
-                  <line x1="0" y1="-4" x2="22" y2="-50" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.7" stroke-dasharray="5 3"/>
+                  <path d="M -20.85,-58.53 L 0,-16 L 20.85,-58.53 L 0,-40 Z"
+                        fill="#ff9100" stroke="#b86800" stroke-width="0.75" stroke-linejoin="round"/>
+                  <!-- Rev920: letter as on the rose - black, centred on the widest spot. -->
+                  <text x="0" y="-27.72" text-anchor="middle" fill="#000000" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"
+                        font-size="14" font-weight="500" font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">A</text>
                 </svg>
                 <div class="overlay-title" data-i18n="dash.overlay.awa.title">A · Apparent wind</div>
                 <div class="overlay-needs" data-i18n="dash.overlay.awa.needs">Orange arrow · needs a wind sensor.</div>
@@ -924,8 +925,8 @@
                 <svg class="overlay-preview" viewBox="-30 -60 60 60" preserveAspectRatio="xMidYMid meet">
                   <path d="M -18.13,-58.53 L 0,-30 L 18.13,-58.53 L 0,-44 Z"
                         fill="#ffdf00" stroke="#b39c00" stroke-width="0.75" stroke-linejoin="round"/>
-                  <text x="0" y="-38" text-anchor="middle" dominant-baseline="middle"
-                        fill="#b8c4d0" font-size="14" font-weight="900" font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">T</text>
+                  <text x="0" y="-35.19" text-anchor="middle" fill="#000000" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"
+                        font-size="11" font-weight="500" font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">T</text>
                 </svg>
                 <div class="overlay-title" data-i18n="dash.overlay.twa.title">T · True wind</div>
                 <div class="overlay-needs" data-i18n="dash.overlay.twa.needs">Yellow arrow · needs a wind sensor + SOG.</div>
@@ -963,10 +964,10 @@
                 <input type="checkbox" id="dash-show-laylines" />
                 <svg class="overlay-preview" viewBox="-30 -60 60 60" preserveAspectRatio="xMidYMid meet">
                   <g stroke-linecap="round">
-                    <line x1="0" y1="-4" x2="-22" y2="-52" stroke="#8F0000" stroke-width="3.2" stroke-opacity="0.9"/>
-                    <line x1="0" y1="-4" x2="-22" y2="-52" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.7" stroke-dasharray="5 4"/>
-                    <line x1="0" y1="-4" x2="22" y2="-52" stroke="#008700" stroke-width="3.2" stroke-opacity="0.9"/>
-                    <line x1="0" y1="-4" x2="22" y2="-52" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.7" stroke-dasharray="5 4"/>
+                    <path d="M 0,-4 L -30,-44 A 50,50 0 0 1 -12,-52 Z" fill="#8F0000" fill-opacity="0.6"/>
+                    <path d="M 0,-4 L 12,-52 A 50,50 0 0 1 30,-44 Z" fill="#008700" fill-opacity="0.6"/>
+                    <line x1="0" y1="-4" x2="-22" y2="-50" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.7" stroke-dasharray="5 3"/>
+                    <line x1="0" y1="-4" x2="22" y2="-50" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.7" stroke-dasharray="5 3"/>
                   </g>
                 </svg>
                 <div class="overlay-title" data-i18n="dash.overlay.laylines.title">Laylines</div>
@@ -989,8 +990,8 @@
                   <g opacity="0.5">
                     <path d="M -20.85,-58.53 L 0,-16 L 20.85,-58.53 L 0,-40 Z"
                           fill="#ff9500" stroke="#b56500" stroke-width="0.75" stroke-linejoin="round"/>
-                    <text x="0" y="-28" text-anchor="middle" dominant-baseline="middle"
-                          fill="#b8c4d0" font-size="14" font-weight="900" font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">A</text>
+                    <text x="0" y="-27.72" text-anchor="middle" fill="#000000" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"
+                          font-size="14" font-weight="500" font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">A</text>
                   </g>
                   <text x="0" y="-52" text-anchor="middle" fill="#ff9500"
                         font-size="8" font-weight="800" font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">12 kn</text>
@@ -1030,7 +1031,7 @@
               <label class="chart-path-chip"><input type="checkbox" data-hview="chart"><span data-i18n="dash.helmViews.chart">Chart</span></label>
               <label class="chart-path-chip"><input type="checkbox" data-hview="fb"><span>Freeboard</span></label>
             </div>
-            <div style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px;margin-top:10px" data-i18n="dash.helmChart.title">MULTIFUNCTION PANEL CHART</div>
+            <div class="cfg-sub-title" style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px;margin-top:10px" data-i18n="dash.helmChart.title">MULTIFUNCTION PANEL CHART</div>
             <div class="hint" style="font-size:12px;margin:0 0 4px" data-i18n="dash.helmChart.hint">Double tap the bottom bar to switch between the bar and this chart. Long press opens these settings; a finger on the chart shows the values of that moment.</div>
             <div class="chart-window-row" id="helm-chart-windows">
               <button class="chart-window-btn" data-hwindow="2m">2 min</button>
@@ -1121,7 +1122,7 @@
                    the region itself (SignalK/signalk-server#3271), so
                    collision-alerts and any other app read the same mark. -->
               <div class="overlay-card" id="harbour-zones-card" style="cursor:default;display:block">
-                <div style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px" data-i18n="zones.title">HARBOUR ZONES</div>
+                <div class="cfg-sub-title" style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px" data-i18n="zones.title">HARBOUR ZONES</div>
                 <div class="hint" style="font-size:12px;margin:4px 0 8px" data-i18n="zones.hint">Draw the zone in Freeboard (pencil, Draw Region) and mark it here. Collision alarms then ignore stopped boats inside it; a boat moving or drifting there still alarms.</div>
                 <div id="harbour-zones-list" style="display:flex;flex-direction:column;gap:6px"></div>
                 <div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap">
@@ -1138,7 +1139,7 @@
               <!-- Rev756 (Carlos, Kalle on a split 10" screen): rose and
                    controls together, or one at a time. Per device. -->
               <div class="dash-corner-cfg" style="gap:6px">
-                <div style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px" data-i18n="dash.layout.title">LAYOUT</div>
+                <div class="cfg-sub-title" style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px" data-i18n="dash.layout.title">LAYOUT</div>
                 <div class="hint" style="font-size:12px;margin:0 0 4px" data-i18n="dash.layout.hint">Rose and controls together, or one at a time.</div>
                 <div class="chart-window-row">
                   <label class="chart-window-btn seg-btn"><input type="radio" name="dash-layout" value="auto" /><span data-i18n="dash.layout.auto">Automatic</span></label>
@@ -3337,6 +3338,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev919"></script>
+  <script src="app.js?v=Rev920"></script>
 </body>
 </html>
