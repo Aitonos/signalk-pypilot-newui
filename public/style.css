@@ -4841,6 +4841,12 @@ body.layout-one #pypilot-offline-banner { top: 76%; }
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 .freeboard-embed[hidden] { display: none; }
+/* Rev926 (Carlos 2026-12-16, Pi Firefox): no transition on the Freeboard
+   frame. The Pi rule gives every element a 1 ms transition (the property
+   defaults to "all"), so moving the frame over the strip animated its top /
+   left, placeInStrip measured it at its old place and corrected the wrong
+   way: it jumped between two spots twice a second. Id: beats that rule. */
+#freeboard-embed { transition: none !important; }
 /* Rev475: preloaded / closed Freeboard stays laid out at full size (so
    OpenLayers keeps rendering + fetching tiles) but invisible and inert. */
 .freeboard-embed.fb-preload { visibility: hidden; pointer-events: none; }

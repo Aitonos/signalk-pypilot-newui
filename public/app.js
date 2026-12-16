@@ -21420,6 +21420,50 @@
         },
         inStrip: () => !!stripEl,
       };
+      // Rev926 (Carlos 2026-12-16, Freeboard flickering in the strip, Pi
+      // Firefox only): with ?fbdiag=1 the visor records every change of the
+      // frame's place, class or visibility, with the strip and Control tab
+      // sizes and who asked, and posts it to /visor/ws-diag (Signal K log).
+      if (/[?&]fbdiag=1/.test(location.search) && fbBox) {
+        const diagEv = [];
+        const t0 = performance.now();
+        const tcEl = document.getElementById("tab-control");
+        const stEl = document.getElementById("swipe-hint");
+        const R = (el) => { if (!el) return "-"; const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(","); };
+        let lastKey = "";
+        const add = (what) => {
+          if (diagEv.length >= 300) return;
+          const key = [fbBox.className, fbBox.hidden, R(fbBox), R(stEl), tcEl ? tcEl.clientWidth + "/" + tcEl.offsetWidth + "/" + tcEl.scrollHeight + "/" + tcEl.clientHeight + "/" + tcEl.scrollTop : "-"].join(" ");
+          if (what === "raf" && key === lastKey) return;
+          lastKey = key;
+          diagEv.push(`${Math.round(performance.now() - t0)} ${what} fb[${fbBox.className.replace("freeboard-embed", "").trim()}${fbBox.hidden ? " H" : ""}] ${R(fbBox)} strip ${R(stEl)} tc ${tcEl ? tcEl.clientWidth + "/" + tcEl.offsetWidth + "/" + tcEl.scrollHeight + "/" + tcEl.clientHeight + "/" + tcEl.scrollTop + " " + tcEl.className : "-"} body ${document.body.className.split(/\s+/).filter((c) => /layout|lo-|offline|pi-/.test(c)).join("+")} ${innerWidth}x${innerHeight}`);
+        };
+        const caller = () => (new Error().stack || "").split("\n").slice(2, 5).map((s) => s.replace(/^.*?([\w$]*)@.*app\.js[^:]*:(\d+):\d+$/, "$1:$2")).join("<");
+        for (const m of ["showInStrip", "leaveStrip", "openRose", "closeRose"]) {
+          const fn = _fbApi[m];
+          _fbApi[m] = function (...a) { add(`call:${m}(${caller()})`); return fn.apply(this, a); };
+        }
+        new MutationObserver(() => add("class")).observe(fbBox, { attributes: true, attributeFilter: ["class", "hidden"] });
+        new MutationObserver(() => add("body")).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        if (tcEl) new MutationObserver(() => add("tab")).observe(tcEl, { attributes: true, attributeFilter: ["class"] });
+        if (typeof ResizeObserver === "function") { const ro = new ResizeObserver(() => add("resize")); if (tcEl) ro.observe(tcEl); if (stEl) ro.observe(stEl); }
+        const loop = () => { add("raf"); if (diagEv.length < 300) requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+        const badge = document.createElement("div");
+        badge.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:99999;background:#ff9100;color:#000;font:700 13px Roboto,sans-serif;padding:3px 8px;border-radius:6px;pointer-events:none";
+        document.body.appendChild(badge);
+        let sent = 0;
+        setInterval(() => {
+          badge.textContent = `fbdiag ${diagEv.length} · ${sent} sent`;
+          while (diagEv.length - sent >= 1) {
+            const chunk = diagEv.slice(sent, sent + 12);
+            sent += chunk.length;
+            fetch(`/plugins/${PLUGIN_ID}/visor/ws-diag`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ gapMs: 0, fbPreload: "fbdiag", ua: navigator.userAgent, ev: chunk }) }).catch(() => {});
+          }
+        }, 2000);
+        add("start");
+        setTimeout(() => _helmSetView("fb"), 1500);   // put Freeboard in the strip
+      }
       // The strip may have booted in the Freeboard view before this ran.
       if (_helmView() === "fb") setTimeout(_helmApplyView, 0);
       if (fbClose) fbClose.addEventListener("click", () => {
