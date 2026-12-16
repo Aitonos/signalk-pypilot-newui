@@ -29,7 +29,7 @@
      gap between them is the border. --card-border is that "no outline"
      for the rose, corner cells, tack / nudge / AP buttons and the rudder
      widget; their states (AP on, failed) still paint their own border. */
-  --bg:            #191c1d;
+  --bg:            #2e3132;   /* Rev928 (Carlos): KIP neutral-20, one step lighter, so the black widgets stand apart */
   --card-border:   transparent;
   --bg-2:          #000000;
   /* Rev915 (Carlos): buttons and drop-downs black too; their border draws
@@ -1128,16 +1128,16 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 .row-tack-mode {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
+  gap: 10px;   /* Rev928: a wider grey gap between buttons */
   align-items: stretch;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 .row-tack-mode > * { min-height: 96px; height: 96px; }
 
 .row-nudge-ap {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));   /* Rev928: equal, whatever the label */
+  gap: 10px;
   align-items: stretch;
 }
 .row-nudge-ap > * { min-height: 96px; height: 96px; }
@@ -1444,7 +1444,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
   color: var(--fg);
-  font-size: 26px;
+  font-size: 34px;   /* Rev928 (Carlos): the 1 and 10 were small for the button */
   font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
@@ -1457,6 +1457,8 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 /* Rev227/230 (Carlos): "big" nudge (10) more visible than "small" (1). */
 .steer-btn.nudge-big-port .lbl,
 .steer-btn.nudge-big-star .lbl { font-size: 1.25em; font-weight: 900; }
+.steer-btn.nudge-small-port .lbl,
+.steer-btn.nudge-small-star .lbl { font-size: 1.15em; font-weight: 900; }   /* Rev928: the 1 was tiny */
 /* Rev230/233 (Carlos): SVG tack icon fills the button, no max-height
    so both arrow heads (top-right / bottom-left) always render. */
 .tack-svg { width: 100%; height: 100%; display: block; }
@@ -1509,7 +1511,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
        when the view changes. */
     grid-template-rows: minmax(56px, 1fr) minmax(56px, 1fr) minmax(48px, var(--strip-fr, 0.5fr));
     transition: grid-template-rows 250ms ease;
-    gap: 8px;
+    gap: 10px;
     height: 100%;
     max-width: none;
     min-width: 260px;
@@ -1544,7 +1546,9 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
     letter-spacing: clamp(2px, 0.6vw, 4px);
   }
   #tab-control .controls .steer-btn {
-    font-size: clamp(16px, min(2.8vw, 4vh), 26px);
+    font-size: clamp(18px, min(2.6vw, 5vh), 36px);   /* Rev928: was capped at 26 px */
+    white-space: nowrap;   /* "<< 10" on one line */
+    padding: 0 2px;
   }
   #tab-control .controls .swipe-hint { min-height: 48px; }
   #tab-control .controls:has(.swipe-hint.view-chart),
@@ -2208,7 +2212,7 @@ footer#ftr a {
 
 @media (min-width: 720px) {
   .heading-block .value.big { font-size: 72px; }
-  .steer-btn { font-size: 26px; }
+  .steer-btn { font-size: 34px; }
 }
 
 /* Rev35 - Regata tab: race timer T1/T2 layout. */
