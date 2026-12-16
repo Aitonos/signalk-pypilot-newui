@@ -381,6 +381,10 @@
       "pc.ap-provider.ok": "Registered as '{id}'.",
       "pc.ap-provider.external": "External provider '{id}' active.",
       "pc.ap-provider.none": "No autopilot registered on this Signal K server.",
+      "pc.ap-provider.tooOld": "Signal K {ver} has no Autopilot API: it needs 2.13.0 or later.",
+      "pc.ap-provider.hint.tooOld": "Update Signal K server (Admin UI, Appstore). Until then the AP button cannot steer.",
+      "pc.ap-provider.failed": "Registering the autopilot with Signal K failed: {err}",
+      "pc.ap-provider.hint.failed": "Turn PyPilot New-UI off and on in the Signal K admin. If it fails again, look for [absorb] in the Signal K log.",
       "pc.ap-provider.hint": "Turn on 'absorb provider' in Setup > pypilot connection, or enable pypilot-autopilot-provider.",
       "pc.ap-provider.both": "pypilot-autopilot-provider is also active ('{id}').",
       "pc.ap-provider.hint.both": "Leave only one: disable pypilot-autopilot-provider in the Signal K admin, or turn 'absorb provider' off in Setup > pypilot connection.",
@@ -2349,6 +2353,10 @@
       "pc.ap-provider.ok": "Registrado como '{id}'.",
       "pc.ap-provider.external": "Proveedor externo '{id}' activo.",
       "pc.ap-provider.none": "No hay ningún piloto registrado en este servidor Signal K.",
+      "pc.ap-provider.tooOld": "Signal K {ver} no tiene la API de pilotos: hace falta la 2.13.0 o posterior.",
+      "pc.ap-provider.hint.tooOld": "Actualiza Signal K server (admin de Signal K, Appstore). Hasta entonces el botón AP no puede gobernar.",
+      "pc.ap-provider.failed": "No se pudo registrar el piloto en Signal K: {err}",
+      "pc.ap-provider.hint.failed": "Apaga y enciende PyPilot New-UI en el admin de Signal K. Si vuelve a fallar, busca [absorb] en el registro de Signal K.",
       "pc.ap-provider.hint": "Activa 'absorber proveedor' en Setup > Conexión pypilot, o activa pypilot-autopilot-provider.",
       "pc.ap-provider.both": "pypilot-autopilot-provider también está activo ('{id}').",
       "pc.ap-provider.hint.both": "Deja solo uno: desactiva pypilot-autopilot-provider en el admin de Signal K, o apaga 'absorber proveedor' en Setup > Conexión pypilot.",
@@ -4502,6 +4510,10 @@
       "pc.ap-provider.ok": "Registriert als '{id}'.",
       "pc.ap-provider.external": "Externer Anbieter '{id}' aktiv.",
       "pc.ap-provider.none": "Kein Autopilot auf diesem Signal-K-Server registriert.",
+      "pc.ap-provider.tooOld": "Signal K {ver} hat keine Autopilot-API: nötig ist 2.13.0 oder neuer.",
+      "pc.ap-provider.hint.tooOld": "Signal K Server aktualisieren (Signal-K-Admin, Appstore). Bis dahin kann die AP-Taste nicht steuern.",
+      "pc.ap-provider.failed": "Der Autopilot ließ sich nicht bei Signal K anmelden: {err}",
+      "pc.ap-provider.hint.failed": "PyPilot New-UI im Signal-K-Admin aus- und wieder einschalten. Schlägt es erneut fehl, im Signal-K-Log nach [absorb] suchen.",
       "pc.ap-provider.hint": "'Anbieter übernehmen' in Setup > pypilot-Verbindung einschalten oder pypilot-autopilot-provider aktivieren.",
       "pc.ap-provider.both": "pypilot-autopilot-provider ist ebenfalls aktiv ('{id}').",
       "pc.ap-provider.hint.both": "Nur einen behalten: pypilot-autopilot-provider im Signal-K-Admin deaktivieren oder 'Anbieter übernehmen' in Setup > pypilot-Verbindung ausschalten.",
@@ -6438,6 +6450,10 @@
       "pc.ap-provider.ok": "Enregistré comme '{id}'.",
       "pc.ap-provider.external": "Fournisseur externe '{id}' actif.",
       "pc.ap-provider.none": "Aucun pilote enregistré sur ce serveur Signal K.",
+      "pc.ap-provider.tooOld": "Signal K {ver} n'a pas l'API pilote : il faut la 2.13.0 ou plus récente.",
+      "pc.ap-provider.hint.tooOld": "Mettez à jour Signal K server (admin Signal K, Appstore). D'ici là, le bouton AP ne peut pas barrer.",
+      "pc.ap-provider.failed": "L'enregistrement du pilote auprès de Signal K a échoué : {err}",
+      "pc.ap-provider.hint.failed": "Désactivez puis réactivez PyPilot New-UI dans l'admin Signal K. Si l'échec se répète, cherchez [absorb] dans le journal de Signal K.",
       "pc.ap-provider.hint": "Activez 'absorber le fournisseur' dans Setup > Connexion pypilot, ou activez pypilot-autopilot-provider.",
       "pc.ap-provider.both": "pypilot-autopilot-provider est aussi actif ('{id}').",
       "pc.ap-provider.hint.both": "N'en garder qu'un : désactivez pypilot-autopilot-provider dans l'admin Signal K, ou coupez 'absorber le fournisseur' dans Setup > Connexion pypilot.",
@@ -18369,7 +18385,14 @@
       // Rev785: once per touch - a tap can ask for the pilot several times.
       if (Date.now() - (ensureAutopilotId._lastAlert || 0) > 10_000) {
         ensureAutopilotId._lastAlert = Date.now();
-        alert(t(PRODUCT !== "generic" ? "alert.noProvider" : state.apIsPypilotElsewhere ? "alert.pypilotIsDefault" : "alert.noDefaultPilot"));
+        // Rev924 (GitHub #11): when the Autopilot check knows why (Signal K
+        // too old, registering failed), say that instead of "turn it off and on".
+        let why = null;
+        try {
+          const it = (_pc.last?.items || []).find((x) => x.id === "ap-provider" && (x.code === "tooOld" || x.code === "failed"));
+          if (it) { const tx = _pcText(it); why = tx.detail + (tx.hint ? "\n\n" + tx.hint : ""); }
+        } catch { /* check not loaded yet */ }
+        alert(why || t(PRODUCT !== "generic" ? "alert.noProvider" : state.apIsPypilotElsewhere ? "alert.pypilotIsDefault" : "alert.noDefaultPilot"));
       }
       return false;
     }
@@ -28610,6 +28633,7 @@
       try { noAccess = (await isAuthValid()) === false; } catch { /* unknown: say nothing */ }
       const r = await fetch(`/plugins/${PLUGIN_ID}/prechecks`).catch(() => null);
       const j = r && r.ok ? await r.json().catch(() => null) : null;
+      if (j && !_pc.last) _pc.last = j;   // Rev924: the AP alert reads why there is no pilot
       if (closed) return;
       if (j) { pcRender(j); pcOk = j.overall === "ready" && !noAccess; fair(); }
       else if (noAccess) { pcRender({ overall: "unknown", passCount: 0, warnCount: 0, failCount: 0, items: [] }); }

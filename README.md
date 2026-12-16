@@ -67,6 +67,8 @@ Questions, ideas and sailing reports: **[PyPilot New-UI thread on the OpenMarine
 
 ## Quick start
 
+You need **Signal K server 2.13.0 or later**: the AP button steers through Signal K's Autopilot API, which arrived in that release. The Autopilot check says so if the server is older.
+
 1. Signal K Server → **App Store** → search **PyPilot New-UI** → install.
 2. Server → **Plugin Config** → **PyPilot New-UI** → enable it. The Signal K admin only shows the server-side switches (allow writes, allow direct servo, forget the boat's PINs); everything else is set in the visor.
 3. Open **`http://localhost:3000/signalk-pypilot-newui/`** (replace `localhost` with your Signal K server address on a tablet or phone). Each device asks Signal K for access once: approve it in the Signal K admin (**Security → Access Requests**). On Signal K 2.31+ it asks for **read/write**, not admin. Approve it from another device if you can — a browser where you log in to the Signal K admin keeps that admin session. Once the boat has PINs, the screen can approve itself: *Enter the boat PIN* gives it read/write, *Carry on as a guest* read-only.
@@ -244,6 +246,9 @@ When the autopilot process on the TinyPilot gets wedged, no manual SSH session i
 ---
 
 ## Troubleshooting
+
+**The visor shows the heading, but the AP button says there is no Signal K autopilot.**
+Look at the **Autopilot check** (Setup, or the start-up screen). If it says Signal K is too old, update Signal K server to 2.13.0 or later (Admin UI, **Appstore**): the Autopilot API the AP button uses arrived in that release. If it says registering failed, turn PyPilot New-UI off and on in **Plugin Config** and look for `[absorb]` in the Signal K log.
 
 **Firefox on a Raspberry Pi is slow (Pi 5 tested) — visor, chart and videos stutter, the whole desktop feels sluggish.**
 Firefox's GPU renderer (WebRender on the Pi's V3D chip) costs far more there than software rendering: with the visor open, the GPU sat at ~90% and a 1080p video dropped 64% of its frames; with software rendering the GPU falls to ~3% at the same CPU load. Fix it once:

@@ -162,3 +162,24 @@ describe("TinyPilot 0.71 fix command (Rev732)", () => {
     assert.ok(c.indexOf("onboot.lst") < c.indexOf("sv restart"));
   });
 });
+
+describe("prechecks: why there is no Signal K autopilot (Rev924, GitHub #11)", () => {
+  const find = (snap: any) => snap.items.find((x: any) => x.id === "ap-provider")!;
+  it("says the Signal K server is too old for the Autopilot API", () => {
+    const it = find(runPrechecks({ ...base, hasAutopilotProvider: false, autopilotId: null, apRegisterProblem: "skTooOld", skVersion: "2.8.0" }));
+    assert.equal(it.status, "fail");
+    assert.equal(it.code, "tooOld");
+    assert.equal(it.hintCode, "tooOld");
+    assert.equal(it.params.ver, "2.8.0");
+    assert.match(it.detail, /2\.13\.0/);
+  });
+  it("passes on the error when registering failed", () => {
+    const it = find(runPrechecks({ ...base, hasAutopilotProvider: false, autopilotId: null, apRegisterProblem: "failed", apRegisterError: "id taken" }));
+    assert.equal(it.code, "failed");
+    assert.equal(it.params.err, "id taken");
+  });
+  it("an external provider still wins over a too-old server flag", () => {
+    const it = find(runPrechecks({ ...base, hasAutopilotProvider: false, autopilotId: "x", apRegisterProblem: "skTooOld" }));
+    assert.equal(it.code, "external");
+  });
+});

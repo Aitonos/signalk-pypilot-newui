@@ -113,7 +113,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev923";
+const PLUGIN_REVISION = "Rev924";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -391,6 +391,8 @@ function _cleanModeProfiles(raw: unknown): Record<string, string> {
 module.exports = function (app: any) {
   let client: PypilotClient | null = null;
   let apProvider: AutopilotProvider | null = null;
+  // Rev924 (GitHub #11): last error from registerAutopilotProvider, for the Autopilot check.
+  let _apRegisterError: string | null = null;
   let props: PluginProps = { host: "", port: 80 };
   let lastCatalog: PypilotCatalog = {};
   let lastPingLatencyMs: number | null = null;
@@ -1727,6 +1729,7 @@ module.exports = function (app: any) {
       // Optional: absorb the official pypilot-autopilot-provider by registering
       // ourselves as the SK Autopilot Provider. Reduces the second socket to
       // pypilot_web that the Pi Zero cannot afford.
+      _apRegisterError = null;
       if (props.absorbProvider && typeof app.registerAutopilotProvider === "function") {
         try {
           apProvider = new AutopilotProvider(client, app, {
@@ -1842,11 +1845,12 @@ module.exports = function (app: any) {
           );
         } catch (e: any) {
           app.error(`[absorb] registerAutopilotProvider failed: ${e?.message || e}`);
+          _apRegisterError = String(e?.message || e);
           apProvider = null;
         }
       } else if (props.absorbProvider) {
         app.setPluginStatus(
-          `${PLUGIN_REVISION} - absorbProvider requested but app.registerAutopilotProvider is not available (SK Server too old).`
+          `${PLUGIN_REVISION} - Signal K server too old: the Autopilot API needs Signal K 2.13.0 or later, so the AP button cannot steer.`
         );
       }
 
@@ -3125,6 +3129,12 @@ module.exports = function (app: any) {
           disconnectedSinceMs,
           hasAutopilotProvider: !!apProvider,
           autopilotId: apProvider ? "pypilot-newui" : _externalAutopilotLabel(),
+          // Rev924 (GitHub #11): say why there is no autopilot, not only that.
+          apRegisterProblem: (apProvider ? null
+            : typeof (app as any).registerAutopilotProvider !== "function" ? "skTooOld"
+            : _apRegisterError ? "failed" : null) as "skTooOld" | "failed" | null,
+          apRegisterError: _apRegisterError,
+          skVersion: (() => { const v = (app as any).config?.version; return typeof v === "string" ? v : null; })(),
           sample: null,   // prechecks only need aggregate signals
           quality: sensorQuality ? sensorQuality.snapshot() : null,
           servoHealth: servoHealth ? servoHealth.snapshot() : null,
