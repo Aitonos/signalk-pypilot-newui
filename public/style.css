@@ -1399,6 +1399,14 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   border-color: var(--engaged);
   color: #ffffff;
 }
+/* Rev925 (Carlos): off, the AP button wears the engaged red as a ring, so
+   the eye finds where to press at once; engaged it fills with that red.
+   Offline it greys out with the other pilot controls (grayscale filter). */
+.engage-toggle:not(.engaged) {
+  border-width: 3px;
+  border-color: var(--engaged);
+  color: var(--fg);
+}
 /* Rev56: brief yellow pulse while the AP POST is in flight (Tailscale can
    add 200-800 ms), then a red flash if the retry also failed so the user
    knows to try again instead of guessing. */
@@ -5482,6 +5490,7 @@ nav#tabbar { padding-right: 38px; }
 #tab-control { position: relative; }
 #rose-ap-btn { display: none; cursor: pointer; }
 body.layout-one #rose-ap-btn { display: inline; }
+#rose-ap-btn:not(.engaged) rect { stroke: var(--engaged); stroke-width: 2; }   /* Rev925: same red ring */
 #rose-ap-btn.engaged rect { fill: #e74c3c; stroke: #ff8a80; }
 .layout-dots { display: none; }
 body.layout-one #tab-control .layout-dots {
