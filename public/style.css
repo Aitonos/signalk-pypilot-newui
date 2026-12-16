@@ -49,7 +49,8 @@
   --warn:          #f5a623;
   --err:           #e74c3c;
   --engaged:       #ff3b30;
-  --border:        #4a5a6e;
+  --line:          #4a5a6e;   /* Rev919: the outline colour itself */
+  --border:        var(--line);
   --radius:        14px;
   --tap:           56px;
   /* Rev151 (Carlos): rose data-tag palette - the corner tiles, chip
@@ -82,8 +83,8 @@
 #access-request-modal[hidden] { display: none; }
 /* Rev87: same modal chrome as the JWT login modal. */
 #access-request-modal .modal-card {
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  background: var(--bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 20px;
   width: min(400px, 92vw);
@@ -102,8 +103,8 @@
   font-weight: 700;
 }
 #login-modal .modal-card {
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  background: var(--bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 20px;
   width: min(360px, 90vw);
@@ -740,8 +741,10 @@ main {
 .popup-overlay.open { display: flex; }
 .popup-box {
   position: relative;
-  background: var(--bg-2, #0f1620);
-  border: 1px solid var(--border, #4a5a6e);
+  /* Rev919 (Carlos, as on KIP): config windows grey, their cards black
+     with no outline - the grey gap is the border. */
+  background: var(--bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 26px 22px 22px;
   max-width: 640px;
@@ -865,12 +868,16 @@ main {
 /* Rev607 (Carlos): the rose config popup in folding sections, one per
    subject. Native <details>, like the Setup "show detail" toggles. */
 .cfg-section {
-  border: 1px solid var(--border);
+  /* Rev919: the title bar is the black card; the open body sits on the
+     window's grey so the black cards inside it show their edges. */
+  border: 1px solid var(--card-border);
   border-radius: 10px;
-  background: var(--bg-2);
+  background: transparent;
   margin-top: 10px;
 }
 .cfg-section > summary {
+  background: var(--bg-2);
+  border-radius: 10px;
   cursor: pointer;
   list-style: none;
   padding: 12px 14px;
@@ -885,7 +892,7 @@ main {
 .cfg-section > summary::-webkit-details-marker { display: none; }
 .cfg-section > summary::after { content: "\25B8"; color: var(--fg-dim); }
 .cfg-section[open] > summary::after { content: "\25BE"; }
-.cfg-section > .cfg-body { padding: 0 12px 12px; }
+.cfg-section > .cfg-body { padding: 10px 0 4px; }
 .cfg-section > .cfg-body > .dash-corner-cfg:first-child { margin-top: 0; }
 /* One column inside sections; only the four corner pickers keep 2 x 2. */
 .cfg-section > .cfg-body > .dash-corner-cfg { grid-template-columns: 1fr; }
@@ -893,7 +900,7 @@ main {
 @media (max-width: 560px) {
   /* Rev611: phones - the four corner pickers one per row (they overflowed). */
   .cfg-section > .cfg-body > .dash-corner-cfg:has(select[data-corner]) { grid-template-columns: 1fr; }
-  .cfg-section > .cfg-body { padding: 0 8px 10px; }
+  .cfg-section > .cfg-body { padding: 8px 0 4px; }
 }
 .cfg-section select { max-width: 100%; min-width: 0; }
 /* Rev609: a radio shown as a selection button (Heel | Rudder), same look
@@ -918,8 +925,8 @@ main {
   align-items: center;
   gap: 4px;
   padding: 10px 8px 12px;
-  background: var(--bg-3, #1a2230);
-  border: 1.5px solid var(--border, #4a5a6e);
+  background: var(--bg-3);
+  border: 1.5px solid var(--card-border);
   border-radius: 8px;
   cursor: pointer;
   transition: border-color 120ms ease, background 120ms ease;
@@ -1171,8 +1178,8 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 .mode-select-modal-backdrop.open { display: flex; }
 .mode-select-modal-backdrop[hidden] { display: none; }
 .mode-select-modal-card {
-  background: var(--bg-2, #0f1620);
-  border: 1px solid var(--border);
+  background: var(--bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
   min-width: 280px;
@@ -1248,7 +1255,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   text-align: left;
   color: var(--accent);
   background: var(--bg-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 6px;
   padding: 10px 32px 10px 12px;
   font-weight: 700;
@@ -1281,7 +1288,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   max-height: 50vh;
   overflow-y: auto;
   background: var(--bg-2, #0f1620);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 10px;
   box-shadow: 0 -12px 28px rgba(0,0,0,0.55);
   z-index: 2;
@@ -3132,7 +3139,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   gap: 10px;
   justify-content: flex-start;
   box-shadow: none;
-  background: var(--bg-2);
+  background: var(--bg);   /* Rev919: a window is KIP's grey, its cards black */
 }
 .setup-block[data-fullscreen="1"]:hover { transform: none; box-shadow: none; }
 /* In fullscreen: header row = close-button + title inline. The ORIGINAL
@@ -4155,8 +4162,8 @@ body.setup-fullscreen-active #tabbar {
 }
 .tune-fork-backdrop[hidden] { display: none; }
 .tune-fork-backdrop .modal-card {
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  background: var(--bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 20px;
   width: min(420px, 92vw);
@@ -5727,6 +5734,14 @@ div.smart-fn-name { padding: 2px 0; }
    (Smart Pilot, language, tap sound, backup destination were the browser's
    white box). :where() keeps it at zero specificity, so every select that
    already has its own rule (corners, alarms, tune, mode) keeps it. */
+/* Rev919 (Carlos: "en ventanas de configuración seguimos teniendo la
+   línea fina de los bordes"; also the logbook): every window - pop-ups
+   and a Setup card opened full screen - is KIP's grey with black cards
+   and no outline on the cards and rows. Fields, drop-downs and buttons
+   keep their line, so none can vanish when it sits on a black card.
+   State colours (checked, active, danger) are their own and untouched. */
+:is(.popup-box, .setup-block[data-fullscreen="1"]) { --border: var(--card-border); }
+:is(.popup-box, .setup-block[data-fullscreen="1"]) :is(select, input, textarea, button) { --border: var(--line); }
 :where(.setup-block, body > .setup-block, #dash-help-pop) :where(select) {
   min-height: 40px;
   padding: 0 10px;
@@ -5740,3 +5755,10 @@ div.smart-fn-name { padding: 2px 0; }
   color-scheme: dark;
 }
 :where(.setup-block, body > .setup-block, #dash-help-pop) :where(select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Rev919 (Carlos: "las letras de la flecha bailan"): text that turns with
+   the rose or a wind arrow is drawn without pixel hinting, so it rotates
+   smoothly instead of jumping a pixel at a time. */
+#rose-card text,
+#rose-piece-awa text,
+#rose-piece-twa text { text-rendering: geometricPrecision; }

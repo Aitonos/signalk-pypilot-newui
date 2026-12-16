@@ -15272,8 +15272,12 @@
     aLetter.setAttribute("y", (letterY + _pieceLabelHalfCap()).toFixed(2));   // Rev917: baseline
     aLetter.setAttribute("text-anchor", "middle");
     aLetter.setAttribute("fill", "#000000");   // Rev917: black on orange / yellow, as on the rose
+    aLetter.setAttribute("stroke", "#000000");          // Rev919: real face + stroke,
+    aLetter.setAttribute("stroke-width", "0.7");        // no synthetic bold
+    aLetter.setAttribute("stroke-linejoin", "round");
+    aLetter.setAttribute("text-rendering", "geometricPrecision");
     aLetter.setAttribute("font-size", "12");
-    aLetter.setAttribute("font-weight", "900");
+    aLetter.setAttribute("font-weight", "500");
     aLetter.setAttribute("font-family", "Roboto, sans-serif");
     aLetter.setAttribute("transform", `rotate(${_pieceLabelFlipDeg(awaDeg)}, 0, ${letterY})`);
     // Rev177: letter swaps A/T so it matches the piece the ghost is
