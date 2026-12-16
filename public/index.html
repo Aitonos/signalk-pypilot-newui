@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev922" />
+  <link rel="stylesheet" href="style.css?v=Rev923" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -618,11 +618,14 @@
                 <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(340)"/>
                 <line x1="0" y1="-93.5" x2="0" y2="-89.5" transform="rotate(350)"/>
               </g>
-              <g font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" stroke="#000000" stroke-width="0.4" paint-order="stroke fill" font-weight="500">
-                <text x="0"  y="-78" font-size="12">N</text>
-                <text x="78" y="0"   font-size="11">E</text>
-                <text x="0"  y="78"  font-size="11">S</text>
-                <text x="-78" y="0"  font-size="11">W</text>
+              <!-- Rev923 (Carlos): cardinals bigger and heavier than the numbers -
+                   real medium face thickened by a white stroke (turns with the
+                   rose; a synthetic bold would jitter). -->
+              <g font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round" font-weight="500">
+                <text x="0"  y="-78" font-size="15">N</text>
+                <text x="78" y="0"   font-size="14">E</text>
+                <text x="0"  y="78"  font-size="14">S</text>
+                <text x="-78" y="0"  font-size="14">W</text>
               </g>
               <g fill="#ffffff" font-size="8.4" font-weight="400" font-family="Roboto, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" dominant-baseline="middle">
                 <text transform="rotate(30) translate(0,-80)">30</text>
@@ -1000,7 +1003,7 @@
                 <div class="overlay-title" data-i18n="dash.overlay.gust.title">Gust marker</div>
                 <div class="overlay-needs" data-i18n="dash.overlay.gust.needs">Leaves a ghost A arrow at the gust speed; fades in 10 s. Needs a wind sensor.</div>
                 <button type="button" id="dash-gust-ghost-test" class="ghost"
-                        style="margin-top:6px;padding:6px 10px;font-size:12px;align-self:flex-start"
+                        style="margin-top:6px;padding:6px 10px;font-size:12px;align-self:center"
                         data-i18n="dash.overlay.gust.test"
                         onclick="event.preventDefault();event.stopPropagation();">Test now</button>
               </label>
@@ -1036,12 +1039,14 @@
             </div>
             <div class="cfg-sub-title" style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px;margin-top:10px" data-i18n="dash.helmChart.title">MULTIFUNCTION PANEL CHART</div>
             <div class="hint" style="font-size:12px;margin:0 0 4px" data-i18n="dash.helmChart.hint">Double tap the bottom bar to switch between the bar and this chart. Long press opens these settings; a finger on the chart shows the values of that moment.</div>
+            <div class="hint" style="font-size:12px;margin:4px 0 4px" data-i18n="dash.helmChart.window">Time shown:</div>
             <div class="chart-window-row" id="helm-chart-windows">
               <button class="chart-window-btn" data-hwindow="2m">2 min</button>
               <button class="chart-window-btn" data-hwindow="10m">10 min</button>
               <button class="chart-window-btn" data-hwindow="30m">30 min</button>
               <button class="chart-window-btn" data-hwindow="2h">2 h</button>
             </div>
+            <div class="hint" style="font-size:12px;margin:4px 0 4px" data-i18n="dash.helmChart.data">Data shown:</div>
             <div class="chart-paths-row" id="helm-chart-paths">
               <label class="chart-path-chip"><input type="checkbox" data-hpath="sog"><span>SOG</span></label>
               <label class="chart-path-chip"><input type="checkbox" data-hpath="stw"><span>STW</span></label>
@@ -1080,7 +1085,7 @@
                 </svg>
                 <div class="overlay-title" data-i18n="dash.overlay.ais.title">AIS collision alarm</div>
                 <div class="overlay-needs" data-i18n="dash.overlay.ais.needs">Warns when another AIS vessel may collide with us. It is drawn on the rose with its course and distance. Requires the signalk-collision-alerts plugin. Double-tap the rose to open the chart (Freeboard).</div>
-                <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap"
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;align-self:stretch"
                      onclick="event.stopPropagation();">
                   <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
                     <input type="radio" name="ais-mode" value="off" id="dash-ais-mode-off" />
@@ -1095,7 +1100,7 @@
                     <span data-i18n="dash.overlay.ais.mode.underway">Sailing: all alerts</span>
                   </label>
                 </div>
-                <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;justify-content:center;align-items:center">
                   <button type="button" id="dash-ais-alarm-config" class="ghost"
                           style="padding:6px 10px;font-size:12px"
                           data-i18n="dash.overlay.ais.config"
@@ -1104,14 +1109,16 @@
                           style="padding:6px 10px;font-size:12px"
                           data-i18n="dash.overlay.ais.silenced"
                           onclick="event.preventDefault();event.stopPropagation();">Silenced…</button>
-                  <label style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:12px;color:var(--fg-dim);cursor:pointer"
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;align-self:stretch">
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"
                          onclick="event.stopPropagation();">
                     <input type="checkbox" id="dash-ais-alarm-voice" checked />
                     <span data-i18n="dash.overlay.ais.voice">Voice alert</span>
                   </label>
                   <!-- Rev464 (Carlos QA Rev463, 2026-10-11): toggle for
                        the auto-silence-when-moored machine. Default ON. -->
-                  <label style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:12px;color:var(--fg-dim);cursor:pointer"
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"
                          onclick="event.stopPropagation();">
                     <input type="checkbox" id="dash-ais-alarm-harbor-auto" checked />
                     <span data-i18n="dash.overlay.ais.harborAuto">Switch to Harbour by itself: stopped 2 min or inside a harbour zone</span>
@@ -1125,8 +1132,8 @@
                    the region itself (SignalK/signalk-server#3271), so
                    collision-alerts and any other app read the same mark. -->
               <div class="overlay-card" id="harbour-zones-card" style="cursor:default;display:block">
-                <div class="cfg-sub-title" style="font-weight:700;color:var(--fg-dim);font-size:13px;letter-spacing:1px" data-i18n="zones.title">HARBOUR ZONES</div>
-                <div class="hint" style="font-size:12px;margin:4px 0 8px" data-i18n="zones.hint">Draw the zone in Freeboard (pencil, Draw Region) and mark it here. Collision alarms then ignore stopped boats inside it; a boat moving or drifting there still alarms.</div>
+                <div class="overlay-title" data-i18n="zones.title">HARBOUR ZONES</div>
+                <div class="overlay-needs" style="margin:4px 0 8px" data-i18n="zones.hint">Draw the zone in Freeboard (pencil, Draw Region) and mark it here. Collision alarms then ignore stopped boats inside it; a boat moving or drifting there still alarms.</div>
                 <div id="harbour-zones-list" style="display:flex;flex-direction:column;gap:6px"></div>
                 <div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap">
                   <button type="button" id="harbour-zones-reload" class="ghost" style="padding:6px 10px;font-size:12px" data-i18n="zones.reload">Reload</button>
@@ -1205,7 +1212,7 @@
                 <div class="overlay-title" data-i18n="dash.overlay.tap.title">Tap sound</div>
                 <div class="overlay-needs" data-i18n="dash.overlay.tap.needs">A short click on every button you tap.</div>
                 <!-- Rev523: sound picker + test (choosing one plays it). -->
-                <div style="display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap">
+                <div style="display:flex;gap:6px;margin-top:6px;align-items:center;justify-content:center;flex-wrap:wrap">
                   <select id="dash-tap-sound-type" onclick="event.stopPropagation();"></select>
                   <button type="button" id="dash-tap-sound-test" class="ghost"
                           style="padding:6px 10px;font-size:12px"
@@ -3343,6 +3350,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev922"></script>
+  <script src="app.js?v=Rev923"></script>
 </body>
 </html>

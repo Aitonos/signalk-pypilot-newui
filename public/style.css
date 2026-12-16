@@ -960,7 +960,9 @@ main {
   transform: scale(1.15);
   cursor: pointer;
 }
-.overlay-card:has(input:checked) {
+/* Rev923: only the card's own switch (a direct child) lights it up;
+   radios and check-boxes nested inside a card are options, not its state. */
+.overlay-card:has(> input:checked) {
   border-color: var(--accent, #4dd4ff);
   background: rgba(77, 212, 255, 0.10);
 }
