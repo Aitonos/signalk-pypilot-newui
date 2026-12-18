@@ -10,7 +10,7 @@ Spend more time sailing and less time guessing which slider to move.
 
 Questions, ideas and sailing reports: **[PyPilot New-UI thread on the OpenMarine forum](https://forum.openmarine.net/showthread.php?tid=7074)**.
 
-![Control - compass rose with the apparent and true wind arrows, the controls and the live chart](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/01-control-rose.jpg)
+![Control - compass rose with the apparent wind arrow, the laylines and their wind-shift fan, and the controls](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/01-control-rose.jpg)
 
 ---
 
@@ -61,7 +61,7 @@ Questions, ideas and sailing reports: **[PyPilot New-UI thread on the OpenMarine
 
 | | |
 |---|---|
-| ![Profile manager - history of each profile and look-alike names flagged](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/12-profile-manager.jpg) | ![Visor settings in six sections - here Screen and sound: start-up screen, tab bar, chart in the background, tap sound](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/13-visor-settings.jpg) |
+| ![Profile manager - history of each profile and look-alike names flagged](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/12-profile-manager.jpg) | ![Visor settings in six sections - here Arrows on the rose: apparent and true wind, course over ground, current, laylines with their angle and window, gust marker](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/13-visor-settings.jpg) |
 
 ---
 

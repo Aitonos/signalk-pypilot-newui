@@ -2,7 +2,7 @@
 
 ## 3.28.0 — 2026-12-18 — The KIP look, laylines with the wind-shift fan
 
-Rev913-930 on top of 3.27.1. Display changes only: nothing new is written to
+Rev913-932 on top of 3.27.1. Display changes only: nothing new is written to
 the pilot.
 
 - **The KIP look.** The visor follows KIP's dark theme: a grey page with black

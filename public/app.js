@@ -1695,7 +1695,7 @@
       "dash.overlay.current.title": "Current vector",
       "dash.overlay.current.needs": "Only shows when the log (SOW) is publishing and current > 0.2 kn.",
       "dash.overlay.laylines.title": "Laylines",
-      "dash.overlay.laylines.needs": "Close-hauled lines at the apparent wind ± the angle below; the red / green fan shows how much the wind shifted over the chosen seconds. Need a wind sensor.",
+      "dash.overlay.laylines.needs": "Close-hauled lines at the apparent wind ± the angle below; the red / green fan shows how much the wind shifted over the chosen seconds. Needs a wind sensor.",
       "dash.overlay.laylines.angle": "Close-hauled angle",
       "dash.overlay.laylines.window": "Wind-shift window",
       "dash.polar.title": "POLAR PERFORMANCE",
