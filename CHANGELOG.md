@@ -1,5 +1,39 @@
 # Changelog
 
+## 3.28.0 — 2026-12-18 — The KIP look, laylines with the wind-shift fan
+
+Rev913-930 on top of 3.27.1. Display changes only: nothing new is written to
+the pilot.
+
+- **The KIP look.** The visor follows KIP's dark theme: a grey page with black
+  widgets and no outline, the Roboto typeface, and KIP's wind colours (orange
+  for apparent, yellow for true) on the arrows, the target diamond and the
+  charts. The rose has a hairline ring, a tick every 10°, strong zone arcs
+  from 20° to 60°, and letters and numbers with a thin black outline so they
+  read on any background. Windows and buttons take the same look, with wider
+  gaps between buttons and bigger 1 / 10 labels.
+- **Laylines with the wind-shift fan.** Optional, in Visor settings → Arrows
+  on the rose: dashed lines at the apparent wind ± your close-hauled angle,
+  and a red / green fan showing how far the wind has shifted over the last
+  seconds. The angle (25-60°, 40° by default) and the window (5 to 60 s, 5 s
+  by default) can be set. Display only: they never steer.
+- **The AP button wears a red ring while the pilot is off**, and turns solid
+  red while it steers, so it is easy to find.
+- **The Autopilot check says why there is no Signal K autopilot.** On a
+  Signal K server older than 2.13.0 it now says the server is too old and
+  needs updating, instead of a bare failure (#11).
+- **In the one-at-a-time layout** the "pypilot not reachable" box no longer
+  covers the AP button.
+- **Freeboard in the bottom strip** no longer jumps about in the Raspberry
+  Pi's Firefox.
+- **Open visors reload by themselves after an update** that only changes the
+  visor, never in the middle of a tack. The start-up check closes on its own
+  once Signal K approves the access, and the Firefox tip on the Pi only shows
+  when its fix is missing.
+- **Visor settings** are numbered, with every block under a sub-heading.
+- **The Info tab's quick instructions** explain the AP ring and the laylines.
+- **Credit to KIP** in the README: why the visor follows its look.
+
 ## 3.27.1 — 2026-12-15 — Taking the pilot off when pypilot stops answering
 
 Rev911-912 on top of 3.27.0.

@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev930" />
+  <link rel="stylesheet" href="style.css?v=Rev931" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -2504,7 +2504,7 @@
             <div class="section-title">Quick start</div>
             <ol class="info-list">
               <li>Install your autopilot's Signal K plugin and choose it as the <b>default autopilot</b> in the Signal K admin.</li>
-              <li><b>Control</b>: <b>AP</b> engages and disengages the autopilot. <b>&plusmn;1 / &plusmn;10</b> change the course.
+              <li><b>Control</b>: <b>AP</b> engages and disengages the autopilot: a red ring means off, filled red means steering. <b>&plusmn;1 / &plusmn;10</b> change the course.
                 The tack buttons appear when your autopilot can tack or gybe by itself. The mode button lists the modes your autopilot offers.</li>
               <li>Each order waits for the autopilot to confirm it. If it does not, the screen tells you and goes back to what the autopilot reports.</li>
               <li><b>Visor settings</b>: long-press a corner. <b>Panel</b>: double tap to change what it shows.</li>
@@ -2515,7 +2515,7 @@
             <div class="section-title">Instrucciones r&aacute;pidas</div>
             <ol class="info-list">
               <li>Instala el plugin de Signal K de tu piloto y elígelo como <b>piloto por defecto</b> en el admin de Signal K.</li>
-              <li><b>Control</b>: <b>AP</b> conecta y desconecta el piloto. <b>&plusmn;1 / &plusmn;10</b> cambian el rumbo.
+              <li><b>Control</b>: <b>AP</b> conecta y desconecta el piloto: con anillo rojo est&aacute; apagado; relleno de rojo, gobernando. <b>&plusmn;1 / &plusmn;10</b> cambian el rumbo.
                 Los botones de virada aparecen si tu piloto sabe virar o trasluchar por s&iacute; mismo. El bot&oacute;n de modo muestra los modos que ofrece tu piloto.</li>
               <li>Cada orden espera a que el piloto la confirme. Si no lo hace, la pantalla te avisa y vuelve a lo que diga el piloto.</li>
               <li><b>Ajustes del visor</b>: pulsaci&oacute;n larga en una esquina. <b>Panel</b>: doble toque para cambiar lo que muestra.</li>
@@ -2608,9 +2608,10 @@
             <ol class="info-list">
               <li><b>Setup &rarr; Manual host</b>: enter the IP and port of your <code>pypilot_web</code> (port 80 on TinyPilot by default). Apply &amp; reconnect.</li>
               <li><b>Setup &rarr; Emergency</b>: save the TinyPilot SSH user + password. The <b>RESTART pypilot</b> button then reboots the remote process without leaving the browser.</li>
-              <li><b>Control</b>: tap <b>AP</b> to engage the pilot on the current heading. <b>&plusmn;1 / &plusmn;10</b> nudges the target. <b>TACK &lang; / &rang;</b> tacks to port or starboard. The centre dropdown switches the mode (compass / gps / wind / true wind / nav).</li>
+              <li><b>Control</b>: tap <b>AP</b> to engage the pilot on the current heading: a red ring means off, filled red means steering. <b>&plusmn;1 / &plusmn;10</b> nudges the target. <b>TACK &lang; / &rang;</b> tacks to port or starboard. The centre dropdown switches the mode (compass / gps / wind / true wind / nav).</li>
               <li><b>Rose</b>: N / E / S / W plus a tick every 10&deg;. The green / red arcs on the ring are hull-fixed and mark the sailing zones.</li>
               <li><b>Target &amp; Wind arrows</b>: three concentric arrow pieces on the rose &mdash; cyan diamond (AP target), orange (AWA, marked <b>A</b>), yellow (TWA, marked <b>T</b>). When target &equiv; AWA &equiv; TWA they interlock into one clean droplet shape; the moment any of the three drifts, its V-notch opens and its color ring-tick reveals the exact angle.</li>
+              <li><b>Laylines</b> (optional, Visor settings &rarr; Arrows on the rose): dashed lines at the apparent wind &plusmn; the close-hauled angle (40&deg; by default, 25&ndash;60&deg;), and a red / green fan showing how far the wind has shifted over the last seconds (5 s by default). Display only: they never steer.</li>
               <li><b>Visor settings</b>: long-press a corner (or the boat &rarr; Visor settings). Sections: <i>Rose corners</i>, <i>Arrows on the rose</i>, <i>Multifunction panel</i>, <i>Collision alarm (AIS)</i>, <i>Screen and sound</i> and <i>Saved displays</i>.</li>
               <li><b>Tune</b>: tick <b>Unlock settings</b> before touching. Each slider has &minus;10 / &minus;1 / slider / +1 / +10. When unlocked, the previous value is shown in orange as a reference.</li>
               <li><b>Race</b>: T1/T2 countdown timer with audible beeps + screen flash + spoken seconds. Runs in the background across tabs.</li>
@@ -2624,9 +2625,10 @@
             <ol class="info-list">
               <li><b>Setup &rarr; Manual host</b>: escribe la IP y puerto de tu <code>pypilot_web</code> (por defecto 80 de la TinyPilot). Apply &amp; reconnect.</li>
               <li><b>Setup &rarr; Emergency</b>: guarda el usuario+password SSH de la TinyPilot. Con eso el bot&oacute;n <b>REINICIAR pypilot</b> reinicia el proceso remoto sin salir del navegador.</li>
-              <li><b>Control</b>: pulsa <b>AP</b> para enganchar el piloto en el rumbo actual. <b>&plusmn;1 / &plusmn;10</b> mueve el rumbo objetivo. <b>VIRAR &lang; / &rang;</b> vira por babor o estribor. El desplegable central cambia el modo (compass / gps / wind / true wind / nav).</li>
+              <li><b>Control</b>: pulsa <b>AP</b> para enganchar el piloto en el rumbo actual: con anillo rojo est&aacute; apagado; relleno de rojo, gobernando. <b>&plusmn;1 / &plusmn;10</b> mueve el rumbo objetivo. <b>VIRAR &lang; / &rang;</b> vira por babor o estribor. El desplegable central cambia el modo (compass / gps / wind / true wind / nav).</li>
               <li><b>Rosa</b>: N / E / S / W y una marca cada 10&deg;. Los arcos verde/rojo del aro, fijos a la cruj&iacute;a, marcan las zonas de amura.</li>
               <li><b>Flechas Target y Viento</b>: tres piezas conc&eacute;ntricas en la rosa &mdash; diamante cyan (target del AP), naranja (AWA, letra <b>A</b>), amarillo (TWA, letra <b>T</b>). Cuando target &equiv; AWA &equiv; TWA se ensamblan en una forma de gota limpia; en cuanto una se desalinea, su V-hembra queda hueca y su rayita de color en el aro marca el &aacute;ngulo exacto.</li>
+              <li><b>Laylines</b> (opcional, Configuraci&oacute;n del visor &rarr; Flechas en la rosa): l&iacute;neas discontinuas al viento aparente &plusmn; el &aacute;ngulo de ce&ntilde;ida (40&deg; por defecto, de 25 a 60&deg;) y un abanico rojo / verde con lo que ha rolado el viento en los &uacute;ltimos segundos (5 s por defecto). Solo se ven: nunca gobiernan.</li>
               <li><b>Configuraci&oacute;n del visor</b>: pulsaci&oacute;n larga en una esquina (o en el barco &rarr; Configuraci&oacute;n del visor). Apartados: <i>Esquinas de la rosa</i>, <i>Flechas en la rosa</i>, <i>Panel multifunci&oacute;n</i>, <i>Alarma de colisi&oacute;n (AIS)</i>, <i>Pantalla y sonido</i> y <i>Pantallas guardadas</i>.</li>
               <li><b>Ajustes</b>: marca <b>Desbloquear ajustes</b> antes de tocar. Cada slider tiene &minus;10 / &minus;1 / slider / +1 / +10. Al desbloquear ves el valor original en naranja para saber contra qu&eacute; comparas.</li>
               <li><b>Regata</b>: timer T1/T2 con beeps + flash de pantalla + voz. Corre de fondo en cualquier pesta&ntilde;a.</li>
@@ -3369,6 +3371,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev930"></script>
+  <script src="app.js?v=Rev931"></script>
 </body>
 </html>
