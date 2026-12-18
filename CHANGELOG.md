@@ -1,9 +1,11 @@
 # Changelog
 
-## 3.28.0 — 2026-12-18 — The KIP look, laylines with the wind-shift fan
+## 3.28.0 — 2026-12-18 — A tribute to KIP
 
-Rev913-932 on top of 3.27.1. Display changes only: nothing new is written to
-the pilot.
+KIP has always led the way in bringing new sailors to Signal K, and its look
+has won over everyone who has seen it. This release makes the visor follow
+KIP's dark theme on purpose, so both feel like one instrument. Rev913-932 on
+top of 3.27.1. Display changes only: nothing new is written to the pilot.
 
 - **The KIP look.** The visor follows KIP's dark theme: a grey page with black
   widgets and no outline, the Roboto typeface, and KIP's wind colours (orange
