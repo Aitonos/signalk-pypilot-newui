@@ -27,7 +27,7 @@
        style.css never shows the rose unstyled on a white page. The rose
        is hidden until style.css (loaded below) makes it visible again. -->
   <style>html,body{background:#0a1220;color:#e6edf3}#wind-rose{visibility:hidden}</style>
-  <link rel="stylesheet" href="style.css?v=Rev932" />
+  <link rel="stylesheet" href="style.css?v=Rev947" />
 </head>
 <body class="theme-dark">
   <!-- Rev490 (GPU audit 2026-10-15): flag the Raspberry Pi's own screen
@@ -94,7 +94,13 @@
       <h3>Signal K login</h3>
       <p>Writes to the autopilot need your Signal K admin credentials. Enter them once and the token is saved in this browser.</p>
       <label>Username <input type="text" id="login-user" placeholder="tunatunes" autocomplete="username" /></label>
-      <label>Password <input type="password" id="login-pass" placeholder="password" autocomplete="current-password" /></label>
+      <label>Password
+        <span class="login-pass-row">
+          <input type="password" id="login-pass" placeholder="password" autocomplete="current-password" />
+          <button type="button" id="login-show" class="ghost">Show</button>
+          <button type="button" id="login-paste" class="ghost" hidden>Paste</button>
+        </span>
+      </label>
       <div id="login-error"></div>
       <div class="row">
         <button id="login-cancel" class="ghost">Cancel</button>
@@ -3371,6 +3377,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=Rev932"></script>
+  <script src="app.js?v=Rev947"></script>
 </body>
 </html>

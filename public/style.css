@@ -132,6 +132,9 @@
   padding: 10px 12px;
   font-size: 15px;
 }
+/* Long passwords: the password box shares its line with Show and Paste. */
+#login-modal .login-pass-row { display: flex; gap: 8px; }
+#login-modal .login-pass-row input { flex: 1; min-width: 0; }
 #login-modal #login-error {
   color: var(--err);
   font-size: 12px;

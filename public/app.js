@@ -18305,6 +18305,9 @@
   function closeLoginModal() {
     const m = $("#login-modal");
     if (m) m.setAttribute("hidden", "");
+    // A password shown on screen is hidden again for the next time.
+    const p = $("#login-pass"); if (p) p.type = "password";
+    const s = $("#login-show"); if (s) s.textContent = "Show";
   }
   async function doLogin() {
     const u = $("#login-user").value.trim();
@@ -32003,6 +32006,29 @@
     if (loginPass) loginPass.addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); doLogin(); }
     });
+    // Long passwords (Carlos, 19-12): show what is typed, and paste with one tap.
+    // Paste needs the clipboard API, which browsers give only on https or localhost;
+    // elsewhere a long press on the box still offers Paste.
+    const loginShow = $("#login-show");
+    if (loginShow && loginPass) loginShow.addEventListener("click", () => {
+      const hidden = loginPass.type === "password";
+      loginPass.type = hidden ? "text" : "password";
+      loginShow.textContent = hidden ? "Hide" : "Show";
+      loginPass.focus();
+    });
+    const loginPaste = $("#login-paste");
+    if (loginPaste && loginPass && navigator.clipboard && navigator.clipboard.readText) {
+      loginPaste.hidden = false;
+      loginPaste.addEventListener("click", async () => {
+        try {
+          loginPass.value = (await navigator.clipboard.readText()).trim();
+          loginPass.focus();
+        } catch (e) {
+          const err = $("#login-error");
+          if (err) err.textContent = "The browser did not allow pasting here: long-press the password box and choose Paste.";
+        }
+      });
+    }
 
     await discoverAutopilot();
     loadStatus();
