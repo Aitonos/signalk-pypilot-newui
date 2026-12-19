@@ -1513,6 +1513,16 @@
       "dash.corner.bl": "Bottom left",
       "dash.corner.br": "Bottom right",
       "dash.corner.chip": "Bottom centre",
+      "dash.corner.route.title": "WITH A ROUTE ACTIVE",
+      "dash.corner.route.hint": "While a route or a waypoint is active, a corner can show route data instead; without a route it goes back to its own data. Saved on this device.",
+      "dash.corner.route.same": "Same as without a route",
+      "dash.route.f.rWpt": "WPT · next waypoint",
+      "dash.route.f.rDtw": "DTW · distance to it",
+      "dash.route.f.rBtw": "BTW · bearing to it",
+      "dash.route.f.rXte": "XTE · off the track",
+      "dash.route.f.rTtg": "TTG · time to get there",
+      "route.c.steerL": "steer to port",
+      "route.c.steerR": "steer to starboard",
       "dash.corner.empty": "(empty)",
       "dash.wind.arrows": "WIND ARROWS",
       "dash.wind.awa": "AWA (apparent, orange)",
@@ -3485,6 +3495,16 @@
       "dash.corner.bl": "Abajo izquierda",
       "dash.corner.br": "Abajo derecha",
       "dash.corner.chip": "Abajo centro",
+      "dash.corner.route.title": "CON UNA RUTA ACTIVA",
+      "dash.corner.route.hint": "Mientras haya una ruta o un waypoint activo, una esquina puede mostrar datos de la ruta; sin ruta vuelve a su dato. Se guarda en este dispositivo.",
+      "dash.corner.route.same": "Igual que sin ruta",
+      "dash.route.f.rWpt": "WPT · siguiente waypoint",
+      "dash.route.f.rDtw": "DTW · distancia hasta él",
+      "dash.route.f.rBtw": "BTW · rumbo hasta él",
+      "dash.route.f.rXte": "XTE · separación de la derrota",
+      "dash.route.f.rTtg": "TTG · tiempo para llegar",
+      "route.c.steerL": "corrige a babor",
+      "route.c.steerR": "corrige a estribor",
       "dash.corner.empty": "(vacío)",
       "dash.wind.arrows": "FLECHAS DE VIENTO",
       "dash.wind.awa": "AWA (aparente, naranja)",
@@ -5452,6 +5472,16 @@
       "dash.corner.bl": "Unten links",
       "dash.corner.br": "Unten rechts",
       "dash.corner.chip": "Unten Mitte",
+      "dash.corner.route.title": "MIT AKTIVER ROUTE",
+      "dash.corner.route.hint": "Solange eine Route oder ein Wegpunkt aktiv ist, kann eine Ecke Routendaten zeigen; ohne Route zeigt sie wieder ihren eigenen Wert. Wird auf diesem Gerät gespeichert.",
+      "dash.corner.route.same": "Wie ohne Route",
+      "dash.route.f.rWpt": "WPT · nächster Wegpunkt",
+      "dash.route.f.rDtw": "DTW · Distanz dorthin",
+      "dash.route.f.rBtw": "BTW · Peilung dorthin",
+      "dash.route.f.rXte": "XTE · Ablage vom Kurs",
+      "dash.route.f.rTtg": "TTG · Zeit bis dorthin",
+      "route.c.steerL": "nach Backbord",
+      "route.c.steerR": "nach Steuerbord",
       "dash.corner.empty": "(leer)",
       "dash.wind.arrows": "WINDPFEILE",
       "dash.wind.awa": "AWA (scheinbar, orange)",
@@ -7392,6 +7422,16 @@
       "dash.corner.bl": "Bas gauche",
       "dash.corner.br": "Bas droite",
       "dash.corner.chip": "Bas centre",
+      "dash.corner.route.title": "AVEC UNE ROUTE ACTIVE",
+      "dash.corner.route.hint": "Tant qu'une route ou un waypoint est actif, un coin peut afficher les données de route ; sans route il revient à sa donnée. Enregistré sur cet appareil.",
+      "dash.corner.route.same": "Comme sans route",
+      "dash.route.f.rWpt": "WPT · prochain waypoint",
+      "dash.route.f.rDtw": "DTW · distance jusqu'à lui",
+      "dash.route.f.rBtw": "BTW · relèvement vers lui",
+      "dash.route.f.rXte": "XTE · écart de route",
+      "dash.route.f.rTtg": "TTG · temps pour y arriver",
+      "route.c.steerL": "corriger à bâbord",
+      "route.c.steerR": "corriger à tribord",
       "dash.corner.empty": "(vide)",
       "dash.wind.arrows": "FLÈCHES DE VENT",
       "dash.wind.awa": "AWA (apparent, orange)",
@@ -9052,6 +9092,7 @@
         // Rev545: route follower status + spoken events.
         state.route = (value && typeof value === "object") ? value : null;
         try { _routeOnUpdate(); } catch { /* silent */ }
+        try { _dashRenderCorners(); } catch { /* silent */ }   // Rev948: route corners
         break;
       }
       case "steering.autopilot.maneuverIds": {
@@ -9725,7 +9766,55 @@
     perfGybeAng:  { label: "GYBE",   read: () => state.gybeAngle  == null ? "---" : Math.round(state.gybeAngle * RAD2DEG) + "°" },
     perfGybeVmg:  { label: "GYBE VMG",read: () => state.gybeVmg   == null ? "---" : (state.gybeVmg * 1.94384).toFixed(1) + " kn" },
     waterTemp:    { label: "WATER",  read: () => state.waterTempK == null ? "---" : (state.waterTempK - 273.15).toFixed(1) + " °C" },
+    // Rev948 (Carlos, Peter in GitHub #11): route data for the corners, from
+    // the plugin's own route status (steering.autopilot.route). Display only.
+    rWpt: { label: "WPT", read: () => {
+      const r = _routeOn(); if (!r) return "---";
+      const n = String(r.name || "WP");
+      const of = (typeof r.index === "number" && typeof r.total === "number" && r.total > 0) ? `${r.index + 1}/${r.total}` : "";
+      return { value: n.length > 10 ? n.slice(0, 9) + "…" : n, sub: of };
+    } },
+    rDtw: { label: "DTW", read: () => {
+      const r = _routeOn(); if (!r || typeof r.distanceM !== "number") return "---";
+      const nm = r.distanceM / 1852;
+      return (nm < 10 ? nm.toFixed(2) : nm.toFixed(1)) + " nm";
+    } },
+    rBtw: { label: "BTW", read: () => {
+      const r = _routeOn(); if (!r || typeof r.bearingToWpDeg !== "number") return "---";
+      return ((Math.round(r.bearingToWpDeg) % 360) + 360) % 360 + "°";
+    } },
+    rXte: { label: "XTE", read: () => {
+      const r = _routeOn(); if (!r || typeof r.xteM !== "number") return "---";
+      const a = Math.abs(r.xteM);
+      const v = a < 1000 ? Math.round(a) + " m" : (a / 1852).toFixed(2) + " nm";
+      if (a < 1) return v;
+      // xteM > 0: the boat is right of the track, so the way back is to port.
+      return { value: v, sub: t(r.xteM > 0 ? "route.c.steerL" : "route.c.steerR") };
+    } },
+    rTtg: { label: "TTG", read: () => {
+      const r = _routeOn();
+      if (!r || typeof r.distanceM !== "number" || typeof r.bearingToWpDeg !== "number" || state.sog == null || state.cog == null) return "---";
+      // Speed made good towards the waypoint (SOG along its bearing).
+      const vmg = state.sog * Math.cos(state.cog - r.bearingToWpDeg / RAD2DEG);
+      if (!(vmg > 0.1)) return "---";
+      const min = Math.round(r.distanceM / vmg / 60);
+      if (min > 99 * 60) return "---";
+      return min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}`;
+    } },
   };
+  function _routeOn() { const r = state.route; return (r && r.active === true) ? r : null; }
+  // Rev948: per corner, the data to show instead while a route is active.
+  const DASH_ROUTE_KEYS = ["rWpt", "rDtw", "rBtw", "rXte", "rTtg"];
+  const DASH_CORNER_ROUTE_LS_KEY = "pypilot-newui.dashCornersRoute";
+  const _dashCornerRoute = { tl: "", tr: "", bl: "", br: "" };
+  try {
+    const c = JSON.parse(localStorage.getItem(DASH_CORNER_ROUTE_LS_KEY) || "{}");
+    for (const k of ["tl", "tr", "bl", "br"]) if (c && DASH_ROUTE_KEYS.includes(c[k])) _dashCornerRoute[k] = c[k];
+  } catch { /* silent */ }
+  function _dashCornerKey(corner) {
+    const alt = _dashCornerRoute[corner];
+    return (alt && _routeOn()) ? alt : _dashCornerCfg[corner];
+  }
   // Rev58: which "extended" datapoints the user has enabled to appear in
   // the corner selector. Everything ships OFF by default so the default
   // dropdown stays tight. Toggled from the popup, persisted in localStorage.
@@ -10030,7 +10119,7 @@
     for (const corner of ["tl","tr","bl","br"]) {
       const el = document.querySelector(`.dash-cell[data-corner="${corner}"]`);
       if (!el) continue;
-      const key = _dashCornerCfg[corner];
+      const key = _dashCornerKey(corner);   // Rev948: route data while a route is active
       const meta = DASH_DATA[key];
       if (!meta) continue;
       const label = typeof meta.label === "function" ? meta.label() : meta.label;
@@ -10228,6 +10317,24 @@
       sel.onchange = () => {
         _dashCornerCfg[corner] = sel.value;
         _dashSaveCfg();
+        _dashRenderCorners();
+      };
+    }
+    // Rev948: what each corner shows while a route is active.
+    for (const corner of ["tl","tr","bl","br"]) {
+      const sel = document.getElementById(`dash-corner-route-${corner}`);
+      if (!sel) continue;
+      sel.innerHTML = "";
+      for (const key of ["", ...DASH_ROUTE_KEYS]) {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = t(key ? `dash.route.f.${key}` : "dash.corner.route.same");
+        sel.appendChild(opt);
+      }
+      sel.value = _dashCornerRoute[corner] || "";
+      sel.onchange = () => {
+        _dashCornerRoute[corner] = DASH_ROUTE_KEYS.includes(sel.value) ? sel.value : "";
+        try { localStorage.setItem(DASH_CORNER_ROUTE_LS_KEY, JSON.stringify(_dashCornerRoute)); } catch { /* silent */ }
         _dashRenderCorners();
       };
     }

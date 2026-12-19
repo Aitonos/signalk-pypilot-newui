@@ -914,6 +914,7 @@ main {
 /* One column inside sections; only the four corner pickers keep 2 x 2. */
 .cfg-section > .cfg-body > .dash-corner-cfg { grid-template-columns: 1fr; }
 .cfg-section > .cfg-body > .dash-corner-cfg:has(select[data-corner]) { grid-template-columns: 1fr 1fr; }
+.cfg-section > .cfg-body > .dash-corner-cfg > .hint { grid-column: 1 / -1; }   /* Rev948: route corners hint */
 @media (max-width: 560px) {
   /* Rev611: phones - the four corner pickers one per row (they overflowed). */
   .cfg-section > .cfg-body > .dash-corner-cfg:has(select[data-corner]) { grid-template-columns: 1fr; }
