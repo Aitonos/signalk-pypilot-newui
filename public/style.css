@@ -4351,6 +4351,27 @@ body.pypilot-offline .pypilot-write {
   cursor: not-allowed;
   pointer-events: none;
 }
+/* Over NMEA 2000, what pypilot's n2k.control and n2k.switch.bank don't
+   allow is greyed out the same way, rather than fail when pressed. */
+body.link-no-engage #engage-toggle,
+body.link-no-mode #mode-select,
+body.link-no-mode #mode-select-btn,
+body.link-no-nudge .steer-btn[data-nudge-kind],
+body.link-no-tack #tack-port-btn,
+body.link-no-tack #tack-star-btn,
+body.link-no-settings #pilot-select,
+body.link-no-settings #profile-select,
+body.link-no-settings #calib-unlock,
+body.link-no-settings .cal-slider input,
+body.link-no-settings .cal-reset-btn,
+body.link-no-settings .gain-row input[type=range],
+body.link-no-settings .gain-row .nudge-btn,
+body.link-no-settings .pypilot-write {
+  opacity: 0.35;
+  filter: grayscale(1);
+  cursor: not-allowed;
+  pointer-events: none;
+}
 /* Rev711: the AP stays engaged on the TinyPilot when the link drops; the AP
    button must still take it off (one attempt, nothing queued). */
 body.pypilot-offline.pypilot-offline-engaged #engage-toggle {

@@ -9,7 +9,7 @@
 // re-implemented them here on top of our own PypilotClient so we keep a
 // single socket to pypilot_web. See NOTICE + CHANGELOG for attribution.
 
-import { PypilotClient } from "./pypilot-client";
+import { PilotLink } from "./pilot-link";
 import { freshSk } from "./fresh";
 import { decideReAnchor, decideEngageAnchor, FreshMeasurements } from "./mode-reanchor";
 import {
@@ -251,7 +251,7 @@ export class AutopilotProvider {
   onAppEngageOrder?: () => void;
 
   constructor(
-    private client: PypilotClient,
+    private client: PilotLink,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private app: any,
     opts?: {
@@ -982,6 +982,17 @@ export class AutopilotProvider {
         const gen = ++this.targetGen;
         const mg = this.modeGen;   // Rev532 (GPT audit #1)
         const stale = () => this.targetGen !== gen || this.modeGen !== mg;
+        // Over NMEA 2000, whole degrees go as +-1/+-10 presses: relative, so
+        // they add up in pypilot however quickly the sailor taps.
+        const deltaDeg = Math.round(rad * RAD_TO_DEG * 1000) / 1000;
+        if (Number.isInteger(deltaDeg) && !stale() && this.client.adjustHeading?.(deltaDeg)) {
+          this.data.target = newRad;
+          this.pendingTarget = { value: newRad, until: Date.now() + TARGET_PENDING_MS, prev: base };
+          this._noteTargetWrite(newRad, base);
+          this._scheduleTargetReconcile();
+          this.notifyChanged("target");
+          return;
+        }
         // Rev254 (Carlos audit): same reject-before-optimistic guard.
         // Rev255: retry with backoff.
         if (!(await this._setWithRetry("ap.heading_command", newRad * RAD_TO_DEG, stale))) {

@@ -644,6 +644,16 @@
       "setup.scan.report": "Report issue",
       "setup.scan.failed": "scan failed",
       "setup.manual.title": "Manual host",
+      "setup.link.title": "Connection to pypilot",
+      "setup.link.hint": "pypilot_web over the network, or NMEA 2000 through Signal K's NMEA 2000 connection (pypilot's N2K bridge).",
+      "setup.link.web": "pypilot_web (network)",
+      "setup.link.n2k": "NMEA 2000",
+      "setup.link.n2kHint": "Needs a Signal K NMEA 2000 connection that can transmit, and in pypilot: n2k.control 'full' (tack, settings and gains) or 'steer', and n2k.switch.bank set to an instance nothing else uses (+-1/+-10, modes).",
+      "setup.link.address": "pypilot's N2K address",
+      "setup.link.addressPh": "automatic",
+      "setup.link.rate": "Most PP: reads a second",
+      "setup.link.windOn": "Turn on pypilot's wind output",
+      "setup.manual.n2kHint": "With NMEA 2000, pypilot's address is only for the SSH tools and the gain watchdog. It can be left empty.",
       "setup.manual.hint": "Applying rewrites the plugin config and restarts the plugin. Requires Signal K admin login.",
       "setup.host.ph": "192.168.1.115",
       "setup.apply.btn": "Apply & reconnect",
@@ -2621,6 +2631,16 @@
       "setup.scan.report": "Informar del problema",
       "setup.scan.failed": "escaneo fallido",
       "setup.manual.title": "Host manual",
+      "setup.link.title": "Conexión con pypilot",
+      "setup.link.hint": "pypilot_web por la red, o NMEA 2000 a través de la conexión NMEA 2000 de Signal K (el puente N2K de pypilot).",
+      "setup.link.web": "pypilot_web (red)",
+      "setup.link.n2k": "NMEA 2000",
+      "setup.link.n2kHint": "Necesita una conexión NMEA 2000 de Signal K que pueda transmitir y, en pypilot: n2k.control 'full' (virada, ajustes y ganancias) o 'steer', y n2k.switch.bank en una instancia que nadie más use (+-1/+-10, modos).",
+      "setup.link.address": "Dirección N2K de pypilot",
+      "setup.link.addressPh": "automática",
+      "setup.link.rate": "Máximo de lecturas PP: por segundo",
+      "setup.link.windOn": "Activar la salida de viento de pypilot",
+      "setup.manual.n2kHint": "Con NMEA 2000, la dirección de pypilot solo sirve para las herramientas SSH y el vigilante de ganancias. Puede quedar vacía.",
       "setup.manual.hint": "Al aplicar reescribe la config del plugin y lo reinicia. Requiere login de admin de Signal K.",
       "setup.host.ph": "192.168.1.115",
       "setup.apply.btn": "Aplicar y reconectar",
@@ -4711,6 +4731,16 @@
       "setup.scan.report": "Problem melden",
       "setup.scan.failed": "Suche fehlgeschlagen",
       "setup.manual.title": "Host manuell",
+      "setup.link.title": "Verbindung zu pypilot",
+      "setup.link.hint": "pypilot_web über das Netzwerk, oder NMEA 2000 über die NMEA-2000-Verbindung von Signal K (die N2K-Brücke von pypilot).",
+      "setup.link.web": "pypilot_web (Netzwerk)",
+      "setup.link.n2k": "NMEA 2000",
+      "setup.link.n2kHint": "Benötigt eine sendefähige NMEA-2000-Verbindung in Signal K und in pypilot: n2k.control 'full' (Wende, Einstellungen und Gains) oder 'steer' sowie n2k.switch.bank auf einer sonst unbenutzten Instanz (+-1/+-10, Modi).",
+      "setup.link.address": "N2K-Adresse von pypilot",
+      "setup.link.addressPh": "automatisch",
+      "setup.link.rate": "Höchstens PP:-Abfragen pro Sekunde",
+      "setup.link.windOn": "Windausgabe von pypilot einschalten",
+      "setup.manual.n2kHint": "Mit NMEA 2000 wird die Adresse von pypilot nur für die SSH-Werkzeuge und den Gain-Wächter gebraucht. Sie kann leer bleiben.",
       "setup.manual.hint": "Übernehmen schreibt die Plugin-Konfiguration neu und startet das Plugin neu. Signal-K-Admin-Login nötig.",
       "setup.host.ph": "192.168.1.115",
       "setup.apply.btn": "Übernehmen & verbinden",
@@ -6661,6 +6691,16 @@
       "setup.scan.report": "Signaler le problème",
       "setup.scan.failed": "échec de la recherche",
       "setup.manual.title": "Hôte manuel",
+      "setup.link.title": "Connexion à pypilot",
+      "setup.link.hint": "pypilot_web par le réseau, ou NMEA 2000 par la connexion NMEA 2000 de Signal K (la passerelle N2K de pypilot).",
+      "setup.link.web": "pypilot_web (réseau)",
+      "setup.link.n2k": "NMEA 2000",
+      "setup.link.n2kHint": "Nécessite une connexion NMEA 2000 de Signal K capable d'émettre et, dans pypilot : n2k.control 'full' (virement, réglages et gains) ou 'steer', et n2k.switch.bank sur une instance que rien d'autre n'utilise (+-1/+-10, modes).",
+      "setup.link.address": "Adresse N2K de pypilot",
+      "setup.link.addressPh": "automatique",
+      "setup.link.rate": "Lectures PP: par seconde au plus",
+      "setup.link.windOn": "Activer la sortie vent de pypilot",
+      "setup.manual.n2kHint": "Avec NMEA 2000, l'adresse de pypilot ne sert qu'aux outils SSH et au gardien des gains. Elle peut rester vide.",
       "setup.manual.hint": "Appliquer réécrit la config du plugin et redémarre le plugin. Nécessite la connexion admin Signal K.",
       "setup.host.ph": "192.168.1.115",
       "setup.apply.btn": "Appliquer et reconnecter",
@@ -13535,6 +13575,7 @@
     // usable - to DISENGAGE only (doEngage never engages while offline). The
     // other controls stay greyed (Rev465: nothing queued for later).
     document.body.classList.toggle("pypilot-offline-engaged", off && !!state.engaged);
+    _renderLinkCaps();
     // Rev644 (Carlos 2026-11-06): the red box can be tapped away (the
     // controls stay disabled while offline); it is shown again next time.
     if (!off) document.body.classList.remove("pypilot-offline-dismissed");
@@ -22360,6 +22401,7 @@
       // Prefill host/port too
       if (typeof j.host === "string") { const h = $("#cfg-host"); if (h) h.value = j.host; }
       if (typeof j.port === "number") { const p = $("#cfg-port"); if (p) p.value = String(j.port); }
+      _renderLinkSetup(j);
       // Prefill absorbProvider toggle
       const ab = $("#cfg-absorb"); if (ab) ab.checked = !!j.absorbProvider;
       // Rev676: options moved here from the Signal K admin.
@@ -22515,10 +22557,85 @@
     }
   }
 
+  // How the plugin reaches pypilot, and what that connection can't carry.
+  function _renderLinkSetup(j) {
+    state.connection = j.connection === "nmea2000" ? "nmea2000" : "pypilot_web";
+    state.link = j.link || null;
+    const n2k = state.connection === "nmea2000";
+    const sel = $("#cfg-connection");
+    if (sel && document.activeElement !== sel && !sel.__edited) sel.value = state.connection;
+    _showN2kFields();
+    const a = $("#cfg-n2k-address");
+    if (a && document.activeElement !== a) a.value = typeof j.n2kAddress === "number" ? String(j.n2kAddress) : "";
+    const r = $("#cfg-n2k-rate");
+    if (r && document.activeElement !== r && typeof j.n2kRequestsPerSecond === "number") r.value = String(j.n2kRequestsPerSecond);
+    const lim = $("#setup-link-limits");
+    if (lim) {
+      const lines = [...((state.link && state.link.limits) || [])];
+      if (j.gainGuardOff) lines.push(j.gainGuardOff);
+      lim.textContent = lines.map((x) => "• " + x).join("\n");
+      lim.style.display = lines.length ? "" : "none";
+    }
+    const wr = $("#cfg-n2k-wind-row");
+    if (wr) wr.style.display = n2k && j.n2kOutputWind === false ? "" : "none";
+    _renderLinkCaps();
+  }
+  function _showN2kFields() {
+    const sel = $("#cfg-connection");
+    const n2k = (sel ? sel.value : state.connection) === "nmea2000";
+    const f = $("#cfg-n2k-fields"); if (f) f.style.display = n2k ? "" : "none";
+    const sc = $("#setup-scan-sub"); if (sc) sc.style.display = n2k ? "none" : "";
+    const mh = $("#setup-manual-n2k"); if (mh) mh.style.display = n2k ? "" : "none";
+  }
+  // Grey out what the connection can't carry (pypilot's n2k.control and
+  // n2k.switch.bank over NMEA 2000), as for pypilot offline.
+  function _renderLinkCaps() {
+    const c = state.link;
+    const no = (k) => !!c && c[k] === false;
+    document.body.classList.toggle("link-no-engage", no("engage") && !state.engaged);
+    document.body.classList.toggle("link-no-mode", no("mode"));
+    document.body.classList.toggle("link-no-nudge", no("nudge"));
+    document.body.classList.toggle("link-no-tack", no("tack"));
+    document.body.classList.toggle("link-no-settings", no("settings"));
+  }
+  async function applyConnectionCfg() {
+    const connection = $("#cfg-connection").value === "nmea2000" ? "nmea2000" : "pypilot_web";
+    const patch = { connection };
+    if (connection === "nmea2000") {
+      const a = $("#cfg-n2k-address").value.trim();
+      patch.n2kAddress = a === "" ? null : Number(a);
+      const r = $("#cfg-n2k-rate").value.trim();
+      if (r !== "") patch.n2kRequestsPerSecond = Number(r);
+    } else if (!$("#cfg-host").value.trim()) {
+      return alert(t("alert.hostRequired"));
+    }
+    try {
+      await _pluginConfigMerge(patch);
+      $("#cfg-connection").__edited = false;
+      alert(t("alert.configApplied"));
+      setTimeout(loadStatus, 3500);
+    } catch (e) {
+      alert(t("alert.configFail") + "\n" + e);
+    }
+  }
+  async function turnOnN2kWind() {
+    try {
+      const res = await pluginRaw("n2k.output.wind", true);
+      if (res && !res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(res.status + " " + (j.error || ""));
+      }
+      setTimeout(loadStatus, 1500);
+    } catch (e) {
+      alert(t("alert.saveFail") + "\n" + e);
+    }
+  }
+
   async function applyCfg() {
     const host = $("#cfg-host").value.trim();
     const port = Number($("#cfg-port").value) || 80;
-    if (!host) return alert(t("alert.hostRequired"));
+    // over NMEA 2000 the address is only for SSH: it may be cleared
+    if (!host && state.connection !== "nmea2000") return alert(t("alert.hostRequired"));
     try {
       await _pluginConfigMerge({ host, port });
       alert(t("alert.configApplied"));
@@ -24860,6 +24977,9 @@
   function wireSetup() {
     $("#scan-btn").addEventListener("click", scan);
     $("#cfg-apply").addEventListener("click", applyCfg);
+    $("#cfg-connection").addEventListener("change", () => { $("#cfg-connection").__edited = true; _showN2kFields(); });
+    $("#cfg-connection-apply").addEventListener("click", applyConnectionCfg);
+    $("#cfg-n2k-wind-on").addEventListener("click", turnOnN2kWind);
     $("#paths-refresh").addEventListener("click", refreshPaths);
     _lcWire();
     _sessWire();

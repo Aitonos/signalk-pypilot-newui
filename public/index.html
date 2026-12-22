@@ -1795,8 +1795,38 @@
              the Autopilot Provider absorb switch last (independent
              of how the host is chosen). -->
 
-        <!-- Subsection 1: Scan LAN -->
+        <!-- How the plugin reaches pypilot: pypilot_web over the network, or
+             NMEA 2000 through Signal K's own NMEA 2000 connection. -->
         <div class="conn-sub">
+          <div class="conn-sub-title" data-i18n="setup.link.title">Connection to pypilot</div>
+          <div class="hint" data-i18n="setup.link.hint">pypilot_web over the network, or NMEA 2000 through Signal K's NMEA 2000 connection (pypilot's N2K bridge).</div>
+          <div class="row">
+            <select id="cfg-connection">
+              <option value="pypilot_web" data-i18n="setup.link.web">pypilot_web (network)</option>
+              <option value="nmea2000" data-i18n="setup.link.n2k">NMEA 2000</option>
+            </select>
+          </div>
+          <div id="cfg-n2k-fields" style="display:none">
+            <div class="hint" data-i18n="setup.link.n2kHint">Needs a Signal K NMEA 2000 connection that can transmit, and in pypilot: n2k.control 'full' (settings and gains) or 'steer', and n2k.switch.bank set (+-1/+-10, tack, modes).</div>
+            <div class="row">
+              <label for="cfg-n2k-address" data-i18n="setup.link.address">pypilot's N2K address</label>
+              <input type="number" id="cfg-n2k-address" min="0" max="252" data-i18n-placeholder="setup.link.addressPh" placeholder="automatic" />
+            </div>
+            <div class="row">
+              <label for="cfg-n2k-rate" data-i18n="setup.link.rate">Most PP: reads a second</label>
+              <input type="number" id="cfg-n2k-rate" min="1" max="50" placeholder="12" />
+            </div>
+          </div>
+          <div class="row">
+            <button id="cfg-connection-apply" class="primary" data-i18n="setup.apply.btn">Apply &amp; reconnect</button>
+          </div>
+          <div id="setup-link-limits" class="hint" style="display:none;white-space:pre-line"></div>
+          <div class="row" id="cfg-n2k-wind-row" style="display:none">
+            <button id="cfg-n2k-wind-on" class="primary" data-i18n="setup.link.windOn">Turn on pypilot's wind output</button>
+          </div>
+        </div>
+        <!-- Subsection 1: Scan LAN -->
+        <div class="conn-sub" id="setup-scan-sub">
           <div class="conn-sub-title" data-i18n="setup.scan.title">Scan LAN for pypilot_web</div>
           <div class="row">
             <input type="text" id="scan-subnet" data-i18n-placeholder="setup.scan.subnet.ph" placeholder="auto-detect (e.g. 192.168.1.0/24)" />
@@ -1807,6 +1837,7 @@
         <!-- Subsection 2: Manual host (alternative to Scan LAN) -->
         <div class="conn-sub">
           <div class="conn-sub-title" data-i18n="setup.manual.title">Manual host</div>
+          <div class="hint" id="setup-manual-n2k" style="display:none" data-i18n="setup.manual.n2kHint">With NMEA 2000, pypilot's address is only for the SSH tools and the gain watchdog. It can be left empty.</div>
           <div class="hint" data-i18n="setup.manual.hint">Applying rewrites the plugin config and restarts the plugin. Requires Signal K admin login.</div>
           <div class="row">
             <input type="text"   id="cfg-host" data-i18n-placeholder="setup.host.ph" placeholder="192.168.1.115" />
