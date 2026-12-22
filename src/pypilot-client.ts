@@ -417,9 +417,19 @@ export class PypilotClient extends EventEmitter implements PilotLink {
     // the healthy getter — the plugin config already grants the fresh
     // socket a lastPongMs=now on connect, so the 5 s only bites when
     // the peer has actually stopped ponging.
-    if (this.lastPongMs != null && Date.now() - this.lastPongMs > 5000) {
+    // Rev911: taking the pilot off is still sent without a recent pong. The
+    // visor offers "disengage only" exactly when pypilot looks down (Rev711),
+    // and this check refused it every time. The socket is open, so the emit
+    // goes out now or is lost with the socket - never held for a later
+    // reconnect (that is why a closed socket still refuses, above). The
+    // provider only believes it once pypilot echoes it.
+    const standby = name === "ap.enabled" && value === false;
+    if (!standby && this.lastPongMs != null && Date.now() - this.lastPongMs > 5000) {
       this.opts.log("warn", `[pypilot] set '${name}' skipped: no pong for ${Math.floor((Date.now() - this.lastPongMs)/1000)}s`);
       return false;
+    }
+    if (standby && this.lastPongMs != null && Date.now() - this.lastPongMs > 5000) {
+      this.opts.log("warn", `[pypilot] standby sent without a pong for ${Math.floor((Date.now() - this.lastPongMs)/1000)}s (best effort)`);
     }
     try {
       const payload = `${name}=${JSON.stringify(value)}`;

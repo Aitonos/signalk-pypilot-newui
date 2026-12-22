@@ -16,8 +16,96 @@
 - Over NMEA 2000, pypilot's address is only for the SSH tools and the gain
   watchdog, and may be left empty. Without it there is no gain watchdog, and
   the visor says so.
-- Saving the published paths no longer drops every option that was not on a
-  fixed list (the SSH password, alarms, the visor's settings).
+
+## 3.28.0 — 2026-12-18 — A tribute to KIP
+
+KIP has always led the way in bringing new sailors to Signal K, and its look
+has won over everyone who has seen it. This release makes the visor follow
+KIP's dark theme on purpose, so both feel like one instrument. Rev913-932 on
+top of 3.27.1. Display changes only: nothing new is written to the pilot.
+
+- **The KIP look.** The visor follows KIP's dark theme: a grey page with black
+  widgets and no outline, the Roboto typeface, and KIP's wind colours (orange
+  for apparent, yellow for true) on the arrows, the target diamond and the
+  charts. The rose has a hairline ring, a tick every 10°, strong zone arcs
+  from 20° to 60°, and letters and numbers with a thin black outline so they
+  read on any background. Windows and buttons take the same look, with wider
+  gaps between buttons and bigger 1 / 10 labels.
+- **Laylines with the wind-shift fan.** Optional, in Visor settings → Arrows
+  on the rose: dashed lines at the apparent wind ± your close-hauled angle,
+  and a red / green fan showing how far the wind has shifted over the last
+  seconds. The angle (25-60°, 40° by default) and the window (5 to 60 s, 5 s
+  by default) can be set. Display only: they never steer.
+- **The AP button wears a red ring while the pilot is off**, and turns solid
+  red while it steers, so it is easy to find.
+- **The Autopilot check says why there is no Signal K autopilot.** On a
+  Signal K server older than 2.13.0 it now says the server is too old and
+  needs updating, instead of a bare failure (#11).
+- **In the one-at-a-time layout** the "pypilot not reachable" box no longer
+  covers the AP button.
+- **Freeboard in the bottom strip** no longer jumps about in the Raspberry
+  Pi's Firefox.
+- **Open visors reload by themselves after an update** that only changes the
+  visor, never in the middle of a tack. The start-up check closes on its own
+  once Signal K approves the access, and the Firefox tip on the Pi only shows
+  when its fix is missing.
+- **Visor settings** are numbered, with every block under a sub-heading.
+- **The Info tab's quick instructions** explain the AP ring and the laylines.
+- **Credit to KIP** in the README: why the visor follows its look.
+
+## 3.27.1 — 2026-12-15 — Taking the pilot off when pypilot stops answering
+
+Rev911-912 on top of 3.27.0.
+
+- **The AP button takes the pilot off even when pypilot looks down.** When
+  pypilot_web stops answering, the visor greys out the controls but keeps the
+  AP button to disengage. The plugin then refused that order too, so the
+  button did nothing. Now the disengage is sent as long as the connection to
+  pypilot_web is still open; every other order is still refused. With the
+  connection closed nothing is sent, so no order is kept to be delivered
+  later. The visor shows the pilot off once pypilot confirms it.
+- **No offer to restore a pilot you took off.** After pypilot dropped with the
+  AP on, the visor offered to restore the course when it came back, even if
+  you had disengaged by hand in the meantime. Disengaging now drops that
+  offer.
+
+## 3.27.0 — 2026-12-15 — A main GPS without a fix gives way, soft start of the tack, settings that stay
+
+Rev902-910 on top of 3.26.0. The soft start writes to the pilot in a new way
+during a tack; it is off by default and not yet tried at sea.
+
+- **A main GPS without a fix gives way to the backup.** A GPS that loses its
+  fix keeps talking: it sends position, speed and course empty, so Signal K
+  never moves to the backup GPS set in Source Priorities. In Setup → Main GPS,
+  choose your main GPS and its empty values are set aside while it has no
+  fix, so the backup takes over; an empty course at rest is not counted. A
+  table shows where position, speed, course and time come from right now
+  (main or backup), with the Signal K path, the connection and how many empty
+  values were set aside. Off by default. The underlying Signal K behaviour is
+  reported in SignalK/signalk-server#3457.
+- **Soft start of the tack** (Smart Pilot, AUTO WIND, off by default). The
+  pilot first steers 25° past the bow, then the final course once the bow has
+  turned 10° or after 2.5 s, so the boat keeps more speed through the tack.
+  Only from close-hauled (TWA 40-60°), with 8 kn of true wind or more, the
+  boat at 4 kn or more and a fresh compass; otherwise the tack runs as
+  before. The final course is confirmed against pypilot's echo and written
+  again once; if pypilot still doesn't take it, the tack is reported as
+  failed. The tack history marks the tacks that used it, so they can be
+  compared with the ones that didn't. Based on published measurements of 165
+  tacks on a 10 m cruising yacht.
+- **Settings that stay.** Turning a published path on or off saved only part
+  of the plugin's options, so the SSH password, the alarms and the visor's
+  settings were lost at the next restart. It now saves them all. Thanks to
+  @JohnCHarrington (#10).
+- **Absorb provider reminder.** Turning on "Absorb official provider" asks to
+  disable `pypilot-autopilot-provider` only when Signal K really has another
+  autopilot provider (#11).
+- **Rose lock fixes.** With the rose locked, the tide and logbook buttons open,
+  and double tap to the chart, the swipe and the buttons work; only size steps
+  and selectors are locked.
+- **Chart frames.** The close and maximize buttons of the Freeboard and
+  AnchorWatch frames no longer sit on the fullscreen button or Freeboard's
+  toolbar; our close button is red.
 
 ## 3.26.0 — 2026-12-11 — Lock the rose, alarm voice on phones, a steadier live link
 

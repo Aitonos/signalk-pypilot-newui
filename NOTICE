@@ -52,3 +52,12 @@ upstream pypilot sources (https://github.com/pypilot/pypilot) which
 are LGPL-3.0. We do NOT link the pypilot code into this plugin. The
 plugin communicates with a separate pypilot_web process over a TCP
 socket, which does not trigger LGPL's linking requirements.
+
+
+BUNDLED FONT
+
+public/fonts/roboto-latin-400.woff2 and roboto-latin-500.woff2 are the
+latin subsets of Roboto, Copyright 2011 Google Inc., licensed under the
+Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+They are served from the plugin itself; the visor fetches no font from
+the internet.

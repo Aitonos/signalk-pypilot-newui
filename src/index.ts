@@ -115,7 +115,7 @@ import {
 
 // Rev counter bumped on every build so the user can distinguish deploys
 // from the webapp header (feedback_revision_bump_each_build).
-const PLUGIN_REVISION = "Rev909";
+const PLUGIN_REVISION = "Rev948";
 
 // Rev59: read package.json once at load time so /status can report the
 // npm package version alongside the internal Rev counter.
@@ -124,6 +124,26 @@ const PLUGIN_PKG_VERSION: string = (() => {
   try { return require("../package.json").version || ""; }
   catch { return ""; }
 })();
+
+// Rev930 (Carlos 2026-12-16, "ya no se hace autorefresh"): the visor
+// reloads itself when the revision it is told differs from its own. A
+// front-only deploy changes public/ but not the running server, so
+// PLUGIN_REVISION stayed old and open visors never reloaded. The page's
+// own revision is read from public/index.html on disk (the ?v= tag of
+// app.js), again only when the file changes.
+let _frontRevCache: { mtimeMs: number; rev: string } | null = null;
+function frontRevision(): string {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require("fs"), path = require("path");
+    const file = path.join(__dirname, "..", "public", "index.html");
+    const mtimeMs = fs.statSync(file).mtimeMs;
+    if (_frontRevCache && _frontRevCache.mtimeMs === mtimeMs) return _frontRevCache.rev;
+    const m = String(fs.readFileSync(file, "utf8")).match(/app\.js\?v=(Rev\d+)/);
+    _frontRevCache = { mtimeMs, rev: m ? m[1] : PLUGIN_REVISION };
+    return _frontRevCache.rev;
+  } catch { return PLUGIN_REVISION; }
+}
 
 // Rev779 (Carlos 2026-11-25): one source, two packages. The plugin id is
 // the package name, so "signalk-autopilot-enhanced-visor" (the spin-off for
@@ -403,6 +423,8 @@ function _cleanModeProfiles(raw: unknown): Record<string, string> {
 module.exports = function (app: any) {
   let client: PilotLink | null = null;
   let apProvider: AutopilotProvider | null = null;
+  // Rev924 (GitHub #11): last error from registerAutopilotProvider, for the Autopilot check.
+  let _apRegisterError: string | null = null;
   let props: PluginProps = { host: "", port: 80 };
   let lastCatalog: PypilotCatalog = {};
   let lastPingLatencyMs: number | null = null;
@@ -1763,6 +1785,7 @@ module.exports = function (app: any) {
       // Optional: absorb the official pypilot-autopilot-provider by registering
       // ourselves as the SK Autopilot Provider. Reduces the second socket to
       // pypilot_web that the Pi Zero cannot afford.
+      _apRegisterError = null;
       if (props.absorbProvider && typeof app.registerAutopilotProvider === "function") {
         try {
           apProvider = new AutopilotProvider(client, app, {
@@ -1878,11 +1901,12 @@ module.exports = function (app: any) {
           );
         } catch (e: any) {
           app.error(`[absorb] registerAutopilotProvider failed: ${e?.message || e}`);
+          _apRegisterError = String(e?.message || e);
           apProvider = null;
         }
       } else if (props.absorbProvider) {
         app.setPluginStatus(
-          `${PLUGIN_REVISION} - absorbProvider requested but app.registerAutopilotProvider is not available (SK Server too old).`
+          `${PLUGIN_REVISION} - Signal K server too old: the Autopilot API needs Signal K 2.13.0 or later, so the AP button cannot steer.`
         );
       }
 
@@ -2485,6 +2509,7 @@ module.exports = function (app: any) {
         _deviceTouch(_req, res);   // Rev857: "last seen" of a known device (reads never create one)
         res.json({
           revision: PLUGIN_REVISION,
+          frontRevision: frontRevision(),   // Rev930: what open visors compare against
           version: PLUGIN_PKG_VERSION,
           product: PRODUCT,   // Rev779: "pypilot" or "generic" (Autopilot Enhanced Visor)
           pypilotVersion: (() => { const v = client?.getValues()?.["ap.version"]; return v == null ? null : String(v); })(),   // Rev727
@@ -2553,6 +2578,7 @@ module.exports = function (app: any) {
         res.json({
           status: {
             revision: PLUGIN_REVISION,
+            frontRevision: frontRevision(),   // Rev930
             healthy: client?.healthy ?? false,
             maintenance: _maintActive() ? { reason: _maintenance!.reason, sinceMs: _maintenance!.sinceMs } : null,
           },
@@ -2915,7 +2941,7 @@ module.exports = function (app: any) {
 
       // Rev498: shared visor prefs.
       //   GET  /visor-prefs            - snapshot (+ harborActive, now)
-      //   PUT  /visor-prefs            - partial update {aisMode, aisVoice, aisHarborAuto, gustGhost, tapSound, tapSoundType, voiceInfo, voiceAlarms}
+      //   PUT  /visor-prefs            - partial update {aisMode, aisVoice, aisHarborAuto, gustGhost, tapSound, tapSoundType, voiceInfo, voiceAlarms, laylineAngle, laylineWindowS}
       //   POST /visor-prefs/ais-ack    - {mmsi, ttlMs?} silence one target on every device
       //   POST /visor-prefs/ais-unack  - {mmsi} or {mmsi:"all"}
       // Rev525: black box.
@@ -3175,6 +3201,12 @@ module.exports = function (app: any) {
           disconnectedSinceMs,
           hasAutopilotProvider: !!apProvider,
           autopilotId: apProvider ? "pypilot-newui" : _externalAutopilotLabel(),
+          // Rev924 (GitHub #11): say why there is no autopilot, not only that.
+          apRegisterProblem: (apProvider ? null
+            : typeof (app as any).registerAutopilotProvider !== "function" ? "skTooOld"
+            : _apRegisterError ? "failed" : null) as "skTooOld" | "failed" | null,
+          apRegisterError: _apRegisterError,
+          skVersion: (() => { const v = (app as any).config?.version; return typeof v === "string" ? v : null; })(),
           sample: null,   // prechecks only need aggregate signals
           quality: sensorQuality ? sensorQuality.snapshot() : null,
           servoHealth: servoHealth ? servoHealth.snapshot() : null,

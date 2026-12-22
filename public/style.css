@@ -1,10 +1,41 @@
 /* PyPilot New-UI - mobile-first dark theme.
    No external fonts, no icons - single-file self-contained. */
 
+/* Rev917: Medium is declared for 500 only, so bold text is drawn heavier from
+   it by the browser - the heavy numbers KIP shows (KIP ships 300-500 too).
+   Rev915 (Carlos 2026-12-16): Roboto, the face KIP uses, bundled with the
+   plugin (latin subset, Apache 2.0, see NOTICE) - nothing is fetched from
+   the internet. Systems without it fall back to the old stack. */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("Roboto"), local("Roboto-Regular"), url("fonts/roboto-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local("Roboto Medium"), local("Roboto-Medium"), url("fonts/roboto-latin-500.woff2") format("woff2");
+}
+
 :root {
-  --bg:            #0b0f14;
-  --bg-2:          #131a22;
-  --bg-3:          #1c2632;
+  /* Rev914 (Carlos 2026-12-16): black background everywhere (was #0b0f14 /
+     #131a22); buttons and fields keep --bg-3 so they still stand out. */
+  /* Rev918 (Carlos, as on KIP): the page behind the widgets is KIP's dark
+     grey (#191c1d) and the widgets stay black with no outline - the grey
+     gap between them is the border. --card-border is that "no outline"
+     for the rose, corner cells, tack / nudge / AP buttons and the rudder
+     widget; their states (AP on, failed) still paint their own border. */
+  --bg:            #2e3132;   /* Rev928 (Carlos): KIP neutral-20, one step lighter, so the black widgets stand apart */
+  --card-border:   transparent;
+  --bg-2:          #000000;
+  /* Rev915 (Carlos): buttons and drop-downs black too; their border draws
+     them. Bars and tracks with no border keep the old grey as --track. */
+  --bg-3:          #000000;
+  --track:         #1c2632;
   /* Rev521 (Carlos 2026-10-20: "las líneas y textos en gris no se leen
      bien con mucha luz"): higher contrast for sunlight - pure white
      text, secondary text #8b98a5 -> #b8c4d0, borders #2b3542 -> #4a5a6e,
@@ -18,17 +49,19 @@
   --warn:          #f5a623;
   --err:           #e74c3c;
   --engaged:       #ff3b30;
-  --border:        #4a5a6e;
+  --line:          #4a5a6e;   /* Rev919: the outline colour itself */
+  --border:        var(--line);
   --radius:        14px;
   --tap:           56px;
   /* Rev151 (Carlos): rose data-tag palette - the corner tiles, chip
      labels and Target diamond now inherit these tokens so the visual
      link with each arrow is unambiguous. Apparent = amber, True =
      teal, Target = the same red as the AP engaged button. */
-  --wind-app:      #ffd54a;
-  --wind-app-dim:  #cba822;
-  --wind-true:     #5ce8c0;
-  --wind-true-dim: #38b596;
+  /* Rev917 (Carlos): KIP colours - apparent orange, true yellow. */
+  --wind-app:      #ff9100;
+  --wind-app-dim:  #b86800;
+  --wind-true:     #ffdf00;
+  --wind-true-dim: #b39c00;
   --target-red:    #ff3b30;
   --target-red-dim:#a82420;
 }
@@ -50,8 +83,8 @@
 #access-request-modal[hidden] { display: none; }
 /* Rev87: same modal chrome as the JWT login modal. */
 #access-request-modal .modal-card {
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  background: var(--bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 20px;
   width: min(400px, 92vw);
@@ -70,8 +103,8 @@
   font-weight: 700;
 }
 #login-modal .modal-card {
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  background: var(--bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 20px;
   width: min(360px, 90vw);
@@ -99,6 +132,9 @@
   padding: 10px 12px;
   font-size: 15px;
 }
+/* Long passwords: the password box shares its line with Show and Paste. */
+#login-modal .login-pass-row { display: flex; gap: 8px; }
+#login-modal .login-pass-row input { flex: 1; min-width: 0; }
 #login-modal #login-error {
   color: var(--err);
   font-size: 12px;
@@ -117,7 +153,7 @@ html, body {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--fg);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI",
                Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
   overflow: hidden;
 }
@@ -178,7 +214,7 @@ header#hdr {
    Other tabs never hide it. */
 nav#tabbar {
   display: flex;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--card-border);
   background: var(--bg-2);
   flex-shrink: 0;
   align-items: stretch;
@@ -359,7 +395,7 @@ main {
   height: 100%;
   max-width: 100%;
   max-height: 100%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   background: var(--bg-2);
   display: flex;
@@ -524,7 +560,7 @@ main {
      also uses vh so tall-narrow devices don't blow it up. */
   font-size: clamp(16px, min(3.6vw, 4.6vh), 28px);
   line-height: 1;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -708,8 +744,10 @@ main {
 .popup-overlay.open { display: flex; }
 .popup-box {
   position: relative;
-  background: var(--bg-2, #0f1620);
-  border: 1px solid var(--border, #4a5a6e);
+  /* Rev919 (Carlos, as on KIP): config windows grey, their cards black
+     with no outline - the grey gap is the border. */
+  background: var(--bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 26px 22px 22px;
   max-width: 640px;
@@ -833,12 +871,16 @@ main {
 /* Rev607 (Carlos): the rose config popup in folding sections, one per
    subject. Native <details>, like the Setup "show detail" toggles. */
 .cfg-section {
-  border: 1px solid var(--border);
+  /* Rev919: the title bar is the black card; the open body sits on the
+     window's grey so the black cards inside it show their edges. */
+  border: 1px solid var(--card-border);
   border-radius: 10px;
-  background: var(--bg-2);
+  background: transparent;
   margin-top: 10px;
 }
 .cfg-section > summary {
+  background: var(--bg-2);
+  border-radius: 10px;
   cursor: pointer;
   list-style: none;
   padding: 12px 14px;
@@ -853,15 +895,30 @@ main {
 .cfg-section > summary::-webkit-details-marker { display: none; }
 .cfg-section > summary::after { content: "\25B8"; color: var(--fg-dim); }
 .cfg-section[open] > summary::after { content: "\25BE"; }
-.cfg-section > .cfg-body { padding: 0 12px 12px; }
+.cfg-section > .cfg-body { padding: 10px 0 4px 4px; }
+/* Rev920 (Carlos): numbered sections (1. Rose corners, 2. Arrows on the
+   rose...) and what sits under a sub-heading (Polar performance, Custom
+   SK path, Multifunction panel chart...) one more step in. */
+#dash-help-pop { counter-reset: cfgsec; }
+#dash-help-pop .cfg-section > summary { justify-content: flex-start; }
+#dash-help-pop .cfg-section > summary::before { counter-increment: cfgsec; content: counter(cfgsec) ". "; white-space: pre; }
+#dash-help-pop .cfg-section > summary::after { margin-left: auto; }
+/* Rev921 (Carlos): one delicate step only. Everything in a section hangs
+   from a bulleted sub-heading; under it the explanation first, then the
+   options, both lined up with the heading's text after the bullet. Cards
+   (arrows, AIS, screen) are their own blocks and are not indented. */
+.cfg-body .cfg-sub-title { grid-column: 1 / -1; margin-top: 8px; }
+.cfg-body .cfg-sub-title::before { content: "\2022"; display: inline-block; width: 12px; }
+.cfg-body .cfg-sub-title ~ :not(.cfg-sub-title) { padding-left: 12px; }   /* padding: some carry an inline margin */
 .cfg-section > .cfg-body > .dash-corner-cfg:first-child { margin-top: 0; }
 /* One column inside sections; only the four corner pickers keep 2 x 2. */
 .cfg-section > .cfg-body > .dash-corner-cfg { grid-template-columns: 1fr; }
 .cfg-section > .cfg-body > .dash-corner-cfg:has(select[data-corner]) { grid-template-columns: 1fr 1fr; }
+.cfg-section > .cfg-body > .dash-corner-cfg > .hint { grid-column: 1 / -1; }   /* Rev948: route corners hint */
 @media (max-width: 560px) {
   /* Rev611: phones - the four corner pickers one per row (they overflowed). */
   .cfg-section > .cfg-body > .dash-corner-cfg:has(select[data-corner]) { grid-template-columns: 1fr; }
-  .cfg-section > .cfg-body { padding: 0 8px 10px; }
+  .cfg-section > .cfg-body { padding: 8px 0 4px 2px; }
 }
 .cfg-section select { max-width: 100%; min-width: 0; }
 /* Rev609: a radio shown as a selection button (Heel | Rudder), same look
@@ -886,8 +943,8 @@ main {
   align-items: center;
   gap: 4px;
   padding: 10px 8px 12px;
-  background: var(--bg-3, #1a2230);
-  border: 1.5px solid var(--border, #4a5a6e);
+  background: var(--bg-3);
+  border: 1.5px solid var(--card-border);
   border-radius: 8px;
   cursor: pointer;
   transition: border-color 120ms ease, background 120ms ease;
@@ -907,7 +964,9 @@ main {
   transform: scale(1.15);
   cursor: pointer;
 }
-.overlay-card:has(input:checked) {
+/* Rev923: only the card's own switch (a direct child) lights it up;
+   radios and check-boxes nested inside a card are options, not its state. */
+.overlay-card:has(> input:checked) {
   border-color: var(--accent, #4dd4ff);
   background: rgba(77, 212, 255, 0.10);
 }
@@ -974,7 +1033,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 
 .dash-cell {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 22px 8px 18px;   /* Rev21: room for absolute label (top) + unit (bottom-right) */
   position: relative;
@@ -1014,7 +1073,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   text-transform: uppercase;
 }
 .dash-cell .value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   /* Rev21: use vw-based clamp with tight ceiling. cqi (container query
      inline size) would be ideal but fallback vw keeps 3-digit values from
      overflowing narrow side tiles. */
@@ -1029,7 +1088,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   white-space: nowrap;
 }
 .dash-cell .sub {
-  font-family: monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-size: clamp(12px, 2.8vw, 18px);
   color: var(--fg);
   font-weight: 600;
@@ -1073,16 +1132,16 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 .row-tack-mode {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
+  gap: 10px;   /* Rev928: a wider grey gap between buttons */
   align-items: stretch;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 .row-tack-mode > * { min-height: 96px; height: 96px; }
 
 .row-nudge-ap {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));   /* Rev928: equal, whatever the label */
+  gap: 10px;
   align-items: stretch;
 }
 .row-nudge-ap > * { min-height: 96px; height: 96px; }
@@ -1105,7 +1164,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   color: #fff;
   font-weight: 700;
   background: var(--bg-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 6px;
   cursor: pointer;
 }
@@ -1139,8 +1198,8 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 .mode-select-modal-backdrop.open { display: flex; }
 .mode-select-modal-backdrop[hidden] { display: none; }
 .mode-select-modal-card {
-  background: var(--bg-2, #0f1620);
-  border: 1px solid var(--border);
+  background: var(--bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
   min-width: 280px;
@@ -1216,7 +1275,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   text-align: left;
   color: var(--accent);
   background: var(--bg-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 6px;
   padding: 10px 32px 10px 12px;
   font-weight: 700;
@@ -1249,7 +1308,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   max-height: 50vh;
   overflow-y: auto;
   background: var(--bg-2, #0f1620);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 10px;
   box-shadow: 0 -12px 28px rgba(0,0,0,0.55);
   z-index: 2;
@@ -1293,7 +1352,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 .tack-btn {
   min-height: 100px;
   background: var(--bg-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   color: var(--fg);
   font-size: 18px;
@@ -1318,7 +1377,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   height: 96px;
   min-height: 96px;
   background: var(--bg-3);
-  border: 2px solid var(--border);
+  border: 2px solid var(--card-border);
   border-radius: var(--radius);
   color: var(--fg-dim);
   cursor: pointer;
@@ -1343,6 +1402,14 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   background: var(--engaged);
   border-color: var(--engaged);
   color: #ffffff;
+}
+/* Rev925 (Carlos): off, the AP button wears the engaged red as a ring, so
+   the eye finds where to press at once; engaged it fills with that red.
+   Offline it greys out with the other pilot controls (grayscale filter). */
+.engage-toggle:not(.engaged) {
+  border-width: 3px;
+  border-color: var(--engaged);
+  color: var(--fg);
 }
 /* Rev56: brief yellow pulse while the AP POST is in flight (Tailscale can
    add 200-800 ms), then a red flash if the retry also failed so the user
@@ -1378,10 +1445,10 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 .steer-btn {
   min-height: 72px;
   background: var(--bg-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   color: var(--fg);
-  font-size: 26px;
+  font-size: 34px;   /* Rev928 (Carlos): the 1 and 10 were small for the button */
   font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
@@ -1394,6 +1461,8 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 /* Rev227/230 (Carlos): "big" nudge (10) more visible than "small" (1). */
 .steer-btn.nudge-big-port .lbl,
 .steer-btn.nudge-big-star .lbl { font-size: 1.25em; font-weight: 900; }
+.steer-btn.nudge-small-port .lbl,
+.steer-btn.nudge-small-star .lbl { font-size: 1.15em; font-weight: 900; }   /* Rev928: the 1 was tiny */
 /* Rev230/233 (Carlos): SVG tack icon fills the button, no max-height
    so both arrow heads (top-right / bottom-left) always render. */
 .tack-svg { width: 100%; height: 100%; display: block; }
@@ -1446,7 +1515,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
        when the view changes. */
     grid-template-rows: minmax(56px, 1fr) minmax(56px, 1fr) minmax(48px, var(--strip-fr, 0.5fr));
     transition: grid-template-rows 250ms ease;
-    gap: 8px;
+    gap: 10px;
     height: 100%;
     max-width: none;
     min-width: 260px;
@@ -1481,7 +1550,9 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
     letter-spacing: clamp(2px, 0.6vw, 4px);
   }
   #tab-control .controls .steer-btn {
-    font-size: clamp(16px, min(2.8vw, 4vh), 26px);
+    font-size: clamp(18px, min(2.6vw, 5vh), 36px);   /* Rev928: was capped at 26 px */
+    white-space: nowrap;   /* "<< 10" on one line */
+    padding: 0 2px;
   }
   #tab-control .controls .swipe-hint { min-height: 48px; }
   #tab-control .controls:has(.swipe-hint.view-chart),
@@ -1532,7 +1603,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 #tab-info .info-list li { margin: 6px 0; }
 #tab-info .info-p { margin: 8px 0; }
 #tab-info code {
-  background: var(--bg-3);
+  background: var(--track);
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 13px;
@@ -1541,7 +1612,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 #tab-info a { color: var(--accent); }
 #tab-info .info-header {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 8px;
   padding: 10px 14px;
   margin: 4px 0 12px;
@@ -1564,7 +1635,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   align-items: center;
   gap: 6px;
   background: var(--accent);
-  color: var(--bg);
+  color: var(--bg-2);
   padding: 8px 14px;
   border: 1px solid var(--accent);
   border-radius: 8px;
@@ -1724,7 +1795,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 
 .rudder-widget {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 10px 12px;
 }
@@ -1733,7 +1804,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
 .rudder-widget .bar {
   position: relative;
   height: 8px;
-  background: var(--bg-3);
+  background: var(--track);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -1745,7 +1816,7 @@ body.nav-hidden .nav-toggle .tri { transform: rotate(180deg); }
   background: var(--accent);
   transform-origin: left center;
 }
-.rudder-widget .value { color: var(--accent); font-family: monospace; font-size: 13px; text-align: right; }
+.rudder-widget .value { color: var(--accent); font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; font-size: 13px; text-align: right; }
 
 /* -------- Tune tab -------- */
 /* Tune tab separator between gains and configuration sliders */
@@ -1783,8 +1854,8 @@ hr.tune-separator {
   gap: 8px;
   padding: 12px;
   /* Rev684 (forum, Moeritsen: low contrast in Tune): white on black. */
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--bg-2);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   margin-bottom: 10px;
 }
@@ -1807,7 +1878,7 @@ hr.tune-separator {
 }
 .gain-row .value {
   text-align: right;
-  font-family: monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   color: var(--accent);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
@@ -1816,7 +1887,7 @@ hr.tune-separator {
 /* Rev45: baseline (previous value at unlock time), shown in orange next
    to the live value so the user always sees the reference point. */
 .gain-row .baseline {
-  font-family: monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   color: #ffa726;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -1887,7 +1958,7 @@ hr.tune-separator {
 .tune-unlock-row {
   padding: 10px 12px;
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   margin: 12px 0;
 }
@@ -1914,7 +1985,7 @@ hr.tune-separator {
   padding: 8px 6px;
   font-size: 13px;
   font-weight: 700;
-  font-family: monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   background: var(--bg-3, #1a2230);
   color: var(--fg, #fff);
   border: 1px solid var(--border);
@@ -1960,7 +2031,7 @@ body.adjusting main #tab-tune .gain-row:not(.active) { opacity: 0.32; transition
   width: 90px;
 }
 
-.progress { flex: 1; height: 8px; background: var(--bg-3); border-radius: 4px; overflow: hidden; }
+.progress { flex: 1; height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
 .progress .bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
 
 button.ghost {
@@ -1975,7 +2046,7 @@ button.ghost {
 button.primary {
   background: var(--accent);
   border: 1px solid var(--accent);
-  color: var(--bg);
+  color: var(--bg-2);
   border-radius: 10px;
   padding: 10px 16px;
   cursor: pointer;
@@ -2028,7 +2099,7 @@ button.primary {
 /* -------- Setup tab -------- */
 .setup-block {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 12px;
   margin-bottom: 12px;
@@ -2079,7 +2150,7 @@ button.primary {
   font-size: 12px;
   color: var(--fg-dim);
   white-space: pre-wrap;
-  background: var(--bg);
+  background: var(--bg-2);
   padding: 8px;
   border-radius: 8px;
   max-height: 200px;
@@ -2106,7 +2177,7 @@ button.primary {
 .scan-hit button {
   background: var(--accent);
   border: none;
-  color: var(--bg);
+  color: var(--bg-2);
   border-radius: 6px;
   padding: 6px 12px;
   cursor: pointer;
@@ -2145,7 +2216,7 @@ footer#ftr a {
 
 @media (min-width: 720px) {
   .heading-block .value.big { font-size: 72px; }
-  .steer-btn { font-size: 26px; }
+  .steer-btn { font-size: 34px; }
 }
 
 /* Rev35 - Regata tab: race timer T1/T2 layout. */
@@ -2296,9 +2367,9 @@ main { touch-action: pan-y; overflow-x: hidden; }
   gap: 10px;
   margin-top: 10px;
   padding: 8px 12px;
-  background: #08111c;      /* Rev65: solid dark base; the rudder track
+  background: #000000;      /* Rev65: solid dark base; the rudder track
                                below paints its own gradient on top. */
-  border: 1px dashed rgba(55,182,255,0.35);
+  border: 1px solid var(--card-border);   /* Rev918: was a blue dashed outline */
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.65);
   font-size: 12px;
@@ -2382,7 +2453,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
 .swipe-hint .rudder-marker .rmk-num {
   /* Rev184 (Carlos): "sube tamalo a marcador, mas grande aun". 18 -> 26 */
   color: #ffcf47;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-weight: 900;
   font-size: 26px;
   line-height: 1;
@@ -2424,7 +2495,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   color: #ffcf47;
   padding: 8px 14px;
   border-radius: 6px;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-weight: 800;
   font-size: 14px;
   cursor: pointer;
@@ -2452,7 +2523,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   text-shadow: 0 0 3px #000, 0 0 6px rgba(0,0,0,0.7);
   z-index: 1;
   pointer-events: none;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   letter-spacing: 0.5px;
 }
 /* Rev186/187/188: centre the end labels on the extreme tick line.
@@ -2492,7 +2563,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   font-weight: 900;
   color: #ffffff;
   text-shadow: 0 0 3px #000, 0 0 6px rgba(0,0,0,0.7);
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 .swipe-hint .rudder-ticks .rl-major { font-size: 15px; }
@@ -2698,7 +2769,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   position: absolute;
   bottom: 0;
   color: #ffffff;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-weight: 900;
   font-size: 33px;   /* Rev748: +3 */
   line-height: 0.72;
@@ -3100,7 +3171,7 @@ main { touch-action: pan-y; overflow-x: hidden; }
   gap: 10px;
   justify-content: flex-start;
   box-shadow: none;
-  background: var(--bg-2);
+  background: var(--bg);   /* Rev919: a window is KIP's grey, its cards black */
 }
 .setup-block[data-fullscreen="1"]:hover { transform: none; box-shadow: none; }
 /* In fullscreen: header row = close-button + title inline. The ORIGINAL
@@ -3654,7 +3725,7 @@ body.setup-fullscreen-active #tabbar {
   color: var(--fg-dim);
 }
 .sq-table td.sq-value {
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   color: var(--fg);
 }
 .sq-status {
@@ -3711,7 +3782,7 @@ body.setup-fullscreen-active #tabbar {
 }
 .stat-card {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 10px;
   padding: 10px 12px;
   display: flex;
@@ -3731,14 +3802,14 @@ body.setup-fullscreen-active #tabbar {
   font-weight: 800;
   color: var(--fg);
   font-variant-numeric: tabular-nums;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
 /* Rev99: Servo Health card (Chart tab, between Trip Stats and HISTORY) */
 .servo-health-card {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 12px;
   display: flex;
@@ -3784,7 +3855,7 @@ body.setup-fullscreen-active #tabbar {
 .sh-progress-bar {
   flex: 1;
   height: 6px;
-  background: var(--bg-3);
+  background: var(--track);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -3818,7 +3889,7 @@ body.setup-fullscreen-active #tabbar {
   font-size: 16px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   color: var(--fg);
 }
 
@@ -3894,7 +3965,7 @@ body.setup-fullscreen-active #tabbar {
 .chart-canvas-wrap {
   position: relative;
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 10px;
   padding: 8px;
   min-height: 240px;
@@ -4067,7 +4138,7 @@ body.setup-fullscreen-active #tabbar {
 
 /* Countdown phase - big number center-stage, subtitle above, cancel below. */
 .aproado-countdown {
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
   font-size: 58px;
   font-weight: 900;
   color: var(--accent);
@@ -4082,7 +4153,7 @@ body.setup-fullscreen-active #tabbar {
   font-variant-numeric: tabular-nums;
   color: var(--fg);
   line-height: 1;
-  font-family: ui-monospace, monospace;
+  font-family: "Roboto", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums;
 }
 .aproado-hud-row {
   display: flex;
@@ -4123,8 +4194,8 @@ body.setup-fullscreen-active #tabbar {
 }
 .tune-fork-backdrop[hidden] { display: none; }
 .tune-fork-backdrop .modal-card {
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  background: var(--bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 20px;
   width: min(420px, 92vw);
@@ -4339,6 +4410,10 @@ body:has(#wiz.open) #pypilot-offline-banner { display: none !important; }
 /* Rev644: tapped away by the sailor; the controls stay disabled. */
 body.pypilot-offline.pypilot-offline-dismissed #pypilot-offline-banner { display: none; }
 #pypilot-offline-banner { cursor: pointer; }
+/* Rev913 (Carlos QA 2026-12-15): in the one-at-a-time layout the AP button
+   sits on the boat, in the middle of the screen, right under this box - a tap
+   to take the pilot off only closed the box. There it goes to the lower third. */
+body.layout-one #pypilot-offline-banner { top: 76%; }
 #pypilot-offline-banner .subtle {
   display: block;
   margin-top: 6px;
@@ -4795,6 +4870,12 @@ body.pypilot-offline.pypilot-offline-dismissed #pypilot-offline-banner { display
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 .freeboard-embed[hidden] { display: none; }
+/* Rev926 (Carlos 2026-12-16, Pi Firefox): no transition on the Freeboard
+   frame. The Pi rule gives every element a 1 ms transition (the property
+   defaults to "all"), so moving the frame over the strip animated its top /
+   left, placeInStrip measured it at its old place and corrected the wrong
+   way: it jumped between two spots twice a second. Id: beats that rule. */
+#freeboard-embed { transition: none !important; }
 /* Rev475: preloaded / closed Freeboard stays laid out at full size (so
    OpenLayers keeps rendering + fetching tiles) but invisible and inert. */
 .freeboard-embed.fb-preload { visibility: hidden; pointer-events: none; }
@@ -4915,7 +4996,7 @@ body.pypilot-offline.pypilot-offline-dismissed #pypilot-offline-banner { display
   padding: 4px 8px;
   border: 1px solid var(--ok);
   border-radius: 6px;
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  background: color-mix(in srgb, var(--bg-2) 55%, transparent);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   color: var(--ok);
@@ -4953,7 +5034,7 @@ body.pi-browser .swipe-hint .rudder-marker .rmk-num {
 /* Lost blur -> denser backgrounds to keep the HUD text readable. */
 body.pi-browser .regata-hud   { background: rgba(0, 20, 32, 0.92); }
 body.pi-browser .aproado-hud  { background: rgba(11, 15, 20, 0.92); }
-body.pi-browser .tide-cur-box { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+body.pi-browser .tide-cur-box { background: color-mix(in srgb, var(--bg-2) 88%, transparent); }
 
 /* Rev526: black box list (class, not inline, so the Setup tile hides it)
    and the incident chart. */
@@ -5036,6 +5117,7 @@ body.pi-browser .tide-cur-box { background: color-mix(in srgb, var(--bg) 88%, tr
 #tab-info .info-actions > a > button { width: 100%; }
 #tab-info .info-actions button.ghost, #tab-info .info-actions button.primary {
   min-height: 48px; padding: 10px 16px; border-radius: 8px;
+  border-color: var(--card-border);   /* Rev918: black on the grey page, no outline (as on KIP) */
   font-size: 16px; font-weight: 600; line-height: 1.2; margin: 0; width: 100%;
 }
 
@@ -5151,7 +5233,7 @@ body.helm-watch-only #tab-setup .setup-block.setup-locked { opacity: 0.45; point
 .boot-splash {
   position: fixed; inset: 0; z-index: 10000;
   /* 70 % dark: the visor shows through. */
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  background: color-mix(in srgb, var(--bg-2) 70%, transparent);
   display: flex; align-items: center; justify-content: center;
   padding: 16px; opacity: 1; cursor: pointer;
 }
@@ -5443,6 +5525,7 @@ nav#tabbar { padding-right: 38px; }
 #tab-control { position: relative; }
 #rose-ap-btn { display: none; cursor: pointer; }
 body.layout-one #rose-ap-btn { display: inline; }
+#rose-ap-btn:not(.engaged) rect { stroke: var(--engaged); stroke-width: 2; }   /* Rev925: same red ring */
 #rose-ap-btn.engaged rect { fill: #e74c3c; stroke: #ff8a80; }
 .layout-dots { display: none; }
 body.layout-one #tab-control .layout-dots {
@@ -5711,6 +5794,14 @@ div.smart-fn-name { padding: 2px 0; }
    (Smart Pilot, language, tap sound, backup destination were the browser's
    white box). :where() keeps it at zero specificity, so every select that
    already has its own rule (corners, alarms, tune, mode) keeps it. */
+/* Rev919 (Carlos: "en ventanas de configuración seguimos teniendo la
+   línea fina de los bordes"; also the logbook): every window - pop-ups
+   and a Setup card opened full screen - is KIP's grey with black cards
+   and no outline on the cards and rows. Fields, drop-downs and buttons
+   keep their line, so none can vanish when it sits on a black card.
+   State colours (checked, active, danger) are their own and untouched. */
+:is(.popup-box, .setup-block[data-fullscreen="1"]) { --border: var(--card-border); }
+:is(.popup-box, .setup-block[data-fullscreen="1"]) :is(select, input, textarea, button) { --border: var(--line); }
 :where(.setup-block, body > .setup-block, #dash-help-pop) :where(select) {
   min-height: 40px;
   padding: 0 10px;
@@ -5724,3 +5815,10 @@ div.smart-fn-name { padding: 2px 0; }
   color-scheme: dark;
 }
 :where(.setup-block, body > .setup-block, #dash-help-pop) :where(select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Rev919 (Carlos: "las letras de la flecha bailan"): text that turns with
+   the rose or a wind arrow is drawn without pixel hinting, so it rotates
+   smoothly instead of jumping a pixel at a time. */
+#rose-card text,
+#rose-piece-awa text,
+#rose-piece-twa text { text-rendering: geometricPrecision; }

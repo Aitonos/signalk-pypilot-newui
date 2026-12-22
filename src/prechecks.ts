@@ -43,6 +43,13 @@ export interface PrecheckInputs {
   disconnectedSinceMs: number | null;
   hasAutopilotProvider: boolean;          // SK AP provider registered
   autopilotId: string | null;
+  /** Rev924 (GitHub #11): why we could not register as the Signal K
+   *  autopilot. "skTooOld": the server has no Autopilot API (before 2.13.0);
+   *  "failed": registering threw (message in apRegisterError). */
+  apRegisterProblem?: "skTooOld" | "failed" | null;
+  apRegisterError?: string | null;
+  /** Rev924: Signal K server version, for the "too old" message. */
+  skVersion?: string | null;
   sample: Sample | null;
   quality: QualitySnapshot | null;
   servoHealth: ServoHealthSnapshot | null;
@@ -124,6 +131,27 @@ export function runPrechecks(inputs: PrecheckInputs): PrecheckSnapshot {
       status: "pass",
       detail: `External provider '${inputs.autopilotId}' active.`,
       code: "external", params: { id: inputs.autopilotId },
+    });
+  } else if (inputs.apRegisterProblem === "skTooOld") {
+    // Rev924 (GitHub #11): the Autopilot API arrived in Signal K 2.13.0.
+    const ver = inputs.skVersion || "?";
+    items.push({
+      id: "ap-provider",
+      label: "SK Autopilot provider",
+      status: "fail",
+      detail: `Signal K ${ver} has no Autopilot API: it needs 2.13.0 or later.`,
+      hint: "Update Signal K server (Admin UI, Appstore). Until then the AP button cannot steer.",
+      code: "tooOld", hintCode: "tooOld", params: { ver },
+    });
+  } else if (inputs.apRegisterProblem === "failed") {
+    const err = (inputs.apRegisterError || "?").slice(0, 160);
+    items.push({
+      id: "ap-provider",
+      label: "SK Autopilot provider",
+      status: "fail",
+      detail: `Registering the autopilot with Signal K failed: ${err}`,
+      hint: "Turn PyPilot New-UI off and on in the Signal K admin. If it fails again, look for [absorb] in the Signal K log.",
+      code: "failed", hintCode: "failed", params: { err },
     });
   } else {
     items.push({

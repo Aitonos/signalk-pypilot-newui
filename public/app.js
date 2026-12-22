@@ -381,6 +381,10 @@
       "pc.ap-provider.ok": "Registered as '{id}'.",
       "pc.ap-provider.external": "External provider '{id}' active.",
       "pc.ap-provider.none": "No autopilot registered on this Signal K server.",
+      "pc.ap-provider.tooOld": "Signal K {ver} has no Autopilot API: it needs 2.13.0 or later.",
+      "pc.ap-provider.hint.tooOld": "Update Signal K server (Admin UI, Appstore). Until then the AP button cannot steer.",
+      "pc.ap-provider.failed": "Registering the autopilot with Signal K failed: {err}",
+      "pc.ap-provider.hint.failed": "Turn PyPilot New-UI off and on in the Signal K admin. If it fails again, look for [absorb] in the Signal K log.",
       "pc.ap-provider.hint": "Turn on 'absorb provider' in Setup > pypilot connection, or enable pypilot-autopilot-provider.",
       "pc.ap-provider.both": "pypilot-autopilot-provider is also active ('{id}').",
       "pc.ap-provider.hint.both": "Leave only one: disable pypilot-autopilot-provider in the Signal K admin, or turn 'absorb provider' off in Setup > pypilot connection.",
@@ -1519,10 +1523,20 @@
       "dash.corner.bl": "Bottom left",
       "dash.corner.br": "Bottom right",
       "dash.corner.chip": "Bottom centre",
+      "dash.corner.route.title": "WITH A ROUTE ACTIVE",
+      "dash.corner.route.hint": "While a route or a waypoint is active, a corner can show route data instead; without a route it goes back to its own data. Saved on this device.",
+      "dash.corner.route.same": "Same as without a route",
+      "dash.route.f.rWpt": "WPT · next waypoint",
+      "dash.route.f.rDtw": "DTW · distance to it",
+      "dash.route.f.rBtw": "BTW · bearing to it",
+      "dash.route.f.rXte": "XTE · off the track",
+      "dash.route.f.rTtg": "TTG · time to get there",
+      "route.c.steerL": "steer to port",
+      "route.c.steerR": "steer to starboard",
       "dash.corner.empty": "(empty)",
       "dash.wind.arrows": "WIND ARROWS",
-      "dash.wind.awa": "AWA (apparent, amber)",
-      "dash.wind.twa": "TWA (true, magenta)",
+      "dash.wind.awa": "AWA (apparent, orange)",
+      "dash.wind.twa": "TWA (true, yellow)",
       "dash.overlays.title": "ROSE OVERLAYS",
       "dash.overlays.hint": "Toggle what floats on the compass rose. Each card lists what data it needs to render.",
       "dash.overlay.ais.title":  "AIS collision alarm",
@@ -1693,13 +1707,17 @@
       "ais.silenced.unsilence":  "Unsilence",
       "dash.overlay.ais.silenced": "Silenced…",
       "dash.overlay.awa.title": "A · Apparent wind",
-      "dash.overlay.awa.needs": "Amber arrow · needs a wind sensor.",
+      "dash.overlay.awa.needs": "Orange arrow · needs a wind sensor.",
       "dash.overlay.twa.title": "T · True wind",
-      "dash.overlay.twa.needs": "Teal arrow · needs a wind sensor + SOG.",
+      "dash.overlay.twa.needs": "Yellow arrow · needs a wind sensor + SOG.",
       "dash.overlay.cog.title": "Course over ground",
       "dash.overlay.cog.needs": "Only shows when SOG > 0.15 kn (boat moving).",
       "dash.overlay.current.title": "Current vector",
       "dash.overlay.current.needs": "Only shows when the log (SOW) is publishing and current > 0.2 kn.",
+      "dash.overlay.laylines.title": "Laylines",
+      "dash.overlay.laylines.needs": "Close-hauled lines at the apparent wind ± the angle below; the red / green fan shows how much the wind shifted over the chosen seconds. Needs a wind sensor.",
+      "dash.overlay.laylines.angle": "Close-hauled angle",
+      "dash.overlay.laylines.window": "Wind-shift window",
       "dash.polar.title": "POLAR PERFORMANCE",
       "dash.polar.hint": "Enable the ones you want available in the corner selectors. Requires the signalk-polar-performance-plugin.",
       "dash.custom.title": "CUSTOM SK PATH",
@@ -1714,6 +1732,12 @@
       "dash.helmChart.hint":  "Double tap the panel to switch view. Long press opens these settings; a finger on the chart shows the values of that moment.",
       "helmChart.polar":      "Polar max speed",
       "dash.helmViews.title": "Double tap cycles through:",
+      "dash.corner.title": "DATA IN EACH CORNER",
+      "dash.helmViews.sub": "DOUBLE TAP",
+      "dash.presets.sub": "SAVE AND LOAD",
+      "dash.helmChart.window": "Time shown:",
+      "dash.helmChart.data": "Data shown:",
+      "dash.screen.sub": "OPTIONS",
       "dash.helmViews.bar":   "Heel / rudder bar",
       "dash.helmViews.chart": "Chart",
       "dash.layout.title": "LAYOUT",
@@ -1939,6 +1963,7 @@
       "alert.configApplied": "Config saved. Plugin restarting.",
       "alert.configFail": "Config failed. Sign in to Signal K admin first.",
       "alert.absorb.on": "Enabled the AutopilotProvider. IMPORTANT: go to SK Admin and DISABLE the 'pypilot-autopilot-provider' plugin so they do not fight.",
+      "alert.absorb.onAlone": "Enabled the AutopilotProvider: Signal K autopilot apps now reach pypilot through this plugin.",
       "alert.absorb.off": "Disabled the AutopilotProvider. Re-enable 'pypilot-autopilot-provider' in SK Admin if you want other SK autopilot clients to keep working.",
       "alert.hostRequired": "Host required",
       "alert.nudgeSaved": "Saved. Nudge values updated.",
@@ -2348,6 +2373,10 @@
       "pc.ap-provider.ok": "Registrado como '{id}'.",
       "pc.ap-provider.external": "Proveedor externo '{id}' activo.",
       "pc.ap-provider.none": "No hay ningún piloto registrado en este servidor Signal K.",
+      "pc.ap-provider.tooOld": "Signal K {ver} no tiene la API de pilotos: hace falta la 2.13.0 o posterior.",
+      "pc.ap-provider.hint.tooOld": "Actualiza Signal K server (admin de Signal K, Appstore). Hasta entonces el botón AP no puede gobernar.",
+      "pc.ap-provider.failed": "No se pudo registrar el piloto en Signal K: {err}",
+      "pc.ap-provider.hint.failed": "Apaga y enciende PyPilot New-UI en el admin de Signal K. Si vuelve a fallar, busca [absorb] en el registro de Signal K.",
       "pc.ap-provider.hint": "Activa 'absorber proveedor' en Setup > Conexión pypilot, o activa pypilot-autopilot-provider.",
       "pc.ap-provider.both": "pypilot-autopilot-provider también está activo ('{id}').",
       "pc.ap-provider.hint.both": "Deja solo uno: desactiva pypilot-autopilot-provider en el admin de Signal K, o apaga 'absorber proveedor' en Setup > Conexión pypilot.",
@@ -3486,10 +3515,20 @@
       "dash.corner.bl": "Abajo izquierda",
       "dash.corner.br": "Abajo derecha",
       "dash.corner.chip": "Abajo centro",
+      "dash.corner.route.title": "CON UNA RUTA ACTIVA",
+      "dash.corner.route.hint": "Mientras haya una ruta o un waypoint activo, una esquina puede mostrar datos de la ruta; sin ruta vuelve a su dato. Se guarda en este dispositivo.",
+      "dash.corner.route.same": "Igual que sin ruta",
+      "dash.route.f.rWpt": "WPT · siguiente waypoint",
+      "dash.route.f.rDtw": "DTW · distancia hasta él",
+      "dash.route.f.rBtw": "BTW · rumbo hasta él",
+      "dash.route.f.rXte": "XTE · separación de la derrota",
+      "dash.route.f.rTtg": "TTG · tiempo para llegar",
+      "route.c.steerL": "corrige a babor",
+      "route.c.steerR": "corrige a estribor",
       "dash.corner.empty": "(vacío)",
       "dash.wind.arrows": "FLECHAS DE VIENTO",
-      "dash.wind.awa": "AWA (aparente, amber)",
-      "dash.wind.twa": "TWA (real, magenta)",
+      "dash.wind.awa": "AWA (aparente, naranja)",
+      "dash.wind.twa": "TWA (real, amarillo)",
       "dash.overlays.title": "CAPAS SOBRE LA ROSA",
       "dash.overlays.hint": "Activa las que quieras ver sobre la rosa. Cada tarjeta indica qué datos necesita.",
       "dash.overlay.ais.title":  "Alarma de colisión AIS",
@@ -3660,13 +3699,17 @@
       "ais.silenced.unsilence":  "Reactivar",
       "dash.overlay.ais.silenced": "Silenciadas…",
       "dash.overlay.awa.title": "A · Viento aparente",
-      "dash.overlay.awa.needs": "Flecha amarilla · necesita sensor de viento.",
+      "dash.overlay.awa.needs": "Flecha naranja · necesita sensor de viento.",
       "dash.overlay.twa.title": "T · Viento real",
-      "dash.overlay.twa.needs": "Flecha verde · necesita sensor de viento + SOG.",
+      "dash.overlay.twa.needs": "Flecha amarilla · necesita sensor de viento + SOG.",
       "dash.overlay.cog.title": "Rumbo real (COG)",
       "dash.overlay.cog.needs": "Solo se ve si SOG > 0,15 nudos (barco en movimiento).",
       "dash.overlay.current.title": "Vector corriente",
       "dash.overlay.current.needs": "Solo se ve si la corredera (SOW) publica y la corriente supera 0,2 nudos.",
+      "dash.overlay.laylines.title": "Laylines",
+      "dash.overlay.laylines.needs": "Líneas de ceñida al viento aparente ± el ángulo de abajo; el abanico rojo / verde muestra cuánto ha rolado el viento en los segundos elegidos. Necesitan sensor de viento.",
+      "dash.overlay.laylines.angle": "Ángulo de ceñida",
+      "dash.overlay.laylines.window": "Ventana de rolada",
       "dash.polar.title": "DATOS DE POLARES",
       "dash.polar.hint": "Activa las que quieras que aparezcan en los selectores de esquinas. Requiere el plugin signalk-polar-performance-plugin.",
       "dash.custom.title": "SK PATH PERSONALIZADO",
@@ -3681,6 +3724,12 @@
       "dash.helmChart.hint":  "Doble toque en el panel para cambiar de vista. Pulsación larga abre estos ajustes; con el dedo sobre la gráfica ves los valores de ese momento.",
       "helmChart.polar":      "Polar vel. máx.",
       "dash.helmViews.title": "El doble toque alterna entre:",
+      "dash.corner.title": "DATO EN CADA ESQUINA",
+      "dash.helmViews.sub": "DOBLE TOQUE",
+      "dash.helmChart.window": "Tiempo a mostrar:",
+      "dash.helmChart.data": "Datos a mostrar:",
+      "dash.presets.sub": "GUARDAR Y CARGAR",
+      "dash.screen.sub": "OPCIONES",
       "dash.helmViews.bar":   "Barra de escora / timón",
       "dash.helmViews.chart": "Gráfica",
       "dash.layout.title": "DISTRIBUCIÓN",
@@ -3906,6 +3955,7 @@
       "alert.configApplied": "Config guardada. Plugin reiniciando.",
       "alert.configFail": "Config fallo. Inicia sesión como admin en Signal K primero.",
       "alert.absorb.on": "Habilitado el AutopilotProvider. IMPORTANTE: ve a SK Admin y DESACTIVA el plugin 'pypilot-autopilot-provider' para que no se peleen.",
+      "alert.absorb.onAlone": "Habilitado el AutopilotProvider: las apps de autopiloto de Signal K llegan ahora a pypilot a través de este plugin.",
       "alert.absorb.off": "Deshabilitado el AutopilotProvider. Vuelve a activar 'pypilot-autopilot-provider' en SK Admin si quieres que los clientes SK externos sigan funcionando.",
       "alert.hostRequired": "Falta host",
       "alert.nudgeSaved": "Guardado. Valores de nudge actualizados.",
@@ -4500,6 +4550,10 @@
       "pc.ap-provider.ok": "Registriert als '{id}'.",
       "pc.ap-provider.external": "Externer Anbieter '{id}' aktiv.",
       "pc.ap-provider.none": "Kein Autopilot auf diesem Signal-K-Server registriert.",
+      "pc.ap-provider.tooOld": "Signal K {ver} hat keine Autopilot-API: nötig ist 2.13.0 oder neuer.",
+      "pc.ap-provider.hint.tooOld": "Signal K Server aktualisieren (Signal-K-Admin, Appstore). Bis dahin kann die AP-Taste nicht steuern.",
+      "pc.ap-provider.failed": "Der Autopilot ließ sich nicht bei Signal K anmelden: {err}",
+      "pc.ap-provider.hint.failed": "PyPilot New-UI im Signal-K-Admin aus- und wieder einschalten. Schlägt es erneut fehl, im Signal-K-Log nach [absorb] suchen.",
       "pc.ap-provider.hint": "'Anbieter übernehmen' in Setup > pypilot-Verbindung einschalten oder pypilot-autopilot-provider aktivieren.",
       "pc.ap-provider.both": "pypilot-autopilot-provider ist ebenfalls aktiv ('{id}').",
       "pc.ap-provider.hint.both": "Nur einen behalten: pypilot-autopilot-provider im Signal-K-Admin deaktivieren oder 'Anbieter übernehmen' in Setup > pypilot-Verbindung ausschalten.",
@@ -5448,10 +5502,20 @@
       "dash.corner.bl": "Unten links",
       "dash.corner.br": "Unten rechts",
       "dash.corner.chip": "Unten Mitte",
+      "dash.corner.route.title": "MIT AKTIVER ROUTE",
+      "dash.corner.route.hint": "Solange eine Route oder ein Wegpunkt aktiv ist, kann eine Ecke Routendaten zeigen; ohne Route zeigt sie wieder ihren eigenen Wert. Wird auf diesem Gerät gespeichert.",
+      "dash.corner.route.same": "Wie ohne Route",
+      "dash.route.f.rWpt": "WPT · nächster Wegpunkt",
+      "dash.route.f.rDtw": "DTW · Distanz dorthin",
+      "dash.route.f.rBtw": "BTW · Peilung dorthin",
+      "dash.route.f.rXte": "XTE · Ablage vom Kurs",
+      "dash.route.f.rTtg": "TTG · Zeit bis dorthin",
+      "route.c.steerL": "nach Backbord",
+      "route.c.steerR": "nach Steuerbord",
       "dash.corner.empty": "(leer)",
       "dash.wind.arrows": "WINDPFEILE",
-      "dash.wind.awa": "AWA (scheinbar, gelb)",
-      "dash.wind.twa": "TWA (wahr, magenta)",
+      "dash.wind.awa": "AWA (scheinbar, orange)",
+      "dash.wind.twa": "TWA (wahr, gelb)",
       "dash.overlays.title": "EINBLENDUNGEN DER ROSE",
       "dash.overlays.hint": "Was auf der Kompassrose eingeblendet wird. Jede Karte zeigt, welche Daten sie braucht.",
       "dash.overlay.ais.title": "AIS-Kollisionsalarm",
@@ -5622,13 +5686,17 @@
       "ais.silenced.unsilence": "Wieder hörbar",
       "dash.overlay.ais.silenced": "Stumm…",
       "dash.overlay.awa.title": "A · Scheinbarer Wind",
-      "dash.overlay.awa.needs": "Gelber Pfeil · braucht einen Windsensor.",
+      "dash.overlay.awa.needs": "Oranger Pfeil · braucht einen Windsensor.",
       "dash.overlay.twa.title": "T · Wahrer Wind",
-      "dash.overlay.twa.needs": "Grüner Pfeil · braucht Windsensor + SOG.",
+      "dash.overlay.twa.needs": "Gelber Pfeil · braucht Windsensor + SOG.",
       "dash.overlay.cog.title": "Kurs über Grund",
       "dash.overlay.cog.needs": "Nur sichtbar bei SOG > 0,15 kn (Boot in Fahrt).",
       "dash.overlay.current.title": "Stromvektor",
       "dash.overlay.current.needs": "Nur sichtbar, wenn die Logge (Fahrt durchs Wasser) sendet und der Strom > 0,2 kn ist.",
+      "dash.overlay.laylines.title": "Laylines",
+      "dash.overlay.laylines.needs": "Am-Wind-Linien bei scheinbarem Wind ± dem Winkel unten; der rote / grüne Fächer zeigt, wie stark der Wind in den gewählten Sekunden gedreht hat. Benötigen einen Windgeber.",
+      "dash.overlay.laylines.angle": "Am-Wind-Winkel",
+      "dash.overlay.laylines.window": "Zeitfenster der Winddrehung",
       "dash.polar.title": "POLAR-LEISTUNG",
       "dash.polar.hint": "Aktiviere die Werte, die in der Eckenauswahl erscheinen sollen. Braucht das signalk-polar-performance-plugin.",
       "dash.custom.title": "EIGENER SK-PFAD",
@@ -5643,6 +5711,12 @@
       "dash.helmChart.hint": "Doppeltipp auf das Panel wechselt die Ansicht. Langer Druck öffnet diese Einstellungen; ein Finger auf der Grafik zeigt die Werte dieses Moments.",
       "helmChart.polar": "Polar-Höchstfahrt",
       "dash.helmViews.title": "Doppeltipp wechselt zwischen:",
+      "dash.corner.title": "DATEN JE ECKE",
+      "dash.helmViews.sub": "DOPPELTIPPEN",
+      "dash.helmChart.window": "Angezeigter Zeitraum:",
+      "dash.helmChart.data": "Angezeigte Daten:",
+      "dash.presets.sub": "SPEICHERN UND LADEN",
+      "dash.screen.sub": "OPTIONEN",
       "dash.helmViews.bar": "Krängungs- / Ruderleiste",
       "dash.helmViews.chart": "Grafik",
       "dash.layout.title": "ANORDNUNG",
@@ -5853,6 +5927,7 @@
       "alert.configApplied": "Konfiguration gespeichert. Plugin startet neu.",
       "alert.configFail": "Konfiguration fehlgeschlagen. Zuerst im Signal-K-Admin anmelden.",
       "alert.absorb.on": "AutopilotProvider aktiviert. WICHTIG: in SK Admin das Plugin 'pypilot-autopilot-provider' DEAKTIVIEREN, damit sie sich nicht streiten.",
+      "alert.absorb.onAlone": "AutopilotProvider aktiviert: Signal-K-Autopilot-Apps erreichen pypilot jetzt über dieses Plugin.",
       "alert.absorb.off": "AutopilotProvider deaktiviert. 'pypilot-autopilot-provider' in SK Admin wieder aktivieren, wenn andere SK-Autopilot-Apps weiter funktionieren sollen.",
       "alert.hostRequired": "Host erforderlich",
       "alert.nudgeSaved": "Gespeichert. Korrekturwerte aktualisiert.",
@@ -6435,6 +6510,10 @@
       "pc.ap-provider.ok": "Enregistré comme '{id}'.",
       "pc.ap-provider.external": "Fournisseur externe '{id}' actif.",
       "pc.ap-provider.none": "Aucun pilote enregistré sur ce serveur Signal K.",
+      "pc.ap-provider.tooOld": "Signal K {ver} n'a pas l'API pilote : il faut la 2.13.0 ou plus récente.",
+      "pc.ap-provider.hint.tooOld": "Mettez à jour Signal K server (admin Signal K, Appstore). D'ici là, le bouton AP ne peut pas barrer.",
+      "pc.ap-provider.failed": "L'enregistrement du pilote auprès de Signal K a échoué : {err}",
+      "pc.ap-provider.hint.failed": "Désactivez puis réactivez PyPilot New-UI dans l'admin Signal K. Si l'échec se répète, cherchez [absorb] dans le journal de Signal K.",
       "pc.ap-provider.hint": "Activez 'absorber le fournisseur' dans Setup > Connexion pypilot, ou activez pypilot-autopilot-provider.",
       "pc.ap-provider.both": "pypilot-autopilot-provider est aussi actif ('{id}').",
       "pc.ap-provider.hint.both": "N'en garder qu'un : désactivez pypilot-autopilot-provider dans l'admin Signal K, ou coupez 'absorber le fournisseur' dans Setup > Connexion pypilot.",
@@ -7383,10 +7462,20 @@
       "dash.corner.bl": "Bas gauche",
       "dash.corner.br": "Bas droite",
       "dash.corner.chip": "Bas centre",
+      "dash.corner.route.title": "AVEC UNE ROUTE ACTIVE",
+      "dash.corner.route.hint": "Tant qu'une route ou un waypoint est actif, un coin peut afficher les données de route ; sans route il revient à sa donnée. Enregistré sur cet appareil.",
+      "dash.corner.route.same": "Comme sans route",
+      "dash.route.f.rWpt": "WPT · prochain waypoint",
+      "dash.route.f.rDtw": "DTW · distance jusqu'à lui",
+      "dash.route.f.rBtw": "BTW · relèvement vers lui",
+      "dash.route.f.rXte": "XTE · écart de route",
+      "dash.route.f.rTtg": "TTG · temps pour y arriver",
+      "route.c.steerL": "corriger à bâbord",
+      "route.c.steerR": "corriger à tribord",
       "dash.corner.empty": "(vide)",
       "dash.wind.arrows": "FLÈCHES DE VENT",
-      "dash.wind.awa": "AWA (apparent, ambre)",
-      "dash.wind.twa": "TWA (réel, magenta)",
+      "dash.wind.awa": "AWA (apparent, orange)",
+      "dash.wind.twa": "TWA (réel, jaune)",
       "dash.overlays.title": "SUPERPOSITIONS DE LA ROSE",
       "dash.overlays.hint": "Choisissez ce qui s'affiche sur la rose. Chaque carte indique les données nécessaires.",
       "dash.overlay.ais.title": "Alarme de collision AIS",
@@ -7557,13 +7646,17 @@
       "ais.silenced.unsilence": "Réactiver",
       "dash.overlay.ais.silenced": "En sourdine…",
       "dash.overlay.awa.title": "A · Vent apparent",
-      "dash.overlay.awa.needs": "Flèche jaune · nécessite un capteur de vent.",
+      "dash.overlay.awa.needs": "Flèche orange · nécessite un capteur de vent.",
       "dash.overlay.twa.title": "T · Vent réel",
-      "dash.overlay.twa.needs": "Flèche verte · nécessite capteur de vent + SOG.",
+      "dash.overlay.twa.needs": "Flèche jaune · nécessite capteur de vent + SOG.",
       "dash.overlay.cog.title": "Route fond",
       "dash.overlay.cog.needs": "Visible seulement si SOG > 0,15 nd (bateau en route).",
       "dash.overlay.current.title": "Vecteur de courant",
       "dash.overlay.current.needs": "Visible seulement si le loch (vitesse surface) émet et que le courant est > 0,2 nd.",
+      "dash.overlay.laylines.title": "Laylines",
+      "dash.overlay.laylines.needs": "Lignes de près au vent apparent ± l'angle ci-dessous ; l'éventail rouge / vert montre de combien le vent a tourné pendant les secondes choisies. Nécessitent un capteur de vent.",
+      "dash.overlay.laylines.angle": "Angle de près",
+      "dash.overlay.laylines.window": "Fenêtre de bascule du vent",
       "dash.polar.title": "PERFORMANCE POLAIRE",
       "dash.polar.hint": "Activez les valeurs à proposer dans le choix des coins. Nécessite signalk-polar-performance-plugin.",
       "dash.custom.title": "CHEMIN SK PERSONNALISÉ",
@@ -7578,6 +7671,12 @@
       "dash.helmChart.hint": "Un double tap sur le panneau change de vue. Un appui long ouvre ces réglages ; un doigt sur le graphique affiche les valeurs de cet instant.",
       "helmChart.polar": "Vitesse polaire max",
       "dash.helmViews.title": "Le double tap alterne entre :",
+      "dash.corner.title": "DONNÉE PAR COIN",
+      "dash.helmViews.sub": "DOUBLE TAP",
+      "dash.presets.sub": "ENREGISTRER ET CHARGER",
+      "dash.helmChart.window": "Durée affichée :",
+      "dash.helmChart.data": "Données affichées :",
+      "dash.screen.sub": "OPTIONS",
       "dash.helmViews.bar": "Barre de gîte / barre",
       "dash.helmViews.chart": "Graphique",
       "dash.layout.title": "DISPOSITION",
@@ -7788,6 +7887,7 @@
       "alert.configApplied": "Configuration enregistrée. Le plugin redémarre.",
       "alert.configFail": "Échec de la configuration. Connectez-vous d'abord à l'admin Signal K.",
       "alert.absorb.on": "AutopilotProvider activé. IMPORTANT : DÉSACTIVEZ le plugin 'pypilot-autopilot-provider' dans SK Admin pour éviter qu'ils se disputent.",
+      "alert.absorb.onAlone": "AutopilotProvider activé : les apps pilote Signal K passent désormais par ce plugin pour piloter pypilot.",
       "alert.absorb.off": "AutopilotProvider désactivé. Réactivez 'pypilot-autopilot-provider' dans SK Admin si d'autres apps pilote SK doivent continuer à fonctionner.",
       "alert.hostRequired": "Hôte requis",
       "alert.nudgeSaved": "Enregistré. Valeurs de correction mises à jour.",
@@ -8119,6 +8219,14 @@
     const n = ((pieceDeg % 360) + 360) % 360;
     return (n >= 91 && n <= 270) ? 180 : 0;
   }
+  // Rev917 (Carlos, "queda muy apretado"): the A / T letters turn about
+  // the centre of the capital, not its baseline, and sit on the widest
+  // spot of each arrow (the centre of the circle inscribed in it). The
+  // baseline is explicit (centre + half a Roboto capital, 0.711 em), so
+  // no browser's idea of "middle" can shift the letter when it flips.
+  // Functions, not consts: hoisted, so no render can reach them too early.
+  function _pieceLabelCy(k) { return k === "twa" ? -62 : -43; }
+  function _pieceLabelHalfCap() { return 12 * 0.711 / 2; }   // font-size 12
 
   // ---- helpers ----
   const $ = (sel) => document.querySelector(sel);
@@ -8182,11 +8290,14 @@
       const tackState = state.pypilotValues?.["ap.tack.state"];
       const tackBusy = !!(state.virtualTack && state.virtualTack.active)
         || (tackState != null && tackState !== "" && tackState !== "none");
-      if (mine && j.revision && j.revision !== mine && done !== j.revision && !tackBusy) {
-        try { sessionStorage.setItem("pypilot-newui.reloadedFor", j.revision); } catch { /* silent */ }
-        console.info(`[visor] plugin ${j.revision}, this page ${mine}: reloading`);
+      // Rev930: the page's revision on disk (frontRevision) moves with a
+      // front-only deploy too; older servers send only revision.
+      const want = j.frontRevision || j.revision;
+      if (mine && want && want !== mine && done !== want && !tackBusy) {
+        try { sessionStorage.setItem("pypilot-newui.reloadedFor", want); } catch { /* silent */ }
+        console.info(`[visor] page on the server ${want}, this page ${mine}: reloading`);
         const u = new URL(location.href);
-        u.searchParams.set("v", j.revision);
+        u.searchParams.set("v", want);
         location.replace(u.toString());
         return;
       }
@@ -9021,6 +9132,7 @@
         // Rev545: route follower status + spoken events.
         state.route = (value && typeof value === "object") ? value : null;
         try { _routeOnUpdate(); } catch { /* silent */ }
+        try { _dashRenderCorners(); } catch { /* silent */ }   // Rev948: route corners
         break;
       }
       case "steering.autopilot.maneuverIds": {
@@ -9407,7 +9519,7 @@
         }
         break;
       case "environment.wind.angleApparent": {
-        state.windAngle = numericOrNull(value); _stateTs.windAngle = Date.now();
+        state.windAngle = numericOrNull(value); _stateTs.windAngle = Date.now(); try { _laylineAddSample(state.windAngle); } catch { /* before init */ }   // Rev916
         // Rev559 (Carlos 2026-10-28): "las flechas deben ser muy fieles" -
         // the Rev414 render EMA (alpha 0.13 per sample) made the A piece
         // trail the raw T piece by seconds. Both pieces now draw the raw
@@ -9694,7 +9806,55 @@
     perfGybeAng:  { label: "GYBE",   read: () => state.gybeAngle  == null ? "---" : Math.round(state.gybeAngle * RAD2DEG) + "°" },
     perfGybeVmg:  { label: "GYBE VMG",read: () => state.gybeVmg   == null ? "---" : (state.gybeVmg * 1.94384).toFixed(1) + " kn" },
     waterTemp:    { label: "WATER",  read: () => state.waterTempK == null ? "---" : (state.waterTempK - 273.15).toFixed(1) + " °C" },
+    // Rev948 (Carlos, Peter in GitHub #11): route data for the corners, from
+    // the plugin's own route status (steering.autopilot.route). Display only.
+    rWpt: { label: "WPT", read: () => {
+      const r = _routeOn(); if (!r) return "---";
+      const n = String(r.name || "WP");
+      const of = (typeof r.index === "number" && typeof r.total === "number" && r.total > 0) ? `${r.index + 1}/${r.total}` : "";
+      return { value: n.length > 10 ? n.slice(0, 9) + "…" : n, sub: of };
+    } },
+    rDtw: { label: "DTW", read: () => {
+      const r = _routeOn(); if (!r || typeof r.distanceM !== "number") return "---";
+      const nm = r.distanceM / 1852;
+      return (nm < 10 ? nm.toFixed(2) : nm.toFixed(1)) + " nm";
+    } },
+    rBtw: { label: "BTW", read: () => {
+      const r = _routeOn(); if (!r || typeof r.bearingToWpDeg !== "number") return "---";
+      return ((Math.round(r.bearingToWpDeg) % 360) + 360) % 360 + "°";
+    } },
+    rXte: { label: "XTE", read: () => {
+      const r = _routeOn(); if (!r || typeof r.xteM !== "number") return "---";
+      const a = Math.abs(r.xteM);
+      const v = a < 1000 ? Math.round(a) + " m" : (a / 1852).toFixed(2) + " nm";
+      if (a < 1) return v;
+      // xteM > 0: the boat is right of the track, so the way back is to port.
+      return { value: v, sub: t(r.xteM > 0 ? "route.c.steerL" : "route.c.steerR") };
+    } },
+    rTtg: { label: "TTG", read: () => {
+      const r = _routeOn();
+      if (!r || typeof r.distanceM !== "number" || typeof r.bearingToWpDeg !== "number" || state.sog == null || state.cog == null) return "---";
+      // Speed made good towards the waypoint (SOG along its bearing).
+      const vmg = state.sog * Math.cos(state.cog - r.bearingToWpDeg / RAD2DEG);
+      if (!(vmg > 0.1)) return "---";
+      const min = Math.round(r.distanceM / vmg / 60);
+      if (min > 99 * 60) return "---";
+      return min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}`;
+    } },
   };
+  function _routeOn() { const r = state.route; return (r && r.active === true) ? r : null; }
+  // Rev948: per corner, the data to show instead while a route is active.
+  const DASH_ROUTE_KEYS = ["rWpt", "rDtw", "rBtw", "rXte", "rTtg"];
+  const DASH_CORNER_ROUTE_LS_KEY = "pypilot-newui.dashCornersRoute";
+  const _dashCornerRoute = { tl: "", tr: "", bl: "", br: "" };
+  try {
+    const c = JSON.parse(localStorage.getItem(DASH_CORNER_ROUTE_LS_KEY) || "{}");
+    for (const k of ["tl", "tr", "bl", "br"]) if (c && DASH_ROUTE_KEYS.includes(c[k])) _dashCornerRoute[k] = c[k];
+  } catch { /* silent */ }
+  function _dashCornerKey(corner) {
+    const alt = _dashCornerRoute[corner];
+    return (alt && _routeOn()) ? alt : _dashCornerCfg[corner];
+  }
   // Rev58: which "extended" datapoints the user has enabled to appear in
   // the corner selector. Everything ships OFF by default so the default
   // dropdown stays tight. Toggled from the popup, persisted in localStorage.
@@ -9999,7 +10159,7 @@
     for (const corner of ["tl","tr","bl","br"]) {
       const el = document.querySelector(`.dash-cell[data-corner="${corner}"]`);
       if (!el) continue;
-      const key = _dashCornerCfg[corner];
+      const key = _dashCornerKey(corner);   // Rev948: route data while a route is active
       const meta = DASH_DATA[key];
       if (!meta) continue;
       const label = typeof meta.label === "function" ? meta.label() : meta.label;
@@ -10200,6 +10360,24 @@
         _dashRenderCorners();
       };
     }
+    // Rev948: what each corner shows while a route is active.
+    for (const corner of ["tl","tr","bl","br"]) {
+      const sel = document.getElementById(`dash-corner-route-${corner}`);
+      if (!sel) continue;
+      sel.innerHTML = "";
+      for (const key of ["", ...DASH_ROUTE_KEYS]) {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = t(key ? `dash.route.f.${key}` : "dash.corner.route.same");
+        sel.appendChild(opt);
+      }
+      sel.value = _dashCornerRoute[corner] || "";
+      sel.onchange = () => {
+        _dashCornerRoute[corner] = DASH_ROUTE_KEYS.includes(sel.value) ? sel.value : "";
+        try { localStorage.setItem(DASH_CORNER_ROUTE_LS_KEY, JSON.stringify(_dashCornerRoute)); } catch { /* silent */ }
+        _dashRenderCorners();
+      };
+    }
     // Rev58: two independent wind-arrow checkboxes (AWA + TWA).
     const awaCb = document.getElementById("dash-wind-arrow-awa");
     const twaCb = document.getElementById("dash-wind-arrow-twa");
@@ -10216,6 +10394,8 @@
     const splCb = document.getElementById("dash-boot-splash");   // Rev681
     if (splCb) { splCb.checked = _bootSplashOn(); splCb.onchange = () => _bootSplashSet(splCb.checked); }
     if (curCb) { curCb.checked = _showCurrent; curCb.onchange = () => _setShowCurrent(curCb.checked); }
+    const layCb = document.getElementById("dash-show-laylines");   // Rev914
+    if (layCb) { layCb.checked = _showLaylines; layCb.onchange = () => _setShowLaylines(layCb.checked); }
 
     // Polar toggles.
     const polBox = document.getElementById("dash-polar-toggles");
@@ -10344,6 +10524,73 @@
     try { localStorage.setItem(SHOW_CURRENT_LS, on ? "1" : "0"); } catch {}
     renderCogAndCurrent();
   }
+  // Rev914 (Carlos 2026-12-16): dynamic laylines, off by default. Display
+  // only (never steers); drawn only while the apparent wind is fresh.
+  // Rev916: plus the KIP-style fan of the last 5 s (below).
+  const SHOW_LAYLINES_LS = "pypilot-newui.showLaylines";
+  // Rev917 (Carlos, as on KIP): angle and fan window are settings, shared
+  // by every screen through the visor prefs (defaults 40 deg / 5 s).
+  function _layDeg() { const v = _vp && _vp.laylineAngle; return (typeof v === "number" && v >= 25 && v <= 60) ? v : 40; }
+  function _layWindowMs() { const v = _vp && _vp.laylineWindowS; return (typeof v === "number" && v > 0 && v <= 60) ? v * 1000 : 5000; }
+  const LAYLINE_MAX_AGE_MS = 5000;
+  let _showLaylines = false;
+  try { _showLaylines = localStorage.getItem(SHOW_LAYLINES_LS) === "1"; } catch {}
+  function _setShowLaylines(on) {
+    _showLaylines = !!on;
+    try { localStorage.setItem(SHOW_LAYLINES_LS, on ? "1" : "0"); } catch {}
+    renderLaylines();
+  }
+  // Rev916 (Carlos, as on KIP): apparent wind of the last LAYLINE_WINDOW_MS,
+  // unwrapped so the min / max never jump across 180. The fan runs from the
+  // lowest to the highest reading -/+ 40 deg.
+  const LAYLINE_KEEP_MS = 60000;   // Rev917: longest window offered, so a change applies at once
+  const LAYLINE_FAN_R = 67;
+  let _laySamples = [];   // { t, u } u = unwrapped AWA in degrees
+  function _laylineAddSample(awaRad) {
+    if (typeof awaRad !== "number" || !Number.isFinite(awaRad)) return;
+    const now = Date.now();
+    let u = awaRad * RAD2DEG;
+    const last = _laySamples.length ? _laySamples[_laySamples.length - 1].u : null;
+    if (last != null) u = last + ((((u - last) % 360) + 540) % 360 - 180);
+    _laySamples.push({ t: now, u });
+    while (_laySamples.length && _laySamples[0].t < now - LAYLINE_KEEP_MS) _laySamples.shift();
+  }
+  function _laylineFanPath(fromDeg, toDeg) {
+    const p = (d) => {
+      const r = d * Math.PI / 180;
+      return `${(LAYLINE_FAN_R * Math.sin(r)).toFixed(2)},${(-LAYLINE_FAN_R * Math.cos(r)).toFixed(2)}`;
+    };
+    const large = (toDeg - fromDeg) > 180 ? 1 : 0;
+    return `M 0,0 L ${p(fromDeg)} A ${LAYLINE_FAN_R},${LAYLINE_FAN_R} 0 ${large} 1 ${p(toDeg)} Z`;
+  }
+  function renderLaylines() {
+    const g = document.getElementById("rose-laylines");
+    if (!g) return;
+    const awa = state.windAngle;
+    const ts = _stateTs && _stateTs.windAngle;
+    const fresh = typeof awa === "number" && Number.isFinite(awa) && ts && (Date.now() - ts) <= LAYLINE_MAX_AGE_MS;
+    if (!_showLaylines || !fresh) { _setDisplay(g, "none"); return; }
+    const awaDeg = awa * RAD2DEG;
+    const LAYLINE_DEG = _layDeg();
+    _setAttr(document.getElementById("rose-layline-port"), "transform", _rot(awaDeg - LAYLINE_DEG));
+    _setAttr(document.getElementById("rose-layline-stbd"), "transform", _rot(awaDeg + LAYLINE_DEG));
+    const now = Date.now();
+    const winMs = _layWindowMs();
+    const win = _laySamples.filter((s) => s.t >= now - winMs);
+    const pf = document.getElementById("rose-wsector-port");
+    const sf = document.getElementById("rose-wsector-stbd");
+    if (win.length) {
+      let lo = Infinity, hi = -Infinity;
+      for (const s of win) { if (s.u < lo) lo = s.u; if (s.u > hi) hi = s.u; }
+      _setAttr(pf, "d", _laylineFanPath(lo - LAYLINE_DEG, hi - LAYLINE_DEG));
+      _setAttr(sf, "d", _laylineFanPath(lo + LAYLINE_DEG, hi + LAYLINE_DEG));
+      _setDisplay(pf, ""); _setDisplay(sf, "");
+    } else {
+      _setDisplay(pf, "none"); _setDisplay(sf, "none");
+    }
+    _setDisplay(g, "");
+  }
+
 
   // Rev85: compute current vector from SOG (over ground) minus SOW
   // (over water). Both need direction. SOG uses COG; SOW uses HDG
@@ -10429,7 +10676,7 @@
   // refreshed with the alarms poll (5 s) and updated optimistically on
   // every local change. The old localStorage values are uploaded once,
   // by the first visor that finds the backend uninitialized.
-  const _vp = { aisMode: "underway", aisVoice: true, aisHarborAuto: true, gustGhost: true, tapSound: false, tapSoundType: "thud", voiceInfo: true, voiceAlarms: true, alarmVoiceOff: [], aisAcks: {}, loaded: false };
+  const _vp = { aisMode: "underway", aisVoice: true, aisHarborAuto: true, gustGhost: true, tapSound: false, tapSoundType: "thud", voiceInfo: true, voiceAlarms: true, alarmVoiceOff: [], laylineAngle: 40, laylineWindowS: 5, aisAcks: {}, loaded: false };
   function _vpLegacyLocal() {
     const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
     const out = {};
@@ -10457,6 +10704,13 @@
     }
     if (typeof snap.tapSoundType === "string") _vp.tapSoundType = snap.tapSoundType;
     { const sel = document.getElementById("dash-tap-sound-type"); if (sel && sel.value !== _vp.tapSoundType) sel.value = _vp.tapSoundType; }
+    {   // Rev917: layline angle / fan window, same on every screen
+      if (typeof snap.laylineAngle === "number") _vp.laylineAngle = snap.laylineAngle;
+      if (typeof snap.laylineWindowS === "number") _vp.laylineWindowS = snap.laylineWindowS;
+      const a = document.getElementById("dash-layline-angle"); if (a && a.value !== String(_vp.laylineAngle)) a.value = String(_vp.laylineAngle);
+      const w = document.getElementById("dash-layline-window"); if (w && w.value !== String(_vp.laylineWindowS)) w.value = String(_vp.laylineWindowS);
+      try { renderLaylines(); } catch { /* before init */ }
+    }
     _vp.aisAcks = snap.aisAcks || {}; _vp.loaded = true;
     state._aisHarborActive = !!snap.harborActive;
     // Server clock -> local clock for the TTLs.
@@ -10656,7 +10910,7 @@
       }
     }
     // Time axis relative to the first event (0 s).
-    ctx.font = "11px ui-monospace, monospace";
+    ctx.font = "11px Roboto, sans-serif";
     ctx.fillStyle = "#e6edf3";
     ctx.strokeStyle = "#2a3644";
     ctx.lineWidth = 1;
@@ -10694,9 +10948,9 @@
       ctx.lineWidth = 1;
       // Right gutter: name (legend) + max / min.
       ctx.textAlign = "left";
-      ctx.fillStyle = ser.color; ctx.font = "bold 11px ui-monospace, monospace"; ctx.textBaseline = "middle";
+      ctx.fillStyle = ser.color; ctx.font = "bold 11px Roboto, sans-serif"; ctx.textBaseline = "middle";
       ctx.fillText(ser.label, mL + pW + 5, (top + bot) / 2);
-      ctx.fillStyle = "#e6edf3"; ctx.font = "10px ui-monospace, monospace";
+      ctx.fillStyle = "#e6edf3"; ctx.font = "10px Roboto, sans-serif";
       ctx.textBaseline = "top"; ctx.fillText(_bbFmtV(ser, hi), mL + pW + 5, top);
       ctx.textBaseline = "bottom"; ctx.fillText(_bbFmtV(ser, lo), mL + pW + 5, bot);
     });
@@ -10722,7 +10976,7 @@
     if (best.vtPhase && best.vtPhase !== "idle") lines.push({ txt: `virtual tack: ${best.vtPhase}`, color: "#e6edf3" });
     if (best.flags) lines.push({ txt: `flags: ${best.flags}`, color: /FAULT/.test(best.flags) ? "#ff6b5e" : "#b8c4d0" });
     for (const e of inc.events) if (Math.abs(e.ts - best.ts) <= 1000) lines.push({ txt: `» ${_bbKind(e.kind)}`, color: "#ffffff" });
-    ctx.font = "12px ui-monospace, monospace";
+    ctx.font = "12px Roboto, sans-serif";
     let w = 0;
     for (const ln of lines) w = Math.max(w, ctx.measureText(ln.txt).width);
     const bw = Math.min(w + 14, cssW - 8), bh = lines.length * 15 + 8;
@@ -13089,6 +13343,7 @@
     // Rev125 (Carlos): REVERTED to original mapping - amber piece is
     // AWA (apparent), teal piece is TWA (true). The Rev122 swap was
     // undone: amber-big-"A" = apparent, teal-spiky-"T" = true.
+    try { renderLaylines(); } catch { /* silent */ }   // Rev914
     const awa = document.getElementById("rose-piece-awa");           // amber piece = AWA
     const awaRaya = document.getElementById("rose-raya-awa");
     // Rev559: raw AWA, same as the T piece (Rev414 EMA removed).
@@ -13098,7 +13353,7 @@
         const awaDeg = awaRenderRad * RAD2DEG;
         _setAttr(awa, "transform", _rot(awaDeg));
         const awaLbl = document.getElementById("rose-piece-awa-label");
-        _setAttr(awaLbl, "transform", `rotate(${_pieceLabelFlipDeg(awaDeg)}, 0, -38)`);
+        _setAttr(awaLbl, "transform", `rotate(${_pieceLabelFlipDeg(awaDeg)}, 0, ${_pieceLabelCy("awa")})`);
         _setDisplay(awa, "");
         if (awaRaya) {
           _setAttr(awaRaya, "transform", _rot(awaDeg));
@@ -13116,7 +13371,7 @@
         const twaDeg = state.windAngleTrue * RAD2DEG;
         _setAttr(twa, "transform", _rot(twaDeg));
         const twaLbl = document.getElementById("rose-piece-twa-label");
-        _setAttr(twaLbl, "transform", `rotate(${_pieceLabelFlipDeg(twaDeg)}, 0, -58)`);
+        _setAttr(twaLbl, "transform", `rotate(${_pieceLabelFlipDeg(twaDeg)}, 0, ${_pieceLabelCy("twa")})`);
         _setDisplay(twa, "");
         if (twaRaya) {
           _setAttr(twaRaya, "transform", _rot(twaDeg));
@@ -13263,9 +13518,9 @@
     if (dPath) {
       let fill, stroke;
       if (isWindMode && modeStr.includes("true")) {
-        fill = "#5ce8c0"; stroke = "#38b596";       // teal = T
+        fill = "#ffdf00"; stroke = "#b39c00";       // KIP yellow = T (Rev917)
       } else if (isWindMode) {
-        fill = "#ffd54a"; stroke = "#cba822";       // amber = A
+        fill = "#ff9100"; stroke = "#b86800";       // KIP orange = A (Rev917)
       } else {
         fill = "#ff3b30"; stroke = "#a82420";       // red = compass target
       }
@@ -15108,7 +15363,14 @@
         else { btn.hidden = false; btn.textContent = t("pifx.apply"); }
       };
       show(null, false);
-      fetch(`/plugins/${PLUGIN_ID}/firefox-fix`).then((r) => r.ok ? r.json() : null).then((r) => show(r, false)).catch(() => {});
+      // Rev930 (Carlos 2026-12-16): the toast came back although the fix
+      // was in place (the shown-flag is per address: localhost, the IP and
+      // the host name each have their own). Toast only when the plugin
+      // says the fix is NOT applied.
+      fetch(`/plugins/${PLUGIN_ID}/firefox-fix`).then((r) => r.ok ? r.json() : null).then((r) => {
+        show(r, false);
+        if (r && r.applied === false) _piFirefoxToast();
+      }).catch(() => {});
       if (btn && !btn._wired) {
         btn._wired = true;
         btn.addEventListener("click", () => {
@@ -15120,6 +15382,10 @@
             .finally(() => { btn.disabled = false; });
         });
       }
+    } catch { /* silent */ }
+  }
+  function _piFirefoxToast() {
+    try {
       const KEY = "pypilot-newui.piFirefoxTipShown";
       if (localStorage.getItem(KEY)) return;
       localStorage.setItem(KEY, "1");
@@ -15185,8 +15451,8 @@
     // any other mode it stays orange (apparent world). Letter also
     // swaps A <-> T.
     const useTeal = String(state.mode || "").toLowerCase().includes("true") && String(state.mode || "").toLowerCase().includes("wind");
-    const ghostFill    = useTeal ? "#5ce8c0" : "#ff9500";
-    const ghostStroke  = useTeal ? "#38b596" : "#b56500";
+    const ghostFill    = useTeal ? "#ffdf00" : "#ff9100";   // Rev917 KIP colours
+    const ghostStroke  = useTeal ? "#b39c00" : "#b86800";
     const ghostLetter  = useTeal ? "T" : "A";
     const ghostLabelFill = ghostFill;
     // Rev603 (Carlos): in true wind (also AUTO WIND past 120 deg) the
@@ -15195,7 +15461,7 @@
     const ghostPath = useTeal
       ? "M -21.15,-91.59 L 0,-48 L 21.15,-91.59 L 0,-68 Z"
       : "M -21.15,-91.59 L 0,-24 L 21.15,-91.59 L 0,-48 Z";
-    const letterY = useTeal ? -58 : -38;
+    const letterY = _pieceLabelCy(useTeal ? "twa" : "awa");   // Rev917: centre
     const path = document.createElementNS(NS, "path");
     path.setAttribute("d", ghostPath);
     path.setAttribute("fill", ghostFill);
@@ -15205,13 +15471,16 @@
     ghost.appendChild(path);
     const aLetter = document.createElementNS(NS, "text");
     aLetter.setAttribute("x", "0");
-    aLetter.setAttribute("y", String(letterY));
+    aLetter.setAttribute("y", (letterY + _pieceLabelHalfCap()).toFixed(2));   // Rev917: baseline
     aLetter.setAttribute("text-anchor", "middle");
-    aLetter.setAttribute("dominant-baseline", "middle");
-    aLetter.setAttribute("fill", "#ffffff");
+    aLetter.setAttribute("fill", "#000000");   // Rev917: black on orange / yellow, as on the rose
+    aLetter.setAttribute("stroke", "#000000");          // Rev919: real face + stroke,
+    aLetter.setAttribute("stroke-width", "0.7");        // no synthetic bold
+    aLetter.setAttribute("stroke-linejoin", "round");
+    aLetter.setAttribute("text-rendering", "geometricPrecision");
     aLetter.setAttribute("font-size", "12");
-    aLetter.setAttribute("font-weight", "900");
-    aLetter.setAttribute("font-family", "ui-monospace, monospace");
+    aLetter.setAttribute("font-weight", "500");
+    aLetter.setAttribute("font-family", "Roboto, sans-serif");
     aLetter.setAttribute("transform", `rotate(${_pieceLabelFlipDeg(awaDeg)}, 0, ${letterY})`);
     // Rev177: letter swaps A/T so it matches the piece the ghost is
     // shadowing on the rose.
@@ -15220,15 +15489,14 @@
     // AWS reading, radially outside the piece.
     const label = document.createElementNS(NS, "text");
     label.setAttribute("x", "0");
-    label.setAttribute("y", "-108");
+    label.setAttribute("y", (-108 + 9 * 0.711 / 2).toFixed(2));   // Rev917: explicit baseline, turns about its centre
     label.setAttribute("text-anchor", "middle");
-    label.setAttribute("dominant-baseline", "middle");
     // Rev176/177: label colour matches the ghost piece (orange for
     // apparent, teal for true wind).
     label.setAttribute("fill", ghostLabelFill);
     label.setAttribute("font-size", "9");
     label.setAttribute("font-weight", "800");
-    label.setAttribute("font-family", "ui-monospace, monospace");
+    label.setAttribute("font-family", "Roboto, sans-serif");
     label.setAttribute("transform", `rotate(${_pieceLabelFlipDeg(awaDeg)}, 0, -108)`);
     label.textContent = `${awsKn.toFixed(1)} kn`;
     ghost.appendChild(label);
@@ -15663,7 +15931,7 @@
     const X = (s) => padL + ((s - x0) / (x1 - x0)) * plotW;
     const Y = (v) => padT + (1 - Math.max(0, Math.min(1, v / yMax))) * plotH;
     ctx.strokeStyle = "#1f2733"; ctx.lineWidth = 1;
-    ctx.fillStyle = "#b8c4d0"; ctx.font = "10px ui-monospace,monospace"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#b8c4d0"; ctx.font = "10px Roboto, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
     for (let i = 0; i <= 4; i++) {
       const y = padT + plotH * i / 4;
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
@@ -18185,6 +18453,9 @@
   function closeLoginModal() {
     const m = $("#login-modal");
     if (m) m.setAttribute("hidden", "");
+    // A password shown on screen is hidden again for the next time.
+    const p = $("#login-pass"); if (p) p.type = "password";
+    const s = $("#login-show"); if (s) s.textContent = "Show";
   }
   async function doLogin() {
     const u = $("#login-user").value.trim();
@@ -18279,7 +18550,14 @@
       // Rev785: once per touch - a tap can ask for the pilot several times.
       if (Date.now() - (ensureAutopilotId._lastAlert || 0) > 10_000) {
         ensureAutopilotId._lastAlert = Date.now();
-        alert(t(PRODUCT !== "generic" ? "alert.noProvider" : state.apIsPypilotElsewhere ? "alert.pypilotIsDefault" : "alert.noDefaultPilot"));
+        // Rev924 (GitHub #11): when the Autopilot check knows why (Signal K
+        // too old, registering failed), say that instead of "turn it off and on".
+        let why = null;
+        try {
+          const it = (_pc.last?.items || []).find((x) => x.id === "ap-provider" && (x.code === "tooOld" || x.code === "failed"));
+          if (it) { const tx = _pcText(it); why = tx.detail + (tx.hint ? "\n\n" + tx.hint : ""); }
+        } catch { /* check not loaded yet */ }
+        alert(why || t(PRODUCT !== "generic" ? "alert.noProvider" : state.apIsPypilotElsewhere ? "alert.pypilotIsDefault" : "alert.noDefaultPilot"));
       }
       return false;
     }
@@ -20235,6 +20513,9 @@
       _apPending = true;
       eng.classList.add("pending");
       const wasEngaged = state.engaged;
+      // Rev912: the sailor took the AP off - an outage snapshot taken while
+      // it was on must not offer to put it back on when pypilot returns.
+      if (wasEngaged) _pypilotDisconnectSnapshot = null;
       // Rev65 / 2.0.2: snapshot the heading the USER IS SEEING at the exact
       // moment of the click, and use that same value for (a) the target we
       // send to the server, (b) the optimistic local assign, (c) any later
@@ -21304,6 +21585,50 @@
         },
         inStrip: () => !!stripEl,
       };
+      // Rev926 (Carlos 2026-12-16, Freeboard flickering in the strip, Pi
+      // Firefox only): with ?fbdiag=1 the visor records every change of the
+      // frame's place, class or visibility, with the strip and Control tab
+      // sizes and who asked, and posts it to /visor/ws-diag (Signal K log).
+      if (/[?&]fbdiag=1/.test(location.search) && fbBox) {
+        const diagEv = [];
+        const t0 = performance.now();
+        const tcEl = document.getElementById("tab-control");
+        const stEl = document.getElementById("swipe-hint");
+        const R = (el) => { if (!el) return "-"; const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(","); };
+        let lastKey = "";
+        const add = (what) => {
+          if (diagEv.length >= 300) return;
+          const key = [fbBox.className, fbBox.hidden, R(fbBox), R(stEl), tcEl ? tcEl.clientWidth + "/" + tcEl.offsetWidth + "/" + tcEl.scrollHeight + "/" + tcEl.clientHeight + "/" + tcEl.scrollTop : "-"].join(" ");
+          if (what === "raf" && key === lastKey) return;
+          lastKey = key;
+          diagEv.push(`${Math.round(performance.now() - t0)} ${what} fb[${fbBox.className.replace("freeboard-embed", "").trim()}${fbBox.hidden ? " H" : ""}] ${R(fbBox)} strip ${R(stEl)} tc ${tcEl ? tcEl.clientWidth + "/" + tcEl.offsetWidth + "/" + tcEl.scrollHeight + "/" + tcEl.clientHeight + "/" + tcEl.scrollTop + " " + tcEl.className : "-"} body ${document.body.className.split(/\s+/).filter((c) => /layout|lo-|offline|pi-/.test(c)).join("+")} ${innerWidth}x${innerHeight}`);
+        };
+        const caller = () => (new Error().stack || "").split("\n").slice(2, 5).map((s) => s.replace(/^.*?([\w$]*)@.*app\.js[^:]*:(\d+):\d+$/, "$1:$2")).join("<");
+        for (const m of ["showInStrip", "leaveStrip", "openRose", "closeRose"]) {
+          const fn = _fbApi[m];
+          _fbApi[m] = function (...a) { add(`call:${m}(${caller()})`); return fn.apply(this, a); };
+        }
+        new MutationObserver(() => add("class")).observe(fbBox, { attributes: true, attributeFilter: ["class", "hidden"] });
+        new MutationObserver(() => add("body")).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        if (tcEl) new MutationObserver(() => add("tab")).observe(tcEl, { attributes: true, attributeFilter: ["class"] });
+        if (typeof ResizeObserver === "function") { const ro = new ResizeObserver(() => add("resize")); if (tcEl) ro.observe(tcEl); if (stEl) ro.observe(stEl); }
+        const loop = () => { add("raf"); if (diagEv.length < 300) requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+        const badge = document.createElement("div");
+        badge.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:99999;background:#ff9100;color:#000;font:700 13px Roboto,sans-serif;padding:3px 8px;border-radius:6px;pointer-events:none";
+        document.body.appendChild(badge);
+        let sent = 0;
+        setInterval(() => {
+          badge.textContent = `fbdiag ${diagEv.length} · ${sent} sent`;
+          while (diagEv.length - sent >= 1) {
+            const chunk = diagEv.slice(sent, sent + 12);
+            sent += chunk.length;
+            fetch(`/plugins/${PLUGIN_ID}/visor/ws-diag`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ gapMs: 0, fbPreload: "fbdiag", ua: navigator.userAgent, ev: chunk }) }).catch(() => {});
+          }
+        }, 2000);
+        add("start");
+        setTimeout(() => _helmSetView("fb"), 1500);   // put Freeboard in the strip
+      }
       // The strip may have booted in the Freeboard view before this ran.
       if (_helmView() === "fb") setTimeout(_helmApplyView, 0);
       if (fbClose) fbClose.addEventListener("click", () => {
@@ -24320,7 +24645,7 @@
     const plotW = w - padL - padR, plotH = h - padT - padB;
     ctx.strokeStyle = "#1f2733"; ctx.lineWidth = 1;
     const yTicks = 4;
-    ctx.fillStyle = "#b8c4d0"; ctx.font = "10px ui-monospace,monospace"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#b8c4d0"; ctx.font = "10px Roboto, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
     for (let i = 0; i <= yTicks; i++) {
       const y = padT + (plotH * i / yTicks);
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
@@ -24349,13 +24674,13 @@
       ctx.stroke();
     };
     drawSeries(p => p.sog, "#5ce8c0"); // SOG
-    drawSeries(p => p.aws, "#ffd54a"); // AWS
+    drawSeries(p => p.aws, "#ff9100"); // AWS (Rev917 KIP orange)
     // Legend inside the canvas top-right.
     ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "11px system-ui,sans-serif";
     const legX = padL + plotW - 110, legY = padT + 6;
     ctx.fillStyle = "#5ce8c0"; ctx.fillRect(legX, legY - 1, 14, 3);
     ctx.fillStyle = "#e8ecf1"; ctx.fillText(`${t("trips.chart.sog") || "SOG"} (kn)`, legX + 18, legY);
-    ctx.fillStyle = "#ffd54a"; ctx.fillRect(legX, legY + 13, 14, 3);
+    ctx.fillStyle = "#ff9100"; ctx.fillRect(legX, legY + 13, 14, 3);
     ctx.fillStyle = "#e8ecf1"; ctx.fillText(`${t("trips.chart.aws") || "AWS"} (kn)`, legX + 18, legY + 14);
     // Rev329 (Carlos, 2026-09-28): save geometry so the hover handler
     // can map cursor X → sample and paint the crosshair overlay on
@@ -24400,7 +24725,7 @@
       tip.innerHTML =
         `<div style="font-weight:600;color:#e8ecf1">${timeStr}</div>` +
         `<div><span style="color:#5ce8c0">SOG</span> ${fmtKn(p.sog)}</div>` +
-        `<div><span style="color:#ffd54a">AWS</span> ${fmtKn(p.aws)}</div>` +
+        `<div><span style="color:#ff9100">AWS</span> ${fmtKn(p.aws)}</div>` +
         `<div><span style="color:#b8c4d0">AWA</span> ${fmtAwa(p.awaDeg)}</div>`;
       // Position: keep the tooltip inside the wrap; flip to the left
       // when we run out of room on the right.
@@ -24697,6 +25022,25 @@
       tsType.addEventListener("change", () => {
         _vpSet({ tapSoundType: tsType.value });
         _tapSoundPlay(true, tsType.value);
+      });
+    }
+    // Rev917 (Carlos, as on KIP): layline angle and fan window.
+    for (const [id, key, values, fmt] of [
+      ["dash-layline-angle", "laylineAngle", Array.from({ length: 36 }, (_, i) => 25 + i), (v) => `± ${v}°`],
+      ["dash-layline-window", "laylineWindowS", [5, 10, 15, 20, 30, 60], (v) => `${v} s`],
+    ]) {
+      const sel = document.getElementById(id);
+      if (!sel) continue;
+      for (const v of values) {
+        const o = document.createElement("option");
+        o.value = String(v); o.textContent = fmt(v);
+        sel.appendChild(o);
+      }
+      sel.value = String(_vp[key]);
+      sel.addEventListener("click", (ev) => { ev.stopPropagation(); });
+      sel.addEventListener("change", () => {
+        _vpSet({ [key]: Number(sel.value) });
+        try { renderLaylines(); } catch { /* silent */ }
       });
     }
     // Rev882 (issue #9): the two voice switches (shared visor prefs).
@@ -25056,9 +25400,22 @@
 
   async function applyAbsorbCfg() {
     const absorbProvider = !!$("#cfg-absorb").checked;
+    // Rev910 (#11): ask to disable another provider only when Signal K
+    // really has one. Read before saving: absorb is still off, so every
+    // autopilot listed belongs to another plugin.
+    let otherProvider = true;
+    if (absorbProvider) {
+      try {
+        const r = await skFetch(AP_BASE);
+        if (r.ok) {
+          const devs = await r.json();
+          otherProvider = Object.values(devs || {}).some((d) => d && d.provider && d.provider !== PLUGIN_ID);
+        }
+      } catch (_) { /* unknown: keep the reminder */ }
+    }
     try {
       await _pluginConfigMerge({ absorbProvider });
-      alert(absorbProvider ? t("alert.absorb.on") : t("alert.absorb.off"));
+      alert(absorbProvider ? t(otherProvider ? "alert.absorb.on" : "alert.absorb.onAlone") : t("alert.absorb.off"));
       setTimeout(() => location.reload(), 500);
     } catch (e) {
       alert(t("alert.saveFail") + "\n" + e);
@@ -28564,9 +28921,30 @@
       try { noAccess = (await isAuthValid()) === false; } catch { /* unknown: say nothing */ }
       const r = await fetch(`/plugins/${PLUGIN_ID}/prechecks`).catch(() => null);
       const j = r && r.ok ? await r.json().catch(() => null) : null;
+      if (j && !_pc.last) _pc.last = j;   // Rev924: the AP alert reads why there is no pilot
       if (closed) return;
       if (j) { pcRender(j); pcOk = j.overall === "ready" && !noAccess; fair(); }
       else if (noAccess) { pcRender({ overall: "unknown", passCount: 0, warnCount: 0, failCount: 0, items: [] }); }
+      // Rev930 (Carlos 2026-12-16, Chromium on the Pi): the access was
+      // approved in the admin but this window kept saying "Do not engage"
+      // until tapped away. While access is missing, look again every 3 s;
+      // once approved, check again and close by itself if all is well.
+      if (!noAccess) return;
+      const recheck = async () => {
+        if (closed) return;
+        let ok = false;
+        try { ok = (await isAuthValid()) === true; } catch { /* still unknown */ }
+        if (!ok) { timers.push(setTimeout(recheck, 3000)); return; }
+        noAccess = false;
+        const r2 = await fetch(`/plugins/${PLUGIN_ID}/prechecks`).catch(() => null);
+        const j2 = r2 && r2.ok ? await r2.json().catch(() => null) : null;
+        if (closed || !j2) return;
+        _pc.last = j2;
+        pcRender(j2); pcOk = j2.overall === "ready"; fair();
+        const sqBad = ov.querySelector(".boot-sq-items").children.length;
+        if (!j2.failCount && !j2.warnCount && !sqBad) timers.push(setTimeout(() => close(1000), 2500));
+      };
+      timers.push(setTimeout(recheck, 3000));
     })();
     fetch(`/plugins/${PLUGIN_ID}/quality`).then((r) => (r.ok ? r.json() : null))
       .then((j) => { if (j && !closed) { sqRenderBoot(j); sqOk = !ov.querySelector(".boot-sq-items").children.length; fair(); } }).catch(() => { /* stays "checking" */ });
@@ -29772,7 +30150,7 @@
 
     // Pass 1 (vertical layout only): legend, scale and labels per band.
     // The right gutter is then sized to the widest real label.
-    ctx.font = `${fs}px ui-monospace, monospace`;
+    ctx.font = `${fs}px Roboto, sans-serif`;
     let labelW = 0;
     for (let bi = 0; bi < groups.length; bi += 1) {
       const g = groups[bi];
@@ -29799,7 +30177,7 @@
       });
       let lfs = fs;
       for (; lfs > 8; lfs -= 1) {
-        ctx.font = `bold ${lfs}px ui-monospace, monospace`;
+        ctx.font = `bold ${lfs}px Roboto, sans-serif`;
         const total = g.legend.reduce((a, it) => a + ctx.measureText(it.txt).width, 0) + lfs * (g.legend.length - 1);
         if (total <= legendW) break;
       }
@@ -29834,7 +30212,7 @@
       g.hi = Math.max(g.lo + step, Math.ceil(vmax / step) * step);
       const dec = step < 0.1 ? 2 : step < 1 ? 1 : 0;   // Rev752: never two equal labels
       const suffix = g.unit in CHART_UNIT_SUFFIX ? CHART_UNIT_SUFFIX[g.unit] : "°";
-      ctx.font = `${fs}px ui-monospace, monospace`;
+      ctx.font = `${fs}px Roboto, sans-serif`;
       // Bounded: a step too small for the magnitude could stop `v` moving.
       for (let v = g.lo, n = 0; v <= g.hi + step / 2 && n < 60; v += step, n += 1) {
         const txt = (Math.abs(v) < step / 1e6 ? 0 : v).toFixed(dec) + suffix;
@@ -29849,7 +30227,7 @@
     ctx.strokeStyle = "#4a5a6e";
     ctx.lineWidth = 1;
     ctx.fillStyle = "#b8c4d0";
-    ctx.font = `${fs}px ui-monospace, monospace`;
+    ctx.font = `${fs}px Roboto, sans-serif`;
     ctx.textBaseline = "alphabetic";
     const timeLabels = [
       { frac: 0.0, txt: `-${c.window}` },
@@ -29903,7 +30281,7 @@
           }
           ctx.lineWidth = 1;
         }
-        ctx.font = `${fs}px ui-monospace, monospace`;
+        ctx.font = `${fs}px Roboto, sans-serif`;
         ctx.textAlign = "left";
         // Rev753 (Carlos): each number sits on its own mark, which is longer
         // than the unit marks (the top one goes under its mark if there is
@@ -29953,7 +30331,7 @@
       } else {
         c.bands.push({ key: g.keys[0], keys: g.keys, bandTop, bandBot, lo: null, hi: null });
       }
-      ctx.font = `bold ${g.lfs}px ui-monospace, monospace`;
+      ctx.font = `bold ${g.lfs}px Roboto, sans-serif`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       let lx = marginL + 2;
@@ -30014,7 +30392,7 @@
       }
     }
     const tfs = (c.fontPx || 10) + 1;
-    ctx.font = `${tfs}px ui-monospace, monospace`;
+    ctx.font = `${tfs}px Roboto, sans-serif`;
     let w = 0;
     for (const ln of lines) w = Math.max(w, ctx.measureText(ln.txt).width);
     const boxW = w + 12;
@@ -31855,6 +32233,29 @@
     if (loginPass) loginPass.addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); doLogin(); }
     });
+    // Long passwords (Carlos, 19-12): show what is typed, and paste with one tap.
+    // Paste needs the clipboard API, which browsers give only on https or localhost;
+    // elsewhere a long press on the box still offers Paste.
+    const loginShow = $("#login-show");
+    if (loginShow && loginPass) loginShow.addEventListener("click", () => {
+      const hidden = loginPass.type === "password";
+      loginPass.type = hidden ? "text" : "password";
+      loginShow.textContent = hidden ? "Hide" : "Show";
+      loginPass.focus();
+    });
+    const loginPaste = $("#login-paste");
+    if (loginPaste && loginPass && navigator.clipboard && navigator.clipboard.readText) {
+      loginPaste.hidden = false;
+      loginPaste.addEventListener("click", async () => {
+        try {
+          loginPass.value = (await navigator.clipboard.readText()).trim();
+          loginPass.focus();
+        } catch (e) {
+          const err = $("#login-error");
+          if (err) err.textContent = "The browser did not allow pasting here: long-press the password box and choose Paste.";
+        }
+      });
+    }
 
     await discoverAutopilot();
     loadStatus();

@@ -67,6 +67,21 @@ describe("VisorPrefs", () => {
     assert.deepEqual(vp.snapshot().alarmVoiceOff, ["light-wind", "battery-low"], "a snapshot is a copy");
   });
 
+  it("Rev917: layline angle and fan window, KIP defaults, junk dropped, kept for every screen", () => {
+    const f = tmpFile();
+    const fresh = new VisorPrefs(f).snapshot();
+    assert.equal(fresh.laylineAngle, 40);
+    assert.equal(fresh.laylineWindowS, 5);
+    const s = new VisorPrefs(f).update({ laylineAngle: 38, laylineWindowS: 15 });
+    assert.equal(s.laylineAngle, 38);
+    assert.equal(s.laylineWindowS, 15);
+    const j = new VisorPrefs(f).update({ laylineAngle: 90, laylineWindowS: 7 });
+    assert.equal(j.laylineAngle, 38, "out of range ignored");
+    assert.equal(j.laylineWindowS, 15, "not a listed window ignored");
+    assert.equal(new VisorPrefs(f).update({ laylineAngle: 40.5 }).laylineAngle, 38, "whole degrees only");
+    assert.equal(new VisorPrefs(f).snapshot().laylineWindowS, 15);
+  });
+
   it("rejects an unknown AIS mode", () => {
     const s = new VisorPrefs(null).update({ aisMode: "panic" });
     assert.equal(s.aisMode, "underway");

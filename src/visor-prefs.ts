@@ -18,6 +18,11 @@ export type AisMode = "off" | "anchor" | "underway";
 export const AIS_MODES: readonly AisMode[] = ["off", "anchor", "underway"];
 /** Rev523: tap sounds the visor can synthesise. */
 export const TAP_SOUNDS: readonly string[] = ["wood", "drop", "thud", "bell", "click"];
+/** Rev917 (Carlos, as on KIP): layline close-hauled angle and the window
+ *  of the wind-shift fan. Display only, never steers. */
+export const LAYLINE_ANGLE_MIN = 25;
+export const LAYLINE_ANGLE_MAX = 60;
+export const LAYLINE_WINDOWS_S: readonly number[] = [5, 10, 15, 20, 30, 60];
 
 export interface VisorPrefsData {
   aisMode: AisMode;
@@ -36,6 +41,10 @@ export interface VisorPrefsData {
   /** Rev886 (Carlos 2026-12-10): alarm rules that beep without the voice,
    *  one on/off per alarm in the Alarms card (with voiceAlarms still on). */
   alarmVoiceOff: string[];
+  /** Rev917: laylines at the apparent wind +/- this many degrees. */
+  laylineAngle: number;
+  /** Rev917: seconds of apparent wind the red / green fan covers. */
+  laylineWindowS: number;
   /** mmsi -> silenced-until epoch ms */
   aisAcks: Record<string, number>;
   /** false until the first visor uploads its legacy localStorage values */
@@ -58,6 +67,8 @@ export const DEFAULT_VISOR_PREFS: VisorPrefsData = {
   voiceInfo: true,
   voiceAlarms: true,
   alarmVoiceOff: [],
+  laylineAngle: 40,   // Rev917: KIP default
+  laylineWindowS: 5,
   aisAcks: {},
   initialized: false,
   updatedAt: 0,
@@ -227,6 +238,9 @@ function sanitize(raw: unknown, base: VisorPrefsData): VisorPrefsData {
     const ids = r.alarmVoiceOff.filter((v): v is string => typeof v === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(v));
     out.alarmVoiceOff = [...new Set(ids)].slice(0, 200);
   }
+  if (typeof r.laylineAngle === "number" && Number.isInteger(r.laylineAngle)
+      && r.laylineAngle >= LAYLINE_ANGLE_MIN && r.laylineAngle <= LAYLINE_ANGLE_MAX) out.laylineAngle = r.laylineAngle;
+  if (typeof r.laylineWindowS === "number" && LAYLINE_WINDOWS_S.includes(r.laylineWindowS)) out.laylineWindowS = r.laylineWindowS;
   if (typeof r.initialized === "boolean") out.initialized = r.initialized;
   if (typeof r.updatedAt === "number" && isFinite(r.updatedAt)) out.updatedAt = r.updatedAt;
   if (r.aisAcks && typeof r.aisAcks === "object") {

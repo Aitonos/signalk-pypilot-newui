@@ -10,7 +10,7 @@ Spend more time sailing and less time guessing which slider to move.
 
 Questions, ideas and sailing reports: **[PyPilot New-UI thread on the OpenMarine forum](https://forum.openmarine.net/showthread.php?tid=7074)**.
 
-![Control - compass rose with the apparent and true wind arrows, the controls and the live chart](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/01-control-rose.jpg)
+![Control - compass rose with the apparent wind arrow, the laylines and their wind-shift fan, and the controls](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/01-control-rose.jpg)
 
 ---
 
@@ -61,11 +61,13 @@ Questions, ideas and sailing reports: **[PyPilot New-UI thread on the OpenMarine
 
 | | |
 |---|---|
-| ![Profile manager - history of each profile and look-alike names flagged](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/12-profile-manager.jpg) | ![Visor settings in six sections - here Screen and sound: start-up screen, tab bar, chart in the background, tap sound](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/13-visor-settings.jpg) |
+| ![Profile manager - history of each profile and look-alike names flagged](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/12-profile-manager.jpg) | ![Visor settings in six sections - here Arrows on the rose: apparent and true wind, course over ground, current, laylines with their angle and window, gust marker](https://raw.githubusercontent.com/Aitonos/signalk-pypilot-newui/main/public/screenshots/13-visor-settings.jpg) |
 
 ---
 
 ## Quick start
+
+You need **Signal K server 2.13.0 or later**: the AP button steers through Signal K's Autopilot API, which arrived in that release. The Autopilot check says so if the server is older.
 
 1. Signal K Server → **App Store** → search **PyPilot New-UI** → install.
 2. Server → **Plugin Config** → **PyPilot New-UI** → enable it. The Signal K admin only shows the server-side switches (allow writes, allow direct servo, forget the boat's PINs); everything else is set in the visor.
@@ -121,7 +123,7 @@ PyPilot New-UI is a well-behaved citizen of the Signal K ecosystem: it builds on
 4. **Head-to-wind and Downwind pseudo-modes** — two sail-handling manoeuvres not in pypilot, each with a *by bow* / *by stern* swing; on exit, previous mode, target, engage state and profile are restored.
    - **Head to wind (hoist sail)** — bow into the wind and held there (done when the wind stays within 10° of the bow for 3 s). Above 10 kn TWS it recommends swinging by the bow, since gybing is risky.
    - **Dead downwind (strike sail)** — wind dead astern so the sail comes down without flogging (done when |TWA| > 175° for 3 s). While holding, a sharper PID (P ×1.5, D ×1.7, rudder slew ×1.3) guards against an accidental gybe; voice warning if |TWA| < 160°, auto-cancel below 140° for 2.5 s.
-5. **Synthetic tack** and **tack countdown UI** with planned final target and single-tap cancel. In AUTO WIND, the compass turn of a tack in apparent wind is worked out from the true wind of the 10 s before the tack (never smaller than by the apparent wind nor more than 40° larger; by the apparent wind only when there is no recent true wind).
+5. **Synthetic tack** and **tack countdown UI** with planned final target and single-tap cancel. In AUTO WIND, the compass turn of a tack in apparent wind is worked out from the true wind of the 10 s before the tack (never smaller than by the apparent wind nor more than 40° larger; by the apparent wind only when there is no recent true wind). **Soft start** (Smart Pilot, off by default): from close-hauled the pilot first steers 25° past the bow, then the final course once the bow has turned 10°, so the boat keeps more speed.
 6. **Pre-departure Autopilot Check** — a single READY / CAVEATS / DO-NOT-ENGAGE verdict across every sensor, servo, voltage and link signal.
 7. **Alarm engine — 19 rules** — heading deviation (quiet while the boat turns to a new course), cruise drift (both quiet in GPS and NAV, where pypilot steers by the GPS track), unable-to-steer, pilot stuck, pilot cannot recover, AP disengaged from the remote / TinyPilot, servo overcurrent, servo current near trip, rudder near end stop, servo controller temperature, motor temperature, high AP load, low voltage, sensor lost, pypilot disconnected, pypilot asking for Signal K access, extreme heel, extreme pitch, and **wind too light for wind mode** (threshold 2-6 kn; warn only, or switch to compass on the current heading) — all published as canonical `notifications.autopilot.*`. The messages are short, plain sentences in English, Spanish, German and French; the voice says numbers and units in words ("fourteen degrees", "twelve point six volts"). An ACK on any visor silences the alarm and closes it on every visor; it shows again if the alarm fires anew. The voice can be turned off in the visor settings (Screen and sound), for every screen at once: for manoeuvres and updates, for alarms and failures, or both; and for each alarm on its own in the Alarms card. Alarms still beep, and a failure that only spoke beeps instead. On a phone, the voice and beeps start after the first touch of the screen once the visor is open (a browser rule).
 8. **Auto-disengage on lost authority** — RMS heading error > 30° with servo duty > 90% sustained 10 s. **Stuck pilot recovery** (opt-in): without a rudder sensor, pypilot treats overcurrent as end of rudder travel; when it reports that fault and the error keeps growing, the plugin cycles the AP (same mode and target) to clear it, max 3 times per minute, never during pypilot's own tack.
@@ -135,8 +137,8 @@ PyPilot New-UI is a well-behaved citizen of the Signal K ecosystem: it builds on
 
 ### Touch visor (14)
 
-16. **Compass rose** with colour-coded cardinals, hull-fixed sailing wedges and 4 corner tiles. Long-press a corner for the visor settings: rose corners, arrows on the rose, multifunction panel, collision alarm (AIS), screen and sound (start-up screen, tab bar, chart in the background, tap sound, voice) and saved displays. Tap a corner (or the heading box) to make its number bigger, three steps, saved per orientation on each device. **Layout**: rose and controls together, or one at a time with a swipe between them; Automatic picks one at a time in a small, squarish window, such as a screen shared with a chart app. Long-press AP (or the AP button on the rose) for the mode and profile window. **Lock the rose** from the boat menu (hold the boat) so a stray tap changes nothing; the box at the bottom keeps changing value, and the boat menu unlocks it. Kept per screen.
-17. **Concentric Target + Wind arrows** — target diamond tinted by mode (red compass, amber apparent, teal true), amber `A` and teal `T` arrows. They interlock into a droplet when aligned and open into V-notches with a colour tick when they drift.
+16. **Compass rose** in KIP's dark look: a tick every 10°, Roboto, zone arcs from 20° to 60° and 4 corner tiles. Optional **laylines**: dashed lines at the apparent wind ± your close-hauled angle (40° by default, 25–60°) and a red / green fan showing how far the wind has shifted over the last seconds (5 s by default) — display only, they never steer. Long-press a corner for the visor settings: rose corners, arrows on the rose, multifunction panel, collision alarm (AIS), screen and sound (start-up screen, tab bar, chart in the background, tap sound, voice) and saved displays. Tap a corner (or the heading box) to make its number bigger, three steps, saved per orientation on each device. **Layout**: rose and controls together, or one at a time with a swipe between them; Automatic picks one at a time in a small, squarish window, such as a screen shared with a chart app. Long-press AP (or the AP button on the rose) for the mode and profile window. **Lock the rose** from the boat menu (hold the boat) so a stray tap changes nothing; the box at the bottom keeps changing value, and the boat menu unlocks it. Kept per screen.
+17. **Concentric Target + Wind arrows** — target diamond tinted by mode (red compass, orange apparent, yellow true), orange `A` and yellow `T` arrows, in KIP's wind colours. They interlock into a droplet when aligned and open into V-notches with a colour tick when they drift.
 18. **Gust marker overlay** — a notable gust or wind shift leaves a ghost `A` / `T` at the angle it hit, with its speed, fading over 15 s. Per-device on / off with a test button.
 19. **COG line + Current vector** overlays.
 20. **Custom Signal K path** bindable to any corner tile.
@@ -184,6 +186,7 @@ PyPilot New-UI is a well-behaved citizen of the Signal K ecosystem: it builds on
 49. **pypilot's Signal K access** — pypilot asks for access again after every Signal K restart and, approved as read-only, Signal K silently drops its heading. The plugin approves it read/write (only from pypilot's address - the TinyPilot, or this machine when pypilot runs on the Signal K server), keeps a single pypilot device, and alarms if a request is still waiting. If pypilot still cannot write to Signal K, the plugin publishes the heading, attitude and rate of turn itself from pypilot's IMU - each one only while no other source does, and the rate of turn (which pypilot itself never sends) only together with the heading - so the visor never loses its heading. The Autopilot Check then shows a caveat with the link to fix pypilot's access, and a switch in Setup turns this off. With source priorities set in Signal K for these paths, Signal K takes the plugin's values after its unknown-source timeout (10 s by default) of silence from the listed sources. Captured TinyPilot logs are compressed and capped (30 days, 300 MB).
 50. **Start-up check** — when the visor opens: the logo, then the autopilot check and sensor quality in green / amber / red boxes ("All OK. Fair winds!"). Anything wrong — including a screen Signal K has not approved yet — says what happens, what to do and has a button to where it is fixed. Once per session, double tap closes, can be switched off per device.
 51. **Prepared heading** — with the autopilot off, in compass or GPS mode, the ±1 / ±10 buttons add up from the heading at the first tap, as on pypilot's own web page: at 290°, three taps of −10 show 260° — the target diamond and the 12 o'clock difference blink red until you press AP, which engages straight to it. Cleared on engage, on a mode change or after 60 s without a tap.
+52. **Main GPS without a fix gives way** — a GPS that loses its fix keeps sending empty position, speed and course, so Signal K never moves to the backup GPS. Choose the main GPS in Setup → Main GPS and its empty values are set aside while it has no fix, so the backup takes over; a table shows where each value comes from right now. Off by default.
 
 **Plus — remote recovery without SSH:** one-tap *Restart pypilot* and *Reboot Pi* buttons, and a whitelisted debug console. [Details](#remote-restart-reboot-and-consoles).
 
@@ -266,6 +269,9 @@ Some safety checks need very fresh values (a raw compass heading under 0.5 s old
 ---
 
 ## Troubleshooting
+
+**The visor shows the heading, but the AP button says there is no Signal K autopilot.**
+Look at the **Autopilot check** (Setup, or the start-up screen). If it says Signal K is too old, update Signal K server to 2.13.0 or later (Admin UI, **Appstore**): the Autopilot API the AP button uses arrived in that release. If it says registering failed, turn PyPilot New-UI off and on in **Plugin Config** and look for `[absorb]` in the Signal K log.
 
 **Firefox on a Raspberry Pi is slow (Pi 5 tested) — visor, chart and videos stutter, the whole desktop feels sluggish.**
 Firefox's GPU renderer (WebRender on the Pi's V3D chip) costs far more there than software rendering: with the visor open, the GPU sat at ~90% and a 1080p video dropped 64% of its frames; with software rendering the GPU falls to ~3% at the same CPU load. Fix it once:
@@ -406,6 +412,7 @@ To try it on a Signal K server, link the folder into `~/.signalk/node_modules/si
 - **Jean-Marc** at [Navitop](https://www.navitop.fr/) — for the TinyPilot hardware and marine integrations, and for making pypilot accessible to European sailors.
 - **Panaaj** — for [`pypilot-autopilot-provider`](https://www.npmjs.com/package/pypilot-autopilot-provider), the reference AP v2 provider this plugin builds on.
 - **@dirkwa** — for [`@signalk/collision-alerts`](https://www.npmjs.com/package/@signalk/collision-alerts), the CPA/TCPA engine behind the AIS overlay.
+- **[KIP](https://github.com/mxtommy/Kip)** and its team — KIP has always led the way in bringing new sailors to Signal K: for many it is the first Signal K app they open, and its look has won over everyone who has seen it. We firmly believe in supporting the original KIP project as the visual and functional reference for Signal K apps, so this visor follows KIP's dark theme on purpose: the grey page with black widgets, the wind rose's thin ring, ticks and laylines with the wind-shift fan, the orange / yellow apparent and true wind, port and starboard colours and the Roboto typeface. We sail with KIP every day, PyPilot New-UI runs inside KIP's windows and we take part in the KIP beta, so both should feel like one instrument.
 - The [Signal K](https://signalk.org/) community and OpenPlotter for the open ecosystem this plugin runs on.
 
 ### Hall of fame
