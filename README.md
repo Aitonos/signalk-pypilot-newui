@@ -245,9 +245,10 @@ When the autopilot process on the TinyPilot gets wedged, no manual SSH session i
 
 ### Connecting over NMEA 2000
 
-Instead of `pypilot_web`, the plugin can reach pypilot over NMEA 2000, through Signal K's own NMEA 2000 connection. It needs pypilot's NMEA 2000 bridge, which is not in a pypilot release yet: see [pypilot PR #319](https://github.com/pypilot/pypilot/pull/319). Choose **NMEA 2000** in **Setup → Connection to pypilot**; pypilot is found by its product information, or by the address you give.
+Instead of `pypilot_web`, the plugin can reach pypilot over NMEA 2000, through Signal K's own NMEA 2000 connection. It needs pypilot's NMEA 2000 bridge, which is not in a pypilot release yet: see [pypilot PR #319](https://github.com/pypilot/pypilot/pull/319). Choose **NMEA 2000** in **Setup → Connection to pypilot**; pypilot is found by its product information. If you give an address, nothing is sent to it until its product information says it's pypilot.
 
-- **Steering as standard PGNs.** Engage, standby and the heading to steer are 126208 commands to 127237. Modes while engaged, ±1/±10, tack and jog are presses of pypilot's switch bank (127502). Adjustments are relative presses, so they add up however quickly they're tapped.
+- **Steering as standard PGNs.** Engage, standby and the heading to steer are 126208 commands to 127237. An engage keeps the mode pypilot is in, and carries a heading set just before it. Modes while engaged, ±1/±10, tack and jog are presses of pypilot's switch bank (127502). Adjustments are relative presses, so they add up however quickly they're tapped.
+- **Orders stay in order.** A command waits for pypilot to answer the settings written before it. Standby doesn't wait: it goes at once, drops the steering orders still waiting, and is tried even when pypilot isn't heard. Orders waiting when the connection is lost are never sent later.
 - **Live values from pypilot's broadcasts.** Heading (127250), rate of turn (127251), pitch and roll (127257), rudder (127245) and apparent wind (130306) come from pypilot's own broadcasts, only from pypilot's address, at about 10 Hz. Engaged state and mode come from 127237 and the 127501 switch-bank indicators.
 - **Everything else as `PP:` text commands** in 126998: the values the visor watches that pypilot doesn't broadcast, gains and settings, and the catalog. Reads are tagged, a few at a time and rate limited (12 a second by default, about 15% of a 250 kbit/s bus). During a virtual tack only what the tack steers by is read. The catalog is cached in the plugin's data folder, so after the first connection it's there at once.
 
@@ -255,8 +256,8 @@ Instead of `pypilot_web`, the plugin can reach pypilot over NMEA 2000, through S
 
 - A Signal K NMEA 2000 connection that can transmit: SocketCAN (`canbus-canboatjs`), an Actisense NGT-1, or a Yacht Devices gateway in RAW mode.
 - In pypilot:
-  - `n2k.control`: `full` for everything. With `steer`, gains, profiles and settings can't be changed; with `monitor`, only standby works.
-  - `n2k.switch.bank` set to an instance no other switching device on the bus uses. Without it there's no ±1/±10, tack or mode change while engaged, unless `n2k.control` is `full`.
+  - `n2k.control`: `full` for everything. With `steer`, there's no pypilot tack (it couldn't be cancelled) and gains, profiles and settings can't be changed; with `monitor`, only standby works.
+  - `n2k.switch.bank` set to an instance no other switching device on the bus uses. Switch presses are broadcast, so if another device reports the same instance (127501) the plugin doesn't press it, and says so in Setup. Without a bank there's no ±1/±10 or mode change while engaged, unless `n2k.control` is `full`.
   - `n2k.output.wind` on, so the close-hauled helper gets pypilot's own wind (with its offset applied) fast enough. The visor offers to turn it on.
   - `n2k.output.autopilot` on (the default). The plugin knows pypilot is running from its broadcasts, which the bridge stops when pypilot goes quiet.
 

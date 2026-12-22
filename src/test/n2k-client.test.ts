@@ -8,12 +8,12 @@ const PYPILOT = 100;
 
 // The Signal K server as the client sees it: decoded N2K in, actisense out
 class FakeServer extends EventEmitter {
-  sent: Array<{ pgn: number; dst: number; data: number[] }> = [];
+  sent: Array<{ prio: number; pgn: number; dst: number; data: number[] }> = [];
   constructor() {
     super();
     this.on("nmea2000out", (msg: string) => {
       const f = msg.split(",");
-      this.sent.push({ pgn: Number(f[2]), dst: Number(f[4]), data: f.slice(6).map((h) => parseInt(h, 16)) });
+      this.sent.push({ prio: Number(f[1]), pgn: Number(f[2]), dst: Number(f[4]), data: f.slice(6).map((h) => parseInt(h, 16)) });
     });
   }
   getPath(path: string) {
@@ -22,6 +22,18 @@ class FakeServer extends EventEmitter {
   }
   n2k(pgn: number, fields: Record<string, unknown>, src = PYPILOT) {
     this.emit("N2KAnalyzerOut", { pgn, src, dst: 255, fields });
+  }
+  // the 127237 commands sent, as {parameter: raw value}
+  steering(): Array<Record<number, number>> {
+    return this.sent.filter((m) => m.pgn === 126208 && m.data[1] === 0x05).map((m) => {
+      const out: Record<number, number> = {};
+      for (let i = 6; i < m.data.length;) {
+        const index = m.data[i++];
+        out[index] = m.data[i++];
+        if (index === 11) out[index] += m.data[i++] << 8;
+      }
+      return out;
+    });
   }
   // the text of the last PP: command sent
   lastText(): string {
@@ -106,17 +118,6 @@ describe("n2k-client / connection", () => {
 });
 
 describe("n2k-client / primary controls as standard PGNs", () => {
-  it("standby and engage are switch presses with a bank", () => {
-    const { server, client } = connected();
-    server.n2k(127501, { instance: 5, indicator1: "Off", indicator3: "On" });  // engaged in gps
-    assert.equal(client.set("ap.enabled", false), true);
-    assert.deepEqual(server.presses(), [1]);
-    server.sent = [];
-    client.set("ap.enabled", true);
-    assert.deepEqual(server.presses(), [3]);  // in its current mode
-    client.stop();
-  });
-
   it("without a bank, engage and standby are 127237 commands", () => {
     const { server, client } = connected(null);
     client.set("ap.enabled", false);
@@ -477,6 +478,321 @@ describe("n2k-client / what pypilot allows", () => {
   it("says when pypilot's wind output is off", () => {
     const { client } = connected(5, "full", false);
     assert.match(client.capabilities().limits.join(" "), /n2k\.output\.wind/);
+    client.stop();
+  });
+});
+
+const rad = (deg: number) => Math.round((deg * Math.PI / 180) / 0.0001);
+const MAIN = 0, HEADING = 4, TRACK = 5;
+
+function engagedIn(server: FakeServer, channel: number) {
+  server.n2k(127501, { instance: 5, indicator1: "Off", [`indicator${channel}`]: "On" });
+}
+
+// pypilot reporting a value, as the answer to a read
+function reports(server: FakeServer, client: N2KPypilotClient, name: string, value: unknown) {
+  (client as any).value(name, value, (client as any).lastHeard);
+  void server;
+}
+
+function goQuiet(client: N2KPypilotClient) {
+  (client as any).lastHeard -= 60_000;
+  tick(client);
+  assert.equal(client.connected, false);
+}
+
+describe("n2k-client / orders and disconnects", () => {
+  it("orders waiting when pypilot goes quiet are never sent", () => {
+    const { server, client } = connected();
+    client.set("ap.pilot.basic.P", 0.004);
+    client.set("ap.enabled", true);   // waits for the write
+    goQuiet(client);
+    server.sent = [];
+    server.n2k(127237, { steeringMode: "Main Steering" });
+    assert.equal(client.connected, true);
+    for (let i = 0; i < 4; i++) {
+      tick(client);
+      assert.doesNotMatch(cmd(server), /=/);
+      server.answer("x=1");
+    }
+    assert.deepEqual(server.steering(), []);
+    client.stop();
+  });
+
+  it("standby is sent to pypilot's last address when it isn't heard; nothing else is", () => {
+    const { server, client } = connected();
+    (client as any).lastHeard -= 6000;   // before the tick notices
+    assert.equal(client.healthy, false);
+    assert.equal(client.set("ap.enabled", true), false);
+    assert.equal(client.set("ap.enabled", false), true);
+    tick(client);   // and after
+    assert.equal(client.connected, false);
+    assert.equal(client.set("ap.heading_command", 90), false);
+    assert.equal(client.set("ap.enabled", false), true);
+    assert.deepEqual(server.steering(), [{ 5: MAIN }, { 5: MAIN }]);
+    assert.ok(server.sent.every((m) => m.dst === PYPILOT));
+    client.stop();
+    assert.equal(client.set("ap.enabled", false), false);   // stopped
+  });
+
+  it("standby isn't sent before pypilot has been found, or with writes disabled", () => {
+    const server = new FakeServer();
+    const client = new N2KPypilotClient({ app: server });
+    client.start();
+    assert.equal(client.set("ap.enabled", false), false);
+    client.stop();
+    const c = connected();
+    c.client.setAllowWrites(false);
+    assert.equal(c.client.set("ap.enabled", false), false);
+    assert.deepEqual([...server.sent, ...c.server.sent], []);
+    c.client.stop();
+  });
+
+  it("standby goes ahead of the queue, and drops the steering orders in it", () => {
+    const { server, client } = connected();
+    client.set("ap.pilot.basic.P", 0.004);
+    client.set("ap.enabled", true);
+    client.set("servo.period", 0.5);
+    client.set("ap.enabled", false);
+    assert.deepEqual(server.steering(), [{ 5: MAIN }]);
+    const written: string[] = [];
+    for (let i = 0; i < 2; i++) { tick(client); written.push(cmd(server)); server.answer(`OK ${cmd(server)}`); }
+    assert.deepEqual(written, ["ap.pilot.basic.P=0.004", "servo.period=0.5"]);
+    assert.deepEqual(server.steering(), [{ 5: MAIN }]);   // never engaged
+    client.stop();
+  });
+
+  it("a PGN command waits for the PP: writes before it to be answered", () => {
+    const { server, client } = connected();
+    client.set("profile", "default");
+    client.set("ap.heading_command", 90);
+    assert.deepEqual(server.steering(), []);
+    tick(client);
+    assert.equal(cmd(server), 'profile="default"');
+    tick(client);
+    assert.deepEqual(server.steering(), []);
+    const tag = /^PP#(\w+):/.exec([...server.sent].reverse().map((m) => m.pgn === 126208 && m.data[1] === 0x16
+      ? Buffer.from(m.data.slice(9)).toString("ascii") : "").find((t) => t.includes("profile="))!)![1];
+    server.n2k(126998, { installationDescription2: `#${tag} OK profile="default"` });
+    assert.deepEqual(server.steering(), [{ 11: rad(90) }]);
+    client.stop();
+  });
+
+  it("an engage after a mode change waits until pypilot has settled in the mode", () => {
+    const { server, client } = connected();
+    client.set("ap.mode", "gps");   // in standby: a PP: write
+    client.set("ap.enabled", true);
+    tick(client);
+    assert.equal(cmd(server), 'ap.mode="gps"');
+    server.answer('OK ap.mode="gps"');
+    assert.deepEqual(server.steering(), []);
+    (client as any).holdOrdersUntil = 0;   // 0.5 s later
+    tick(client);
+    assert.deepEqual(server.steering(), [{ 5: HEADING }]);
+    client.stop();
+  });
+
+  it("a mode change pypilot refuses, or doesn't answer, drops the orders meant for the new mode", () => {
+    for (const lost of [false, true]) {
+      const { server, client } = connected();
+      client.set("ap.mode", "wind");
+      client.set("ap.heading_command", -40);
+      client.set("ap.enabled", true);
+      tick(client);
+      assert.equal(cmd(server), 'ap.mode="wind"');
+      if (lost) for (const x of (client as any).inFlight.values()) x.timeout = 0;
+      else server.answer('OK ap.mode="compass"');
+      for (let i = 0; i < 3; i++) { tick(client); assert.doesNotMatch(cmd(server), /heading_command=|enabled=/); }
+      assert.deepEqual(server.steering(), []);
+      client.stop();
+    }
+  });
+
+  it("steering goes at priority 3, everything else at 6", () => {
+    const { server, client } = connected();
+    engagedIn(server, 2);
+    client.set("ap.heading_command", 90);
+    client.adjustHeading(1);
+    assert.deepEqual(server.sent.map((m) => m.prio), [3, 3, 3]);
+    server.sent = [];
+    client.watch("servo.voltage", 1);
+    tick(client);
+    client.set("ap.pilot.basic.P", 0.004);
+    tick(client);
+    client.set("ap.tack.state", "none");
+    tick(client);
+    assert.equal(cmd(server), 'ap.tack.state="none"');
+    assert.deepEqual(server.sent.map((m) => m.prio), [6, 6, 3]);
+    client.stop();
+  });
+});
+
+describe("n2k-client / engage", () => {
+  it("is 127237 even with a bank, so pypilot keeps a mode changed on its keypad", () => {
+    const { server, client } = connected();
+    engagedIn(server, 3);                      // last seen engaged in gps
+    server.n2k(127501, { instance: 5, indicator1: "On" });
+    client.set("ap.enabled", true);
+    assert.deepEqual(server.presses(), []);
+    assert.deepEqual(server.steering(), [{ 5: HEADING }]);   // whatever mode it's in now
+    client.stop();
+  });
+
+  it("in nav is track control, but only if the mode was reported recently", () => {
+    const { server, client } = connected();
+    reports(server, client, "ap.mode", "nav");
+    client.set("ap.enabled", true);
+    (client as any).lastValueMono["ap.mode"] -= 10_000;
+    client.set("ap.enabled", true);
+    assert.deepEqual(server.steering(), [{ 5: TRACK }, { 5: HEADING }]);
+    client.stop();
+  });
+
+  it("carries a heading set just before it, once, in compass and gps modes", () => {
+    const { server, client } = connected();
+    reports(server, client, "ap.mode", "compass");
+    client.set("ap.heading_command", 90);
+    client.set("ap.enabled", true);
+    client.set("ap.enabled", true);
+    assert.deepEqual(server.steering(), [{ 11: rad(90) }, { 5: HEADING, 11: rad(90) }, { 5: HEADING }]);
+    client.stop();
+  });
+
+  it("doesn't carry an old heading, or one from another mode or before a standby", () => {
+    const { server, client } = connected();
+    const engage = () => { server.sent = []; client.set("ap.enabled", true); return server.steering(); };
+    reports(server, client, "ap.mode", "compass");
+    client.set("ap.heading_command", 90);
+    (client as any).prepared.at -= 10_000;
+    assert.deepEqual(engage(), [{ 5: HEADING }]);
+    client.set("ap.heading_command", 90);
+    reports(server, client, "ap.mode", "gps");
+    assert.deepEqual(engage(), [{ 5: HEADING }]);
+    client.set("ap.heading_command", 90);
+    client.set("ap.enabled", false);
+    assert.deepEqual(engage(), [{ 5: HEADING }]);
+    client.stop();
+  });
+
+  it("with a wind angle set just before it is a PP: write, which keeps the angle", () => {
+    const { server, client } = connected();
+    reports(server, client, "ap.mode", "wind");
+    client.set("ap.heading_command", -40);
+    client.set("ap.enabled", true);
+    tick(client);
+    assert.equal(cmd(server), "ap.heading_command=-40");
+    tick(client);
+    assert.equal(cmd(server), "ap.enabled=true");
+    assert.deepEqual(server.steering(), []);
+    client.stop();
+  });
+});
+
+describe("n2k-client / other devices", () => {
+  it("never presses a switch bank another device reports", () => {
+    const { server, client } = connected(5, "steer");
+    engagedIn(server, 2);
+    server.n2k(127501, { instance: 4, indicator1: "On" }, 7);   // another bank: no matter
+    assert.equal(client.capabilities().nudge, true);
+    server.n2k(127501, { instance: 5, indicator1: "On" }, 7);
+    const c = client.capabilities();
+    assert.deepEqual([c.engage, c.standby, c.mode, c.setTarget, c.nudge], [true, true, false, true, false]);
+    assert.match(c.limits.join(" "), /address 7\) uses switch bank 5/);
+    assert.equal(client.adjustHeading(1), false);
+    assert.equal(client.set("ap.mode", "gps"), false);
+    client.set("ap.heading_command", 90);
+    client.set("ap.enabled", false);
+    assert.equal(server.sent.filter((m) => m.pgn === 127502).length, 0);
+    assert.equal(client.getValues()["ap.enabled"], true);   // the other device's switches aren't pypilot's
+    client.stop();
+  });
+
+  it("sees the other device even before pypilot is found, and uses PP: at 'full'", () => {
+    const server = new FakeServer();
+    const client = new N2KPypilotClient({ app: server });
+    client.start();
+    clearInterval((client as any).timer);
+    server.n2k(127501, { instance: 5, indicator1: "On" }, 7);
+    server.n2k(127237, { steeringMode: "Heading Control" });
+    for (const a of ['n2k.control="full"', "n2k.switch.bank=5", "n2k.output.wind=true"]) { tick(client); server.answer(a); }
+    assert.equal(client.capabilities().mode, true);
+    client.set("ap.mode", "gps");
+    tick(client);
+    assert.equal(cmd(server), 'ap.mode="gps"');
+    assert.deepEqual(server.presses(), []);
+    client.stop();
+  });
+
+  it("a press waiting when the other device appears isn't sent", () => {
+    const { server, client } = connected();
+    engagedIn(server, 2);
+    client.set("profile", "default");
+    client.adjustHeading(1);
+    server.n2k(127501, { instance: 5, indicator1: "On" }, 7);
+    tick(client);
+    server.answer('OK profile="default"');
+    assert.deepEqual(server.presses(), []);
+    client.stop();
+  });
+
+  it("pypilot moving to another address isn't another device", () => {
+    const { server, client } = connected();
+    engagedIn(server, 2);
+    goQuiet(client);
+    const sources = server.getPath("/sources") as any;
+    server.getPath = () => ({ can0: { "42": sources.can0[String(PYPILOT)] } }) as any;
+    server.n2k(127501, { instance: 5, indicator1: "On" }, 42);
+    for (const a of ['n2k.control="full"', "n2k.switch.bank=5", "n2k.output.wind=true"]) {
+      tick(client);
+      const tag = /^PP#(\w+):/.exec(server.lastText())![1];
+      server.n2k(126998, { installationDescription2: `#${tag} ${a}` }, 42);
+    }
+    assert.deepEqual(client.capabilities().limits, []);
+    client.stop();
+  });
+
+  it("sends nothing to a configured address that isn't pypilot, but asks what it is", () => {
+    const server = new FakeServer();
+    const client = new N2KPypilotClient({ app: server, address: 7 });
+    client.start();
+    clearInterval((client as any).timer);
+    client.watch("servo.voltage", 1);
+    for (let i = 0; i < 3; i++) { server.n2k(127237, { steeringMode: "Heading Control" }, 7); tick(client); }
+    assert.equal(client.connected, false);
+    assert.equal(client.set("ap.enabled", false), false);
+    assert.equal(client.set("ap.enabled", true), false);
+    assert.deepEqual(server.sent, [{ prio: 6, pgn: 59904, dst: 7, data: [0x14, 0xf0, 0x01] }]);
+    const c = client.capabilities();
+    assert.equal(c.engage, false);
+    assert.match(c.limits[0], /address 7/);
+    // its product information arrives, and it's pypilot after all
+    server.getPath = () => ({ can0: { "7": { n2k: { modelId: "pypilot" } } } }) as any;
+    server.n2k(127237, { steeringMode: "Heading Control" }, 7);
+    assert.equal(client.connected, true);
+    assert.equal(client.set("ap.enabled", false), true);
+    client.stop();
+  });
+});
+
+describe("n2k-client / pypilot's tack", () => {
+  it("needs 'full': 'steer' could start one but not cancel it", () => {
+    const { server, client } = connected(5, "steer");
+    engagedIn(server, 5);
+    assert.equal(client.capabilities().tack, false);
+    assert.equal(client.set("ap.tack.direction", "port"), false);
+    assert.equal(client.set("ap.tack.state", "begin"), false);
+    assert.deepEqual(server.presses(), []);
+    client.stop();
+  });
+
+  it("is cancelled by a PP: write at 'full'", () => {
+    const { server, client } = connected();
+    engagedIn(server, 5);
+    client.set("ap.tack.state", "begin");
+    assert.deepEqual(server.presses(), [11]);
+    assert.equal(client.set("ap.tack.state", "none"), true);
+    tick(client);
+    assert.equal(cmd(server), 'ap.tack.state="none"');
     client.stop();
   });
 });

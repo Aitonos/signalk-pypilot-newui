@@ -10,7 +10,9 @@ import { FULL_CAPABILITIES, LinkCapabilities, PilotLink } from "./pilot-link";
 //   A. 126208 commands to 127237 Heading/Track Control: engage, standby
 //      and the heading to steer (pypilot n2k.control 'steer').
 //   B. 127502 presses of pypilot's switch bank: modes while engaged,
-//      +-1/+-10, tack and jog ('steer', with n2k.switch.bank set).
+//      +-1/+-10 and jog ('steer', with n2k.switch.bank set), and tack
+//      ('full', as only a 'PP:' write can cancel one). 127502 is broadcast,
+//      so nothing is pressed if another device reports the same bank.
 //   C. 'PP:' text commands in 126998 for everything else: reads
 //      ('monitor') and writes ('full'), and the catalog, read in chunks
 //      of pypilot's 'values'.
@@ -25,11 +27,16 @@ import { FULL_CAPABILITIES, LinkCapabilities, PilotLink } from "./pilot-link";
 // Everything else is read with tagged 'PP:' commands at each watch's
 // period, a few at a time and rate limited. During a virtual tack only the
 // tack's own values are read, so they stay fresh enough to steer by.
+//
+// Everything written goes through one queue, in the order it was asked for: a
+// PGN command waits for the answers to the 'PP:' writes before it. Standby is
+// the exception: it's sent at once, and drops the steering orders waiting.
 
 export interface N2KClientOpts {
   /** the Signal K server: an event emitter for N2K in and out, with getPath */
   app: any;
-  /** pypilot's N2K address, found automatically if not set */
+  /** pypilot's N2K address, found automatically if not set. Nothing is sent
+   *  to it until its product information says it's pypilot. */
   address?: number | null;
   /** where to keep the catalog between runs, so a restart doesn't wait for it */
   catalogCachePath?: string;
@@ -40,7 +47,7 @@ export interface N2KClientOpts {
   log?: (level: "debug" | "info" | "warn" | "error", msg: string) => void;
 }
 
-const CH_STANDBY = 1;
+const CH_STANDBY = 1;   // indicator only: standby is sent as 127237
 const CH_MODES: Record<string, number> = { compass: 2, gps: 3, nav: 4, wind: 5, "true wind": 6 };
 const CH_MINUS1 = 7, CH_PLUS1 = 8, CH_MINUS10 = 9, CH_PLUS10 = 10;
 const CH_TACK = 11, CH_TACK_PORT = 12, CH_TACK_STARBOARD = 13;
@@ -65,6 +72,14 @@ const LONG_VALUE_PERIOD_S = 10;   // profiles, ap.modes...: they change by hand
 const CATALOG_RETRY_S = 30;
 const MAX_PRESSES = 20;
 const TICK_MS = 25;
+const PREPARED_MS = 5000;         // a heading set this long before an engage goes with it
+const MODE_ORDER_MS = 3000;       // a mode we set counts before pypilot reports it
+const MODE_FRESH_MS = 5000;       // only a mode reported this recently is engaged by name
+const ENGAGE_SETTLE_MS = 500;     // pypilot reports a new mode before its heading is in that mode
+const PRODUCT_INFO_RETRY_MS = 10000;
+const PRIORITY_STEERING = 3, PRIORITY_OTHER = 6;
+// writes that steer, now or as soon as pypilot is engaged
+const STEERING_WRITE = /^(ap\.(enabled|mode|heading_command|heading_command_delta|tack\.(state|direction))|servo\.command)$/;
 const SETTINGS = ["n2k.control", "n2k.switch.bank", "n2k.output.wind"];
 const CONTROL_LEVELS = ["off", "monitor", "steer", "full"];
 
@@ -74,7 +89,11 @@ interface Request {
   kind: Kind;
   command: string;
   name: string;
+  value?: unknown;    // of a write
 }
+
+// something to write, in order: a 'PP:' write, or a PGN command to send
+type Order = { request: Request } | { what: string; send: () => void };
 
 interface InFlight extends Request {
   tag: string;
@@ -110,7 +129,13 @@ const round = (v: number, places: number) => Math.round(v * 10 ** places) / 10 *
 
 export class N2KPypilotClient extends EventEmitter implements PilotLink {
   private opts: N2KClientOpts;
-  private address: number | null;
+  private address: number | null = null;   // once we know it's pypilot
+  private lastAddress: number | null = null;   // kept while offline, for standby
+  private ownAddresses = new Set<number>();   // every address pypilot has had
+  private wrongDevice = false;   // the configured address isn't (known to be) pypilot
+  private productInfoAsked = -Infinity;
+  // switch bank instances reported in 127501: instance -> source addresses
+  private bankSources = new Map<number, Set<number>>();
   private lastHeard = 0;
   private online = false;
   private running = false;
@@ -135,7 +160,10 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
   // values too long for one 'PP:' answer, read in chunks and less often
   private longValues = new Set<string>();
 
-  private writes: Request[] = [];
+  private orders: Order[] = [];
+  private holdOrdersUntil = 0;
+  private orderedMode: { mode: string; until: number } | null = null;
+  private prepared: { value: number; mode: string; at: number } | null = null;
   private inFlight = new Map<string, InFlight>();
   private lastSent = 0;
   private tagCount = 0;
@@ -151,7 +179,6 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
   constructor(opts: N2KClientOpts) {
     super();
     this.opts = opts;
-    this.address = typeof opts.address === "number" ? opts.address : null;
   }
 
   private log(level: "debug" | "info" | "warn" | "error", msg: string): void {
@@ -224,7 +251,7 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
     this.opts.app.removeListener("N2KAnalyzerOut", this.onN2K);
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
-    this.writes = [];
+    this.clearOrders();
     this.inFlight.clear();
     if (this.online) this.goOffline("paused");
   }
@@ -265,20 +292,54 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
     return v !== null && v >= 0 ? Math.round(v) : null;
   }
 
+  // Another device on pypilot's switch bank: 127502 is broadcast, so a press
+  // could switch one of its circuits. Remembered for the whole run, as some
+  // devices only report a bank when it changes.
+  private bankConflict(): number | null {
+    const bank = this.bank();
+    if (bank === null) return null;
+    for (const src of this.bankSources.get(bank) || []) {
+      if (src !== this.address && !this.ownAddresses.has(src)) return src;
+    }
+    return null;
+  }
+
+  // the bank, if it's ours to press
+  private pressBank(): number | null {
+    return this.bankConflict() === null ? this.bank() : null;
+  }
+
+  // The mode pypilot will be in once it has done what we asked
+  private expectedMode(maxAgeMs = Infinity): string | null {
+    if (this.orderedMode && monoMs() < this.orderedMode.until) return this.orderedMode.mode;
+    const mode = this.getState("ap.mode");
+    const age = this.getValueAgeMs("ap.mode");
+    return typeof mode === "string" && age !== null && age <= maxAgeMs ? mode : null;
+  }
+
   capabilities(): LinkCapabilities {
+    if (this.wrongDevice && this.address === null) {
+      return {
+        engage: false, standby: false, mode: false, setTarget: false, nudge: false, tack: false, settings: false,
+        limits: [`the device at N2K address ${this.opts.address} hasn't identified itself as pypilot, so nothing is sent to it: check the address, or leave it empty to find pypilot automatically`],
+      };
+    }
     const level = this.level();
     if (level === null) return FULL_CAPABILITIES;  // not read yet: let pypilot answer
     const steer = level === "steer" || level === "full";
     const full = level === "full";
-    const bank = this.bank() !== null;
+    const bank = this.pressBank() !== null;
+    const conflict = this.bankConflict();
     const limits: string[] = [];
     if (!steer) {
       limits.push(`pypilot's n2k.control is '${level}': it can't be engaged or steered over NMEA 2000 (set it to 'steer' or 'full')`);
     } else if (!full) {
-      limits.push("pypilot's n2k.control is 'steer': gains, profiles and other settings can't be changed over NMEA 2000 (set it to 'full')");
+      limits.push("pypilot's n2k.control is 'steer': there is no pypilot tack, and gains, profiles and other settings can't be changed, over NMEA 2000 (set it to 'full')");
     }
-    if (steer && !bank && !full) {
-      limits.push("pypilot's n2k.switch.bank isn't set: no +-1/+-10, tack or mode changes while engaged");
+    if (steer && conflict !== null) {
+      limits.push(`another device (N2K address ${conflict}) uses switch bank ${this.bank()}, pypilot's n2k.switch.bank: it isn't pressed, as that could switch the other device's circuits. Set n2k.switch.bank to an instance nothing else uses`);
+    } else if (steer && !bank && !full) {
+      limits.push("pypilot's n2k.switch.bank isn't set: no +-1/+-10 or mode changes while engaged");
     }
     if (this.getState("n2k.output.wind") === false) {
       limits.push("pypilot's n2k.output.wind is off: the wind is read slowly, so the close-hauled helper is limited");
@@ -289,7 +350,7 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
       mode: full || (steer && bank),
       setTarget: full || (steer && !isWind(this.lastValues["ap.mode"])),
       nudge: full || (steer && bank),
-      tack: full || (steer && bank),
+      tack: full,   // 'steer' could start one, but not cancel it
       settings: full,
       limits,
     };
@@ -302,6 +363,7 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
       this.log("warn", `set '${name}' skipped: writes disabled by plugin config`);
       return false;
     }
+    if (name === "ap.enabled" && value === false) return this.standby();
     if (!this.healthy || this.address === null) {
       this.log("warn", `set '${name}' skipped: pypilot not heard on NMEA 2000`);
       return false;
@@ -310,10 +372,10 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
       if (this.setPrimary(name, value)) return true;
       const level = this.level();
       if (level !== null && level !== "full") {
-        this.log("warn", `set '${name}' skipped: pypilot's n2k.control is '${level}', and settings need 'full'`);
+        this.log("warn", `set '${name}' skipped: pypilot's n2k.control is '${level}', and this needs 'full'`);
         return false;
       }
-      this.writes.push({ kind: "write", name, command: `${name}=${JSON.stringify(value)}` });
+      this.write(name, value);
       return true;
     } catch (e: any) {
       this.log("warn", `set '${name}' failed: ${e?.message || e}`);
@@ -321,45 +383,72 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
     }
   }
 
+  // Standby, at once: ahead of everything waiting, and without the steering
+  // orders among it, which could engage again. pypilot takes a 127237 'main
+  // steering' from any device at every level but 'off', so it's tried even
+  // when pypilot isn't heard, at the address where it last was.
+  private standby(): boolean {
+    this.dropSteering("standby");
+    const address = this.address ?? this.lastAddress;
+    if (!this.running || address === null || !this.isPyPilot(address)) {
+      this.log("warn", "standby skipped: pypilot's NMEA 2000 address isn't known");
+      return false;
+    }
+    if (!this.healthy) this.log("warn", "standby sent without hearing pypilot (best effort)");
+    try {
+      this.command127237(STEERING_MAIN, null, address);
+      return true;
+    } catch (e: any) {
+      this.log("warn", `standby failed: ${e?.message || e}`);
+      return false;
+    }
+  }
+
+  private write(name: string, value: unknown): void {
+    if (name === "ap.mode") this.orderMode(value);
+    if (name === "ap.heading_command") this.prepare(value);
+    this.order({ request: { kind: "write", name, value, command: `${name}=${JSON.stringify(value)}` } });
+  }
+
+  private orderMode(mode: unknown): void {
+    this.orderedMode = typeof mode === "string" ? { mode, until: monoMs() + MODE_ORDER_MS } : null;
+    this.prepared = null;   // it was for the previous mode
+  }
+
+  // a heading command set just before an engage, which would replace it
+  private prepare(value: unknown): void {
+    const mode = this.expectedMode(MODE_FRESH_MS);
+    this.prepared = typeof value === "number" && mode !== null ? { value, mode, at: monoMs() } : null;
+  }
+
   // The primary controls, sent as standard PGNs. False if this write isn't
   // one, or pypilot wouldn't take it that way: it then goes as 'PP:'.
   private setPrimary(name: string, value: unknown): boolean {
     const level = this.level();
     const steer = level === null || level === "steer" || level === "full";
-    const bank = this.bank();
-    const mode = this.lastValues["ap.mode"];
-    const enabled = this.lastValues["ap.enabled"] === true;
-    if (name === "ap.enabled" && typeof value === "boolean") {
-      if (!value) {
-        // standby is honoured at every level but 'off'
-        if (bank !== null && steer) this.press(CH_STANDBY);
-        else this.command127237(STEERING_MAIN, null);
-        return true;
-      }
-      if (!steer) return false;
-      if (bank !== null && typeof mode === "string" && mode in CH_MODES) {
-        this.press(CH_MODES[mode]);  // engage, in the current mode
-      } else {
-        // pypilot keeps its mode, except nav, which needs track control
-        this.command127237(mode === "nav" ? STEERING_TRACK : STEERING_HEADING, null);
-      }
-      return true;
-    }
     if (!steer) return false;
+    const bank = this.pressBank();
+    const mode = this.expectedMode();
+    const enabled = this.getState("ap.enabled") === true;
+    if (name === "ap.enabled" && value === true) return this.engage(level);
     if (name === "ap.mode" && typeof value === "string" && enabled && bank !== null && value in CH_MODES) {
+      this.orderMode(value);
       this.press(CH_MODES[value]);  // engaged: changes mode, keeping the course
       return true;
     }
     if (name === "ap.heading_command" && typeof value === "number" && !isWind(mode)) {
       // pypilot refuses headings in wind modes over 127237: they're wind angles
-      this.command127237(null, value);
+      this.prepare(value);
+      this.order({ what: "heading to steer", send: () => this.command127237(null, value) });
       return true;
     }
-    if (name === "ap.tack.direction" && bank !== null && typeof value === "string") {
+    // A tack only at 'full': cancelling it is a 'PP:' write, and pressing the
+    // tack channel again could start another if the first has ended.
+    if (name === "ap.tack.direction" && bank !== null && level === "full" && typeof value === "string") {
       this.pendingTackDirection = value;  // sent with the tack's begin
       return true;
     }
-    if (name === "ap.tack.state" && value === "begin" && bank !== null) {
+    if (name === "ap.tack.state" && value === "begin" && bank !== null && level === "full") {
       const dir = this.pendingTackDirection;
       this.pendingTackDirection = null;
       this.press(dir === "port" ? CH_TACK_PORT : dir === "starboard" ? CH_TACK_STARBOARD : CH_TACK);
@@ -373,14 +462,38 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
     return false;
   }
 
+  // Engage as 127237, not a press of the mode's channel: pypilot keeps the
+  // mode it's in, which its own keypad may have changed since we last knew.
+  // Only nav needs naming (track control), and only if it's recently reported.
+  // A heading command set just before goes with it: engaging without one holds
+  // the current heading.
+  private engage(level: string | null): boolean {
+    const mode = this.expectedMode(MODE_FRESH_MS);
+    const p = this.prepared;
+    this.prepared = null;
+    const command = p && p.mode === mode && monoMs() - p.at <= PREPARED_MS ? p.value : null;
+    if (command !== null && isWind(mode)) {
+      // 127237 can't carry a wind angle; engaging by 'PP:' keeps the one set
+      if (level === "full") return false;
+    }
+    const heading = mode === "compass" || mode === "gps" ? command : null;
+    this.order({
+      what: "engage",
+      send: () => this.command127237(mode === "nav" ? STEERING_TRACK : STEERING_HEADING, heading),
+    });
+    return true;
+  }
+
   adjustHeading(degrees: number): boolean {
     const level = this.level();
-    if (this.bank() === null || (level !== null && level !== "steer" && level !== "full") ||
+    // pypilot takes these presses only while engaged
+    if (this.pressBank() === null || this.getState("ap.enabled") !== true ||
+        (level !== null && level !== "steer" && level !== "full") ||
         !this.healthy || !this.allowWrites || !Number.isInteger(degrees)) {
       return false;
     }
     // +1 turns 1 degree to starboard, which lowers a wind angle
-    const turn = isWind(this.lastValues["ap.mode"]) ? -degrees : degrees;
+    const turn = isWind(this.expectedMode()) ? -degrees : degrees;
     const tens = Math.trunc(turn / 10);
     const ones = turn - tens * 10;
     if (Math.abs(tens) + Math.abs(ones) > MAX_PRESSES) return false;
@@ -390,48 +503,109 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
     return true;
   }
 
+  // ---- the queue of orders -------------------------------------------------
+
+  private order(o: Order): void {
+    this.orders.push(o);
+    this.sendOrders(monoMs());
+  }
+
+  // The PGN commands at the head of the queue. pypilot's bridge acts on them
+  // with the values pypilot has reported, so they wait for the answers to the
+  // writes sent before them.
+  private sendOrders(now: number): void {
+    while (this.orders.length && now >= this.holdOrdersUntil) {
+      const o = this.orders[0];
+      if ("request" in o || this.writing()) return;
+      this.orders.shift();
+      try {
+        o.send();
+      } catch (e: any) {
+        this.log("warn", `${o.what} not sent: ${e?.message || e}`);
+      }
+    }
+  }
+
+  private writing(): boolean {
+    for (const r of this.inFlight.values()) if (r.kind === "write") return true;
+    return false;
+  }
+
+  // Forget the orders waiting that would steer; a mode set in standby may stay
+  private dropSteering(why: string, modes = false): void {
+    const before = this.orders.length;
+    this.orders = this.orders.filter((o) => "request" in o &&
+      (!STEERING_WRITE.test(o.request.name) || (o.request.name === "ap.mode" && !modes)));
+    if (this.orders.length < before) this.log("info", `${before - this.orders.length} waiting orders dropped: ${why}`);
+    this.prepared = null;
+    this.pendingTackDirection = null;
+  }
+
+  private clearOrders(): void {
+    this.orders = [];
+    this.holdOrdersUntil = 0;
+    this.orderedMode = null;
+    this.prepared = null;
+    this.pendingTackDirection = null;
+  }
+
+  // An order waiting behind a mode change was meant for the new mode: a wind
+  // angle isn't a heading. If the change may not have happened, drop it.
+  private modeWritten(ok: boolean, now: number): void {
+    this.orderedMode = null;
+    if (ok) this.holdOrdersUntil = now + ENGAGE_SETTLE_MS;
+    else this.dropSteering("pypilot didn't confirm the mode change", true);
+  }
+
   // ---- N2K out -------------------------------------------------------------
 
-  private send(pgn: number, destination: number, data: number[]): void {
+  private send(pgn: number, destination: number, data: number[], priority: number): void {
     // the server puts in its own source address and splits fast packets
-    const msg = `${new Date().toISOString()},3,${pgn},0,${destination},${data.length},${hex(data)}`;
+    const msg = `${new Date().toISOString()},${priority},${pgn},0,${destination},${data.length},${hex(data)}`;
     this.opts.app.emit("nmea2000out", msg);
   }
 
   // 126208 Command group function writing fields of pgn: [index, value bytes]
-  private command(pgn: number, params: Array<[number, number[]]>): void {
-    if (this.address === null) throw new Error("pypilot not found on NMEA 2000");
+  private command(pgn: number, params: Array<[number, number[]]>, priority: number,
+                  address = this.address): void {
+    if (address === null) throw new Error("pypilot not found on NMEA 2000");
     const data = [0x01, pgn & 0xff, (pgn >> 8) & 0xff, (pgn >> 16) & 0xff, 0xf8, params.length];
     for (const [index, value] of params) data.push(index, ...value);
-    this.send(126208, this.address, data);
+    this.send(126208, address, data, priority);
   }
 
-  private command127237(steering: number | null, degrees: number | null): void {
+  private command127237(steering: number | null, degrees: number | null, address = this.address): void {
     const params: Array<[number, number[]]> = [];
     if (steering !== null) params.push([5, [steering]]);
     if (degrees !== null) {
       const raw = Math.round(((((degrees % 360) + 360) % 360) / RAD) / 0.0001);
       params.push([11, [raw & 0xff, (raw >> 8) & 0xff]]);
     }
-    this.command(127237, params);
+    this.command(127237, params, PRIORITY_STEERING, address);
   }
 
   // 127502: one channel ON then OFF, as a momentary key
   private press(channel: number): void {
-    const bank = this.bank();
-    if (bank === null) throw new Error("pypilot's n2k.switch.bank is not set");
+    this.order({ what: `switch ${channel}`, send: () => this.sendPress(channel) });
+  }
+
+  private sendPress(channel: number): void {
+    const bank = this.pressBank();
+    if (bank === null) throw new Error("pypilot's n2k.switch.bank is not set, or another device uses it");
     for (const state of [1, 0]) {
       const bits = new Array(7).fill(0xff);  // 'no change' on every other channel
       const i = channel - 1;
       bits[i >> 2] = (bits[i >> 2] & ~(3 << ((i & 3) * 2)) & 0xff) | (state << ((i & 3) * 2));
-      this.send(127502, 255, [bank, ...bits]);
+      this.send(127502, 255, [bank, ...bits], PRIORITY_STEERING);
     }
   }
 
   private sendText(request: Request, now: number): void {
     const tag = `sk${this.tagCount++ % 10000}`;
     const text = Buffer.from(`PP#${tag}:${request.command}`, "ascii");
-    this.command(126998, [[1, [text.length + 2, 1, ...text]]]);  // LAU string
+    const steers = request.kind === "write" && STEERING_WRITE.test(request.name);
+    this.command(126998, [[1, [text.length + 2, 1, ...text]]],  // LAU string
+      steers ? PRIORITY_STEERING : PRIORITY_OTHER);
     this.inFlight.set(tag, {
       ...request, tag, sent: now,
       timeout: now + (request.kind === "write" ? WRITE_TIMEOUT_MS : READ_TIMEOUT_MS),
@@ -444,6 +618,8 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
   private goOffline(reason: string): void {
     this.online = false;
     this.session++;
+    this.address = null;   // may come back elsewhere, or something else in its place
+    this.clearOrders();    // never sent late, in another session
     this.inFlight.clear();
     this.chunks.clear();
     this.catalogLoading = false;
@@ -453,21 +629,19 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
 
   private tick(): void {
     const now = monoMs();
-    if (this.online && now - this.lastHeard > OFFLINE_MS) {
-      if (typeof this.opts.address !== "number") this.address = null;  // may come back elsewhere
-      this.goOffline("pypilot not heard on NMEA 2000");
-    }
+    if (this.online && now - this.lastHeard > OFFLINE_MS) this.goOffline("pypilot not heard on NMEA 2000");
     if (!this.online) return;
     for (const [tag, r] of this.inFlight) {
       if (now < r.timeout) continue;
       this.inFlight.delete(tag);
       // a lost answer: a chunk is simply asked again, from where it was
       this.log("debug", `no answer to PP:${r.command}`);
+      if (r.kind === "write" && r.name === "ap.mode") this.modeWritten(false, now);
     }
-    if (this.inFlight.size >= MAX_IN_FLIGHT) return;
+    this.sendOrders(now);
     const gap = 1000 / (this.opts.maxRequestsPerSecond || 12);
     if (now - this.lastSent < gap) return;
-    const next = this.nextRequest(now);
+    const next = this.nextWrite(now) || (this.inFlight.size < MAX_IN_FLIGHT ? this.nextRequest(now) : null);
     if (!next) return;
     try {
       this.sendText(next, now);
@@ -487,9 +661,23 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
     return typeof t === "number" && now - t < periodS * 1000 + 1000;
   }
 
-  private nextRequest(now: number): Request | null {
-    if (this.writes.length) return this.writes.shift() as Request;
+  // Writes don't wait for reads to be answered, only for each other: at most
+  // MAX_IN_FLIGHT of each kind.
+  private nextWrite(now: number): Request | null {
+    const o = this.orders[0];
+    if (!o || !("request" in o) || now < this.holdOrdersUntil) return null;
+    let writing = 0;
+    for (const r of this.inFlight.values()) {
+      if (r.kind !== "write") continue;
+      if (r.name === "ap.mode") return null;   // until pypilot has confirmed it
+      writing++;
+    }
+    if (writing >= MAX_IN_FLIGHT) return null;
+    this.orders.shift();
+    return o.request;
+  }
 
+  private nextRequest(now: number): Request | null {
     const focus = this.opts.focusKeys?.() || null;
     if (focus && focus.length) {
       // a virtual tack: only its values, the one asked longest ago first
@@ -558,6 +746,7 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
 
   // ---- N2K in --------------------------------------------------------------
 
+  // Signal K's product information for this address says it's pypilot
   private isPyPilot(src: number): boolean {
     const sources = this.opts.app.getPath?.("/sources") || {};
     return Object.values(sources).some((provider: any) => {
@@ -567,14 +756,43 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
     });
   }
 
+  // Whether this message is from pypilot, found or at the configured address.
+  // Even a 'PP:' read is a write to 126998, so nothing is sent before this.
+  private find(evt: any): boolean {
+    const configured = typeof this.opts.address === "number" ? this.opts.address : null;
+    if (configured !== null) {
+      if (evt.src !== configured) return false;
+      if (!this.isPyPilot(configured)) {
+        const now = monoMs();
+        if (now - this.productInfoAsked >= PRODUCT_INFO_RETRY_MS) {
+          this.productInfoAsked = now;
+          this.log("warn", `N2K address ${configured} isn't known to be pypilot: asking for its product information`);
+          this.send(59904, configured, [0x14, 0xf0, 0x01], PRIORITY_OTHER);   // ISO request for 126996
+        }
+        this.wrongDevice = true;
+        return false;
+      }
+    } else if (![127237, 127501, 126998].includes(evt.pgn) || !this.isPyPilot(evt.src)) {
+      return false;   // only pypilot sends these three; a compass also sends 127250
+    }
+    this.wrongDevice = false;
+    this.address = this.lastAddress = evt.src as number;
+    this.ownAddresses.add(this.address);
+    this.log("info", `pypilot found at N2K address ${this.address}`);
+    return true;
+  }
+
   private receive(evt: any): void {
     if (!evt || typeof evt.pgn !== "number") return;
-    if (this.address === null) {
-      // only pypilot sends these three; a compass also sends 127250
-      if (![127237, 127501, 126998].includes(evt.pgn) || !this.isPyPilot(evt.src)) return;
-      this.address = evt.src;
-      this.log("info", `pypilot found at N2K address ${this.address}`);
+    if (evt.pgn === 127501) {
+      // from every device: another one may use pypilot's switch bank
+      const instance = num(field(evt, "instance", "Instance"));
+      if (instance !== null && typeof evt.src === "number") {
+        if (!this.bankSources.has(instance)) this.bankSources.set(instance, new Set());
+        this.bankSources.get(instance)!.add(evt.src);
+      }
     }
+    if (this.address === null && !this.find(evt)) return;
     if (evt.src !== this.address) return;
     const now = monoMs();
     // pypilot's bridge stops its status and sensor PGNs when pypilot goes
@@ -698,6 +916,8 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
     if (result.startsWith("ERR")) {
       this.log("debug", `PP:${request.command}: ${result}`);
       if (request.kind === "chunk") this.chunkFailed(request.name, now);
+      if (request.kind === "write" && request.name === "ap.mode") this.modeWritten(false, now);
+      this.sendOrders(now);
       return;
     }
     const body = result.startsWith("OK ") ? result.slice(3) : result;
@@ -720,6 +940,10 @@ export class N2KPypilotClient extends EventEmitter implements PilotLink {
       return;
     }
     this.value(request.name, value, now);
+    if (request.kind === "write") {
+      if (request.name === "ap.mode") this.modeWritten(value === request.value, now);
+      this.sendOrders(now);
+    }
   }
 
   // pypilot refused it: the catalog is tried again later, anything else

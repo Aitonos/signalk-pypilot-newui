@@ -16,6 +16,11 @@
 - Over NMEA 2000, pypilot's address is only for the SSH tools and the gain
   watchdog, and may be left empty. Without it there is no gain watchdog, and
   the visor says so.
+- Standby over NMEA 2000 is sent at once, ahead of anything waiting, even when
+  pypilot isn't heard. Other orders go in the order they were given, and those
+  waiting when the connection is lost are never sent later.
+- Nothing is sent to a configured address that isn't pypilot, and pypilot's
+  switch bank isn't pressed if another device uses the same instance.
 
 ## 3.28.0 — 2026-12-18 — A tribute to KIP
 
